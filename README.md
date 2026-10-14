@@ -1,5 +1,39 @@
 # Stardew-valley
 
+## Testing
+
+Para compilar y ejecutar la suite de pruebas unitarias del proyecto desarrolladas con GoogleTest, se utilizan las herramientas estándar de CMake y CTest.
+
+### Compilacion de tests
+
+Para configurar el entorno de construcción habilitando los tests y compilar todos los archivos de prueba registrados:
+
+```zsh
+cmake -B build -DBUILD_TESTS=ON # Se puede omitir -DBUILD_TESTS=ON si en el CMakeLists.txt esta puesto
+cmake --build build
+```
+
+### Ejecución 
+
+Los archivos que serán testeados se encuentran en `Stardew-Valley/tests/CMakeLists.txt` en la seccion:
+
+```zsh
+add_executable(run_tests
+    protocol_test.cpp 
+    ${COMMON_SOURCES}
+)
+```
+> Todos los .cpp colocados ahi se ejecutaran a la vez en los tests, ir sacando y agregando para testear de a uno
+
+Luego, para testear:
+
+```zsh
+cmake -B build -DBUILD_TESTS=ON
+cmake --build build
+./build/tests/stardew_tests
+```
+
+
 
 ## Referencias
 
