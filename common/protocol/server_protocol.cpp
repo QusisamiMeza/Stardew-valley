@@ -1,0 +1,225 @@
+#include "server_protocol.h"
+#include <arpa/inet.h>
+
+ServerProtocol::ServerProtocol(Socket& socket) : socket(socket) {}
+
+// Metodos privados auxiliares
+
+void ServerProtocol::send_string(const std::string& str) {
+    uint16_t len = htons(static_cast<uint16_t>(str.size()));
+    socket.sendall(&len, sizeof(len));
+    if (!str.empty()) {
+        socket.sendall(str.data(), str.size());
+    }
+};
+
+std::string ServerProtocol::receive_string() {
+    uint16_t len_net;
+    socket.recvall(&len_net, sizeof(len_net));
+    uint16_t len = ntohs(len_net);
+
+    std::string str(len, '\0');
+    if (len > 0) {
+        socket.recvall(str.data(), len);
+    }
+
+    return str;
+};
+
+void ServerProtocol::send_player_snapshot(const PlayerSnapshotDTO& player) {
+    uint32_t player_id_net = htonl(player.player_id);
+    socket.sendall(&player_id_net, sizeof(player_id_net));
+
+    socket.sendall(&player.pos_x, sizeof(player.pos_x));
+    socket.sendall(&player.pos_y, sizeof(player.pos_y));
+    socket.sendall(&player.health_percent, sizeof(player.health_percent));
+    socket.sendall(&player.energy_percent, sizeof(player.energy_percent));
+
+    uint8_t dir = static_cast<uint8_t>(player.direction);
+    socket.sendall(&dir, sizeof(dir));
+    socket.sendall(&player.current_action, sizeof(player.current_action));
+    socket.sendall(&player.equipped_item_id, sizeof(player.equipped_item_id));
+};
+
+void ServerProtocol::send_enemy_snapshot(const EnemySnapshotDTO& enemy) {
+    uint32_t enemy_id_net = htonl(enemy.enemy_id);
+    socket.sendall(&enemy_id_net, sizeof(enemy_id_net));
+
+    uint8_t type = static_cast<uint8_t>(enemy.type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&enemy.pos_x, sizeof(enemy.pos_x));
+    socket.sendall(&enemy.pos_y, sizeof(enemy.pos_y));
+    socket.sendall(&enemy.health_percent, sizeof(enemy.health_percent));
+
+    uint8_t dir = static_cast<uint8_t>(enemy.direction);
+    socket.sendall(&dir, sizeof(dir));
+    socket.sendall(&enemy.state_flags, sizeof(enemy.state_flags));
+};
+
+void ServerProtocol::send_tile_crop_snapshot(const TileCropSnapshotDTO& tile) {
+    uint16_t tile_x_net = htons(tile.tile_x);
+    uint16_t tile_y_net = htons(tile.tile_y);
+    socket.sendall(&tile_x_net, sizeof(tile_x_net));
+    socket.sendall(&tile_y_net, sizeof(tile_y_net));
+
+    uint8_t crop = static_cast<uint8_t>(tile.crop_type);
+    socket.sendall(&crop, sizeof(crop));
+
+    socket.sendall(&tile.growth_stage, sizeof(tile.growth_stage));
+
+    uint8_t tilled = tile.is_tilled ? 1 : 0;
+    uint8_t watered = tile.is_watered ? 1 : 0;
+    socket.sendall(&tilled, sizeof(tilled));
+    socket.sendall(&watered, sizeof(watered));
+};
+
+void ServerProtocol::send_dropped_item_snapshot(const DroppedItemSnapshotDTO& item) {
+    uint32_t item_entity_id_net = htonl(item.entity_id);
+    socket.sendall(&item_entity_id_net, sizeof(item_entity_id_net));
+
+    uint8_t type = static_cast<uint8_t>(item.item_type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&item.pos_x, sizeof(item.pos_x));
+    socket.sendall(&item.pos_y, sizeof(item.pos_y));
+};
+
+void ServerProtocol::send_world_object_snapshot(const WorldObjectSnapshotDTO& obj) {
+    uint32_t object_id_net = htonl(obj.object_id);
+    socket.sendall(&object_id_net, sizeof(object_id_net));
+
+    uint8_t type = static_cast<uint8_t>(obj.type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&obj.pos_x, sizeof(obj.pos_x));
+    socket.sendall(&obj.pos_y, sizeof(obj.pos_y));
+};
+
+void ServerProtocol::send_projectile_snapshot(const ProjectileSnapshotDTO& proj) {
+    uint32_t projectile_id_net = htonl(proj.projectile_id);
+    socket.sendall(&projectile_id_net, sizeof(projectile_id_net));
+
+    socket.sendall(&proj.type, sizeof(proj.type));
+    socket.sendall(&proj.pos_x, sizeof(proj.pos_x));
+    socket.sendall(&proj.pos_y, sizeof(proj.pos_y));
+};
+
+// Metodos de recepciones (c->s)
+
+CommandType ServerProtocol::receive_command_type() {
+    uint8_t opcode;
+    socket.recvall(&opcode, sizeof(opcode));
+    return static_cast<CommandType>(opcode);
+}
+
+CreateGameDTO ServerProtocol::receive_create_game() {
+    CreateGameDTO dto;
+    dto.player_name = receive_string();
+    dto.game_name = receive_string();
+    dto.map_name = receive_string();
+    return dto;
+}
+
+JoinGameDTO ServerProtocol::receive_join_game() {
+    JoinGameDTO dto;
+    dto.player_name = receive_string();
+    dto.game_code = receive_string();
+    return dto;
+}
+
+MoveInputDTO ServerProtocol::receive_move_input() {
+    MoveInputDTO dto;
+    socket.recvall(&dto.dir_x, sizeof(dto.dir_x));
+    socket.recvall(&dto.dir_y, sizeof(dto.dir_y));
+    return dto;
+}
+
+ActionDTO ServerProtocol::receive_action() {
+    ActionDTO dto;
+
+    uint8_t action_raw;
+    socket.recvall(&action_raw, sizeof(action_raw));
+    dto.type = static_cast<ActionType>(action_raw);
+
+    socket.recvall(&dto.target_x, sizeof(dto.target_x));
+    socket.recvall(&dto.target_y, sizeof(dto.target_y));
+
+    uint32_t entity_id_net;
+    socket.recvall(&entity_id_net, sizeof(entity_id_net));
+    dto.target_entity_id = ntohl(entity_id_net);
+
+    socket.recvall(&dto.item_slot, sizeof(dto.item_slot));
+    return dto;
+}
+
+ChatMessageDTO ServerProtocol::receive_chat_message() {
+    ChatMessageDTO dto;
+
+    uint8_t chat_type_raw;
+    socket.recvall(&chat_type_raw, sizeof(chat_type_raw));
+    dto.type = static_cast<ChatMessageType>(chat_type_raw);
+
+    dto.sender_name = receive_string();
+    dto.target_name = receive_string();
+    dto.message = receive_string();
+    return dto;
+}
+
+// Metodos para envios (s->c)
+
+void ServerProtocol::send_join_response(const JoinResponseDTO& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::JOIN_RESPONSE);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint8_t status_raw = static_cast<uint8_t>(dto.status);
+    socket.sendall(&status_raw, sizeof(status_raw));
+
+    uint32_t player_id_net = htonl(dto.assigned_player_id);
+    socket.sendall(&player_id_net, sizeof(player_id_net));
+
+    send_string(dto.game_code);
+};
+
+void ServerProtocol::send_world_snapshot(const WorldSnapshotDTO& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::WORLD_SNAPSHOT);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint32_t tick_net = htonl(dto.current_tick);
+    uint16_t time_net = htons(dto.game_time_minutes);
+    socket.sendall(&tick_net, sizeof(tick_net));
+    socket.sendall(&time_net, sizeof(time_net));
+    socket.sendall(&dto.current_day, sizeof(dto.current_day));
+
+    uint8_t day_ending = dto.is_day_ending ? 1 : 0;
+    socket.sendall(&day_ending, sizeof(day_ending));
+
+    send_vector(dto.players, [this](const PlayerSnapshotDTO& player) { send_player_snapshot(player); });
+    send_vector(dto.enemies, [this](const EnemySnapshotDTO& enemy) { send_enemy_snapshot(enemy); });
+    send_vector(dto.modified_tiles, [this](const TileCropSnapshotDTO& tile) { send_tile_crop_snapshot(tile); });
+    send_vector(dto.dropped_items, [this](const DroppedItemSnapshotDTO& item) { send_dropped_item_snapshot(item); });
+    send_vector(dto.objects, [this](const WorldObjectSnapshotDTO& object) { send_world_object_snapshot(object); });
+    send_vector(dto.projectiles, [this](const ProjectileSnapshotDTO& projectile) { send_projectile_snapshot(projectile); });
+}
+
+void ServerProtocol::send_chat_message(const ChatMessageDTO& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::CHAT_BROADCAST);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint8_t chat_type = static_cast<uint8_t>(dto.type);
+    socket.sendall(&chat_type, sizeof(chat_type));
+
+    send_string(dto.sender_name);
+    send_string(dto.target_name);
+    send_string(dto.message);
+}
+
+void ServerProtocol::send_day_ended() {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::DAY_ENDED);
+    socket.sendall(&opcode, sizeof(opcode));
+}
+
+void ServerProtocol::send_game_over() {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::GAME_OVER);
+    socket.sendall(&opcode, sizeof(opcode));
+}
