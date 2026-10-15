@@ -1,0 +1,15 @@
+#ifndef JOIN_RESPONSE_H
+#define JOIN_RESPONSE_H
+
+#include <cstdint>
+#include <string>
+
+#include "../protocol_enums.h"
+
+struct JoinResponse {
+    JoinStatus status;
+    uint32_t assigned_player_id;
+    std::string game_code;
+};
+
+#endif // JOIN_RESPONSE_H

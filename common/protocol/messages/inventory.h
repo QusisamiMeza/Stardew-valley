@@ -1,0 +1,27 @@
+#ifndef INVENTORY_H
+#define INVENTORY_H
+
+#include <cstdint>
+#include <vector>
+
+#include "../protocol_enums.h"
+
+// La capacidad del inventario y el tope de apilado son logica de negocio del juego,
+// no del protocolo: el protocolo solo transporta los slots.
+
+// Un slot del inventario: tipo de item, cantidad y calidad.
+struct InventorySlot {
+    ItemType type;
+    uint8_t quantity;
+    uint8_t quality;
+};
+
+// Inventario de un jugador. Viaja por su propio evento (ServerEventType::INVENTORY_UPDATE)
+// y solo al dueño del inventario, en lugar de dentro de cada WorldSnapshot: es estado
+// privado por jugador y solo le importa al dueño.
+struct Inventory {
+    uint32_t player_id;
+    std::vector<InventorySlot> slots;
+};
+
+#endif // INVENTORY_H

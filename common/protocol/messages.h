@@ -1,0 +1,22 @@
+#ifndef MESSAGES_H
+#define MESSAGES_H
+
+#include "protocol_enums.h"
+
+#include "messages/action.h"
+#include "messages/chat_message.h"
+#include "messages/cheat.h"
+#include "messages/create_game.h"
+#include "messages/dropped_item_snapshot.h"
+#include "messages/enemy_snapshot.h"
+#include "messages/inventory.h"
+#include "messages/join_game.h"
+#include "messages/join_response.h"
+#include "messages/move_input.h"
+#include "messages/player_snapshot.h"
+#include "messages/projectile_snapshot.h"
+#include "messages/tile_crop_snapshot.h"
+#include "messages/world_object_snapshot.h"
+#include "messages/world_snapshot.h"
+
+#endif // MESSAGES_H

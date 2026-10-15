@@ -1,0 +1,44 @@
+#ifndef CLIENT_PROTOCOL_H
+#define CLIENT_PROTOCOL_H
+
+#include <arpa/inet.h>
+
+#include "messages.h"
+#include "protocol.h"
+
+class ClientProtocol : public Protocol {
+private:
+    PlayerSnapshot receive_player_snapshot();
+    EnemySnapshot receive_enemy_snapshot();
+    TileCropSnapshot receive_tile_crop_snapshot();
+    DroppedItemSnapshot receive_dropped_item_snapshot();
+    WorldObjectSnapshot receive_world_object_snapshot();
+    ProjectileSnapshot receive_projectile_snapshot();
+    InventorySlot receive_inventory_slot();
+
+public:
+    explicit ClientProtocol(Socket socket);
+
+    // Envios (c->s)
+
+    void send_create_game(const CreateGame& dto);
+    void send_join_game(const JoinGame& dto);
+    void send_move_input(const MoveInput& dto);
+    void send_action(const Action& dto);
+    void send_chat_message(const ChatMessage& dto);
+    void send_cheat(const Cheat& dto);
+    void send_end_day_ok();
+
+    // Recepciones (s->c)
+
+    ServerEventType receive_event_type();
+    JoinResponse receive_join_response();
+    WorldSnapshot receive_world_snapshot();
+    ChatMessage receive_chat_message();
+    Inventory receive_inventory();
+
+    ClientProtocol(const ClientProtocol&) = delete;
+    ClientProtocol& operator=(const ClientProtocol&) = delete;
+};
+
+#endif // CLIENT_PROTOCOL_H
