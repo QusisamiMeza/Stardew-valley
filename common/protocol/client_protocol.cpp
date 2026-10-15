@@ -127,6 +127,19 @@ ProjectileSnapshot ClientProtocol::receive_projectile_snapshot() {
     return proj;
 }
 
+InventorySlot ClientProtocol::receive_inventory_slot() {
+    InventorySlot slot;
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    slot.type = static_cast<ItemType>(type_raw);
+
+    socket.recvall(&slot.quantity, sizeof(slot.quantity));
+    socket.recvall(&slot.quality, sizeof(slot.quality));
+
+    return slot;
+}
+
 // Metodos de envio (c->s)
 
 void ClientProtocol::send_create_game(const CreateGame& dto) {
@@ -259,6 +272,18 @@ WorldSnapshot ClientProtocol::receive_world_snapshot() {
     dto.dropped_items  = receive_vector<DroppedItemSnapshot>([this]() { return receive_dropped_item_snapshot(); });
     dto.objects        = receive_vector<WorldObjectSnapshot>([this]() { return receive_world_object_snapshot(); });
     dto.projectiles    = receive_vector<ProjectileSnapshot>([this]() { return receive_projectile_snapshot(); });
+
+    return dto;
+}
+
+Inventory ClientProtocol::receive_inventory() {
+    Inventory dto;
+
+    uint32_t player_id_net;
+    socket.recvall(&player_id_net, sizeof(player_id_net));
+    dto.player_id = ntohl(player_id_net);
+
+    dto.slots = receive_vector<InventorySlot>([this]() { return receive_inventory_slot(); });
 
     return dto;
 }

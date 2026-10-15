@@ -87,6 +87,13 @@ void ServerProtocol::send_projectile_snapshot(const ProjectileSnapshot& proj) {
     socket.sendall(&proj.pos_y, sizeof(proj.pos_y));
 };
 
+void ServerProtocol::send_inventory_slot(const InventorySlot& slot) {
+    uint8_t type = static_cast<uint8_t>(slot.type);
+    socket.sendall(&type, sizeof(type));
+    socket.sendall(&slot.quantity, sizeof(slot.quantity));
+    socket.sendall(&slot.quality, sizeof(slot.quality));
+};
+
 // Metodos de recepciones (c->s)
 
 CommandType ServerProtocol::receive_command_type() {
@@ -207,6 +214,16 @@ void ServerProtocol::send_chat_message(const ChatMessage& dto) {
     send_string(dto.sender_name);
     send_string(dto.target_name);
     send_string(dto.message);
+}
+
+void ServerProtocol::send_inventory(const Inventory& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::INVENTORY_UPDATE);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint32_t player_id_net = htonl(dto.player_id);
+    socket.sendall(&player_id_net, sizeof(player_id_net));
+
+    send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
 }
 
 void ServerProtocol::send_day_ended() {

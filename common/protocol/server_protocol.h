@@ -14,6 +14,7 @@ private:
     void send_dropped_item_snapshot(const DroppedItemSnapshot& item);
     void send_world_object_snapshot(const WorldObjectSnapshot& obj);
     void send_projectile_snapshot(const ProjectileSnapshot& proj);
+    void send_inventory_slot(const InventorySlot& slot);
 
 public:
     explicit ServerProtocol(Socket socket);
@@ -33,6 +34,7 @@ public:
     void send_join_response(const JoinResponse& dto);
     void send_world_snapshot(const WorldSnapshot& dto);
     void send_chat_message(const ChatMessage& dto);
+    void send_inventory(const Inventory& dto);
     void send_day_ended();
     void send_game_over();
 

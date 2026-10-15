@@ -14,6 +14,7 @@ private:
     DroppedItemSnapshot receive_dropped_item_snapshot();
     WorldObjectSnapshot receive_world_object_snapshot();
     ProjectileSnapshot receive_projectile_snapshot();
+    InventorySlot receive_inventory_slot();
 
 public:
     explicit ClientProtocol(Socket socket);
@@ -34,6 +35,7 @@ public:
     JoinResponse receive_join_response();
     WorldSnapshot receive_world_snapshot();
     ChatMessage receive_chat_message();
+    Inventory receive_inventory();
 
     ClientProtocol(const ClientProtocol&) = delete;
     ClientProtocol& operator=(const ClientProtocol&) = delete;

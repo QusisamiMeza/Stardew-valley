@@ -16,11 +16,12 @@ enum class CommandType : uint8_t {
 };
 
 enum class ServerEventType : uint8_t {
-    JOIN_RESPONSE  = 0x01,
-    WORLD_SNAPSHOT = 0x02,
-    CHAT_BROADCAST = 0x03,
-    DAY_ENDED      = 0x04,
-    GAME_OVER      = 0x05
+    JOIN_RESPONSE    = 0x01,
+    WORLD_SNAPSHOT   = 0x02,
+    CHAT_BROADCAST   = 0x03,
+    DAY_ENDED        = 0x04,
+    GAME_OVER        = 0x05,
+    INVENTORY_UPDATE = 0x06
 };
 
 enum class JoinStatus : uint8_t {

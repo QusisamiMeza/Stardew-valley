@@ -352,6 +352,44 @@ TEST_F(ProtocolTest, Cheat_NoParameterRoundTrip) {
 }
 
 // ============================================================
+// INVENTORY (servidor -> cliente)
+// ============================================================
+
+TEST_F(ProtocolTest, Inventory_FullRoundTrip) {
+    Inventory sent{
+        .player_id = 7,
+        .slots = {
+            {.type = ItemType::COAL, .quantity = 50, .quality = 0},
+            {.type = ItemType::GOLD, .quantity = 1, .quality = 3},
+        },
+    };
+
+    server_proto->send_inventory(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::INVENTORY_UPDATE);
+
+    Inventory received = client_proto->receive_inventory();
+    EXPECT_EQ(received.player_id, 7);
+    ASSERT_EQ(received.slots.size(), 2u);
+    EXPECT_EQ(received.slots[0].type,     ItemType::COAL);
+    EXPECT_EQ(received.slots[0].quantity, 50);
+    EXPECT_EQ(received.slots[0].quality,  0);
+    EXPECT_EQ(received.slots[1].type,     ItemType::GOLD);
+    EXPECT_EQ(received.slots[1].quantity, 1);
+    EXPECT_EQ(received.slots[1].quality,  3);
+}
+
+TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
+    Inventory sent{.player_id = 42, .slots = {}};
+
+    server_proto->send_inventory(sent);
+    client_proto->receive_event_type();
+
+    Inventory received = client_proto->receive_inventory();
+    EXPECT_EQ(received.player_id, 42);
+    EXPECT_TRUE(received.slots.empty());
+}
+
+// ============================================================
 // JOIN RESPONSE (servidor -> cliente)
 // ============================================================
 

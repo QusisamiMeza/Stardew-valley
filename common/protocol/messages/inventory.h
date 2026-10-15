@@ -16,10 +16,11 @@ struct InventorySlot {
     uint8_t quality;
 };
 
-// Inventario de un jugador:
-// TODO: Creo que tendria sentido un mensaje propio p.ej. un nuevo ServerEventType::INVENTORY_UPDATE) que se envie al dueño
-// cuando su inventario cambie, en lugar de meterlo en cada WorldSnapshot
+// Inventario de un jugador. Viaja por su propio evento (ServerEventType::INVENTORY_UPDATE)
+// y solo al dueño del inventario, en lugar de dentro de cada WorldSnapshot: es estado
+// privado por jugador y solo le importa al dueño.
 struct Inventory {
+    uint32_t player_id;
     std::vector<InventorySlot> slots;
 };
 
