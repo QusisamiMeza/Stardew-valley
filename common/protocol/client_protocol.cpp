@@ -182,6 +182,17 @@ void ClientProtocol::send_chat_message(const ChatMessage& dto) {
     send_string(dto.message);
 };
 
+void ClientProtocol::send_cheat(const Cheat& dto) {
+    uint8_t opcode = static_cast<uint8_t>(CommandType::CHEAT);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint8_t cheat_type = static_cast<uint8_t>(dto.type);
+    socket.sendall(&cheat_type, sizeof(cheat_type));
+
+    uint32_t value_net = htonl(static_cast<uint32_t>(dto.value));
+    socket.sendall(&value_net, sizeof(value_net));
+};
+
 void ClientProtocol::send_end_day_ok() {
     uint8_t opcode = static_cast<uint8_t>(CommandType::END_DAY_OK);
     socket.sendall(&opcode, sizeof(opcode));   

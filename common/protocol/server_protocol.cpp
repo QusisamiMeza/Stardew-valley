@@ -148,6 +148,19 @@ ChatMessage ServerProtocol::receive_chat_message() {
     return dto;
 }
 
+Cheat ServerProtocol::receive_cheat() {
+    Cheat dto;
+
+    uint8_t cheat_type_raw;
+    socket.recvall(&cheat_type_raw, sizeof(cheat_type_raw));
+    dto.type = static_cast<CheatType>(cheat_type_raw);
+
+    uint32_t value_net;
+    socket.recvall(&value_net, sizeof(value_net));
+    dto.value = static_cast<int32_t>(ntohl(value_net));
+    return dto;
+}
+
 // Metodos para envios (s->c)
 
 void ServerProtocol::send_join_response(const JoinResponse& dto) {

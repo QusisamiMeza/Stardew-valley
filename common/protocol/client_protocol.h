@@ -25,6 +25,7 @@ public:
     void send_move_input(const MoveInput& dto);
     void send_action(const Action& dto);
     void send_chat_message(const ChatMessage& dto);
+    void send_cheat(const Cheat& dto);
     void send_end_day_ok();
 
     // Recepciones (s->c)

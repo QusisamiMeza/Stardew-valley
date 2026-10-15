@@ -6,12 +6,10 @@
 
 #include "../protocol_enums.h"
 
-// Capacidad del inventario del jugador.
-// Inventario y Cofres: 9 objetos distintos, stacks de hasta 50 unidades.
-constexpr uint8_t PLAYER_INVENTORY_CAPACITY = 9;
-constexpr uint8_t INVENTORY_STACK_MAX = 50;
+// La capacidad del inventario y el tope de apilado son logica de negocio del juego,
+// no del protocolo: el protocolo solo transporta los slots.
 
-// Un slot del inventario: tipo de item, cantidad (1..INVENTORY_STACK_MAX) y calidad.
+// Un slot del inventario: tipo de item, cantidad y calidad.
 struct InventorySlot {
     ItemType type;
     uint8_t quantity;

@@ -5,6 +5,7 @@
 
 #include "messages/action.h"
 #include "messages/chat_message.h"
+#include "messages/cheat.h"
 #include "messages/create_game.h"
 #include "messages/dropped_item_snapshot.h"
 #include "messages/enemy_snapshot.h"

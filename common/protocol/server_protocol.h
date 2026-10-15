@@ -26,6 +26,7 @@ public:
     MoveInput receive_move_input();
     Action receive_action();
     ChatMessage receive_chat_message();
+    Cheat receive_cheat();
 
     // Envios (s->c)
 

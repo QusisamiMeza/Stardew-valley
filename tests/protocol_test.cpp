@@ -293,6 +293,65 @@ TEST_F(ProtocolTest, EndDayOk_SendsCorrectOpcode) {
 }
 
 // ============================================================
+// CHEAT
+// ============================================================
+
+TEST_F(ProtocolTest, Cheat_SetHealthRoundTrip) {
+    Cheat sent{.type = CheatType::SET_HEALTH, .value = 100};
+
+    client_proto->send_cheat(sent);
+    EXPECT_EQ(server_proto->receive_command_type(), CommandType::CHEAT);
+
+    Cheat received = server_proto->receive_cheat();
+    EXPECT_EQ(received.type,  CheatType::SET_HEALTH);
+    EXPECT_EQ(received.value, 100);
+}
+
+TEST_F(ProtocolTest, Cheat_AddGoldNegativeRoundTrip) {
+    Cheat sent{.type = CheatType::ADD_GOLD, .value = -500};
+
+    client_proto->send_cheat(sent);
+    server_proto->receive_command_type();
+
+    Cheat received = server_proto->receive_cheat();
+    EXPECT_EQ(received.type,  CheatType::ADD_GOLD);
+    EXPECT_EQ(received.value, -500);
+}
+
+TEST_F(ProtocolTest, Cheat_CompleteBundleRoundTrip) {
+    Cheat sent{.type = CheatType::COMPLETE_BUNDLE, .value = static_cast<int32_t>(BundleType::COMBAT)};
+
+    client_proto->send_cheat(sent);
+    server_proto->receive_command_type();
+
+    Cheat received = server_proto->receive_cheat();
+    EXPECT_EQ(received.type,  CheatType::COMPLETE_BUNDLE);
+    EXPECT_EQ(received.value, static_cast<int32_t>(BundleType::COMBAT));
+}
+
+TEST_F(ProtocolTest, Cheat_AdvanceDungeonLevelRoundTrip) {
+    Cheat sent{.type = CheatType::ADVANCE_DUNGEON_LEVEL, .value = 3};
+
+    client_proto->send_cheat(sent);
+    server_proto->receive_command_type();
+
+    Cheat received = server_proto->receive_cheat();
+    EXPECT_EQ(received.type,  CheatType::ADVANCE_DUNGEON_LEVEL);
+    EXPECT_EQ(received.value, 3);
+}
+
+TEST_F(ProtocolTest, Cheat_NoParameterRoundTrip) {
+    Cheat sent{.type = CheatType::COMPLETE_ALL_BUNDLES, .value = 0};
+
+    client_proto->send_cheat(sent);
+    server_proto->receive_command_type();
+
+    Cheat received = server_proto->receive_cheat();
+    EXPECT_EQ(received.type,  CheatType::COMPLETE_ALL_BUNDLES);
+    EXPECT_EQ(received.value, 0);
+}
+
+// ============================================================
 // JOIN RESPONSE (servidor -> cliente)
 // ============================================================
 
