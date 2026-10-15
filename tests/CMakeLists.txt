@@ -12,6 +12,7 @@ set(COMMON_SOURCES
     ${CMAKE_SOURCE_DIR}/common/resolver.cpp
     ${CMAKE_SOURCE_DIR}/common/resolvererror.cpp
     ${CMAKE_SOURCE_DIR}/common/socket.cpp
+    ${CMAKE_SOURCE_DIR}/common/protocol/protocol.cpp
     ${CMAKE_SOURCE_DIR}/common/protocol/client_protocol.cpp
     ${CMAKE_SOURCE_DIR}/common/protocol/server_protocol.cpp
 )

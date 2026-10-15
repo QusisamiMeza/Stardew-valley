@@ -3,35 +3,12 @@
 #include <utility>
 #include <cstdint>
 
-ClientProtocol::ClientProtocol(Socket socket) : socket(std::move(socket)) {}
-
-// Metodos auxiliares para enviar un string y recibir un string (para escribir menos codigo dsp)
-
-void ClientProtocol::send_string(const std::string& str) {
-    uint16_t len = htons(static_cast<uint16_t>(str.size()));
-    socket.sendall(&len, sizeof(len));
-    if (!str.empty()) {
-        socket.sendall(str.data(), str.size());
-    }
-};
-
-std::string ClientProtocol::receive_string() {
-    uint16_t len_net;
-    socket.recvall(&len_net, sizeof(len_net));
-    uint16_t len = ntohs(len_net);
-
-    std::string str(len, '\0');
-    if (len > 0) {
-        socket.recvall(str.data(), len);
-    }
-
-    return str;
-}
+ClientProtocol::ClientProtocol(Socket socket) : Protocol(std::move(socket)) {}
 
 // Metodos auxiliares privados para recibir cada snapshot distinto del world
 
-PlayerSnapshotDTO ClientProtocol::receive_player_snapshot() {
-    PlayerSnapshotDTO player;
+PlayerSnapshot ClientProtocol::receive_player_snapshot() {
+    PlayerSnapshot player;
 
     uint32_t player_id_net;
     socket.recvall(&player_id_net, sizeof(player_id_net));
@@ -52,8 +29,8 @@ PlayerSnapshotDTO ClientProtocol::receive_player_snapshot() {
     return player;
 }
 
-EnemySnapshotDTO ClientProtocol::receive_enemy_snapshot() {
-    EnemySnapshotDTO enemy;
+EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
+    EnemySnapshot enemy;
 
     uint32_t enemy_id_net;
     socket.recvall(&enemy_id_net, sizeof(enemy_id_net));
@@ -78,8 +55,8 @@ EnemySnapshotDTO ClientProtocol::receive_enemy_snapshot() {
     return enemy;
 }
 
-TileCropSnapshotDTO ClientProtocol::receive_tile_crop_snapshot() {
-    TileCropSnapshotDTO tile;
+TileCropSnapshot ClientProtocol::receive_tile_crop_snapshot() {
+    TileCropSnapshot tile;
 
     uint16_t tile_x_net, tile_y_net;
     socket.recvall(&tile_x_net, sizeof(tile_x_net));
@@ -102,8 +79,8 @@ TileCropSnapshotDTO ClientProtocol::receive_tile_crop_snapshot() {
     return tile;
 }
 
-DroppedItemSnapshotDTO ClientProtocol::receive_dropped_item_snapshot() {
-    DroppedItemSnapshotDTO item;
+DroppedItemSnapshot ClientProtocol::receive_dropped_item_snapshot() {
+    DroppedItemSnapshot item;
 
     uint32_t item_id_net;
     socket.recvall(&item_id_net, sizeof(item_id_net));
@@ -119,8 +96,8 @@ DroppedItemSnapshotDTO ClientProtocol::receive_dropped_item_snapshot() {
     return item;
 }
 
-WorldObjectSnapshotDTO ClientProtocol::receive_world_object_snapshot() {
-    WorldObjectSnapshotDTO obj;
+WorldObjectSnapshot ClientProtocol::receive_world_object_snapshot() {
+    WorldObjectSnapshot obj;
 
     uint32_t object_id_net;
     socket.recvall(&object_id_net, sizeof(object_id_net));
@@ -136,8 +113,8 @@ WorldObjectSnapshotDTO ClientProtocol::receive_world_object_snapshot() {
     return obj;
 }
 
-ProjectileSnapshotDTO ClientProtocol::receive_projectile_snapshot() {
-    ProjectileSnapshotDTO proj;
+ProjectileSnapshot ClientProtocol::receive_projectile_snapshot() {
+    ProjectileSnapshot proj;
 
     uint32_t projectile_id_net;
     socket.recvall(&projectile_id_net, sizeof(projectile_id_net));
@@ -152,7 +129,7 @@ ProjectileSnapshotDTO ClientProtocol::receive_projectile_snapshot() {
 
 // Metodos de envio (c->s)
 
-void ClientProtocol::send_create_game(const CreateGameDTO& dto) {
+void ClientProtocol::send_create_game(const CreateGame& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::CREATE_GAME);
     socket.sendall(&opcode, sizeof(opcode));
 
@@ -161,7 +138,7 @@ void ClientProtocol::send_create_game(const CreateGameDTO& dto) {
     send_string(dto.map_name);
 };
 
-void ClientProtocol::send_join_game(const JoinGameDTO& dto) {
+void ClientProtocol::send_join_game(const JoinGame& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::JOIN_GAME);
     socket.sendall(&opcode, sizeof(opcode));
 
@@ -169,7 +146,7 @@ void ClientProtocol::send_join_game(const JoinGameDTO& dto) {
     send_string(dto.game_code);
 };
 
-void ClientProtocol::send_move_input(const MoveInputDTO& dto) {
+void ClientProtocol::send_move_input(const MoveInput& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::MOVE_INPUT);
     socket.sendall(&opcode, sizeof(opcode));
 
@@ -177,7 +154,7 @@ void ClientProtocol::send_move_input(const MoveInputDTO& dto) {
     socket.sendall(&dto.dir_y, sizeof(dto.dir_y));
 };
 
-void ClientProtocol::send_action(const ActionDTO& dto) {
+void ClientProtocol::send_action(const Action& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::ACTION);
     socket.sendall(&opcode, sizeof(opcode));
 
@@ -193,7 +170,7 @@ void ClientProtocol::send_action(const ActionDTO& dto) {
     socket.sendall(&dto.item_slot, sizeof(dto.item_slot));
 };
 
-void ClientProtocol::send_chat_message(const ChatMessageDTO& dto) {
+void ClientProtocol::send_chat_message(const ChatMessage& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::CHAT);
     socket.sendall(&opcode, sizeof(opcode));
 
@@ -219,8 +196,8 @@ ServerEventType ClientProtocol::receive_event_type() {
     return static_cast<ServerEventType>(opcode);
 };
 
-JoinResponseDTO ClientProtocol::receive_join_response() {
-    JoinResponseDTO dto;
+JoinResponse ClientProtocol::receive_join_response() {
+    JoinResponse dto;
 
     uint8_t status_raw;
     socket.recvall(&status_raw, sizeof(status_raw));
@@ -234,8 +211,8 @@ JoinResponseDTO ClientProtocol::receive_join_response() {
     return dto;
 };
 
-ChatMessageDTO ClientProtocol::receive_chat_message() {
-    ChatMessageDTO dto;
+ChatMessage ClientProtocol::receive_chat_message() {
+    ChatMessage dto;
 
     uint8_t chat_type_raw;
     socket.recvall(&chat_type_raw, sizeof(chat_type_raw));
@@ -248,8 +225,8 @@ ChatMessageDTO ClientProtocol::receive_chat_message() {
     return dto;
 };
 
-WorldSnapshotDTO ClientProtocol::receive_world_snapshot() {
-    WorldSnapshotDTO dto;
+WorldSnapshot ClientProtocol::receive_world_snapshot() {
+    WorldSnapshot dto;
 
     uint32_t tick_net;
     socket.recvall(&tick_net, sizeof(tick_net));
@@ -265,12 +242,12 @@ WorldSnapshotDTO ClientProtocol::receive_world_snapshot() {
     socket.recvall(&day_ending_raw, sizeof(day_ending_raw));
     dto.is_day_ending = (day_ending_raw != 0);
 
-    dto.players        = receive_vector<PlayerSnapshotDTO>([this]() { return receive_player_snapshot(); });
-    dto.enemies        = receive_vector<EnemySnapshotDTO>([this]() { return receive_enemy_snapshot(); });
-    dto.modified_tiles = receive_vector<TileCropSnapshotDTO>([this]() { return receive_tile_crop_snapshot(); });
-    dto.dropped_items  = receive_vector<DroppedItemSnapshotDTO>([this]() { return receive_dropped_item_snapshot(); });
-    dto.objects        = receive_vector<WorldObjectSnapshotDTO>([this]() { return receive_world_object_snapshot(); });
-    dto.projectiles    = receive_vector<ProjectileSnapshotDTO>([this]() { return receive_projectile_snapshot(); });
+    dto.players        = receive_vector<PlayerSnapshot>([this]() { return receive_player_snapshot(); });
+    dto.enemies        = receive_vector<EnemySnapshot>([this]() { return receive_enemy_snapshot(); });
+    dto.modified_tiles = receive_vector<TileCropSnapshot>([this]() { return receive_tile_crop_snapshot(); });
+    dto.dropped_items  = receive_vector<DroppedItemSnapshot>([this]() { return receive_dropped_item_snapshot(); });
+    dto.objects        = receive_vector<WorldObjectSnapshot>([this]() { return receive_world_object_snapshot(); });
+    dto.projectiles    = receive_vector<ProjectileSnapshot>([this]() { return receive_projectile_snapshot(); });
 
     return dto;
 }
