@@ -48,6 +48,11 @@ enum class EnemyType : uint8_t {
     SKULL    = 0x04
 };
 
+enum class EnemyState : uint8_t {
+    NONE = 0x00, // sin estado especial (enemigos normales)
+    RAGE = 0x01  // p.ej. el vampiro cuando muere su vampirita
+};
+
 enum class CropType : uint8_t {
     NONE        = 0x00,
     STRAWBERRY  = 0x01,
@@ -149,7 +154,7 @@ struct EnemySnapshotDTO {
     float pos_y;
     uint8_t health_percent;
     Direction direction;
-    uint8_t state_flags; // estados posibles para, por ejemplo, el vampiro cuando su vampirita muere y entra en estado de rage
+    EnemyState state;
 };
 
 struct TileCropSnapshotDTO {

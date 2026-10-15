@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include <memory>
+#include <optional>
 #include <thread>
 
 #include "client_protocol.h"
@@ -7,8 +8,6 @@
 
 class ProtocolTest : public ::testing::Test {
 protected:
-    std::unique_ptr<Socket> client_skt;
-    std::unique_ptr<Socket> server_skt;
     std::unique_ptr<ClientProtocol> client_proto;
     std::unique_ptr<ServerProtocol> server_proto;
 
@@ -17,17 +16,17 @@ protected:
 
         Socket listener(test_port);
 
-        std::thread client_thread([this, test_port]() {
-            client_skt = std::make_unique<Socket>("127.0.0.1", test_port);
+        std::optional<Socket> client_skt;
+        std::thread client_thread([&client_skt, test_port]() {
+            client_skt.emplace("127.0.0.1", test_port);
         });
 
         Socket peer = listener.accept();
-        server_skt = std::make_unique<Socket>(std::move(peer));
 
         client_thread.join();
 
-        client_proto = std::make_unique<ClientProtocol>(*client_skt);
-        server_proto = std::make_unique<ServerProtocol>(*server_skt);
+        client_proto = std::make_unique<ClientProtocol>(std::move(*client_skt));
+        server_proto = std::make_unique<ServerProtocol>(std::move(peer));
     }
 
     PlayerSnapshotDTO make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f,
@@ -48,7 +47,7 @@ protected:
 
     EnemySnapshotDTO make_enemy(uint32_t id = 99, EnemyType type = EnemyType::SKELETON,
                                 float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
-                                Direction dir = Direction::LEFT, uint8_t flags = 0) {
+                                Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
         return EnemySnapshotDTO{
             .enemy_id = id,
             .type = type,
@@ -56,7 +55,7 @@ protected:
             .pos_y = y,
             .health_percent = hp,
             .direction = dir,
-            .state_flags = flags
+            .state = state
         };
     }
 
@@ -427,7 +426,7 @@ TEST_F(ProtocolTest, WorldSnapshot_MultiplePlayersRoundTrip) {
 
 TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshotDTO sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
-    sent.enemies.push_back(make_enemy(99, EnemyType::SKELETON, 50.0f, 75.0f, 60, Direction::LEFT, 0));
+    sent.enemies.push_back(make_enemy(99, EnemyType::VAMPIRE, 50.0f, 75.0f, 60, Direction::LEFT, EnemyState::RAGE));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
@@ -435,10 +434,11 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshotDTO received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.enemies.size(), 1u);
     EXPECT_EQ(received.enemies[0].enemy_id,       99u);
-    EXPECT_EQ(received.enemies[0].type,           EnemyType::SKELETON);
+    EXPECT_EQ(received.enemies[0].type,           EnemyType::VAMPIRE);
     EXPECT_FLOAT_EQ(received.enemies[0].pos_x,    50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
     EXPECT_EQ(received.enemies[0].direction,      Direction::LEFT);
+    EXPECT_EQ(received.enemies[0].state,          EnemyState::RAGE);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {

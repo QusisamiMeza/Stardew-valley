@@ -1,7 +1,8 @@
 #include "server_protocol.h"
 #include <arpa/inet.h>
+#include <utility>
 
-ServerProtocol::ServerProtocol(Socket& socket) : socket(socket) {}
+ServerProtocol::ServerProtocol(Socket socket) : socket(std::move(socket)) {}
 
 // Metodos privados auxiliares
 
@@ -54,7 +55,9 @@ void ServerProtocol::send_enemy_snapshot(const EnemySnapshotDTO& enemy) {
 
     uint8_t dir = static_cast<uint8_t>(enemy.direction);
     socket.sendall(&dir, sizeof(dir));
-    socket.sendall(&enemy.state_flags, sizeof(enemy.state_flags));
+
+    uint8_t state = static_cast<uint8_t>(enemy.state);
+    socket.sendall(&state, sizeof(state));
 };
 
 void ServerProtocol::send_tile_crop_snapshot(const TileCropSnapshotDTO& tile) {

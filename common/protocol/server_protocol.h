@@ -7,7 +7,7 @@
 
 class ServerProtocol {
 private:
-    Socket& socket;
+    Socket socket;
 
     void send_string(const std::string& str);
     std::string receive_string();
@@ -30,7 +30,7 @@ private:
     void send_projectile_snapshot(const ProjectileSnapshotDTO& proj);
 
 public:
-    explicit ServerProtocol(Socket& socket);
+    explicit ServerProtocol(Socket socket);
 
     // Recepciones (c->s)
 

@@ -1,8 +1,9 @@
 #include "client_protocol.h"
 #include <arpa/inet.h>
+#include <utility>
 #include <cstdint>
 
-ClientProtocol::ClientProtocol(Socket& socket) : socket(socket) {}
+ClientProtocol::ClientProtocol(Socket socket) : socket(std::move(socket)) {}
 
 // Metodos auxiliares para enviar un string y recibir un string (para escribir menos codigo dsp)
 
@@ -70,7 +71,9 @@ EnemySnapshotDTO ClientProtocol::receive_enemy_snapshot() {
     socket.recvall(&dir_raw, sizeof(dir_raw));
     enemy.direction = static_cast<Direction>(dir_raw);
 
-    socket.recvall(&enemy.state_flags, sizeof(enemy.state_flags));
+    uint8_t state_raw;
+    socket.recvall(&state_raw, sizeof(state_raw));
+    enemy.state = static_cast<EnemyState>(state_raw);
 
     return enemy;
 }

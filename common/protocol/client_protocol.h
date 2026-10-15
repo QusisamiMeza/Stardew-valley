@@ -7,7 +7,7 @@
 
 class ClientProtocol {
 private:
-    Socket& socket;
+    Socket socket;
 
     void send_string(const std::string& str);
     std::string receive_string();
@@ -35,7 +35,7 @@ private:
     }
 
 public:
-    explicit ClientProtocol(Socket& socket);
+    explicit ClientProtocol(Socket socket);
 
     // Envios (c->s)
 
