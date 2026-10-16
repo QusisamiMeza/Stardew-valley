@@ -3,8 +3,8 @@
 #include <string>
 #include "../common/socket.h"
 
-ClientApp::ClientApp(const char* hostname, const char* servername) 
-    : protocol(std::move(Socket(hostname, servername))), receiver(receive_queue, protocol), sender(send_queue, protocol)
+ClientApp::ClientApp(const char* hostname, const char* servername)
+    : network(hostname,servername)
 {
 }
 
@@ -13,8 +13,7 @@ int ClientApp::run() {
         // TODO: Inicializar SDL (SDL_Init, ventana, renderer).
 
         bool is_running = true;
-
-        // TODO: Lanzar el hilos
+        network.start();
 
         while (is_running) {
             
@@ -22,7 +21,7 @@ int ClientApp::run() {
             
         }
 
-        // joinear hilos;
+        network.stop();
 
         // TODO: Limpiar recursos de SDL antes de salir.
 
