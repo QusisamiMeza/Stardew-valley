@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/img">
+        <file>img/SW-Map-Editor.png</file>
+    </qresource>
+</RCC>
