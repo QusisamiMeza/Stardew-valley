@@ -14,10 +14,17 @@
 // Tiene el socket y los helpers de (de)serializacion de strings y vectores,
 // evitando duplicarlos en ambos protocolos.
 class Protocol {
+public:
+    
+    explicit Protocol(Socket socket);
+
+    void close();
+
+    Protocol(const Protocol&) = delete;
+    Protocol& operator=(const Protocol&) = delete;
+
 protected:
     Socket socket;
-
-    explicit Protocol(Socket socket);
 
     void send_string(const std::string& str);
     std::string receive_string();
@@ -47,9 +54,6 @@ protected:
         return vec;
     }
 
-
-    Protocol(const Protocol&) = delete;
-    Protocol& operator=(const Protocol&) = delete;
 };
 
 #endif // PROTOCOL_H

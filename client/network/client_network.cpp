@@ -18,6 +18,7 @@ void ClientNetwork::stop() {
 
     send_queue.close();
     receive_queue.close();
+    protocol.close();
 
     sender.stop();
     receiver.stop();

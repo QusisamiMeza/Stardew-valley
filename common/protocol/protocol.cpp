@@ -22,3 +22,5 @@ std::string Protocol::receive_string() {
 
     return str;
 }
+
+void Protocol::close() { socket.shutdown(2); }
