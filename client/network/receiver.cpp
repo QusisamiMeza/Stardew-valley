@@ -6,8 +6,14 @@ ReceiverThread::ReceiverThread(Queue<WorldSnapshot>& receive_queue, ClientProtoc
 void ReceiverThread::run() {
     while (should_keep_running()) {
         try {
-            WorldSnapshot snapshot = protocol.receive_world_snapshot();
-            receive_queue.push(snapshot);
+            ServerEventType type = protocol.receive_event_type();
+            //antes de todo agregar si la coneccion esta cerrada -> break
+            if(type == ServerEventType::WORLD_SNAPSHOT){
+                WorldSnapshot snapshot = protocol.receive_world_snapshot();
+                receive_queue.push(snapshot);
+            } else {
+                break;
+            }
         } catch (const std::exception& e) {
             break;
         }

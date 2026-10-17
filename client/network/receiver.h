@@ -1,5 +1,5 @@
 #ifndef RECEIVER_H
-#define RECEIVER_RECEIVER_HTHREAD_H
+#define RECEIVER_H
 
 #include "../../common/thread.h"
 #include "../../common/queue.h"

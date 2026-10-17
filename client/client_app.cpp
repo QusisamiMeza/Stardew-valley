@@ -1,6 +1,8 @@
 #include "client_app.h"
 #include <iostream>
 #include <string>
+#include <chrono>
+#include <thread>
 #include "../common/socket.h"
 
 ClientApp::ClientApp(const char* hostname, const char* servername)
@@ -15,10 +17,15 @@ int ClientApp::run() {
         bool is_running = true;
         network.start();
 
-        while (is_running) {
-            
-            // TODO: 3a. Capturar eventos del usuario (SDL_PollEvent).
-            
+        //para probar..
+        for (int i = 0; i < 5; ++i) {
+            network.send_command_move(MoveInput{1.0f, 0.0f});
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+
+            WorldSnapshot snapshot;
+            while (network.try_pop_game_state(snapshot)) {
+                std::cout << "Recibi snapshot - tick " << snapshot.current_tick << "\n";
+            }
         }
 
         network.stop();
