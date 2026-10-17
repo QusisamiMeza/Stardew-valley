@@ -30,7 +30,7 @@ Luego, para testear:
 ```zsh
 cmake -B build -DBUILD_TESTS=ON
 cmake --build build
-./build/tests/stardew_tests
+./build/tests/run_tests
 ```
 
 

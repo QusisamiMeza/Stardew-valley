@@ -3,8 +3,6 @@
 
 #include <atomic>
 #include <cstdint>
-#include <mutex>
-
 #include "receiver.h"
 #include "sender.h"
 #include "../../common/queue.h"
@@ -28,8 +26,7 @@ public:
     uint32_t id() const;
     bool is_alive() const;
 
-    // El Receiver marca este flag al terminar (desconexion, protocolo
-    // invalido o error). El Match lo consulta en cada tick para hacer reap.
+    // True si alguno de los threads termino/desconecto/error
     bool is_disconnected() const;
 
     // El game loop deja aca el estado que se le envia a este cliente.
@@ -43,21 +40,10 @@ private:
     ServerProtocol protocol;
     Queue<WorldSnapshot> output_queue;
 
-    // Señal de desconexion. El flag es atomico para que el thread del
-    // Receiver lo setee sin tocar el mutex de la Match (evita deadlocks).
-    std::atomic<bool> disconnected;
-    std::once_flag output_close_flag;
 
     Receiver receiver;
     Sender sender;
 
-    // Cierra la output_queue una sola vez (stop() y el aviso del Receiver
-    // pueden competir).
-    void close_output_once();
-
-    // Lo llama el Receiver al salir: setea el flag y cierra la queue de
-    // salida para desbloquear al Sender.
-    void on_receiver_exit();
 };
 
 #endif // CLIENT_HANDLER_H

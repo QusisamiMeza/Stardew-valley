@@ -17,8 +17,7 @@
 // Mapa (CommandType -> handler): agregar un comando nuevo es registrar otro handler, sin tocar el loop de recepcion.
 class Receiver : public Thread {
 public:
-    Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<IncomingCommand>& input_queue,
-             std::function<void()> on_disconnect);
+    Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<IncomingCommand>& input_queue);
 
     virtual void run() override;
 
@@ -29,7 +28,6 @@ private:
     uint32_t client_id;
     ServerProtocol& protocol;
     Queue<IncomingCommand>& input_queue;
-    std::function<void()> on_disconnect;
 
     std::map<CommandType, std::function<void()>> handlers;
 

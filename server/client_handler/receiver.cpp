@@ -2,33 +2,15 @@
 
 #include <exception>
 #include <iostream>
-#include <utility>
 
-namespace {
-
-// Garantiza avisar la desconexion al salir de run(), incluso por excepcion.
-struct NotifyOnExit {
-    std::function<void()> callback;
-    ~NotifyOnExit() {
-        if (callback) {
-            callback();
-        }
-    }
-};
-
-}  // namespace
-
-Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<IncomingCommand>& input_queue,
-                   std::function<void()> on_disconnect):
+Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<IncomingCommand>& input_queue):
         client_id(client_id),
         protocol(protocol),
-        input_queue(input_queue),
-        on_disconnect(std::move(on_disconnect)) {
+        input_queue(input_queue) {
     register_handlers();
 }
 
 void Receiver::run() {
-    NotifyOnExit notify{on_disconnect};
 
     while (should_keep_running()) {
         try {
