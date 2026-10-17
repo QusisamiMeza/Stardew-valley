@@ -22,3 +22,16 @@ std::string Protocol::receive_string() {
 
     return str;
 }
+
+void Protocol::close() {
+    if (socket.is_stream_send_closed() && socket.is_stream_recv_closed()) {
+        return;
+    }
+
+    try {
+        socket.shutdown(2);
+    } catch (...) {
+        // La conexion ya estaba cerrada (por ejemplo, el peer se fue).
+        // No es un error: el objetivo era dejarla cerrada.
+    }
+}

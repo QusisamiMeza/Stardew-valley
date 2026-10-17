@@ -29,6 +29,10 @@ public:
     ChatMessage receive_chat_message();
     Cheat receive_cheat();
 
+    // true si el stream de envio o de recepcion fue cerrado, ya sea por un
+    // shutdown propio o porque el peer cerro la conexion.
+    bool is_connection_closed() const;
+
     // Envios (s->c)
 
     void send_join_response(const JoinResponse& dto);
