@@ -9,7 +9,7 @@ cmake -B build
 cmake --build build
 ```
 
-Levantar el servidor indicando el puerto (se cierra escribiendo `q` + Enter):
+Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
 
 ```zsh
 ./build/server/server <puerto>      # ej: ./build/server/server 8080
