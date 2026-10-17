@@ -11,7 +11,7 @@
 #include <vector>
 
 #include "client_protocol.h"
-#include "game/match.h"
+#include "../server/game/match.h"
 #include "server.h"
 
 // Tests de FLUJO cliente<->servidor un cliente que se conecta y manda
