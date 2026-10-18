@@ -1,5 +1,26 @@
 # Stardew-valley
 
+## Ejecución del servidor y cliente
+
+Compilar desde la raíz del proyecto:
+
+```zsh
+cmake -B build
+cmake --build build
+```
+
+Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
+
+```zsh
+./build/server/server <puerto>      # ej: ./build/server/server 8080
+```
+
+En otra terminal, levantar el cliente con la IP/host y el puerto del servidor:
+
+```zsh
+./build/client/client <ip> <puerto> # ej: ./build/client/client localhost 8080
+```
+
 ## Testing
 
 Para compilar y ejecutar la suite de pruebas unitarias del proyecto desarrolladas con GoogleTest, se utilizan las herramientas estándar de CMake y CTest.
@@ -30,7 +51,7 @@ Luego, para testear:
 ```zsh
 cmake -B build -DBUILD_TESTS=ON
 cmake --build build
-./build/tests/stardew_tests
+./build/tests/run_tests
 ```
 
 

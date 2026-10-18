@@ -102,6 +102,10 @@ CommandType ServerProtocol::receive_command_type() {
     return static_cast<CommandType>(opcode);
 }
 
+bool ServerProtocol::is_connection_closed() const {
+    return socket.is_stream_send_closed() || socket.is_stream_recv_closed();
+}
+
 CreateGame ServerProtocol::receive_create_game() {
     CreateGame dto;
     dto.player_name = receive_string();
