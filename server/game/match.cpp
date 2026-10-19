@@ -39,6 +39,8 @@ void Match::join() {
 
 void Match::add_client(Socket socket, uint32_t client_id) {
     auto handler = std::make_unique<ClientHandler>(std::move(socket), client_id, input_queue);
+    // Antes de start(): el alta llega a la queue antes que cualquier input.
+    notify_game_loop(client_id, PlayerJoined{});
     handler->start();
 
     std::lock_guard<std::mutex> lock(clients_mtx);
@@ -64,7 +66,7 @@ void Match::on_tick() {
 
 void Match::reap_dead_clients_locked() {
     clients.erase(std::remove_if(clients.begin(), clients.end(),
-                                 [](const std::unique_ptr<ClientHandler>& client) {
+                                 [this](const std::unique_ptr<ClientHandler>& client) {
                                      if (!client->is_disconnected()) {
                                          return false;
                                      }
@@ -74,7 +76,20 @@ void Match::reap_dead_clients_locked() {
                                      // recien ahi join() no se cuelga.
                                      client->stop();
                                      client->join();
+                                     notify_game_loop(client->id(), PlayerLeft{});
                                      return true;
                                  }),
                   clients.end());
+}
+
+void Match::notify_game_loop(uint32_t client_id, std::variant<PlayerJoined, PlayerLeft> event) {
+    // El `type` no se usa para los eventos internos: el game loop despacha
+    // por el payload.
+    IncomingCommand command{client_id, CommandType::JOIN_GAME, MoveInput{}};
+    std::visit([&command](auto e) { command.payload = e; }, event);
+    try {
+        input_queue.push(command);
+    } catch (const ClosedQueue&) {
+        // El match se esta apagando: el mundo ya no importa.
+    }
 }
