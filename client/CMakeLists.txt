@@ -1,3 +1,20 @@
+include(FetchContent)
+
+# libSDL2pp: wrapper C++ (RAII + excepciones) sobre SDL2
+set(SDL2PP_WITH_IMAGE ON)
+set(SDL2PP_WITH_TTF ON)
+set(SDL2PP_WITH_MIXER ON)
+set(SDL2PP_WITH_EXAMPLES OFF)
+set(SDL2PP_WITH_TESTS OFF)
+set(SDL2PP_STATIC ON)
+
+FetchContent_Declare(
+  libSDL2pp
+  GIT_REPOSITORY https://github.com/libSDL2pp/libSDL2pp.git
+  GIT_TAG 0.18.1
+)
+FetchContent_MakeAvailable(libSDL2pp)
+
 add_executable(client
       src/main.cpp
       src/client_app.cpp
