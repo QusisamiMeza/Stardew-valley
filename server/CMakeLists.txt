@@ -7,6 +7,8 @@ add_library(server_core STATIC
     client_handler/sender.cpp
     game/game_loop.cpp
     game/match.cpp
+    game/player.cpp
+    game/world.cpp
 )
 
 target_include_directories(server_core PUBLIC
