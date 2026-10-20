@@ -14,10 +14,15 @@
 //
 // `payload` es un variant: agregar un comando nuevo significa sumarle una
 // alternativa aca, sin tocar los demas campos.
+// Eventos internos del match (no vienen de la red): el cliente entro / salio.
+// Viajan por la misma queue para que solo el game loop modifique el mundo.
+struct PlayerJoined {};
+struct PlayerLeft {};
+
 struct IncomingCommand {
     uint32_t client_id;
     CommandType type;
-    std::variant<MoveInput> payload;
+    std::variant<MoveInput, PlayerJoined, PlayerLeft> payload;
 };
 
 #endif // INCOMING_COMMAND_H
