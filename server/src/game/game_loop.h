@@ -5,9 +5,9 @@
 #include <functional>
 #include <utility>
 
-#include "../../common/queue.h"
-#include "../../common/thread.h"
-#include "../../common/protocol/messages/world_snapshot.h"
+#include "../../../common/queue.h"
+#include "../../../common/thread.h"
+#include "../../../common/protocol/messages/world_snapshot.h"
 #include "../client_handler/incoming_command.h"
 #include "world.h"
 

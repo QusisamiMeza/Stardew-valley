@@ -5,9 +5,9 @@
 #include "utils/position.h"
 //TODO: quitar todos estos includes que incluyen a los protocolos
 // que nada tendrían que ver con la lógica del juego
-#include "../../common/protocol/messages/move_input.h"
-#include "../../common/protocol/messages/player_snapshot.h"
-#include "../../common/protocol/protocol_enums.h"
+#include "../../../common/protocol/messages/move_input.h"
+#include "../../../common/protocol/messages/player_snapshot.h"
+#include "../../../common/protocol/protocol_enums.h"
 
 class Player {
     uint32_t id;

@@ -4,8 +4,8 @@
 #include <cstdint>
 #include <variant>
 
-#include "../../common/protocol/protocol_enums.h"
-#include "../../common/protocol/messages/move_input.h"
+#include "../../../common/protocol/protocol_enums.h"
+#include "../../../common/protocol/messages/move_input.h"
 
 // Struct que viaja por la queue compartida de entrada de una partida.
 // Todos los threads recv de todos los clientes de la partida empujan aca, por lo

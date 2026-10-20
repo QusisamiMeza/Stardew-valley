@@ -5,10 +5,10 @@
 #include <cstdint>
 #include "receiver.h"
 #include "sender.h"
-#include "../../common/queue.h"
-#include "../../common/socket.h"
-#include "../../common/protocol/messages/world_snapshot.h"
-#include "../../common/protocol/server_protocol.h"
+#include "../../../common/queue.h"
+#include "../../../common/socket.h"
+#include "../../../common/protocol/messages/world_snapshot.h"
+#include "../../../common/protocol/server_protocol.h"
 
 // Representa a un cliente conectado. Tiene ownership del socket/protocolo, de su
 // queue de salida y de los threads de recepcion y envio.

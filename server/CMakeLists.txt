@@ -1,21 +1,21 @@
 add_library(server_core STATIC
-    acceptor.cpp
-    matches_monitor.cpp
-    server.cpp
-    client_handler/client_handler.cpp
-    client_handler/receiver.cpp
-    client_handler/sender.cpp
-    game/game_loop.cpp
-    game/match.cpp
-    game/player.cpp
-    game/world.cpp
+    src/acceptor.cpp
+    src/matches_monitor.cpp
+    src/server.cpp
+    src/client_handler/client_handler.cpp
+    src/client_handler/receiver.cpp
+    src/client_handler/sender.cpp
+    src/game/game_loop.cpp
+    src/game/match.cpp
+    src/game/player.cpp
+    src/game/world.cpp
 )
 
 target_include_directories(server_core PUBLIC
-    ${CMAKE_CURRENT_SOURCE_DIR}
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
 
 target_link_libraries(server_core PUBLIC stardew_common pthread)
 
-add_executable(server main.cpp)
+add_executable(server src/main.cpp)
 target_link_libraries(server PRIVATE server_core)

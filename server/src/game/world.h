@@ -6,8 +6,8 @@
 
 #include "player.h"
 #include "utils/position.h"
-#include "../../common/protocol/messages/move_input.h"
-#include "../../common/protocol/messages/world_snapshot.h"
+#include "../../../common/protocol/messages/move_input.h"
+#include "../../../common/protocol/messages/world_snapshot.h"
 
 // Estado del juego de una partida. Lo toca un unico thread (el GameLoop).
 // El mapa mide `width` x `height` tiles y las posiciones son floats en

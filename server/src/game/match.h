@@ -8,9 +8,9 @@
 #include <variant>
 #include <vector>
 
-#include "../../common/queue.h"
-#include "../../common/socket.h"
-#include "../../common/protocol/messages/world_snapshot.h"
+#include "../../../common/queue.h"
+#include "../../../common/socket.h"
+#include "../../../common/protocol/messages/world_snapshot.h"
 #include "../client_handler/client_handler.h"
 #include "../client_handler/incoming_command.h"
 #include "game_loop.h"

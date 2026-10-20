@@ -3,8 +3,8 @@
 
 #include <cstdint>
 
-#include "../common/socket.h"
-#include "../common/thread.h"
+#include "../../common/socket.h"
+#include "../../common/thread.h"
 #include "matches_monitor.h"
 
 // Acepta conexiones entrantes y las deriva al monitor de partidas, pasandole

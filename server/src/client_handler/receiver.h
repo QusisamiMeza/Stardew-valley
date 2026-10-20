@@ -5,10 +5,10 @@
 #include <functional>
 #include <map>
 
-#include "../../common/queue.h"
-#include "../../common/thread.h"
-#include "../../common/protocol/protocol_enums.h"
-#include "../../common/protocol/server_protocol.h"
+#include "../../../common/queue.h"
+#include "../../../common/thread.h"
+#include "../../../common/protocol/protocol_enums.h"
+#include "../../../common/protocol/server_protocol.h"
 #include "incoming_command.h"
 
 // Thread que lee comandos del socket de un cliente y los encola en la
