@@ -1,10 +1,6 @@
 #include "client_app.h"
 #include <iostream>
-#include <string>
-#include <chrono>
-#include <thread>
 #include <SDL2pp/SDL2pp.hh>
-#include "socket.h"
 
 ClientApp::ClientApp(const char* hostname, const char* servername)
     : network(hostname,servername)
@@ -14,24 +10,28 @@ ClientApp::ClientApp(const char* hostname, const char* servername)
 int ClientApp::run() {
     try {
         
+        SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+        SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,600, SDL_WINDOW_RESIZABLE);
+        SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
 
         bool is_running = true;
         network.start();
 
-        //para probar..
-        for (int i = 0; i < 5; ++i) {
-            network.send_command_move(MoveInput{1.0f, 0.0f});
-            std::this_thread::sleep_for(std::chrono::milliseconds(100));
-
-            WorldSnapshot snapshot;
-            while (network.try_pop_game_state(snapshot)) {
-                std::cout << "Recibi snapshot - tick " << snapshot.current_tick << "\n";
+        while (is_running) {
+            SDL_Event event;
+            while (SDL_PollEvent(&event)) {
+                if (event.type == SDL_QUIT) {
+                    is_running = false;
+                }
             }
+
+            renderer.SetDrawColor(0, 0, 0, 255);
+            renderer.Clear();
+            renderer.Present();
+
+            SDL_Delay(16); //aprox 60FPS
         }
-
         network.stop();
-
-        // TODO: Limpiar recursos de SDL antes de salir.
 
         return 0;
 
