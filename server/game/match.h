@@ -53,7 +53,7 @@ private:
     void on_tick();
 
     // Avisa al game loop (via la queue) que un jugador entro o salio.
-    void notify_game_loop(uint32_t client_id, std::variant<PlayerJoined, PlayerLeft>& event);
+    void notify_game_loop(uint32_t client_id, std::variant<PlayerJoined, PlayerLeft> event);
 
     // Reapea clientes desconectados. Precondicion: clients_mtx tomado.
     void reap_dead_clients_locked();
