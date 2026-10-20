@@ -3,8 +3,8 @@
 
 #include "receiver.h"
 #include "sender.h"
-#include "../../common/protocol/client_protocol.h"
-#include "../../common/protocol/messages.h"
+#include "client_protocol.h"
+#include "messages.h"
 
 class ClientNetwork {
 private:

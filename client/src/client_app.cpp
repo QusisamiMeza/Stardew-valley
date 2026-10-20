@@ -3,7 +3,8 @@
 #include <string>
 #include <chrono>
 #include <thread>
-#include "../common/socket.h"
+#include <SDL2pp/SDL2pp.hh>
+#include "socket.h"
 
 ClientApp::ClientApp(const char* hostname, const char* servername)
     : network(hostname,servername)
@@ -12,7 +13,7 @@ ClientApp::ClientApp(const char* hostname, const char* servername)
 
 int ClientApp::run() {
     try {
-        // TODO: Inicializar SDL (SDL_Init, ventana, renderer).
+        
 
         bool is_running = true;
         network.start();

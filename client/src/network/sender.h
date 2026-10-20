@@ -1,10 +1,10 @@
 #ifndef SENDER_H
 #define SENDER_H
 
-#include "../../common/thread.h"
-#include "../../common/queue.h"
-#include "../../common/protocol/client_protocol.h"
-#include "../../common/protocol/messages/move_input.h"
+#include "thread.h"
+#include "queue.h"
+#include "client_protocol.h"
+#include "messages/move_input.h"
 
 class SenderThread : public Thread {
 private:

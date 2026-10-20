@@ -1,16 +1,15 @@
 #ifndef RECEIVER_H
 #define RECEIVER_H
 
-#include "../../common/thread.h"
-#include "../../common/queue.h"
-#include "../../common/protocol/client_protocol.h"
-#include "../../common/protocol/messages/world_snapshot.h"
+#include "queue.h"
+#include "client_protocol.h"
+#include "messages/world_snapshot.h"
+#include "thread.h"
 
 class ReceiverThread : public Thread {
 private:
     Queue<WorldSnapshot>& receive_queue;
     ClientProtocol& protocol;
-    std::atomic<bool> is_running;
 
 public:
     ReceiverThread(Queue<WorldSnapshot>& receive_queue, ClientProtocol& protocol);
