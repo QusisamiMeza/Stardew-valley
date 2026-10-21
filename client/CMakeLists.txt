@@ -24,4 +24,6 @@ add_executable(client
       src/game/game_renderer.cpp
       src/game/player_sprite.cpp
   )
-  target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp)
+target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp)
+
+target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets")

@@ -6,8 +6,12 @@
 #include "messages/player_snapshot.h"
 
 class PlayerSprite {
+private:
+    SDL2pp::Texture body;
+
 public:
-    void draw(SDL2pp::Renderer& renderer, const PlayerSnapshot& player) const;
+    explicit PlayerSprite(SDL2pp::Renderer& renderer);
+    void draw(SDL2pp::Renderer& renderer, const PlayerSnapshot& player);
 
 };
 

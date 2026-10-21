@@ -1,6 +1,6 @@
 #include "game_renderer.h"
 
-GameRenderer::GameRenderer(SDL2pp::Renderer& renderer): renderer(renderer) {}
+GameRenderer::GameRenderer(SDL2pp::Renderer& renderer): renderer(renderer), player_sprite(renderer) {}
 
 void GameRenderer::render(const WorldSnapshot& snapshot) {
     renderer.SetDrawColor(0, 0, 0, 255); //negro provisional
