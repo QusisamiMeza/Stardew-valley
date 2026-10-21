@@ -29,7 +29,7 @@ private:
     QListWidget *create_tab(const QString &category);
     void add_asset(QListWidget *list, const QString &id, const QPixmap &asset, const AssetInfo &info);
     void add_asset_set(QListWidget *list, const QString &id, const QPixmap &set, const AssetInfo &info);
-    bool is_empty_tile(const QPixmap &tile);
+    bool is_empty_asset(const QPixmap &asset);
 };
 
 #endif // ASSETS_SET_H

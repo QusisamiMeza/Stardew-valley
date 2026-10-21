@@ -73,8 +73,8 @@ void AssetsSet::add_asset(QListWidget *list, const QString &id, const QPixmap &a
 }
 
 
-bool AssetsSet::is_empty_tile(const QPixmap &tile) {
-    const QImage image = tile.toImage().convertToFormat(QImage::Format_ARGB32);
+bool AssetsSet::is_empty_asset(const QPixmap &asset) {
+    const QImage image = asset.toImage().convertToFormat(QImage::Format_ARGB32);
 
     for (int y = 0; y < image.height(); ++y) {
         const QRgb *line = reinterpret_cast<const QRgb *>(image.constScanLine(y));
@@ -95,13 +95,13 @@ void AssetsSet::add_asset_set(QListWidget *list, const QString &id, const QPixma
     
     for (int row = 0; row < rows; ++row) {
         for (int col = 0; col < cols; ++col) {
-            const QPixmap tile = set.copy(col * SOURCE_TILE_SIZE, row * SOURCE_TILE_SIZE,
+            const QPixmap asset = set.copy(col * SOURCE_TILE_SIZE, row * SOURCE_TILE_SIZE,
                                           SOURCE_TILE_SIZE, SOURCE_TILE_SIZE);
-            if (is_empty_tile(tile)) {
+            if (is_empty_asset(asset)) {
                 continue;
             }
             // El índice se mantiene según la posición en el set, aunque se salteen vacíos
-            add_asset(list, id + ":" + QString::number(row * cols + col), tile, info);
+            add_asset(list, id + ":" + QString::number(row * cols + col), asset, info);
         }
     }
 }
