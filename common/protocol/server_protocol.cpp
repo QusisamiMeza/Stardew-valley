@@ -189,6 +189,7 @@ void ServerProtocol::send_join_response(const JoinResponse& dto) {
     socket.sendall(&player_id_net, sizeof(player_id_net));
 
     send_string(dto.game_code);
+    send_string(dto.map_name);
 };
 
 void ServerProtocol::send_world_snapshot(const WorldSnapshot& dto) {

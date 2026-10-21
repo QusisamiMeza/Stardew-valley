@@ -3,11 +3,20 @@
 #include <exception>
 #include <iostream>
 
-Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<IncomingCommand>& input_queue):
+Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol,
+                   std::atomic<Queue<IncomingCommand>*>& active_queue):
         client_id(client_id),
         protocol(protocol),
-        input_queue(input_queue) {
+        active_queue(active_queue) {
     register_handlers();
+}
+
+void Receiver::push_command(IncomingCommand&& command) {
+    Queue<IncomingCommand>* queue = active_queue.load(std::memory_order_acquire);
+    if (queue == nullptr) {
+        return;
+    }
+    queue->push(command);
 }
 
 void Receiver::run() {
@@ -23,7 +32,7 @@ void Receiver::run() {
 
             auto it = handlers.find(type);
             if (it == handlers.end()) {
-                // Comando desconocido: cortamos la conexion.
+                // Comando desconocido
                 std::cerr << "Receiver(client " << client_id << "): comando desconocido (" << static_cast<int>(type) << "), cerrando conexion\n";
                 break;
             }
@@ -51,7 +60,7 @@ void Receiver::handle_move_input() {
         return;
     }
 
-    input_queue.push(IncomingCommand{
+    push_command(IncomingCommand{
             client_id,
             move,
     });
@@ -64,7 +73,7 @@ void Receiver::handle_create_game() {
         return;
     }
 
-    input_queue.push(IncomingCommand{
+    push_command(IncomingCommand{
             client_id,
             payload,
     });
@@ -77,7 +86,7 @@ void Receiver::handle_join_game() {
         return;
     }
 
-    input_queue.push(IncomingCommand{
+    push_command(IncomingCommand{
             client_id,
             payload,
     });

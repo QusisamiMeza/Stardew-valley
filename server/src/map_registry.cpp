@@ -23,14 +23,13 @@ MapRegistry::MapRegistry(const std::string& dir_path): maps_by_name() {
         Map map = MapParser().load(path);
 
         const std::vector<std::string> errors = MapValidator().validate(map);
+        
         if (!errors.empty()) {
             throw std::runtime_error(describe_invalid(path, errors));
         }
-        if (maps_by_name.count(map.name()) != 0) {
-            throw std::runtime_error("MapRegistry: dos archivos de mapa se llaman igual: " + map.name());
-        }
 
-        maps_by_name.emplace(map.name(), std::move(map));
+        const std::string map_id = entry.path().stem().string();
+        maps_by_name.emplace(map_id, std::move(map));
         ++loaded_count;
     }
 

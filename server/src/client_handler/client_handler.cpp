@@ -6,7 +6,8 @@ ClientHandler::ClientHandler(Socket socket, uint32_t client_id, Queue<IncomingCo
         client_id(client_id),
         protocol(std::move(socket)),
         output_queue(),
-        receiver(client_id, protocol, input_queue),
+        active_queue(&input_queue),
+        receiver(client_id, protocol, active_queue),
         sender(protocol, output_queue) {}
 
 void ClientHandler::start() {
@@ -15,7 +16,6 @@ void ClientHandler::start() {
 }
 
 void ClientHandler::stop() {
-    // Cerrar la queue y el protocolo desbloquea los threads.
     try {
         output_queue.close();
     } catch (const std::exception&) {
@@ -44,4 +44,8 @@ void ClientHandler::push_event(const ServerMessage& message) {
     } catch (const ClosedQueue&) {
         // El cliente ya se desconecto: se descarta el mensaje.
     }
+}
+
+void ClientHandler::set_target_queue(Queue<IncomingCommand>& new_queue) {
+    active_queue.store(&new_queue, std::memory_order_release);
 }

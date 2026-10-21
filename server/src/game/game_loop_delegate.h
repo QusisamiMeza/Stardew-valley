@@ -2,6 +2,7 @@
 #define GAME_LOOP_DELEGATE_H
 
 #include <cstdint>
+#include <string>
 
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
@@ -14,7 +15,9 @@ public:
     // Entrega el snapshot del tick a los clientes unidos.
     virtual void broadcast(const WorldSnapshot& snapshot) = 0;
     // Resultado del ingreso a la partida de un cliente (SUCCESS, GAME_FULL, ...).
-    virtual void respond_join(uint32_t client_id, JoinStatus status) = 0;
+    // `player_name` solo es valido cuando status == SUCCESS: el Match lo usa
+    // para mantener su espejo de nombres.
+    virtual void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) = 0;
     // Se ejecuta en cada tick del game_loop (haya o no comandos).
     virtual void on_tick() = 0;
 

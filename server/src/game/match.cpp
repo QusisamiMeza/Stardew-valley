@@ -3,18 +3,17 @@
 #include <exception>
 #include <utility>
 
-Match::Match(const Map& initial_map, std::string code,
-             std::function<void(uint32_t)> on_client_left):
+#include "game_limits.h"
+
+Match::Match(const Map& initial_map, std::string code, std::string map_id):
         game_code(std::move(code)),
+        map_id(std::move(map_id)),
         input_queue(),
-        game_loop(input_queue, initial_map, game_code, *this),
-        on_client_left(std::move(on_client_left)) {}
+        game_loop(input_queue, initial_map, game_code, *this) {}
 
 void Match::start() { game_loop.start(); }
 
 void Match::stop() {
-    // Frenar al game loop y cerrar la queue compartida: los Receiver que
-    // intenten encolar reciben ClosedQueue y terminan.
     game_loop.stop();
     try {
         input_queue.close();
@@ -40,17 +39,29 @@ void Match::join() {
 void Match::add_client(std::unique_ptr<ClientHandler> handler) {
     std::lock_guard<std::mutex> lock(clients_mtx);
     const uint32_t client_id = handler->id();
-    // Sin start() aca: el lobby ya arranco el handler en accept_client
     clients.emplace(client_id, std::move(handler));
 }
 
 void Match::enqueue(const IncomingCommand& command) { input_queue.push(command); }
 
+Queue<IncomingCommand>& Match::get_input_queue() { return input_queue; }
+
+const std::string& Match::get_map_name() const { return map_id; }
+
+bool Match::is_full() const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return playing_clients.size() >= MAX_PLAYERS_PER_MATCH;
+}
+
+bool Match::has_player_name(const std::string& name) const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return joined_names.count(name) != 0;
+}
+
 void Match::broadcast(const WorldSnapshot& snapshot) {
     std::lock_guard<std::mutex> lock(clients_mtx);
     for (const auto& [id, client] : clients) {
         if (playing_clients.count(id) == 0) {
-            // Todavia no hizo join: no le toca estado del mundo.
             continue;
         }
         client->push_event(snapshot);
@@ -63,57 +74,64 @@ std::size_t Match::client_count() const {
 }
 
 void Match::on_tick() {
-    std::vector<uint32_t> left;
+    std::vector<std::unique_ptr<ClientHandler>> dead;
     {
         std::lock_guard<std::mutex> lock(clients_mtx);
-        left = reap_dead_clients_locked();
+        dead = reap_dead_clients_locked();
     }
-    // Fuera del lock: el callback toma el mutex del monitor (evita deadlock).
-    for (uint32_t client_id : left) {
-        on_client_left(client_id);
+
+    for (auto& handler : dead) {
+        const uint32_t client_id = handler->id();
+        handler->stop();
+        handler->join();
+        notify_player_left(client_id);
     }
 }
 
-void Match::respond_join(uint32_t client_id, JoinStatus status) {
+void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) {
     std::lock_guard<std::mutex> lock(clients_mtx);
     auto it = clients.find(client_id);
 
     if (it == clients.end()) {
-        // El cliente se desconecto antes de que el game loop procesara su
-        // join: no hay a quien responder (ni a quien marcar como unido).
         return;
     }
 
     if (status == JoinStatus::SUCCESS) {
         playing_clients.insert(client_id);
+        joined_names.insert(player_name);
+        name_by_client[client_id] = player_name;
     }
 
-    it->second->push_event(ServerMessage(JoinResponse{status, client_id, game_code}));
+    it->second->push_event(ServerMessage(JoinResponse{status, client_id, game_code, map_id}));
 }
 
 void Match::notify_player_left(uint32_t client_id) {
     try {
         input_queue.push(IncomingCommand{client_id, PlayerLeft{}});
     } catch (const ClosedQueue&) {
-        // El match se esta apagando: el mundo ya no importa.
+        // ...
     }
 }
 
-std::vector<uint32_t> Match::reap_dead_clients_locked() {
-    std::vector<uint32_t> left;
+std::vector<std::unique_ptr<ClientHandler>> Match::reap_dead_clients_locked() {
+    std::vector<std::unique_ptr<ClientHandler>> dead;
     for (auto it = clients.begin(); it != clients.end();) {
-        ClientHandler& client = *it->second;
-        if (!client.is_disconnected()) {
+        if (!it->second->is_disconnected()) {
             ++it;
             continue;
         }
-        // stop() antes de join(): desbloquea los threads del cliente.
-        client.stop();
-        client.join();
-        notify_player_left(it->first);
-        playing_clients.erase(it->first);
-        left.push_back(it->first);
+
+        const uint32_t client_id = it->first;
+        auto name_it = name_by_client.find(client_id);
+
+        if (name_it != name_by_client.end()) {
+            joined_names.erase(name_it->second);
+            name_by_client.erase(name_it);
+        }
+        
+        playing_clients.erase(client_id);
+        dead.push_back(std::move(it->second));
         it = clients.erase(it);
     }
-    return left;
+    return dead;
 }

@@ -8,7 +8,7 @@
 
 #include "game_limits.h"
 
-constexpr auto TICK = std::chrono::milliseconds(16);  // ~60 Hz
+constexpr auto TICK = std::chrono::milliseconds(16);
 
 GameLoop::GameLoop(Queue<IncomingCommand>& input_queue,
                    Map world_map,
@@ -26,11 +26,9 @@ void GameLoop::run() {
     auto next_tick = std::chrono::steady_clock::now();
 
     while (should_keep_running()) {
-        // Tareas periodicas (ej. sacar clientes desconectados)
         delegate.on_tick();
-
-        // Procesar todos los comandos que estén pendientes
         IncomingCommand command;
+
         try {
             while (input_queue.try_pop(command)) {
                 apply(command);
@@ -78,7 +76,7 @@ void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {
 
 void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
     if (payload.game_code != match_code) {
-        delegate.respond_join(client_id, JoinStatus::GAME_NOT_FOUND);
+        delegate.respond_join(client_id, JoinStatus::GAME_NOT_FOUND, "");
         return;
     }
 
@@ -87,26 +85,25 @@ void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
 
 void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
-        delegate.respond_join(client_id, JoinStatus::INVALID_NAME);
+        delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
         return;
     }
 
     if (world.has_player(client_id)) {
-        // Doble join de la misma conexion: ya esta adentro, se re-confirma.
-        delegate.respond_join(client_id, JoinStatus::SUCCESS);
+        delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
         return;
     }
 
     if (world.player_count() >= MAX_PLAYERS_PER_MATCH) {
-        delegate.respond_join(client_id, JoinStatus::GAME_FULL);
+        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
         return;
     }
 
     if (world.has_player_name(player_name)) {
-        delegate.respond_join(client_id, JoinStatus::INVALID_NAME);
+        delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
         return;
     }
 
     world.add_player(client_id, player_name);
-    delegate.respond_join(client_id, JoinStatus::SUCCESS);
+    delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
 }

@@ -1,6 +1,7 @@
 #ifndef SERVER_RECEIVER_H
 #define SERVER_RECEIVER_H
 
+#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -17,7 +18,8 @@
 // Mapa (CommandType -> handler): agregar un comando nuevo es registrar otro handler, sin tocar el loop de recepcion.
 class Receiver : public Thread {
 public:
-    Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<IncomingCommand>& input_queue);
+    Receiver(uint32_t client_id, ServerProtocol& protocol,
+             std::atomic<Queue<IncomingCommand>*>& active_queue);
 
     virtual void run() override;
 
@@ -27,7 +29,12 @@ public:
 private:
     uint32_t client_id;
     ServerProtocol& protocol;
-    Queue<IncomingCommand>& input_queue;
+    // Queue destino, resuelta en cada push: el ClientHandler la cambia de la
+    // lobby_queue a la input_queue del Match tras el handshake.
+    std::atomic<Queue<IncomingCommand>*>& active_queue;
+
+    // Encola un comando en la queue activa (no-op si ya no hay destino).
+    void push_command(IncomingCommand&& command);
 
     std::map<CommandType, std::function<void()>> handlers;
 

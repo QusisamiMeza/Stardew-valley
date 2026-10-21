@@ -237,6 +237,7 @@ JoinResponse ClientProtocol::receive_join_response() {
     dto.assigned_player_id = ntohl(player_id_net);
 
     dto.game_code = receive_string();
+    dto.map_name = receive_string();
     return dto;
 };
 

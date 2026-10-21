@@ -318,7 +318,7 @@ TEST_F(ServerFlowTest, DisconnectedClientIsReaped) {
     MapRegistry maps(TEST_MAPS_DIR);
     const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
     ASSERT_NE(initial_map, nullptr);
-    Match match(*initial_map, "codigo", [](uint32_t) {});
+    Match match(*initial_map, "codigo", DEFAULT_MAP_NAME);
     match.start();
 
     Queue<IncomingCommand> test_queue;
@@ -347,7 +347,7 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
     MapRegistry maps(TEST_MAPS_DIR);
     const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
     ASSERT_NE(initial_map, nullptr);
-    Match match(*initial_map, "codigo", [](uint32_t) {});
+    Match match(*initial_map, "codigo", DEFAULT_MAP_NAME);
     match.start();
 
     Queue<IncomingCommand> test_queue;
@@ -417,8 +417,13 @@ TEST_F(ServerFlowTest, JoinWithInvalidNameIsRejected) {
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::INVALID_NAME);
 
+    // El rechazo no lo saca del lobby: puede reintentar con un nombre valido
+    // (sin soft-lock).
+    EXPECT_TRUE(join_client(*client_b, "beto", "granja"));
+
     // El rechazo no afecta al que ya estaba: sigue jugando.
     EXPECT_TRUE(read_world_snapshot(*client_a));
+    EXPECT_TRUE(read_world_snapshot(*client_b));
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }

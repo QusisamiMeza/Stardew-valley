@@ -134,17 +134,13 @@ void MapParser::parse_tiles(const toml::table& zone_node, Zone& zone, const std:
         }
 
         if (row->size() != zone.width()) {
-            throw MapParseError(context + ": la fila " + std::to_string(row_index) + " tiene " +
-                                std::to_string(row->size()) + " chars pero el mapa declaro width = " +
-                                std::to_string(zone.width()));
+            throw MapParseError(context + ": la fila " + std::to_string(row_index) + " tiene " + std::to_string(row->size()) + " chars pero el mapa declaro width = " + std::to_string(zone.width()));
         }
         
         for (std::size_t column_index = 0; column_index < row->size(); ++column_index) {
             auto tile = TILE_LEGEND.find((*row)[column_index]);
             if (tile == TILE_LEGEND.end()) {
-                throw MapParseError(context + ": char de tile desconocido '" +
-                                    std::string(1, (*row)[column_index]) + "' en la fila " +
-                                    std::to_string(row_index) + ", columna " + std::to_string(column_index));
+                throw MapParseError(context + ": char de tile desconocido '" + std::string(1, (*row)[column_index]) + "' en la fila " + std::to_string(row_index) + ", columna " + std::to_string(column_index));
             }
             zone.set_tile(static_cast<uint16_t>(column_index), static_cast<uint16_t>(row_index), tile->second);
         }

@@ -29,6 +29,9 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
     ASSERT_EQ(response.status, JoinStatus::SUCCESS);
     // El JoinResponse confirma el codigo de la partida creada.
     EXPECT_EQ(response.game_code, "partida de prueba");
+    // Y trae el ID de red del mapa (stem del archivo) para que el cliente
+    // sepa que asset cargar.
+    EXPECT_EQ(response.map_name, DEFAULT_MAP_NAME);
 
     MoveInput move{.dir_x = 1.0f, .dir_y = 0.0f};
     client.send_move_input(move);

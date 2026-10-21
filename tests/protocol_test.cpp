@@ -396,7 +396,7 @@ TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
 // ============================================================
 
 TEST_F(ProtocolTest, JoinResponse_SuccessRoundTrip) {
-    JoinResponse sent{.status = JoinStatus::SUCCESS, .assigned_player_id = 42, .game_code = "XYZ789"};
+    JoinResponse sent{.status = JoinStatus::SUCCESS, .assigned_player_id = 42, .game_code = "XYZ789", .map_name = "default"};
 
     server_proto->send_join_response(sent);
     EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -405,10 +405,11 @@ TEST_F(ProtocolTest, JoinResponse_SuccessRoundTrip) {
     EXPECT_EQ(received.status,             JoinStatus::SUCCESS);
     EXPECT_EQ(received.assigned_player_id, sent.assigned_player_id);
     EXPECT_EQ(received.game_code,          sent.game_code);
+    EXPECT_EQ(received.map_name,           sent.map_name);
 }
 
 TEST_F(ProtocolTest, JoinResponse_GameNotFoundRoundTrip) {
-    JoinResponse sent{.status = JoinStatus::GAME_NOT_FOUND, .assigned_player_id = 0, .game_code = ""};
+    JoinResponse sent{.status = JoinStatus::GAME_NOT_FOUND, .assigned_player_id = 0, .game_code = "", .map_name = ""};
 
     server_proto->send_join_response(sent);
     client_proto->receive_event_type();
@@ -418,7 +419,7 @@ TEST_F(ProtocolTest, JoinResponse_GameNotFoundRoundTrip) {
 }
 
 TEST_F(ProtocolTest, JoinResponse_GameFullRoundTrip) {
-    JoinResponse sent{.status = JoinStatus::GAME_FULL, .assigned_player_id = 0, .game_code = ""};
+    JoinResponse sent{.status = JoinStatus::GAME_FULL, .assigned_player_id = 0, .game_code = "", .map_name = ""};
 
     server_proto->send_join_response(sent);
     client_proto->receive_event_type();

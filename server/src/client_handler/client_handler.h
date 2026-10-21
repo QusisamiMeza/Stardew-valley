@@ -33,6 +33,10 @@ public:
     // (snapshots, JoinResponse): ver server_message.h.
     void push_event(const ServerMessage& message);
 
+    // Redirige el Receiver a la input_queue del Match una vez aceptado el
+    // handshake. Hasta entonces apunta a la lobby_queue del monitor.
+    void set_target_queue(Queue<IncomingCommand>& new_queue);
+
     ClientHandler(const ClientHandler&) = delete;
     ClientHandler& operator=(const ClientHandler&) = delete;
 
@@ -40,11 +44,10 @@ private:
     uint32_t client_id;
     ServerProtocol protocol;
     Queue<ServerMessage> output_queue;
-
+    std::atomic<Queue<IncomingCommand>*> active_queue;
 
     Receiver receiver;
     Sender sender;
-
 };
 
 #endif // CLIENT_HANDLER_H

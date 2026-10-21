@@ -1,5 +1,6 @@
 #include "map_validator.h"
 
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -39,11 +40,11 @@ void MapValidator::check_zone_dimensions(const Zone& zone, std::vector<std::stri
         errors.push_back(zone_label(zone) + ": la zona no puede tener ancho o alto 0");
         return;
     }
-    const std::size_t expected =
-            static_cast<std::size_t>(zone.width()) * static_cast<std::size_t>(zone.height());
+
+    const std::size_t expected = static_cast<std::size_t>(zone.width()) * static_cast<std::size_t>(zone.height());
+
     if (zone.tile_count() != expected) {
-        errors.push_back(zone_label(zone) + ": la grilla tiene " + std::to_string(zone.tile_count()) +
-                         " tiles pero deberia tener " + std::to_string(expected));
+        errors.push_back(zone_label(zone) + ": la grilla tiene " + std::to_string(zone.tile_count()) + " tiles pero deberia tener " + std::to_string(expected));
     }
 }
 
@@ -54,21 +55,23 @@ void MapValidator::check_unique_zone_ids(const Map& map, std::vector<std::string
         const uint16_t id = zones[i].id();
         auto inserted = first_zone_with_id.emplace(id, i);
         if (!inserted.second) {
-            errors.push_back("las zonas en las posiciones " + std::to_string(inserted.first->second) +
-                             " y " + std::to_string(i) + " repiten el id " + std::to_string(id));
+            errors.push_back("las zonas en las posiciones " + std::to_string(inserted.first->second) + " y " + std::to_string(i) + " repiten el id " + std::to_string(id));
         }
     }
 }
 
 void MapValidator::check_farm(const Map& map, std::vector<std::string>& errors) const {
     const Zone* farm = map.farm_zone();
+
     if (farm == nullptr) {
         errors.push_back("el mapa no tiene una zona granja");
         return;
     }
+
     if (count_entities(*farm, EntityKind::BED) == 0) {
         errors.push_back("la granja " + std::to_string(farm->id()) + ": falta la cama del jugador");
     }
+
     if (count_entities(*farm, EntityKind::SPAWN_POINT) == 0) {
         errors.push_back("la granja " + std::to_string(farm->id()) + ": falta el punto de aparicion");
     }
@@ -78,12 +81,15 @@ void MapValidator::check_town(const Map& map, std::vector<std::string>& errors) 
     bool found_town = false;
     std::size_t npc_count = 0;
     for (const Zone& zone : map.zones()) {
+
         if (zone.type() != ZoneType::TOWN) {
             continue;
         }
+    
         found_town = true;
         npc_count += count_entities(zone, EntityKind::NPC);
     }
+
     if (!found_town) {
         errors.push_back("el mapa no tiene una zona pueblo");
     } else if (npc_count == 0) {
@@ -99,17 +105,19 @@ void MapValidator::check_dungeon(const Map& map, std::vector<std::string>& error
         if (zones[i].type() != ZoneType::DUNGEON) {
             continue;
         }
+
         ++dungeon_count;
         auto inserted = zones_by_level.emplace(zones[i].dungeon_level(), i);
+
         if (!inserted.second) {
-            errors.push_back("la mazmorra: dos zonas repiten el nivel " +
-                             std::to_string(zones[i].dungeon_level()));
+            errors.push_back("la mazmorra: dos zonas repiten el nivel " + std::to_string(zones[i].dungeon_level()));
         }
     }
+
     if (dungeon_count != DUNGEON_LEVEL_COUNT) {
-        errors.push_back("la mazmorra: tiene " + std::to_string(dungeon_count) +
-                         " niveles pero deberia tener " + std::to_string(DUNGEON_LEVEL_COUNT));
+        errors.push_back("la mazmorra: tiene " + std::to_string(dungeon_count) + " niveles pero deberia tener " + std::to_string(DUNGEON_LEVEL_COUNT));
     }
+
     for (std::size_t level = 1; level <= DUNGEON_LEVEL_COUNT; ++level) {
         if (zones_by_level.find(static_cast<uint8_t>(level)) == zones_by_level.end()) {
             errors.push_back("la mazmorra: falta el nivel " + std::to_string(level));
@@ -125,9 +133,17 @@ void MapValidator::check_portals(const Map& map, std::vector<std::string>& error
             if (entities[j].kind != EntityKind::PORTAL) {
                 continue;
             }
-            if (map.find_zone(entities[j].target_zone) == nullptr) {
-                errors.push_back(zone_label(zones[i]) + ": el portal " + std::to_string(j) +
-                                 " apunta a la zona inexistente " + std::to_string(entities[j].target_zone));
+
+            const Zone* target = map.find_zone(entities[j].target_zone);
+
+            if (target == nullptr) {
+                errors.push_back(zone_label(zones[i]) + ": el portal " + std::to_string(j) + " apunta a la zona inexistente " + std::to_string(entities[j].target_zone));
+                continue;
+            }
+
+            if (!target->contains(entities[j].target_x, entities[j].target_y) ||
+                target->is_solid_at(static_cast<uint16_t>(std::floor(entities[j].target_x)), static_cast<uint16_t>(std::floor(entities[j].target_y)))) {
+                errors.push_back(zone_label(zones[i]) + ": el portal " + std::to_string(j) + " apunta a una coordenada no caminable");
             }
         }
     }

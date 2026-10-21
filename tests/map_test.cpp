@@ -9,6 +9,7 @@
 #include "map/map.h"
 #include "map/map_parser.h"
 #include "map/map_validator.h"
+#include "map_registry.h"
 
 // Los helpers viven como miembros del fixture (sin namespace ni static).
 class MapTest : public ::testing::Test {
@@ -325,6 +326,38 @@ TEST_F(MapTest, PortalToUnknownZoneIsInvalid) {
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "zona inexistente 999"));
+}
+
+// Un portal cuyo destino cae fuera de la grilla de la zona destino es invalido.
+TEST_F(MapTest, PortalToOutOfBoundsTargetIsInvalid) {
+    Map map = make_minimal_valid_map();
+    // El pueblo (id 1) es 4x4: la coordenada (10, 10) no cae dentro.
+    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 10.0f, 10.0f, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "no caminable"));
+}
+
+// Un portal cuyo destino cae sobre un tile solido (pared) es invalido.
+TEST_F(MapTest, PortalToSolidTargetIsInvalid) {
+    Map map = make_minimal_valid_map();
+    // El pueblo (id 1) es 4x4: marco el tile (2, 2) como pared.
+    map.zones()[1].set_tile(2, 2, TileType::WALL);
+    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 2.0f, 2.0f, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "no caminable"));
+}
+
+// El registry indexa por nombre de archivo sin extension (stem), no por el
+// titulo descriptivo de adentro del .toml.
+TEST_F(MapTest, RegistryKeysByFileStem) {
+    const MapRegistry registry(TEST_MAPS_DIR);
+
+    ASSERT_NE(registry.find("default"), nullptr);
+    EXPECT_EQ(registry.find("default")->name(), "Valle por defecto");
+    // El titulo descriptivo NO es clave.
+    EXPECT_EQ(registry.find("Valle por defecto"), nullptr);
 }
 
 TEST_F(MapTest, RepeatedZoneIdsAreInvalid) {
