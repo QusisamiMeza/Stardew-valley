@@ -3,6 +3,8 @@
 
 #include <cstdint>
 
+#include "../game_types.h"  // Direction vive en el dominio (game_types.h)
+
 // --- Opcodes y respuestas de red ---
 
 enum class CommandType : uint8_t {
@@ -33,13 +35,6 @@ enum class JoinStatus : uint8_t {
 
 
 // --- Tipos del dominio del juego ---
-
-enum class Direction : uint8_t {
-    UP    = 0x00,
-    DOWN  = 0x01,
-    LEFT  = 0x02,
-    RIGHT = 0x03
-};
 
 enum class EnemyType : uint8_t {
     SKELETON = 0x01,
