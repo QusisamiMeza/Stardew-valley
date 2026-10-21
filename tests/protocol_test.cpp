@@ -32,11 +32,12 @@ protected:
     PlayerSnapshot make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f,
                                  uint8_t hp = 100, uint8_t energy = 85,
                                  Direction dir = Direction::DOWN,
-                                 uint8_t action = 0, uint8_t item = 1) {
+                                 uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0) {
         return PlayerSnapshot{
             .player_id = id,
             .pos_x = x,
             .pos_y = y,
+            .zone_id = zone,
             .health_percent = hp,
             .energy_percent = energy,
             .direction = dir,
@@ -86,6 +87,7 @@ protected:
         EXPECT_EQ(actual.player_id, expected.player_id);
         EXPECT_FLOAT_EQ(actual.pos_x, expected.pos_x);
         EXPECT_FLOAT_EQ(actual.pos_y, expected.pos_y);
+        EXPECT_EQ(actual.zone_id, expected.zone_id);
         EXPECT_EQ(actual.health_percent, expected.health_percent);
         EXPECT_EQ(actual.energy_percent, expected.energy_percent);
         EXPECT_EQ(actual.direction, expected.direction);
@@ -494,7 +496,8 @@ TEST_F(ProtocolTest, WorldSnapshot_IsDayEndingRoundTrip) {
 
 TEST_F(ProtocolTest, WorldSnapshot_SinglePlayerRoundTrip) {
     WorldSnapshot sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
-    sent.players.push_back(make_player(42, 10.5f, 20.0f));
+    // zone no-cero para ejercitar el htons/ntohs del wire.
+    sent.players.push_back(make_player(42, 10.5f, 20.0f, 100, 85, Direction::DOWN, 0, 1, 7));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();

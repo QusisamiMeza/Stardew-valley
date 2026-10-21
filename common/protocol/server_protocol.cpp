@@ -12,6 +12,10 @@ void ServerProtocol::send_player_snapshot(const PlayerSnapshot& player) {
 
     socket.sendall(&player.pos_x, sizeof(player.pos_x));
     socket.sendall(&player.pos_y, sizeof(player.pos_y));
+
+    uint16_t zone_net = htons(player.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
     socket.sendall(&player.health_percent, sizeof(player.health_percent));
     socket.sendall(&player.energy_percent, sizeof(player.energy_percent));
 

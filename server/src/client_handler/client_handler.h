@@ -7,8 +7,8 @@
 #include "sender.h"
 #include "../../../common/queue.h"
 #include "../../../common/socket.h"
-#include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/server_protocol.h"
+#include "server_message.h"
 
 // Representa a un cliente conectado. Tiene ownership del socket/protocolo, de su
 // queue de salida y de los threads de recepcion y envio.
@@ -29,8 +29,9 @@ public:
     // True si alguno de los threads termino/desconecto/error
     bool is_disconnected() const;
 
-    // El game loop deja aca el estado que se le envia a este cliente.
-    void push_event(const WorldSnapshot& snapshot);
+    // El game loop deja aca los mensajes que se le envian a este cliente
+    // (snapshots, JoinResponse): ver server_message.h.
+    void push_event(const ServerMessage& message);
 
     ClientHandler(const ClientHandler&) = delete;
     ClientHandler& operator=(const ClientHandler&) = delete;
@@ -38,7 +39,7 @@ public:
 private:
     uint32_t client_id;
     ServerProtocol protocol;
-    Queue<WorldSnapshot> output_queue;
+    Queue<ServerMessage> output_queue;
 
 
     Receiver receiver;

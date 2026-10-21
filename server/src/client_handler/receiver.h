@@ -33,6 +33,8 @@ private:
 
     void register_handlers();
     void handle_move_input();
+    void handle_create_game();
+    void handle_join_game();
 };
 
 #endif // SERVER_RECEIVER_H

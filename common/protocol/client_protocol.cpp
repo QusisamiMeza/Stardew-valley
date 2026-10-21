@@ -16,6 +16,11 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
 
     socket.recvall(&player.pos_x, sizeof(player.pos_x));
     socket.recvall(&player.pos_y, sizeof(player.pos_y));
+
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    player.zone_id = ntohs(zone_net);
+
     socket.recvall(&player.health_percent, sizeof(player.health_percent));
     socket.recvall(&player.energy_percent, sizeof(player.energy_percent));
 

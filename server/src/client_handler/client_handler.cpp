@@ -15,9 +15,7 @@ void ClientHandler::start() {
 }
 
 void ClientHandler::stop() {
-    // Cerrar la queue de salida desbloquea al Sender (pop) y cerrar el
-    // protocolo desbloquea al Receiver (recvall) y a un Sender trabado en
-    // send. Luego stop().
+    // Cerrar la queue y el protocolo desbloquea los threads.
     try {
         output_queue.close();
     } catch (const std::exception&) {
@@ -40,10 +38,10 @@ bool ClientHandler::is_alive() const { return receiver.is_alive() || sender.is_a
 
 bool ClientHandler::is_disconnected() const { return !receiver.is_alive() || !sender.is_alive(); }
 
-void ClientHandler::push_event(const WorldSnapshot& snapshot) {
+void ClientHandler::push_event(const ServerMessage& message) {
     try {
-        output_queue.push(snapshot);
+        output_queue.push(message);
     } catch (const ClosedQueue&) {
-        // El cliente ya se desconecto: se descarta el snapshot.
+        // El cliente ya se desconecto: se descarta el mensaje.
     }
 }
