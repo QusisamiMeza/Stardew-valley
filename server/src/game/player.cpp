@@ -1,10 +1,11 @@
 #include "player.h"
 #include <cmath>
+#include <utility>
 
-namespace {
+Player::Player(uint32_t id, std::string name, uint16_t zone_id, Position start):
+        id(id), player_name(std::move(name)), player_zone_id(zone_id), pos(start) {}
 
-// Solo importa el signo. Un NaN no es mayor ni menor que cero, asi que da 0.
-float sign_of_axis(float axis_value) {
+float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
         return 1.0f;
     }
@@ -14,13 +15,11 @@ float sign_of_axis(float axis_value) {
     return 0.0f;
 }
 
-// Cada eje se reduce a -1, 0 o 1. Se permiten diagonales.
-Position sanitize_move_input(const MoveInput& input) {
+Position Player::sanitize_move_input(const MoveInput& input) const {
     return Position(sign_of_axis(input.dir_x), sign_of_axis(input.dir_y));
 }
 
-// Precondicion: direction_vector no es (0, 0).
-Direction direction_from_vector(const Position& direction_vector) {
+Direction Player::direction_from_vector(const Position& direction_vector) const {
     if (direction_vector.x > 0.0f) {
         return Direction::RIGHT;
     }
@@ -33,9 +32,17 @@ Direction direction_from_vector(const Position& direction_vector) {
     return Direction::UP;
 }
 
-}  // namespace
+const std::string& Player::name() const { return player_name; }
 
-Player::Player(uint32_t id, Position start): id(id), pos(start) {}
+uint16_t Player::zone_id() const { return player_zone_id; }
+
+Position Player::position() const { return pos; }
+
+void Player::set_zone_id(uint16_t new_zone) { player_zone_id = new_zone; }
+
+bool Player::is_portal_latched() const { return portal_latched; }
+
+void Player::set_portal_latched(bool latched) { portal_latched = latched; }
 
 void Player::set_move_input(const MoveInput& input) {
     // Siempre se pisa, incluso con (0, 0): ese es el "stop".
@@ -72,6 +79,7 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.player_id = id;
     snapshot.pos_x = pos.x;
     snapshot.pos_y = pos.y;
+    snapshot.zone_id = player_zone_id;
     snapshot.health_percent = 100;
     snapshot.energy_percent = 100;
     snapshot.direction = facing;

@@ -2,26 +2,25 @@
 #define PLAYER_H
 
 #include <cstdint>
+#include <string>
 #include "utils/position.h"
-//TODO: quitar todos estos includes que incluyen a los protocolos
-// que nada tendrían que ver con la lógica del juego
-#include "../../../common/protocol/messages/move_input.h"
-#include "../../../common/protocol/messages/player_snapshot.h"
-#include "../../../common/protocol/protocol_enums.h"
+#include "../../../common/game_types.h"
 
 class Player {
-    uint32_t id;
-    Position pos;
-    // Hacia donde se mueve AHORA. (0, 0) significa quieto.
-    Position move_dir = Position(0.0f, 0.0f);
-    // Hacia donde MIRA. Solo cambia cuando hay movimiento, asi se conserva al frenar.
-    Direction facing = Direction::DOWN;
-    float speed = 3.5f;  // tiles por segundo
-
-    bool is_moving() const;
-    
 public:
-    Player(uint32_t id, Position start);
+    Player(uint32_t id, std::string name, uint16_t zone_id, Position start);
+
+    const std::string& name() const;
+    uint16_t zone_id() const;
+    Position position() const;
+
+    // Cambia la zona del jugador (lo hace World al cruzar un portal).
+    void set_zone_id(uint16_t new_zone);
+
+    // Ver portal_latched: lo usan el World para evitar el rebote entre dos
+    // portales enfrentados.
+    bool is_portal_latched() const;
+    void set_portal_latched(bool latched);
 
     // Cada eje se reduce a su signo (-1, 0 o 1), asi que se permiten diagonales
     // y el modulo que mande el cliente se ignora: no puede acelerarse mandando
@@ -35,6 +34,37 @@ public:
     void set_position(Position new_pos);
 
     PlayerSnapshot to_snapshot() const;
+
+    Player(const Player&) = delete;
+    Player& operator=(const Player&) = delete;
+    // El copy borrado suprime el move implicito: se declara explicito porque
+    // el jugador se mueve dentro del unordered_map del World.
+    Player(Player&&) = default;
+    Player& operator=(Player&&) = default;
+
+private:
+    uint32_t id;
+    std::string player_name;
+    // Zona del mapa donde esta parado: la gobierna el World (colisiones y
+    // portales la cambian).
+    uint16_t player_zone_id;
+    Position pos;
+    // Hacia donde se mueve AHORA. (0, 0) significa quieto.
+    Position move_dir = Position(0.0f, 0.0f);
+    // Hacia donde MIRA. Solo cambia cuando hay movimiento, asi se conserva al frenar.
+    Direction facing = Direction::DOWN;
+    float speed = 3.5f;  // tiles por segundo
+    // True si el jugador acaba de ser teletransportado y sigue parado sobre
+    // el portal: no puede activar otro hasta despejarlo.
+    bool portal_latched = false;
+
+    bool is_moving() const;
+
+    float sign_of_axis(float axis_value) const;
+    // Cada eje del input se reduce a -1, 0 o 1; se permiten diagonales.
+    Position sanitize_move_input(const MoveInput& input) const;
+    // Precondicion: direction_vector no es (0, 0).
+    Direction direction_from_vector(const Position& direction_vector) const;
 };
 
 #endif
