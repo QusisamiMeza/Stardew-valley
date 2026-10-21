@@ -1,6 +1,7 @@
 #ifndef MESSAGES_H
 #define MESSAGES_H
 
+#include "../game_types.h"  // tipos de dominio (Direction, MoveInput, ...)
 #include "protocol_enums.h"
 
 #include "messages/action.h"

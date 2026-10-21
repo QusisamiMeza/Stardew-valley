@@ -1,5 +1,7 @@
 add_library(server_core STATIC
     src/acceptor.cpp
+    src/lobby_thread.cpp
+    src/map_registry.cpp
     src/matches_monitor.cpp
     src/server.cpp
     src/client_handler/client_handler.cpp
