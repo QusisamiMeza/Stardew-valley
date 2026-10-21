@@ -11,11 +11,9 @@ void Acceptor::run() {
     while (should_keep_running()) {
         try {
             Socket peer = listening_socket.accept();
-            monitor.get_default_match()->add_client(std::move(peer), next_client_id++);
+            monitor.accept_client(std::move(peer), next_client_id++);
         } catch (const std::exception& err) {
             // accept() falla cuando el socket listener se cierra en stop()
-            // (cierre controlado): ahi salimos del loop. Ante un error
-            // transitorio (p. ej. EMFILE/ECONNABORTED) seguimos escuchando.
             if (!should_keep_running()) {
                 break;
             }

@@ -1,17 +1,18 @@
 #ifndef SERVER_H
 #define SERVER_H
 
+#include <string>
+
 #include "acceptor.h"
+#include "map_registry.h"
 #include "matches_monitor.h"
 
 // Aplicacion del servidor: une el acceptor (que deriva conexiones al monitor)
 // con el monitor de partidas (que corre el game loop de cada partida).
-//
-// start() no bloquea; run() arranca todo, espera a que el operador escriba
-// 'q' por stdin y despues apaga ordenadamente.
 class ServerApp {
 public:
-    explicit ServerApp(const char* servname);
+    // `maps_dir` es el directorio de archivos .toml que carga el registry.
+    ServerApp(const char* servname, const std::string& maps_dir);
 
     int run();
 
@@ -23,8 +24,9 @@ public:
     ServerApp& operator=(const ServerApp&) = delete;
 
 private:
+    MapRegistry maps;
     MatchesMonitor monitor;
     Acceptor acceptor;
 };
 
-#endif // SERVER_H
+#endif  // SERVER_H

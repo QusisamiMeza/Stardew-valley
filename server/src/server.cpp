@@ -2,10 +2,10 @@
 
 #include <iostream>
 
-ServerApp::ServerApp(const char* servname): monitor(), acceptor(servname, monitor) {}
+ServerApp::ServerApp(const char* servname, const std::string& maps_dir): maps(maps_dir), monitor(maps), acceptor(servname, monitor) {}
 
 void ServerApp::start() {
-    monitor.get_default_match()->start();
+    monitor.start();
     acceptor.start();
 }
 
@@ -14,7 +14,8 @@ void ServerApp::stop() { acceptor.stop(); }
 void ServerApp::join() {
     acceptor.join();
 
-    // Apagar y unir todos las matches una vez que no entran mas clientes.
+    // Apagar y unir el lobby y todas las matches una vez que no entran mas
+    // clientes.
     monitor.stop_all();
     monitor.join_all();
 }
