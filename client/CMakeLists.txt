@@ -23,6 +23,7 @@ add_executable(client
       src/network/sender.cpp
       src/game/game_renderer.cpp
       src/game/player_sprite.cpp
+      src/game/game_input_handler.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp)
 

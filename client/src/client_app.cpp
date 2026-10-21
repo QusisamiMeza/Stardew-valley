@@ -2,6 +2,7 @@
 #include <iostream>
 #include <SDL2pp/SDL2pp.hh>
 #include "game/game_renderer.h"
+#include "game/game_input_handler.h"
 
 ClientApp::ClientApp(const char* hostname, const char* servername)
     : network(hostname,servername)
@@ -20,6 +21,7 @@ int ClientApp::run() {
         network.start();
 
         WorldSnapshot last_snapshot{};
+        GameInputHandler input;
 
         while (is_running) {
             SDL_Event event;
@@ -27,6 +29,11 @@ int ClientApp::run() {
                 if (event.type == SDL_QUIT) {
                     is_running = false;
                 }
+            }
+
+            MoveInput move;
+            if (input.move_changed(move)) {
+                network.send_command_move(move);
             }
 
             WorldSnapshot snapshot;
