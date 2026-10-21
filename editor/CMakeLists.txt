@@ -9,10 +9,17 @@ set(PROJECT_SOURCES
     map_editor.h
     map_scene.cpp
     map_scene.h
+    assets_set.cpp
+    assets_set.h
+    assets_info.cpp
+    assets_info.h
     recursos.qrc
 )
 
 target_sources(stardew_editor PRIVATE ${PROJECT_SOURCES})
+
+# TODO: cambiar por la ruta de instalación (~/.local/share/NAME/) cuando esté el instalador
+target_compile_definitions(stardew_editor PRIVATE ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets")
 
 target_link_libraries(stardew_editor Qt${QT_VERSION_MAJOR}::Widgets)
 

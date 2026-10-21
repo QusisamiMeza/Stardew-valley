@@ -3,9 +3,12 @@
 
 #include <QMainWindow>
 
+#include "map.h"
+
 class QCloseEvent;
 class QGraphicsView;
 class MapScene;
+class AssetsSet;
 
 class MapEditor : public QMainWindow
 {
@@ -21,8 +24,13 @@ protected:
     void closeEvent(QCloseEvent *event) override;
 
 private:
-    MapScene *scene;
+    MapScene *map_scene;
     QGraphicsView *view;
+    AssetsSet *assetsSet;
+
+    Map map;
+
+    void create_assets_set();
 };
 
 #endif // MAP_EDITOR_H

@@ -8,13 +8,14 @@ class MapScene : public QGraphicsScene
     Q_OBJECT
 
 public:
-    static constexpr int ROWS = 24;
-    static constexpr int COLS = 24;
-    static constexpr int TILE_SIZE = 32;
 
-    explicit MapScene(QObject *parent = nullptr);
+    MapScene(uint8_t tileSize, uint8_t rows, uint8_t cols, QObject *parent = nullptr);
 
 private:
+    uint8_t map_tileSize;
+    uint8_t map_rows;
+    uint8_t map_cols;
+
     void create_grid_map();
 };
 

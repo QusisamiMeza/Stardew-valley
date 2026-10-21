@@ -67,4 +67,7 @@ vcpkg_installed/
 Testing/
 .cache/
 
+# IDE
+.vscode/
+
 # Para CMake, GTest, etc.
