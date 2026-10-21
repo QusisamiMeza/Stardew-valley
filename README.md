@@ -64,3 +64,7 @@ cmake --build build
 * **Socket, Resolver, ResolverError y LibError**: La implementación de las clases `Socket` y `Resolver` utilizadas en este proyecto provienen del repositorio oficial de la cátedra (*Taller de Programación I - FIUBA*), desarrollado por Martín Di Paola.
   * **Repositorio original**: [https://github.com/eldipa/sockets-en-cpp](https://github.com/eldipa/sockets-en-cpp)
   * **Licencia**: GPL v2.0
+
+* **libSDL2pp**: Wrapper de C++ sobre SDL2 utilizado en el cliente para el manejo de ventana, renderizado, texturas, texto y audio, desarrollado por Dmitry Marakasov.
+  * **Repositorio original**: [https://github.com/libSDL2pp/libSDL2pp](https://github.com/libSDL2pp/libSDL2pp)
+  * **Licencia**: zlib
