@@ -3,38 +3,43 @@
 
 #include <atomic>
 #include <cstdint>
-#include "receiver.h"
-#include "sender.h"
+
+#include "../../../common/protocol/server_protocol.h"
 #include "../../../common/queue.h"
 #include "../../../common/socket.h"
-#include "../../../common/protocol/server_protocol.h"
+#include "receiver.h"
+#include "sender.h"
 #include "server_message.h"
 
-// Representa a un cliente conectado. Tiene ownership del socket/protocolo, de su
-// queue de salida y de los threads de recepcion y envio.
-//
-// El Receiver solo lee y el Sender solo escribe,
-// por lo que ambos pueden usar el mismo socket en simultaneo.
+// Gestiona la conexión de un cliente individual, administrando la comunicación por red
+// y sus hilos de emisión y recepción.
 class ClientHandler {
 public:
+    // Inicializa el gestor con su socket, ID de cliente y queue de comandos de destino.
     ClientHandler(Socket socket, uint32_t client_id, Queue<IncomingCommand>& input_queue);
 
+    // Inicia los hilos de recepción y envío.
     void start();
+
+    // Detiene los hilos y cierra la queue de salida.
     void stop();
+
+    // Espera la finalización de los hilos activos.
     void join();
 
+    // Retorna el ID asignado al cliente.
     uint32_t id() const;
+
+    // Retorna true si la conexión sigue operativa.
     bool is_alive() const;
 
-    // True si alguno de los threads termino/desconecto/error
+    // Retorna true si se detectó desconexión o falla en alguno de los hilos de red.
     bool is_disconnected() const;
 
-    // El game loop deja aca los mensajes que se le envian a este cliente
-    // (snapshots, JoinResponse): ver server_message.h.
+    // Enqueue un mensaje saliente para ser enviado al cliente.
     void push_event(const ServerMessage& message);
 
-    // Redirige el Receiver a la input_queue del Match una vez aceptado el
-    // handshake. Hasta entonces apunta a la lobby_queue del monitor.
+    // Redirige la receiver queue donde se depositan los comandos entrantes del cliente.
     void set_target_queue(Queue<IncomingCommand>& new_queue);
 
     ClientHandler(const ClientHandler&) = delete;
@@ -50,4 +55,4 @@ private:
     Sender sender;
 };
 
-#endif // CLIENT_HANDLER_H
+#endif  // CLIENT_HANDLER_H

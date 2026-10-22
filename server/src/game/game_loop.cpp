@@ -10,15 +10,12 @@
 
 constexpr auto TICK = std::chrono::milliseconds(16);
 
-GameLoop::GameLoop(Queue<IncomingCommand>& input_queue,
-                   Map world_map,
-                   std::string match_code,
-                   GameLoopDelegate& delegate):
+GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code, GameLoopDelegate& delegate):
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
-        current_tick(0),
-        world(std::move(world_map)) {}
+        world(std::move(world_map)),
+        current_tick(0) {}
 
 void GameLoop::run() {
     const float delta_seconds = std::chrono::duration<float>(TICK).count();

@@ -131,12 +131,13 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const CreateGame& payloa
         return;
     }
 
-    create_match_locked(client_id, payload, *initial_map);
+    Map initial_map_copy = *initial_map;
+    create_match_locked(client_id, payload, std::move(initial_map_copy));
 }
 
-void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& payload, const Map& initial_map) {
+void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map) {
     const std::string map_id = payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
-    auto new_match = std::make_unique<Match>(initial_map, payload.game_name, map_id);
+    auto new_match = std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id);
     Match* match = new_match.get();
     matches.emplace(payload.game_name, std::move(new_match));
     transfer_to_match_locked(client_id, *match);

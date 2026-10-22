@@ -6,21 +6,19 @@
 #include <functional>
 #include <map>
 
-#include "../../../common/queue.h"
-#include "../../../common/thread.h"
 #include "../../../common/protocol/protocol_enums.h"
 #include "../../../common/protocol/server_protocol.h"
+#include "../../../common/queue.h"
+#include "../../../common/thread.h"
 #include "incoming_command.h"
 
-// Thread que lee comandos del socket de un cliente y los encola en la
-// queue compartida de la partida. Solo el game loop la consume.
-//
-// Mapa (CommandType -> handler): agregar un comando nuevo es registrar otro handler, sin tocar el loop de recepcion.
+// Hilo encargado de deserializar comandos entrantes desde el socket y depositarlos en la queue destino.
 class Receiver : public Thread {
 public:
-    Receiver(uint32_t client_id, ServerProtocol& protocol,
-             std::atomic<Queue<IncomingCommand>*>& active_queue);
+    // Inicializa el receptor con el ID de cliente, el protocolo de red y la queue activa.
+    Receiver(uint32_t client_id, ServerProtocol& protocol, std::atomic<Queue<IncomingCommand>*>& active_queue);
 
+    // Bucle principal de recepción y procesamiento de comandos.
     virtual void run() override;
 
     Receiver(const Receiver&) = delete;
@@ -29,11 +27,11 @@ public:
 private:
     uint32_t client_id;
     ServerProtocol& protocol;
-    // Queue destino, resuelta en cada push: el ClientHandler la cambia de la
-    // lobby_queue a la input_queue del Match tras el handshake.
+
+    // Referencia a la queue destino. Puede ser redirigida desde la sala de espera hacia una partida activa.
     std::atomic<Queue<IncomingCommand>*>& active_queue;
 
-    // Encola un comando en la queue activa (no-op si ya no hay destino).
+    // Deposita un comando procesado en la queue activa actual.
     void push_command(IncomingCommand&& command);
 
     std::map<CommandType, std::function<void()>> handlers;
@@ -44,4 +42,4 @@ private:
     void handle_join_game();
 };
 
-#endif // SERVER_RECEIVER_H
+#endif  // SERVER_RECEIVER_H

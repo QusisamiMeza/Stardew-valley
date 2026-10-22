@@ -1,12 +1,90 @@
 # Mapa de ejemplo del juego. Formato:
 # - name: nombre del mapa.
+# - [[palette]]: los tipos de tile del mapa. Cada uno declara el char con el
+#   que aparece en la grilla, su id, la capa (ground/object/entity), si
+#   bloquea el paso (solid) y que sprite lo dibuja (asset_path). Agregar un
+#   tile nuevo es agregar una entrada aca: no hay que recompilar el server.
+#   Si 'layer' se omite queda en 'ground'. Si 'solid' se omite queda en false.
+#   Si 'asset_path' se omite queda vacío.
 # - [[zones]]: una seccion por zona (escena). Cada zona declara id unico,
 #   tipo (farm/town/dungeon), dimensiones y la grilla como filas de chars.
-# - Legenda de tiles: '.' pasto, ',' tierra, '-' camino, 's' arena, '~' agua,
-#   '=' piso de mazmorra, '#' pared, '*' roca, 'T' arbol, 'F' reja.
 # - [[zones.entities]]: cama (bed), aparicion (spawn), portal y NPC. Los
-#   portales llevan target_zone/target_x/target_y.
+#   portales llevan target_zone/target_x/target_y y los NPC su asset_path.
 name = "Valle por defecto"
+
+# ---------------------------------------------------------------------------
+# Paleta de tiles: pasto, tierra, camino, arena, agua, piso, pared, roca,
+# arbol y reja.
+# ---------------------------------------------------------------------------
+[[palette]]
+char = '.'
+id = "grass"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/grass.png"
+
+[[palette]]
+char = ','
+id = "dirt"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/dirt.png"
+
+[[palette]]
+char = '-'
+id = "path"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/path.png"
+
+[[palette]]
+char = 's'
+id = "sand"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/sand.png"
+
+[[palette]]
+char = '~'
+id = "water"
+layer = "ground"
+solid = true
+asset_path = "assets/sprites/tiles/water.png"
+
+[[palette]]
+char = '='
+id = "floor"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/floor.png"
+
+[[palette]]
+char = '#'
+id = "wall"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/wall.png"
+
+[[palette]]
+char = '*'
+id = "rock"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/rock.png"
+
+[[palette]]
+char = 'T'
+id = "tree"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/tree.png"
+
+[[palette]]
+char = 'F'
+id = "fence"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/fence.png"
 
 # ---------------------------------------------------------------------------
 # Granja: donde vive el jugador. Contiene su cama y el punto de aparicion.
@@ -97,24 +175,28 @@ kind = "npc"
 label = "pierre"
 x = 3.5
 y = 7.5
+asset_path = "assets/sprites/npcs/pierre.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "clint"
 x = 8.5
 y = 7.5
+asset_path = "assets/sprites/npcs/clint.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "marnie"
 x = 3.5
 y = 9.5
+asset_path = "assets/sprites/npcs/marnie.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "robin"
 x = 8.5
 y = 9.5
+asset_path = "assets/sprites/npcs/robin.png"
 
 # ---------------------------------------------------------------------------
 # Mazmorra: 10 niveles encadenados por portales. Cada nivel entra en el

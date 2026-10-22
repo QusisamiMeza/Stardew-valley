@@ -6,6 +6,7 @@
 #include <map>
 #include <string>
 #include <vector>
+#include <stdexcept>
 
 // Cantidad de niveles que la mazmorra debe tener
 constexpr std::size_t DUNGEON_LEVEL_COUNT = 10;
@@ -33,6 +34,21 @@ std::size_t MapValidator::count_entities(const Zone& zone, EntityKind kind) cons
         }
     }
     return count;
+}
+
+// Como se llama a cada tipo de entidad en los mensajes de error.
+std::string MapValidator::entity_label(EntityKind kind) const {
+    switch (kind) {
+        case EntityKind::BED:
+            return "Cama";
+        case EntityKind::SPAWN_POINT:
+            return "Punto de aparicion";
+        case EntityKind::PORTAL:
+            return "Portal";
+        case EntityKind::NPC:
+            return "NPC";
+    }
+    throw std::invalid_argument("MapValidator::entity_label: EntityKind desconocido");
 }
 
 void MapValidator::check_zone_dimensions(const Zone& zone, std::vector<std::string>& errors) const {
@@ -161,6 +177,32 @@ void MapValidator::check_npc_names(const Map& map, std::vector<std::string>& err
     }
 }
 
+
+void MapValidator::check_walkable_entities(const Map& map, std::vector<std::string>& errors) const {
+    const std::vector<Zone>& zones = map.zones();
+    for (std::size_t i = 0; i < zones.size(); ++i) {
+        const std::vector<EntitySpawn>& entities = zones[i].entities();
+        for (std::size_t j = 0; j < entities.size(); ++j) {
+            const EntityKind kind = entities[j].kind;
+            if (kind != EntityKind::BED && kind != EntityKind::SPAWN_POINT && kind != EntityKind::NPC) {
+                continue;
+            }
+
+            if (!zones[i].contains(entities[j].x, entities[j].y)) {
+                errors.push_back(zone_label(zones[i]) + ": " + entity_label(kind) + " " + std::to_string(j) + " esta fuera de la zona");
+                continue;
+            }
+
+            const uint16_t tile_x = static_cast<uint16_t>(std::floor(entities[j].x));
+            const uint16_t tile_y = static_cast<uint16_t>(std::floor(entities[j].y));
+
+            if (zones[i].is_solid_at(tile_x, tile_y)) {
+                errors.push_back(zone_label(zones[i]) + ": " + entity_label(kind) + " " + std::to_string(j) + " esta sobre un tile solido");
+            }
+        }
+    }
+}
+
 std::vector<std::string> MapValidator::validate(const Map& map) const {
     std::vector<std::string> errors;
 
@@ -178,6 +220,7 @@ std::vector<std::string> MapValidator::validate(const Map& map) const {
     check_dungeon(map, errors);
     check_portals(map, errors);
     check_npc_names(map, errors);
+    check_walkable_entities(map, errors);
 
     return errors;
 }

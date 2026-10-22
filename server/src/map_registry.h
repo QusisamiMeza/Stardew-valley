@@ -7,9 +7,7 @@
 
 #include "../../common/map/map.h"
 
-// Registro de mapas cargados desde un directorio de archivos .toml. El server
-// lo arma una sola vez al arrancar y despues es solo lectura: CREATE_GAME
-// valida el mapa pedido contra aca. Por eso no lleva mutex.
+// Registro de solo lectura con los mapas cargados al iniciar el servidor.
 class MapRegistry {
 public:
     // Carga todos los .toml del directorio.

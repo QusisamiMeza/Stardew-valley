@@ -6,54 +6,50 @@
 #include <string>
 #include <unordered_map>
 
+#include "../../../common/game_types.h"
+#include "../../../common/map/map.h"
+#include "../../../common/protocol/messages/world_snapshot.h"
 #include "player.h"
 #include "utils/position.h"
-#include "../../../common/map/map.h"
-#include "../../../common/game_types.h"
-#include "../../../common/protocol/messages/world_snapshot.h"
 
-// Estado del juego de una partida. Lo toca un unico thread (el GameLoop).
-// Posee su Map: las posiciones son floats en unidades de tile y cada jugador
-// se mueve dentro de su zona colisionando contra los tiles solidos (eje por
-// eje, asi que se desliza contra las paredes). Los portales cambian la zona
-// del jugador; dos portales enfrentados no se re-activan hasta que el
-// jugador despeja el tile (latch), sino habria un loop de teletransporte.
+// Representa el estado del mundo de una partida y gestiona el movimiento,
+// colisiones y transiciones de los jugadores.
 class World {
 public:
     explicit World(Map world_map);
 
-    // Cambia el mapa solo si no hay jugadores adentro. Devuelve false (y no
-    // toca nada) si hay gente: nadie deberia quedar parado en una zona que
-    // dejo de existir.
+    // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
 
-    // Aparece en el SPAWN_POINT de la granja.
-    // false si el id ya existe.
+    // Agrega un jugador en el punto de aparición inicial. Retorna false si el ID ya existe.
     bool add_player(uint32_t id, const std::string& name);
+
+    // Remueve un jugador del mundo.
     void remove_player(uint32_t id);
 
+    // Determina si un jugador está presente por su ID.
     bool has_player(uint32_t id) const;
+
+    // Determina si un nombre de jugador ya existe en la partida.
     bool has_player_name(const std::string& name) const;
+
+    // Retorna la cantidad total de jugadores conectados.
     std::size_t player_count() const;
 
-    // Referencia prestada (no ownership): la memoria la posee el mundo; el
-    // puntero invalida si el jugador se va de la partida.
+    // Retorna un puntero al jugador indicado, o nullptr si no existe.
     const Player* player(uint32_t id) const;
 
-    // Ids desconocidos se ignoran.
+    // Aplica una orden de movimiento al jugador correspondiente.
     void apply_command(uint32_t id, const MoveInput& input);
 
-    // Avanza a todos los jugadores dentro de su zona resolviendo colisiones
-    // contra tiles solidos; despues evalua portales.
+    // Actualiza la posición de los jugadores, colisiones con celdas sólidas y portales.
     void update(float delta_seconds);
 
-    // Agrega los jugadores a `out.players`.
+    // Vuelca el estado actual de los jugadores en el snapshot.
     void fill_snapshot(WorldSnapshot& out) const;
 
     World(const World&) = delete;
     World& operator=(const World&) = delete;
-    // El copy borrado suprime el move implicito: se declara explicito porque
-    // el World se mueve al GameLoop en el ctor del Match.
     World(World&&) = default;
     World& operator=(World&&) = default;
 
@@ -61,24 +57,23 @@ private:
     Map world_map;
     std::unordered_map<uint32_t, Player> players;
 
-    // Referencia prestada: la memoria la posee world_map.
+    // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player) const;
-    // Aplica un movimiento contra la grilla de su zona: primero X y despues
-    // Y sobre la posicion ya avanzada en X, de modo que contra una pared
-    // desliza en vez de trabarse. Fuera de la grilla cuenta como solido
-    // (is_solid_at), por lo que no hace falta un clamp aparte.
+
+    // Desplaza al jugador resolviendo colisiones por eje contra celdas sólidas.
     void move_player(const Zone& zone, Player& player, Position target);
-    // Teletransporta al jugador si piso un portal y no esta latcheado; si no
-    // hay portal, libera el latch.
+
+    // Evalúa e interrumpe o ejecuta la transición por portal de un jugador.
     void check_portal(Player& player);
-    // Referencia prestada: la memoria la posee la Zone.
+
+    // Retorna el portal ubicado en una posición específica de la zona, si existe.
     const EntitySpawn* portal_at(const Zone& zone, Position pos) const;
-    // Posicion (en tiles) de una coordenada del mundo. Fuera de rango se
-    // devuelve un valor que is_solid_at trata como solido.
+
+    // Convierte una coordenada de posición en el índice de celda correspondiente.
     uint16_t tile_coord(float value) const;
-    // Posicion de aparicion dentro de una zona: su SPAWN_POINT, o (1, 1) si
-    // la zona no declaro uno.
+
+    // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 };
 
-#endif
+#endif  // WORLD_H

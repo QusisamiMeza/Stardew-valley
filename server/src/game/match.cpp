@@ -5,11 +5,11 @@
 
 #include "game_limits.h"
 
-Match::Match(const Map& initial_map, std::string code, std::string map_id):
+Match::Match(Map initial_map, std::string code, std::string map_id):
         game_code(std::move(code)),
         map_id(std::move(map_id)),
         input_queue(),
-        game_loop(input_queue, initial_map, game_code, *this) {}
+        game_loop(input_queue, std::move(initial_map), game_code, *this) {}
 
 void Match::start() { game_loop.start(); }
 

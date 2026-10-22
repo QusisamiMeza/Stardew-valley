@@ -11,54 +11,53 @@
 #include <string>
 #include <vector>
 
+#include "../../../common/protocol/messages/world_snapshot.h"
+#include "../../../common/protocol/protocol_enums.h"
 #include "../../../common/queue.h"
 #include "../../../common/socket.h"
-#include "../../../common/protocol/protocol_enums.h"
-#include "../../../common/protocol/messages/world_snapshot.h"
 #include "../client_handler/client_handler.h"
 #include "../client_handler/incoming_command.h"
 #include "../client_handler/server_message.h"
 #include "game_loop.h"
 #include "game_loop_delegate.h"
 
-// Una partida: tiene su game loop, su queue de comandos y sus clientes.
-// Un cliente recibe snapshots recién cuando su CREATE/JOIN termina en SUCCESS.
+// Representa una partida activa con su ciclo de juego, clientes y queue de comandos.
 class Match : public GameLoopDelegate {
 public:
-    // `initial_map` es el mapa con el que arranca el mundo; `code` es el
-    // codigo de partida que valida JOIN_GAME y que devuelve el JoinResponse;
-    // `map_id` es el ID de red del mapa (stem del archivo), lo que el cliente
-    // necesita para saber que asset cargar.
-    Match(const Map& initial_map, std::string code, std::string map_id);
+    // Inicializa la partida con el mapa base, código de acceso e ID del mapa.
+    Match(Map initial_map, std::string code, std::string map_id);
 
+    // Inicia el hilo del ciclo de juego.
     void start();
+
+    // Detiene la partida y cierra la queue de comandos.
     void stop();
+
+    // Espera la finalización del hilo de la partida.
     void join();
 
-    // Traslada la propiedad de un cliente a esta partida.
+    // Agrega un cliente a la partida.
     void add_client(std::unique_ptr<ClientHandler> handler);
 
-    // Comandos ya ruteados por el lobby. Lanza ClosedQueue si el match se
-    // esta apagando.
+    // Enqueue un comando entrante. Lanza ClosedQueue si la partida se está cerrando.
     void enqueue(const IncomingCommand& command);
 
-    // La cola de entrada del game loop, para que el monitor redirija a ella
-    // el Receiver del cliente una vez aceptado el handshake.
+    // Retorna la queue de comandos de entrada.
     Queue<IncomingCommand>& get_input_queue();
 
-    // ID de red del mapa (stem del archivo .toml).
+    // Retorna el ID de red del mapa.
     const std::string& get_map_name() const;
 
-    // Consultas sincronas del monitor para pre-validar un JOIN sin sacar al
-    // cliente del lobby (protegidas por clients_mtx).
+    // Determina si la partida alcanzó el límite de jugadores.
     bool is_full() const;
+
+    // Determina si un nombre de jugador ya está en uso en la partida.
     bool has_player_name(const std::string& name) const;
 
-    // Entrega el estado a todos los clientes unidos al match (lo llama el
-    // game loop en CADA tick).
+    // Envía el estado del mundo a todos los jugadores activos.
     void broadcast(const WorldSnapshot& snapshot) override;
 
-    // Cantidad de clientes conectados (para tests / diagnostico).
+    // Retorna la cantidad de clientes conectados.
     std::size_t client_count() const;
 
     Match(const Match&) = delete;
@@ -71,32 +70,21 @@ private:
     GameLoop game_loop;
 
     mutable std::mutex clients_mtx;
-    // Clientes por id: lookup directo para responderle al que hizo join y
-    // para reapear sin escanear la lista.
     std::map<uint32_t, std::unique_ptr<ClientHandler>> clients;
-    // Ids que terminaron el handshake en SUCCESS: solo a ellos se les manda
-    // snapshot; los demas, aunque esten en `clients`, todavia no juegan.
     std::set<uint32_t> playing_clients;
-    // Espejo de los nombres dentro del mundo, para que el monitor pueda
-    // pre-validar un JOIN sin tocar el World (que es del game loop).
     std::set<std::string> joined_names;
-    // id -> nombre del jugador unido, para poder limpiar joined_names al reapear.
     std::map<uint32_t, std::string> name_by_client;
 
-    // Se llama en el game loop en cada tick, haya o no comandos.
+    // Ejecuta la lógica de actualización por cada tick del juego.
     void on_tick() override;
 
-    // Responde el resultado del handshake al cliente y, si fue exitoso, lo
-    // marca como unido (lo llama el game loop desde apply, mismo thread que
-    // el broadcast y el reaping).
-    void respond_join(uint32_t client_id, JoinStatus status,
-                      const std::string& player_name) override;
+    // Responde el resultado de un intento de unión al cliente.
+    void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) override;
 
-    // Avisa al game loop (via la queue) que un cliente se desconecto.
+    // Notifica la desconexión de un cliente.
     void notify_player_left(uint32_t client_id);
 
-    // Aisla y devuelve los handlers desconectados (para apagarlos FUERA del
-    // lock). Requiere clients_mtx tomado.
+    // Remueve y retorna los clientes desconectados (requiere clients_mtx tomado).
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_clients_locked();
 };
 

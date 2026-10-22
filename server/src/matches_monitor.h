@@ -16,72 +16,69 @@
 #include "game/match.h"
 #include "map_registry.h"
 
-// Nombre del mapa por defecto: CREATE_GAME con map_name vacio usa este.
+// Nombre del mapa por defecto.
 constexpr const char* DEFAULT_MAP_NAME = "default";
 
-// Limite del codigo de partida (game_name de CREATE_GAME / game_code de JOIN_GAME).
+// Longitud máxima del código de partida.
 constexpr std::size_t MAX_MATCH_CODE_LENGTH = 32;
 
+// Monitor central encardo de gestionar partidas activas y clientes en la sala de espera.
 class MatchesMonitor : public Thread {
 public:
-    // Lanza std::runtime_error si el registry no tiene DEFAULT_MAP_NAME.
+    // Inicializa el monitor con el registro de mapas. Lanza std::runtime_error si falta el mapa por defecto.
     explicit MatchesMonitor(const MapRegistry& maps);
 
-    // Arranca el thread que consume la lobby_queue (sin partidas ni clientes).
+    // Inicia el hilo del monitor.
     void start();
 
-    // Da de alta un cliente recien conectado: su handler se agrega a
-    // `lobby_clients` y arranca a leer de la lobby_queue.
+    // Registra un nuevo cliente en la sala de espera.
     void accept_client(Socket socket, uint32_t client_id);
 
-    // Frena el monitor, las partidas y los clientes. Despues hay que llamar a join_all().
+    // Detiene el monitor, todas las partidas y clientes conectados.
     void stop_all();
 
-    // Espera a que terminen todos los threads. Se llama despues de stop_all().
+    // Espera la finalización de todos los hilos activos.
     void join_all();
 
+    // Bucle principal de la redireccion de comandos.
     virtual void run() override;
 
     MatchesMonitor(const MatchesMonitor&) = delete;
     MatchesMonitor& operator=(const MatchesMonitor&) = delete;
 
 private:
-    // Solo lectura, la posee ServerApp.
     const MapRegistry& maps;
-
-    // Queue unica compartida por todos los Receiver de todos los clientes
-    // (en el lobby y unidos). El monitor es su unico lector.
     Queue<IncomingCommand> lobby_queue;
 
     mutable std::mutex mtx;
-    // Clientes conectados todavia sin partida.
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
-    // Partidas existentes por codigo. Nunca se borran hasta stop_all().
     std::map<std::string, std::unique_ptr<Match>> matches;
 
-    // Rutea un comando de la lobby_queue segun el tipo de su payload. El que llama la funcion debe tener mtx bloqueado.
+    // Rutea un comando de la queue según su tipo (requiere mtx tomado).
     void route_locked(const IncomingCommand& command);
 
-    // Un overload por tipo de comando. Los llama route_locked, asi que corren con mtx bloqueado.
+    // Procesa la orden de creación de partida (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const CreateGame& payload);
+
+    // Procesa la orden de unión a una partida (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const JoinGame& payload);
+
+    // Procesa la orden de movimiento de un cliente (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const MoveInput& payload);
+
+    // Procesa la desconexión de un cliente (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const PlayerLeft& payload);
 
-    // Crea la partida y traslada el cliente a ella. El que llama la funcion debe tener mtx bloqueado.
-    void create_match_locked(uint32_t client_id, const CreateGame& payload, const Map& initial_map);
+    // Crea una partida y transfiere al cliente iniciador (requiere mtx tomado).
+    void create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map);
 
-    // Traslada el handler de `lobby_clients` al match y redirige su Receiver.
-    // Asume que la pre-validacion ya paso. El que llama la funcion debe tener mtx bloqueado.
+    // Transfiere un cliente de la sala de espera a una partida activa (requiere mtx tomado).
     void transfer_to_match_locked(uint32_t client_id, Match& match);
 
-    // Responde un JoinResponse por un rechazo que decide el PROPIO monitor: el
-    // cliente sigue en lobby_clients y puede reintentar. El que llama la
-    // funcion debe tener mtx bloqueado.
-    void send_join_response_locked(uint32_t client_id, JoinStatus status,  const std::string& code, const std::string& map_name);
+    // Envía la respuesta del intento de unión al cliente (requiere mtx tomado).
+    void send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code, const std::string& map_name);
 
-    // Aisla y devuelve los handlers del lobby desconectados (para apagarlos
-    // FUERA del lock). El que llama la funcion debe tener mtx bloqueado.
+    // Remueve y retorna los clientes desconectados de la sala de espera (requiere mtx tomado).
     std::vector<std::unique_ptr<ClientHandler>> reap_lobby_clients_locked();
 };
 

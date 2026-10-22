@@ -1,86 +1,89 @@
 #include "map.h"
 
-#include <map>
+#include <stdexcept>
+#include <string>
 
-// Propiedad de cada tile, modelada como mapa (y no como switch) para que
-// agregar un tile no obligue a tocar logica: solo se suma una entrada.
-// Es `const` a scope de archivo: en C++ eso ya le da linkage interno, sin
-// necesidad de static ni namespace (ambos prohibidos por la catedra).
-const std::map<TileType, bool> SOLID_TILES = {
-        {TileType::GRASS, false}, {TileType::DIRT, false},   {TileType::PATH, false},
-        {TileType::SAND, false},  {TileType::WATER, true},   {TileType::FLOOR, false},
-        {TileType::WALL, true},   {TileType::ROCK, true},    {TileType::TREE, true},
-        {TileType::FENCE, true},
-};
+const std::string GLYPH_POOL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-~^*!:;+()@%&?";
 
-bool tile_is_solid(TileType tile) {
-    auto it = SOLID_TILES.find(tile);
-    return it != SOLID_TILES.end() && it->second;
+Map::Map(std::string name): map_name(std::move(name)), map_palette(1, default_tile_def()), palette_ref(std::make_shared<std::vector<Tile>>(map_palette)), zone_list() {}
+
+Map::Map(const Map& other): map_name(other.map_name), map_palette(other.map_palette), palette_ref(std::make_shared<std::vector<Tile>>(*other.palette_ref)),
+        zone_list(other.zone_list) { for (Zone& zone : zone_list) { zone.set_palette_ref(palette_ref);}
 }
 
-Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height):
-        zone_id(id),
-        zone_type(type),
-        level(dungeon_level),
-        zone_width(width),
-        zone_height(height),
-        tiles(static_cast<std::size_t>(width) * static_cast<std::size_t>(height), TileType::GRASS),
-        entity_spawns() {}
-
-uint16_t Zone::id() const { return zone_id; }
-
-ZoneType Zone::type() const { return zone_type; }
-
-uint8_t Zone::dungeon_level() const { return level; }
-
-uint16_t Zone::width() const { return zone_width; }
-
-uint16_t Zone::height() const { return zone_height; }
-
-void Zone::set_tile(uint16_t x, uint16_t y, TileType tile) { tiles[index_at(x, y)] = tile; }
-
-TileType Zone::tile_at(uint16_t x, uint16_t y) const { return tiles[index_at(x, y)]; }
-
-std::size_t Zone::tile_count() const { return tiles.size(); }
-
-bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
-    if (!in_bounds(x, y)) {
-        return true;
+Map& Map::operator=(const Map& other) {
+    if (this == &other) {
+        return *this;
     }
-    return tile_is_solid(tile_at(x, y));
-}
 
-bool Zone::contains(float x, float y) const {
-    return x >= 0.0f && y >= 0.0f && x < static_cast<float>(zone_width) &&
-           y < static_cast<float>(zone_height);
-}
-
-void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entity); }
-
-const std::vector<EntitySpawn>& Zone::entities() const { return entity_spawns; }
-
-const EntitySpawn* Zone::find_entity(EntityKind kind) const {
-    for (const EntitySpawn& entity : entity_spawns) {
-        if (entity.kind == kind) {
-            return &entity;
-        }
+    map_name = other.map_name;
+    map_palette = other.map_palette;
+    palette_ref = std::make_shared<std::vector<Tile>>(*other.palette_ref);
+    zone_list = other.zone_list;
+    
+    for (Zone& zone : zone_list) {
+        zone.set_palette_ref(palette_ref);
     }
-    return nullptr;
-}
 
-bool Zone::in_bounds(uint16_t x, uint16_t y) const {
-    return x < zone_width && y < zone_height;
+    return *this;
 }
-
-std::size_t Zone::index_at(uint16_t x, uint16_t y) const {
-    return static_cast<std::size_t>(y) * zone_width + x;
-}
-
-Map::Map(std::string name): map_name(std::move(name)), zone_list() {}
 
 const std::string& Map::name() const { return map_name; }
 
-void Map::add_zone(const Zone& zone) { zone_list.push_back(zone); }
+const std::vector<Tile>& Map::palette() const { return *palette_ref; }
+
+void Map::set_palette(const std::vector<Tile>& palette) {
+    map_palette = palette;
+    *palette_ref = map_palette;
+    sync_zone_palettes();
+}
+
+uint16_t Map::add_tile(const Tile& def) {
+    const int existing = tile_index_of(def.id);
+
+    if (existing >= 0) {
+        const uint16_t index = static_cast<uint16_t>(existing);
+        Tile updated = def;
+
+        if (glyph_taken(updated.glyph, existing)) {
+            updated.glyph = (*palette_ref)[index].glyph;
+        }
+
+        (*palette_ref)[index] = updated;
+        map_palette = *palette_ref;
+        sync_zone_palettes();
+        return index;
+    }
+
+    if (palette_ref->size() >= MAX_PALETTE_SIZE) {
+        throw std::invalid_argument("Map::add_tile: la paleta no puede tener mas de " + std::to_string(MAX_PALETTE_SIZE) + " celdas");
+    }
+
+    Tile added = def;
+    if (glyph_taken(added.glyph, -1)) {
+        added.glyph = free_glyph();
+    }
+    palette_ref->push_back(added);
+    map_palette = *palette_ref;
+    sync_zone_palettes();
+    return static_cast<uint16_t>(palette_ref->size() - 1);
+}
+
+int Map::tile_index_of(const std::string& id) const {
+    const std::vector<Tile>& palette = *palette_ref;
+    for (std::size_t i = 0; i < palette.size(); ++i) {
+        if (palette[i].id == id) {
+            return static_cast<int>(i);
+        }
+    }
+    return -1;
+}
+
+void Map::add_zone(const Zone& zone) {
+    Zone copy = zone;
+    copy.set_palette_ref(palette_ref);
+    zone_list.push_back(copy);
+}
 
 std::vector<Zone>& Map::zones() { return zone_list; }
 
@@ -111,4 +114,34 @@ const Zone* Map::farm_zone() const {
         }
     }
     return nullptr;
+}
+
+void Map::sync_zone_palettes() {
+    for (Zone& zone : zone_list) {
+        zone.set_palette_ref(palette_ref);
+    }
+}
+
+bool Map::glyph_taken(char glyph, int ignore_index) const {
+    const std::vector<Tile>& palette = *palette_ref;
+    for (std::size_t i = 0; i < palette.size(); ++i) {
+        if (static_cast<int>(i) == ignore_index) {
+            continue;
+        }
+
+        if (palette[i].glyph == glyph) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+char Map::free_glyph() const {
+    for (std::size_t i = 0; i < GLYPH_POOL.size(); ++i) {
+        if (!glyph_taken(GLYPH_POOL[i], -1)) {
+            return GLYPH_POOL[i];
+        }
+    }
+    throw std::invalid_argument("Map::add_tile: no hay mas caracteres libres para asignar un glifo a una nueva celda");
 }

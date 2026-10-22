@@ -7,11 +7,9 @@
 #include "../../common/thread.h"
 #include "matches_monitor.h"
 
-// Acepta conexiones entrantes y las deriva al monitor de partidas (el
-// lobby), pasandole el socket del peer y un id asignado incrementalmente.
-//
-// Recien cuando el cliente manda CREATE_GAME/JOIN_GAME el lobby lo asigna
-// a un match; hasta ahi esta en el lobby y solo escucha su handshake.
+// Acepta conexiones entrantes y las deriva al monitor de partidas.
+// El cliente permanece en la sala de espera hasta procesar su solicitud inicial
+// (CREATE_GAME o JOIN_GAME) y ser asignado a una partida.
 class Acceptor : public Thread {
 public:
     Acceptor(const char* servname, MatchesMonitor& monitor);
