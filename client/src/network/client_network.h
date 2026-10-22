@@ -24,6 +24,9 @@ public:
     void start();
     void stop();
 
+    JoinResponse create_game(const CreateGame& command);
+    JoinResponse join_game(const JoinGame& command);
+
     void send_command_move(const MoveInput& command);
     bool try_pop_game_state(WorldSnapshot& state);
 };

@@ -27,6 +27,24 @@ void ClientNetwork::stop() {
     receiver.join();
 }
 
+JoinResponse ClientNetwork::create_game(const CreateGame& command) {
+    protocol.send_create_game(command);
+    ServerEventType type = protocol.receive_event_type();
+    if (type != ServerEventType::JOIN_RESPONSE) {
+        throw std::runtime_error("Se esperaba JOIN_RESPONSE del servidor al crear partida");
+    }
+    return protocol.receive_join_response();
+}
+
+JoinResponse ClientNetwork::join_game(const JoinGame& command) {
+    protocol.send_join_game(command);
+    ServerEventType type = protocol.receive_event_type();
+    if (type != ServerEventType::JOIN_RESPONSE) {
+        throw std::runtime_error("Se esperaba JOIN_RESPONSE del servidor al unirse a la partida");
+    }
+    return protocol.receive_join_response();
+}
+
 void ClientNetwork::send_command_move(const MoveInput& command) {
     send_queue.push(command);
 }

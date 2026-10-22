@@ -11,6 +11,8 @@ void ReceiverThread::run() {
             if(type == ServerEventType::WORLD_SNAPSHOT){
                 WorldSnapshot snapshot = protocol.receive_world_snapshot();
                 receive_queue.push(snapshot);
+            } else if (type == ServerEventType::JOIN_RESPONSE) {
+                protocol.receive_join_response();
             } else {
                 break;
             }
