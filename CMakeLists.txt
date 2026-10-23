@@ -8,6 +8,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # Opción para activar o desactivar la compilación de tests
 option(BUILD_TESTS "Build test suite" ON)
 
+# Dependencias de terceros (toml++, ...)
+include(cmake/tomlplusplus.cmake)
+
 # Incluir subdirectorios del código fuente
 add_subdirectory(common)
 add_subdirectory(client)

@@ -9,8 +9,8 @@ struct Action {
     ActionType type;
     float target_x;
     float target_y;
-    uint32_t target_entity_id; // id de entidad (jugador para regalo, npc, etc)
+    uint32_t target_entity_id;  // id de entidad (jugador para regalo, npc, etc)
     uint8_t item_slot;
 };
 
-#endif // ACTION_H
+#endif  // ACTION_H

@@ -1,5 +1,20 @@
 # Stardew-valley
 
+## Instalación
+
+Dependencias del sistema (Ubuntu/Debian):
+
+```zsh
+bash install.sh
+```
+
+Hooks de pre-commit
+
+```zsh
+pipx install pre-commit   # o: pip install --user pre-commit
+pre-commit install
+```
+
 ## Ejecución del servidor y cliente
 
 Compilar desde la raíz del proyecto:
@@ -12,8 +27,30 @@ cmake --build build
 Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
 
 ```zsh
-./build/server/server <puerto>      # ej: ./build/server/server 8080
+./build/server/server <puerto> [dir_de_mapas]   # ej: ./build/server/server 8080
 ```
+
+Si se omite el directorio de mapas se usa `assets/maps` (relativo a donde se
+ejecute el servidor). El server valida todos los `.toml` al arrancar y no
+levanta si el directorio esta mal o falta el mapa por defecto.
+
+### Handshake y lobby multipartida
+
+Al conectar, el cliente queda en el lobby (todavia no recibe snapshots) hasta
+mandar uno de estos comandos:
+
+- `CREATE_GAME{player_name, game_name, map_name}`: crea una partida NUEVA con
+  ese codigo (`game_name`, unico; vacio o repetido responde `INVALID_NAME`) y
+  el mapa pedido (`map_name` vacio = mapa por defecto; inexistente responde
+  `GAME_NOT_FOUND`). El creador queda adentro.
+- `JOIN_GAME{player_name, game_code}`: une a la partida existente con ese
+  codigo (inexistente responde `GAME_NOT_FOUND`; nombre vacio/repetido o
+  llena responde `INVALID_NAME`/`GAME_FULL`).
+
+La `JoinResponse` confirma el `game_code` y el `assigned_player_id`; recien
+a partir de `SUCCESS` el servidor manda `WORLD_SNAPSHOT`. Cada partida tiene
+su propio mundo, su tick (16 ms) y sus jugadores; una partida vacia se
+mantiene hasta apagar el server (el codigo sigue siendo valido para retomar).
 
 En otra terminal, levantar el cliente con la IP/host y el puerto del servidor:
 

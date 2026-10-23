@@ -8,4 +8,4 @@ struct JoinGame {
     std::string game_code;
 };
 
-#endif // JOIN_GAME_H
+#endif  // JOIN_GAME_H

@@ -10,4 +10,4 @@ struct ProjectileSnapshot {
     float pos_y;
 };
 
-#endif // PROJECTILE_SNAPSHOT_H
+#endif  // PROJECTILE_SNAPSHOT_H

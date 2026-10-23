@@ -6,7 +6,7 @@
 #include "messages.h"
 #include "protocol.h"
 
-class ServerProtocol : public Protocol {
+class ServerProtocol: public Protocol {
 private:
     void send_player_snapshot(const PlayerSnapshot& player);
     void send_enemy_snapshot(const EnemySnapshot& enemy);
@@ -46,4 +46,4 @@ public:
     ServerProtocol& operator=(const ServerProtocol&) = delete;
 };
 
-#endif // SERVER_PROTOCOL_H
+#endif  // SERVER_PROTOCOL_H

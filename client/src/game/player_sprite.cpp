@@ -2,7 +2,8 @@
 
 #include "../constants.h"
 
-PlayerSprite::PlayerSprite(SDL2pp::Renderer& renderer):body(renderer, ASSETS_PATH PATH_PLAYER_BASE) {}
+PlayerSprite::PlayerSprite(SDL2pp::Renderer& renderer):
+        body(renderer, ASSETS_PATH PATH_PLAYER_BASE) {}
 
 void PlayerSprite::draw(SDL2pp::Renderer& renderer, const PlayerSnapshot& player) {
     SDL2pp::Rect source(0, 0, FRAME_WIDTH, FRAME_HEIGHT);

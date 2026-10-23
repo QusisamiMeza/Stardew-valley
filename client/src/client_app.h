@@ -6,15 +6,12 @@
 
 class ClientApp {
 public:
-
     explicit ClientApp(const char* hostname, const char* servername);
 
     int run();
 
 private:
-
     ClientNetwork network;
-
 };
 
 #endif

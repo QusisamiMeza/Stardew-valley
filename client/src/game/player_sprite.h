@@ -12,7 +12,6 @@ private:
 public:
     explicit PlayerSprite(SDL2pp::Renderer& renderer);
     void draw(SDL2pp::Renderer& renderer, const PlayerSnapshot& player);
-
 };
 
 #endif

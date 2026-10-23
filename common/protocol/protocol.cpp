@@ -1,6 +1,6 @@
 #include "protocol.h"
 
-Protocol::Protocol(Socket socket) : socket(std::move(socket)) {}
+Protocol::Protocol(Socket socket): socket(std::move(socket)) {}
 
 void Protocol::send_string(const std::string& str) {
     uint16_t len = htons(static_cast<uint16_t>(str.size()));

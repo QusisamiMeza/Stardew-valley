@@ -10,6 +10,7 @@ struct JoinResponse {
     JoinStatus status;
     uint32_t assigned_player_id;
     std::string game_code;
+    std::string map_name;
 };
 
-#endif // JOIN_RESPONSE_H
+#endif  // JOIN_RESPONSE_H
