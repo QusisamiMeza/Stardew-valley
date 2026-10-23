@@ -40,7 +40,7 @@ void Match::join() {
 JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler, const std::string& player_name) {
     std::lock_guard<std::mutex> lock(clients_mtx);
 
-    if (playing_clients.size() > MAX_PLAYERS_PER_MATCH) {
+    if (playing_clients.size() >= MAX_PLAYERS_PER_MATCH) {
         return JoinStatus::GAME_FULL;
     }
 
