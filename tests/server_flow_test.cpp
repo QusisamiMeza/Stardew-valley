@@ -326,7 +326,7 @@ TEST_F(ServerFlowTest, DisconnectedClientIsReaped) {
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
-    match.add_client(std::move(handler));
+    ASSERT_EQ(match.try_join_client(handler, "bruno"), JoinStatus::SUCCESS);
     ASSERT_EQ(match.client_count(), 1u);
 
     client_side.close();  // el cliente se va
@@ -355,7 +355,7 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
-    match.add_client(std::move(handler));
+    ASSERT_EQ(match.try_join_client(handler, "bruno"), JoinStatus::SUCCESS);
     ASSERT_EQ(match.client_count(), 1u);
 
     const uint8_t unknown_opcode = 0xFF;

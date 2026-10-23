@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "game_limits.h"
+#include "../../../common/protocol/protocol_enums.h"
 
 Match::Match(Map initial_map, std::string code, std::string map_id):
         game_code(std::move(code)),
@@ -36,11 +37,30 @@ void Match::join() {
     }
 }
 
-void Match::add_client(std::unique_ptr<ClientHandler> handler) {
+JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler, const std::string& player_name) {
     std::lock_guard<std::mutex> lock(clients_mtx);
+
+    if (playing_clients.size() > MAX_PLAYERS_PER_MATCH) {
+        return JoinStatus::GAME_FULL;
+    }
+
+    if (joined_names.count(player_name) != 0) {
+        return JoinStatus::INVALID_NAME;
+    }
+
     const uint32_t client_id = handler->id();
+
+    playing_clients.insert(client_id);
+    joined_names.insert(player_name);
+    name_by_client[client_id] = player_name;
+
+    handler->set_target_queue(input_queue);
+    
     clients.emplace(client_id, std::move(handler));
+
+    return JoinStatus::SUCCESS;
 }
+
 
 void Match::enqueue(const IncomingCommand& command) { input_queue.push(command); }
 

@@ -12,6 +12,8 @@ add_library(server_core STATIC
     src/game/world.cpp
 )
 
+add_compile_definitions(DEFAULT_MAPS_DIR="${CMAKE_INSTALL_PREFIX}/share/stardew/maps")
+
 target_include_directories(server_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )

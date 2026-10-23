@@ -12,10 +12,7 @@
 
 #include "game/game_limits.h"
 
-constexpr auto MONITOR_TICK = std::chrono::milliseconds(16);
-
-MatchesMonitor::MatchesMonitor(const MapRegistry& maps):
-        maps(maps), lobby_queue(), mtx(), lobby_clients(), matches() {
+MatchesMonitor::MatchesMonitor(const MapRegistry& maps): maps(maps), lobby_queue(), mtx(), lobby_clients(), matches() {
     if (maps.find(DEFAULT_MAP_NAME) == nullptr) {
         throw std::runtime_error(
                 std::string("MatchesMonitor: el registro no tiene el mapa por defecto: ") +
@@ -24,34 +21,24 @@ MatchesMonitor::MatchesMonitor(const MapRegistry& maps):
 }
 
 void MatchesMonitor::run() {
-    auto next_tick = std::chrono::steady_clock::now();
-
     while (should_keep_running()) {
-        std::vector<std::unique_ptr<ClientHandler>> dead;
         try {
-            IncomingCommand command;
+            IncomingCommand command = lobby_queue.pop();
 
-            while (lobby_queue.try_pop(command)) {
+            std::vector<std::unique_ptr<ClientHandler>> dead;
+            {
                 std::lock_guard<std::mutex> lock(mtx);
                 route_locked(command);
+                dead = reap_lobby_clients_locked();
             }
 
-            std::lock_guard<std::mutex> lock(mtx);
-            dead = reap_lobby_clients_locked();
+            for (auto& handler : dead) {
+                handler->stop();
+                handler->join();
+            }
         } catch (const ClosedQueue&) {
             break;
         }
-
-        for (auto& handler: dead) {
-            handler->stop();
-            handler->join();
-        }
-
-        next_tick += MONITOR_TICK;
-        if (next_tick < std::chrono::steady_clock::now()) {
-            next_tick = std::chrono::steady_clock::now();
-        }
-        std::this_thread::sleep_until(next_tick);
     }
 }
 
@@ -139,45 +126,62 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const CreateGame& payloa
     create_match_locked(client_id, payload, std::move(initial_map_copy));
 }
 
-void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& payload,
-                                         Map initial_map) {
-    const std::string map_id =
-            payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
+void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map) {
+    auto it = lobby_clients.find(client_id);
+    if (it == lobby_clients.end()) return;
+
+    auto handler = std::move(it->second);
+    lobby_clients.erase(it);
+
+    const std::string map_id = payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
     auto new_match = std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id);
     Match* match = new_match.get();
-    matches.emplace(payload.game_name, std::move(new_match));
-    transfer_to_match_locked(client_id, *match);
-    match->enqueue(IncomingCommand{client_id, payload});
-    match->start();
+
+    JoinStatus status = match->try_join_client(handler, payload.player_name);
+
+    if (status == JoinStatus::SUCCESS) {
+        matches.emplace(payload.game_name, std::move(new_match));
+        match->enqueue(IncomingCommand{client_id, payload});
+        match->start();
+    } else {
+        // Devuelve al cliente al lobby si no pudo unirse
+        ClientHandler* raw = handler.get();
+        lobby_clients.emplace(client_id, std::move(handler));
+        raw->push_event(ServerMessage(JoinResponse{status, client_id, payload.game_name, ""}));
+    }
 }
 
 void MatchesMonitor::handle_payload(uint32_t client_id, const JoinGame& payload) {
-    if (lobby_clients.count(client_id) == 0) {
+    auto it_client = lobby_clients.find(client_id);
+    if (it_client == lobby_clients.end()) {
         return;
     }
 
-    auto it = matches.find(payload.game_code);
-    if (it == matches.end()) {
-        // Codigo inexistente: responde ahi mismo y queda en el lobby.
+    auto it_match = matches.find(payload.game_code);
+    if (it_match == matches.end()) {
         send_join_response_locked(client_id, JoinStatus::GAME_NOT_FOUND, payload.game_code, "");
         return;
     }
 
-    Match& match = *it->second;
-
-    if (match.is_full()) {
-        send_join_response_locked(client_id, JoinStatus::GAME_FULL, payload.game_code, "");
-        return;
-    }
-
-    if (payload.player_name.empty() || payload.player_name.size() > MAX_PLAYER_NAME_LENGTH ||
-        match.has_player_name(payload.player_name)) {
+    if (payload.player_name.empty() || payload.player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         send_join_response_locked(client_id, JoinStatus::INVALID_NAME, payload.game_code, "");
         return;
     }
 
-    transfer_to_match_locked(client_id, match);
-    match.enqueue(IncomingCommand{client_id, payload});
+    auto handler = std::move(it_client->second);
+    lobby_clients.erase(it_client);
+
+    Match& match = *it_match->second;
+    JoinStatus status = match.try_join_client(handler, payload.player_name);
+
+    if (status == JoinStatus::SUCCESS) {
+        match.enqueue(IncomingCommand{client_id, payload});
+    } else {
+        // Si fue rechazado, vuelve al lobby
+        ClientHandler* raw = handler.get();
+        lobby_clients.emplace(client_id, std::move(handler));
+        raw->push_event(ServerMessage(JoinResponse{status, client_id, payload.game_code, ""}));
+    }
 }
 
 // PlayerLeft lo genera cada Match internamente y nunca llega por la
@@ -186,21 +190,7 @@ void MatchesMonitor::handle_payload(uint32_t, const MoveInput&) {}
 
 void MatchesMonitor::handle_payload(uint32_t, const PlayerLeft&) {}
 
-void MatchesMonitor::transfer_to_match_locked(uint32_t client_id, Match& match) {
-    auto it = lobby_clients.find(client_id);
-
-    if (it == lobby_clients.end()) {
-        return;
-    }
-
-    it->second->set_target_queue(match.get_input_queue());
-    match.add_client(std::move(it->second));
-    lobby_clients.erase(it);
-}
-
-void MatchesMonitor::send_join_response_locked(uint32_t client_id, JoinStatus status,
-                                               const std::string& code,
-                                               const std::string& map_name) {
+void MatchesMonitor::send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code, const std::string& map_name) {
     auto it = lobby_clients.find(client_id);
 
     if (it == lobby_clients.end()) {

@@ -3,7 +3,7 @@ include(FetchContent)
 # libSDL2pp: wrapper C++ (RAII + excepciones) sobre SDL2
 set(SDL2PP_WITH_IMAGE ON)
 set(SDL2PP_WITH_TTF ON)
-set(SDL2PP_WITH_MIXER OFF)
+set(SDL2PP_WITH_MIXER ON)
 set(SDL2PP_WITH_EXAMPLES OFF)
 set(SDL2PP_WITH_TESTS OFF)
 set(SDL2PP_STATIC ON)

@@ -8,7 +8,7 @@
 
 #include "game_limits.h"
 
-constexpr auto TICK = std::chrono::milliseconds(16);
+constexpr auto TICK = std::chrono::milliseconds(62);
 
 GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate):
