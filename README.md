@@ -1,5 +1,20 @@
 # Stardew-valley
 
+## Instalación
+
+Dependencias del sistema (Ubuntu/Debian):
+
+```zsh
+bash install.sh
+```
+
+Hooks de pre-commit
+
+```zsh
+pipx install pre-commit   # o: pip install --user pre-commit
+pre-commit install
+```
+
 ## Ejecución del servidor y cliente
 
 Compilar desde la raíz del proyecto:
