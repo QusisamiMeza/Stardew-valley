@@ -15,4 +15,4 @@ struct EnemySnapshot {
     EnemyState state;
 };
 
-#endif // ENEMY_SNAPSHOT_H
+#endif  // ENEMY_SNAPSHOT_H

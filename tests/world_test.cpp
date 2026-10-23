@@ -1,12 +1,13 @@
-#include <gtest/gtest.h>
+#include "game/world.h"
 
 #include <cstdint>
 #include <string>
 #include <utility>
 
+#include <gtest/gtest.h>
+
 #include "game/player.h"
 #include "game/utils/position.h"
-#include "game/world.h"
 #include "map/map.h"
 #include "map/map_parser.h"
 
@@ -14,13 +15,11 @@
 #define TEST_MAPS_DIR "tests/maps"
 #endif
 
-class WorldTest : public ::testing::Test {
+class WorldTest: public ::testing::Test {
 protected:
     MapParser parser;
 
-    Map load_default_map() {
-        return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml");
-    }
+    Map load_default_map() { return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"); }
 
     World make_world() {
         World world(load_default_map());

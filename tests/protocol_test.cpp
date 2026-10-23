@@ -1,12 +1,13 @@
-#include <gtest/gtest.h>
 #include <memory>
 #include <optional>
 #include <thread>
 
+#include <gtest/gtest.h>
+
 #include "client_protocol.h"
 #include "server_protocol.h"
 
-class ProtocolTest : public ::testing::Test {
+class ProtocolTest: public ::testing::Test {
 protected:
     std::unique_ptr<ClientProtocol> client_proto;
     std::unique_ptr<ServerProtocol> server_proto;
@@ -17,9 +18,8 @@ protected:
         Socket listener(test_port);
 
         std::optional<Socket> client_skt;
-        std::thread client_thread([&client_skt, test_port]() {
-            client_skt.emplace("127.0.0.1", test_port);
-        });
+        std::thread client_thread(
+                [&client_skt, test_port]() { client_skt.emplace("127.0.0.1", test_port); });
 
         Socket peer = listener.accept();
 
@@ -29,58 +29,45 @@ protected:
         server_proto = std::make_unique<ServerProtocol>(std::move(peer));
     }
 
-    PlayerSnapshot make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f,
-                                 uint8_t hp = 100, uint8_t energy = 85,
-                                 Direction dir = Direction::DOWN,
-                                 uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0) {
-        return PlayerSnapshot{
-            .player_id = id,
-            .pos_x = x,
-            .pos_y = y,
-            .zone_id = zone,
-            .health_percent = hp,
-            .energy_percent = energy,
-            .direction = dir,
-            .current_action = action,
-            .equipped_item_id = item
-        };
+    PlayerSnapshot make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f, uint8_t hp = 100,
+                               uint8_t energy = 85, Direction dir = Direction::DOWN,
+                               uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0) {
+        return PlayerSnapshot{.player_id = id,
+                              .pos_x = x,
+                              .pos_y = y,
+                              .zone_id = zone,
+                              .health_percent = hp,
+                              .energy_percent = energy,
+                              .direction = dir,
+                              .current_action = action,
+                              .equipped_item_id = item};
     }
 
     EnemySnapshot make_enemy(uint32_t id = 99, EnemyType type = EnemyType::SKELETON,
-                                float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
-                                Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
-        return EnemySnapshot{
-            .enemy_id = id,
-            .type = type,
-            .pos_x = x,
-            .pos_y = y,
-            .health_percent = hp,
-            .direction = dir,
-            .state = state
-        };
+                             float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
+                             Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
+        return EnemySnapshot{.enemy_id = id,
+                             .type = type,
+                             .pos_x = x,
+                             .pos_y = y,
+                             .health_percent = hp,
+                             .direction = dir,
+                             .state = state};
     }
 
-    TileCropSnapshot make_tile(uint16_t x = 3, uint16_t y = 7,
-                                  CropType crop = CropType::STRAWBERRY,
-                                  uint8_t stage = 2, bool tilled = true, bool watered = true) {
-        return TileCropSnapshot{
-            .tile_x = x,
-            .tile_y = y,
-            .crop_type = crop,
-            .growth_stage = stage,
-            .is_tilled = tilled,
-            .is_watered = watered
-        };
+    TileCropSnapshot make_tile(uint16_t x = 3, uint16_t y = 7, CropType crop = CropType::STRAWBERRY,
+                               uint8_t stage = 2, bool tilled = true, bool watered = true) {
+        return TileCropSnapshot{.tile_x = x,
+                                .tile_y = y,
+                                .crop_type = crop,
+                                .growth_stage = stage,
+                                .is_tilled = tilled,
+                                .is_watered = watered};
     }
 
     DroppedItemSnapshot make_dropped_item(uint32_t id = 200, ItemType type = ItemType::GOLD,
-                                             float x = 15.0f, float y = 30.0f) {
-        return DroppedItemSnapshot{
-            .entity_id = id,
-            .item_type = type,
-            .pos_x = x,
-            .pos_y = y
-        };
+                                          float x = 15.0f, float y = 30.0f) {
+        return DroppedItemSnapshot{.entity_id = id, .item_type = type, .pos_x = x, .pos_y = y};
     }
 
     void expect_player_eq(const PlayerSnapshot& actual, const PlayerSnapshot& expected) {
@@ -101,15 +88,16 @@ protected:
 // ============================================================
 
 TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
-    CreateGame sent{.player_name = "FarmerJohn", .game_name = "PelicanFarm", .map_name = "Standard"};
+    CreateGame sent{
+            .player_name = "FarmerJohn", .game_name = "PelicanFarm", .map_name = "Standard"};
 
     client_proto->send_create_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CREATE_GAME);
 
     CreateGame received = server_proto->receive_create_game();
     EXPECT_EQ(received.player_name, sent.player_name);
-    EXPECT_EQ(received.game_name,   sent.game_name);
-    EXPECT_EQ(received.map_name,    sent.map_name);
+    EXPECT_EQ(received.game_name, sent.game_name);
+    EXPECT_EQ(received.map_name, sent.map_name);
 }
 
 TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
@@ -120,8 +108,8 @@ TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
 
     CreateGame received = server_proto->receive_create_game();
     EXPECT_EQ(received.player_name, "");
-    EXPECT_EQ(received.game_name,   "");
-    EXPECT_EQ(received.map_name,    "");
+    EXPECT_EQ(received.game_name, "");
+    EXPECT_EQ(received.map_name, "");
 }
 
 TEST_F(ProtocolTest, CreateGame_LongPlayerNameRoundTrip) {
@@ -146,7 +134,7 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
 
     JoinGame received = server_proto->receive_join_game();
     EXPECT_EQ(received.player_name, sent.player_name);
-    EXPECT_EQ(received.game_code,   sent.game_code);
+    EXPECT_EQ(received.game_code, sent.game_code);
 }
 
 TEST_F(ProtocolTest, JoinGame_EmptyCodeRoundTrip) {
@@ -201,32 +189,44 @@ TEST_F(ProtocolTest, MoveInput_ZeroVectorRoundTrip) {
 // ============================================================
 
 TEST_F(ProtocolTest, Action_UseToolRoundTrip) {
-    Action sent{.type = ActionType::USE_TOOL, .target_x = 12.5f, .target_y = 40.0f, .target_entity_id = 1002, .item_slot = 3};
+    Action sent{.type = ActionType::USE_TOOL,
+                .target_x = 12.5f,
+                .target_y = 40.0f,
+                .target_entity_id = 1002,
+                .item_slot = 3};
 
     client_proto->send_action(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::ACTION);
 
     Action received = server_proto->receive_action();
-    EXPECT_EQ(received.type,             sent.type);
-    EXPECT_FLOAT_EQ(received.target_x,   sent.target_x);
-    EXPECT_FLOAT_EQ(received.target_y,   sent.target_y);
+    EXPECT_EQ(received.type, sent.type);
+    EXPECT_FLOAT_EQ(received.target_x, sent.target_x);
+    EXPECT_FLOAT_EQ(received.target_y, sent.target_y);
     EXPECT_EQ(received.target_entity_id, sent.target_entity_id);
-    EXPECT_EQ(received.item_slot,        sent.item_slot);
+    EXPECT_EQ(received.item_slot, sent.item_slot);
 }
 
 TEST_F(ProtocolTest, Action_GiveGiftRoundTrip) {
-    Action sent{.type = ActionType::GIVE_GIFT, .target_x = 5.0f, .target_y = 5.0f, .target_entity_id = 7, .item_slot = 0};
+    Action sent{.type = ActionType::GIVE_GIFT,
+                .target_x = 5.0f,
+                .target_y = 5.0f,
+                .target_entity_id = 7,
+                .item_slot = 0};
 
     client_proto->send_action(sent);
     server_proto->receive_command_type();
 
     Action received = server_proto->receive_action();
-    EXPECT_EQ(received.type,             ActionType::GIVE_GIFT);
+    EXPECT_EQ(received.type, ActionType::GIVE_GIFT);
     EXPECT_EQ(received.target_entity_id, sent.target_entity_id);
 }
 
 TEST_F(ProtocolTest, Action_InteractRoundTrip) {
-    Action sent{.type = ActionType::INTERACT, .target_x = 0.0f, .target_y = 0.0f, .target_entity_id = 0, .item_slot = 0};
+    Action sent{.type = ActionType::INTERACT,
+                .target_x = 0.0f,
+                .target_y = 0.0f,
+                .target_entity_id = 0,
+                .item_slot = 0};
 
     client_proto->send_action(sent);
     server_proto->receive_command_type();
@@ -240,43 +240,55 @@ TEST_F(ProtocolTest, Action_InteractRoundTrip) {
 // ============================================================
 
 TEST_F(ProtocolTest, Chat_PublicMessageRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::PUBLIC, .sender_name = "Pandamos", .target_name = "", .message = "Hola, gente!"};
+    ChatMessage sent{.type = ChatMessageType::PUBLIC,
+                     .sender_name = "Pandamos",
+                     .target_name = "",
+                     .message = "Hola, gente!"};
 
     client_proto->send_chat_message(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CHAT);
 
     ChatMessage received = server_proto->receive_chat_message();
-    EXPECT_EQ(received.type,        ChatMessageType::PUBLIC);
+    EXPECT_EQ(received.type, ChatMessageType::PUBLIC);
     EXPECT_EQ(received.sender_name, sent.sender_name);
     EXPECT_EQ(received.target_name, "");
-    EXPECT_EQ(received.message,     sent.message);
+    EXPECT_EQ(received.message, sent.message);
 }
 
 TEST_F(ProtocolTest, Chat_PrivateMessageRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::PRIVATE, .sender_name = "Pandamos", .target_name = "dipa", .message = "vamos a las mazmorras?"};
+    ChatMessage sent{.type = ChatMessageType::PRIVATE,
+                     .sender_name = "Pandamos",
+                     .target_name = "dipa",
+                     .message = "vamos a las mazmorras?"};
 
     client_proto->send_chat_message(sent);
     server_proto->receive_command_type();
 
     ChatMessage received = server_proto->receive_chat_message();
-    EXPECT_EQ(received.type,        ChatMessageType::PRIVATE);
+    EXPECT_EQ(received.type, ChatMessageType::PRIVATE);
     EXPECT_EQ(received.target_name, "dipa");
-    EXPECT_EQ(received.message,     sent.message);
+    EXPECT_EQ(received.message, sent.message);
 }
 
 TEST_F(ProtocolTest, Chat_NpcCommandRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::NPC_COMMAND, .sender_name = "FarmerJohn", .target_name = "Pierre", .message = "/comprar semilla_frutilla 3"};
+    ChatMessage sent{.type = ChatMessageType::NPC_COMMAND,
+                     .sender_name = "FarmerJohn",
+                     .target_name = "Pierre",
+                     .message = "/comprar semilla_frutilla 3"};
 
     client_proto->send_chat_message(sent);
     server_proto->receive_command_type();
 
     ChatMessage received = server_proto->receive_chat_message();
-    EXPECT_EQ(received.type,    ChatMessageType::NPC_COMMAND);
+    EXPECT_EQ(received.type, ChatMessageType::NPC_COMMAND);
     EXPECT_EQ(received.message, sent.message);
 }
 
 TEST_F(ProtocolTest, Chat_EmptyMessageRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::PUBLIC, .sender_name = "dipa", .target_name = "", .message = ""};
+    ChatMessage sent{.type = ChatMessageType::PUBLIC,
+                     .sender_name = "dipa",
+                     .target_name = "",
+                     .message = ""};
 
     client_proto->send_chat_message(sent);
     server_proto->receive_command_type();
@@ -305,7 +317,7 @@ TEST_F(ProtocolTest, Cheat_SetHealthRoundTrip) {
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CHEAT);
 
     Cheat received = server_proto->receive_cheat();
-    EXPECT_EQ(received.type,  CheatType::SET_HEALTH);
+    EXPECT_EQ(received.type, CheatType::SET_HEALTH);
     EXPECT_EQ(received.value, 100);
 }
 
@@ -316,18 +328,19 @@ TEST_F(ProtocolTest, Cheat_AddGoldNegativeRoundTrip) {
     server_proto->receive_command_type();
 
     Cheat received = server_proto->receive_cheat();
-    EXPECT_EQ(received.type,  CheatType::ADD_GOLD);
+    EXPECT_EQ(received.type, CheatType::ADD_GOLD);
     EXPECT_EQ(received.value, -500);
 }
 
 TEST_F(ProtocolTest, Cheat_CompleteBundleRoundTrip) {
-    Cheat sent{.type = CheatType::COMPLETE_BUNDLE, .value = static_cast<int32_t>(BundleType::COMBAT)};
+    Cheat sent{.type = CheatType::COMPLETE_BUNDLE,
+               .value = static_cast<int32_t>(BundleType::COMBAT)};
 
     client_proto->send_cheat(sent);
     server_proto->receive_command_type();
 
     Cheat received = server_proto->receive_cheat();
-    EXPECT_EQ(received.type,  CheatType::COMPLETE_BUNDLE);
+    EXPECT_EQ(received.type, CheatType::COMPLETE_BUNDLE);
     EXPECT_EQ(received.value, static_cast<int32_t>(BundleType::COMBAT));
 }
 
@@ -338,7 +351,7 @@ TEST_F(ProtocolTest, Cheat_AdvanceDungeonLevelRoundTrip) {
     server_proto->receive_command_type();
 
     Cheat received = server_proto->receive_cheat();
-    EXPECT_EQ(received.type,  CheatType::ADVANCE_DUNGEON_LEVEL);
+    EXPECT_EQ(received.type, CheatType::ADVANCE_DUNGEON_LEVEL);
     EXPECT_EQ(received.value, 3);
 }
 
@@ -349,7 +362,7 @@ TEST_F(ProtocolTest, Cheat_NoParameterRoundTrip) {
     server_proto->receive_command_type();
 
     Cheat received = server_proto->receive_cheat();
-    EXPECT_EQ(received.type,  CheatType::COMPLETE_ALL_BUNDLES);
+    EXPECT_EQ(received.type, CheatType::COMPLETE_ALL_BUNDLES);
     EXPECT_EQ(received.value, 0);
 }
 
@@ -359,11 +372,12 @@ TEST_F(ProtocolTest, Cheat_NoParameterRoundTrip) {
 
 TEST_F(ProtocolTest, Inventory_FullRoundTrip) {
     Inventory sent{
-        .player_id = 7,
-        .slots = {
-            {.type = ItemType::COAL, .quantity = 50, .quality = 0},
-            {.type = ItemType::GOLD, .quantity = 1, .quality = 3},
-        },
+            .player_id = 7,
+            .slots =
+                    {
+                            {.type = ItemType::COAL, .quantity = 50, .quality = 0},
+                            {.type = ItemType::GOLD, .quantity = 1, .quality = 3},
+                    },
     };
 
     server_proto->send_inventory(sent);
@@ -372,12 +386,12 @@ TEST_F(ProtocolTest, Inventory_FullRoundTrip) {
     Inventory received = client_proto->receive_inventory();
     EXPECT_EQ(received.player_id, 7);
     ASSERT_EQ(received.slots.size(), 2u);
-    EXPECT_EQ(received.slots[0].type,     ItemType::COAL);
+    EXPECT_EQ(received.slots[0].type, ItemType::COAL);
     EXPECT_EQ(received.slots[0].quantity, 50);
-    EXPECT_EQ(received.slots[0].quality,  0);
-    EXPECT_EQ(received.slots[1].type,     ItemType::GOLD);
+    EXPECT_EQ(received.slots[0].quality, 0);
+    EXPECT_EQ(received.slots[1].type, ItemType::GOLD);
     EXPECT_EQ(received.slots[1].quantity, 1);
-    EXPECT_EQ(received.slots[1].quality,  3);
+    EXPECT_EQ(received.slots[1].quality, 3);
 }
 
 TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
@@ -396,20 +410,26 @@ TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
 // ============================================================
 
 TEST_F(ProtocolTest, JoinResponse_SuccessRoundTrip) {
-    JoinResponse sent{.status = JoinStatus::SUCCESS, .assigned_player_id = 42, .game_code = "XYZ789", .map_name = "default"};
+    JoinResponse sent{.status = JoinStatus::SUCCESS,
+                      .assigned_player_id = 42,
+                      .game_code = "XYZ789",
+                      .map_name = "default"};
 
     server_proto->send_join_response(sent);
     EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::JOIN_RESPONSE);
 
     JoinResponse received = client_proto->receive_join_response();
-    EXPECT_EQ(received.status,             JoinStatus::SUCCESS);
+    EXPECT_EQ(received.status, JoinStatus::SUCCESS);
     EXPECT_EQ(received.assigned_player_id, sent.assigned_player_id);
-    EXPECT_EQ(received.game_code,          sent.game_code);
-    EXPECT_EQ(received.map_name,           sent.map_name);
+    EXPECT_EQ(received.game_code, sent.game_code);
+    EXPECT_EQ(received.map_name, sent.map_name);
 }
 
 TEST_F(ProtocolTest, JoinResponse_GameNotFoundRoundTrip) {
-    JoinResponse sent{.status = JoinStatus::GAME_NOT_FOUND, .assigned_player_id = 0, .game_code = "", .map_name = ""};
+    JoinResponse sent{.status = JoinStatus::GAME_NOT_FOUND,
+                      .assigned_player_id = 0,
+                      .game_code = "",
+                      .map_name = ""};
 
     server_proto->send_join_response(sent);
     client_proto->receive_event_type();
@@ -419,7 +439,10 @@ TEST_F(ProtocolTest, JoinResponse_GameNotFoundRoundTrip) {
 }
 
 TEST_F(ProtocolTest, JoinResponse_GameFullRoundTrip) {
-    JoinResponse sent{.status = JoinStatus::GAME_FULL, .assigned_player_id = 0, .game_code = "", .map_name = ""};
+    JoinResponse sent{.status = JoinStatus::GAME_FULL,
+                      .assigned_player_id = 0,
+                      .game_code = "",
+                      .map_name = ""};
 
     server_proto->send_join_response(sent);
     client_proto->receive_event_type();
@@ -433,24 +456,30 @@ TEST_F(ProtocolTest, JoinResponse_GameFullRoundTrip) {
 // ============================================================
 
 TEST_F(ProtocolTest, ChatBroadcast_PublicMessageRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::PUBLIC, .sender_name = "MateCapo", .target_name = "", .message = "buenas noches!"};
+    ChatMessage sent{.type = ChatMessageType::PUBLIC,
+                     .sender_name = "MateCapo",
+                     .target_name = "",
+                     .message = "buenas noches!"};
 
     server_proto->send_chat_message(sent);
     EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::CHAT_BROADCAST);
 
     ChatMessage received = client_proto->receive_chat_message();
     EXPECT_EQ(received.sender_name, "MateCapo");
-    EXPECT_EQ(received.message,     "buenas noches!");
+    EXPECT_EQ(received.message, "buenas noches!");
 }
 
 TEST_F(ProtocolTest, ChatBroadcast_SystemInfoRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::SYSTEM_INFO, .sender_name = "SERVER", .target_name = "", .message = "El dia ha terminado."};
+    ChatMessage sent{.type = ChatMessageType::SYSTEM_INFO,
+                     .sender_name = "SERVER",
+                     .target_name = "",
+                     .message = "El dia ha terminado."};
 
     server_proto->send_chat_message(sent);
     client_proto->receive_event_type();
 
     ChatMessage received = client_proto->receive_chat_message();
-    EXPECT_EQ(received.type,    ChatMessageType::SYSTEM_INFO);
+    EXPECT_EQ(received.type, ChatMessageType::SYSTEM_INFO);
     EXPECT_EQ(received.message, sent.message);
 }
 
@@ -473,20 +502,26 @@ TEST_F(ProtocolTest, GameOver_SendsCorrectOpcode) {
 // ============================================================
 
 TEST_F(ProtocolTest, WorldSnapshot_MetadataRoundTrip) {
-    WorldSnapshot sent{.current_tick = 500, .game_time_minutes = 720, .current_day = 2, .is_day_ending = false};
+    WorldSnapshot sent{.current_tick = 500,
+                       .game_time_minutes = 720,
+                       .current_day = 2,
+                       .is_day_ending = false};
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
-    EXPECT_EQ(received.current_tick,      sent.current_tick);
+    EXPECT_EQ(received.current_tick, sent.current_tick);
     EXPECT_EQ(received.game_time_minutes, sent.game_time_minutes);
-    EXPECT_EQ(received.current_day,       sent.current_day);
+    EXPECT_EQ(received.current_day, sent.current_day);
     EXPECT_FALSE(received.is_day_ending);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_IsDayEndingRoundTrip) {
-    WorldSnapshot sent{.current_tick = 1000, .game_time_minutes = 1320, .current_day = 5, .is_day_ending = true};
+    WorldSnapshot sent{.current_tick = 1000,
+                       .game_time_minutes = 1320,
+                       .current_day = 5,
+                       .is_day_ending = true};
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
@@ -496,7 +531,8 @@ TEST_F(ProtocolTest, WorldSnapshot_IsDayEndingRoundTrip) {
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_SinglePlayerRoundTrip) {
-    WorldSnapshot sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
     // zone no-cero para ejercitar el htons/ntohs del wire.
     sent.players.push_back(make_player(42, 10.5f, 20.0f, 100, 85, Direction::DOWN, 0, 1, 7));
 
@@ -509,10 +545,13 @@ TEST_F(ProtocolTest, WorldSnapshot_SinglePlayerRoundTrip) {
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_MultiplePlayersRoundTrip) {
-    WorldSnapshot sent{.current_tick = 10, .game_time_minutes = 400, .current_day = 1, .is_day_ending = false};
+    WorldSnapshot sent{
+            .current_tick = 10, .game_time_minutes = 400, .current_day = 1, .is_day_ending = false};
 
     for (uint32_t i = 0; i < 4; ++i) {
-        sent.players.push_back(make_player(i + 1, static_cast<float>(i * 10), static_cast<float>(i * 5), 100, 100, Direction::UP, 0, 0));
+        sent.players.push_back(make_player(i + 1, static_cast<float>(i * 10),
+                                           static_cast<float>(i * 5), 100, 100, Direction::UP, 0,
+                                           0));
     }
 
     server_proto->send_world_snapshot(sent);
@@ -526,24 +565,27 @@ TEST_F(ProtocolTest, WorldSnapshot_MultiplePlayersRoundTrip) {
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
-    WorldSnapshot sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
-    sent.enemies.push_back(make_enemy(99, EnemyType::VAMPIRE, 50.0f, 75.0f, 60, Direction::LEFT, EnemyState::RAGE));
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    sent.enemies.push_back(make_enemy(99, EnemyType::VAMPIRE, 50.0f, 75.0f, 60, Direction::LEFT,
+                                      EnemyState::RAGE));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.enemies.size(), 1u);
-    EXPECT_EQ(received.enemies[0].enemy_id,       99u);
-    EXPECT_EQ(received.enemies[0].type,           EnemyType::VAMPIRE);
-    EXPECT_FLOAT_EQ(received.enemies[0].pos_x,    50.0f);
+    EXPECT_EQ(received.enemies[0].enemy_id, 99u);
+    EXPECT_EQ(received.enemies[0].type, EnemyType::VAMPIRE);
+    EXPECT_FLOAT_EQ(received.enemies[0].pos_x, 50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
-    EXPECT_EQ(received.enemies[0].direction,      Direction::LEFT);
-    EXPECT_EQ(received.enemies[0].state,          EnemyState::RAGE);
+    EXPECT_EQ(received.enemies[0].direction, Direction::LEFT);
+    EXPECT_EQ(received.enemies[0].state, EnemyState::RAGE);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {
-    WorldSnapshot sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
     sent.modified_tiles.push_back(make_tile(3, 7, CropType::STRAWBERRY, 2, true, true));
 
     server_proto->send_world_snapshot(sent);
@@ -551,16 +593,17 @@ TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.modified_tiles.size(), 1u);
-    EXPECT_EQ(received.modified_tiles[0].tile_x,       3u);
-    EXPECT_EQ(received.modified_tiles[0].tile_y,       7u);
-    EXPECT_EQ(received.modified_tiles[0].crop_type,    CropType::STRAWBERRY);
+    EXPECT_EQ(received.modified_tiles[0].tile_x, 3u);
+    EXPECT_EQ(received.modified_tiles[0].tile_y, 7u);
+    EXPECT_EQ(received.modified_tiles[0].crop_type, CropType::STRAWBERRY);
     EXPECT_EQ(received.modified_tiles[0].growth_stage, 2u);
     EXPECT_TRUE(received.modified_tiles[0].is_tilled);
     EXPECT_TRUE(received.modified_tiles[0].is_watered);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_DroppedItemRoundTrip) {
-    WorldSnapshot sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
     sent.dropped_items.push_back(make_dropped_item(200, ItemType::GOLD, 15.0f, 30.0f));
 
     server_proto->send_world_snapshot(sent);
@@ -574,18 +617,19 @@ TEST_F(ProtocolTest, WorldSnapshot_DroppedItemRoundTrip) {
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_EmptyVectorsRoundTrip) {
-    WorldSnapshot sent{.current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
-    EXPECT_EQ(received.players.size(),        0u);
-    EXPECT_EQ(received.enemies.size(),        0u);
+    EXPECT_EQ(received.players.size(), 0u);
+    EXPECT_EQ(received.enemies.size(), 0u);
     EXPECT_EQ(received.modified_tiles.size(), 0u);
-    EXPECT_EQ(received.dropped_items.size(),  0u);
-    EXPECT_EQ(received.objects.size(),        0u);
-    EXPECT_EQ(received.projectiles.size(),    0u);
+    EXPECT_EQ(received.dropped_items.size(), 0u);
+    EXPECT_EQ(received.objects.size(), 0u);
+    EXPECT_EQ(received.projectiles.size(), 0u);
 }
 
 // ============================================================
@@ -594,8 +638,15 @@ TEST_F(ProtocolTest, WorldSnapshot_EmptyVectorsRoundTrip) {
 
 TEST_F(ProtocolTest, TCPStream_MultipleCommandsBackToBack) {
     MoveInput move_sent{.dir_x = 1.0f, .dir_y = 0.0f};
-    ChatMessage chat_sent{.type = ChatMessageType::PUBLIC, .sender_name = "John", .target_name = "", .message = "Hi"};
-    Action action_sent{.type = ActionType::INTERACT, .target_x = 0.0f, .target_y = 0.0f, .target_entity_id = 1, .item_slot = 0};
+    ChatMessage chat_sent{.type = ChatMessageType::PUBLIC,
+                          .sender_name = "John",
+                          .target_name = "",
+                          .message = "Hi"};
+    Action action_sent{.type = ActionType::INTERACT,
+                       .target_x = 0.0f,
+                       .target_y = 0.0f,
+                       .target_entity_id = 1,
+                       .item_slot = 0};
 
     client_proto->send_move_input(move_sent);
     client_proto->send_chat_message(chat_sent);
@@ -615,7 +666,10 @@ TEST_F(ProtocolTest, TCPStream_MultipleCommandsBackToBack) {
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_FullCompositeRoundTrip) {
-    WorldSnapshot sent{.current_tick = 100, .game_time_minutes = 720, .current_day = 3, .is_day_ending = false};
+    WorldSnapshot sent{.current_tick = 100,
+                       .game_time_minutes = 720,
+                       .current_day = 3,
+                       .is_day_ending = false};
     sent.players.push_back(make_player(1, 10.0f, 10.0f));
     sent.enemies.push_back(make_enemy(5, EnemyType::ORC, 20.0f, 20.0f, 80));
     sent.modified_tiles.push_back(make_tile(2, 2, CropType::PUMPKIN, 1, true, false));
@@ -636,12 +690,15 @@ TEST_F(ProtocolTest, WorldSnapshot_FullCompositeRoundTrip) {
 }
 
 TEST_F(ProtocolTest, Chat_UTF8AndSpecialCharactersRoundTrip) {
-    ChatMessage sent{.type = ChatMessageType::PUBLIC, .sender_name = "Ramón", .target_name = "", .message = "¡Hola! ¿Vamos a la mazmorra de día? #1"};
+    ChatMessage sent{.type = ChatMessageType::PUBLIC,
+                     .sender_name = "Ramón",
+                     .target_name = "",
+                     .message = "¡Hola! ¿Vamos a la mazmorra de día? #1"};
 
     client_proto->send_chat_message(sent);
     server_proto->receive_command_type();
 
     ChatMessage received = server_proto->receive_chat_message();
     EXPECT_EQ(received.sender_name, "Ramón");
-    EXPECT_EQ(received.message,     "¡Hola! ¿Vamos a la mazmorra de día? #1");
+    EXPECT_EQ(received.message, "¡Hola! ¿Vamos a la mazmorra de día? #1");
 }

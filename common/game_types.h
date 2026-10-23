@@ -9,13 +9,13 @@
 // wire para no tener que traducir al serializar.
 
 enum class Direction : uint8_t {
-    UP    = 0x00,
-    DOWN  = 0x01,
-    LEFT  = 0x02,
+    UP = 0x00,
+    DOWN = 0x01,
+    LEFT = 0x02,
     RIGHT = 0x03,
     // "Sin direccion": valor fuera del wire (no se envia por red), para que el
     // dominio pueda representar un estado neutro.
-    NONE  = 0xFF
+    NONE = 0xFF
 };
 
 struct MoveInput {

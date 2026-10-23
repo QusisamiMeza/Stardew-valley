@@ -14,6 +14,7 @@
 #include "client_handler/client_handler.h"
 #include "client_handler/incoming_command.h"
 #include "game/match.h"
+
 #include "map_registry.h"
 
 // Nombre del mapa por defecto.
@@ -23,13 +24,11 @@ constexpr const char* DEFAULT_MAP_NAME = "default";
 constexpr std::size_t MAX_MATCH_CODE_LENGTH = 32;
 
 // Monitor central encardo de gestionar partidas activas y clientes en la sala de espera.
-class MatchesMonitor : public Thread {
+class MatchesMonitor: public Thread {
 public:
-    // Inicializa el monitor con el registro de mapas. Lanza std::runtime_error si falta el mapa por defecto.
+    // Inicializa el monitor con el registro de mapas. Lanza std::runtime_error si falta el mapa por
+    // defecto.
     explicit MatchesMonitor(const MapRegistry& maps);
-
-    // Inicia el hilo del monitor.
-    void start();
 
     // Registra un nuevo cliente en la sala de espera.
     void accept_client(Socket socket, uint32_t client_id);
@@ -76,7 +75,8 @@ private:
     void transfer_to_match_locked(uint32_t client_id, Match& match);
 
     // Envía la respuesta del intento de unión al cliente (requiere mtx tomado).
-    void send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code, const std::string& map_name);
+    void send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code,
+                                   const std::string& map_name);
 
     // Remueve y retorna los clientes desconectados de la sala de espera (requiere mtx tomado).
     std::vector<std::unique_ptr<ClientHandler>> reap_lobby_clients_locked();

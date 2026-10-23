@@ -4,12 +4,14 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <vector>
 
 MapParseError::MapParseError(const std::string& message): std::runtime_error(message) {}
 
 MapParser::MapParser() {}
 
-int64_t MapParser::require_int(const toml::table& node, const std::string& key, const std::string& context) const {
+int64_t MapParser::require_int(const toml::table& node, const std::string& key,
+                               const std::string& context) const {
     const toml::node* value = node.get(key);
 
     if (value == nullptr) {
@@ -24,7 +26,8 @@ int64_t MapParser::require_int(const toml::table& node, const std::string& key, 
     return *number;
 }
 
-float MapParser::require_float(const toml::table& node, const std::string& key, const std::string& context) const {
+float MapParser::require_float(const toml::table& node, const std::string& key,
+                               const std::string& context) const {
     const toml::node* value = node.get(key);
 
     if (value == nullptr) {
@@ -39,7 +42,8 @@ float MapParser::require_float(const toml::table& node, const std::string& key, 
     return static_cast<float>(*number);
 }
 
-std::string MapParser::require_string(const toml::table& node, const std::string& key, const std::string& context) const {
+std::string MapParser::require_string(const toml::table& node, const std::string& key,
+                                      const std::string& context) const {
     const toml::node* value = node.get(key);
 
     if (value == nullptr) {
@@ -65,7 +69,8 @@ std::string MapParser::optional_string(const toml::table& node, const std::strin
     return text ? *text : "";
 }
 
-bool MapParser::optional_bool(const toml::table& node, const std::string& key, const std::string& context) const {
+bool MapParser::optional_bool(const toml::table& node, const std::string& key,
+                              const std::string& context) const {
     const toml::node* value = node.get(key);
 
     if (value == nullptr) {
@@ -80,7 +85,8 @@ bool MapParser::optional_bool(const toml::table& node, const std::string& key, c
     return *flag;
 }
 
-uint16_t MapParser::checked_dimension(int64_t raw, const std::string& key, const std::string& context) const {
+uint16_t MapParser::checked_dimension(int64_t raw, const std::string& key,
+                                      const std::string& context) const {
     if (raw <= 0 || raw > 4096) {
         throw MapParseError(context + ": '" + key + "' debe estar entre 1 y 4096");
     }
@@ -88,7 +94,8 @@ uint16_t MapParser::checked_dimension(int64_t raw, const std::string& key, const
     return static_cast<uint16_t>(raw);
 }
 
-uint16_t MapParser::checked_id(int64_t raw, const std::string& key, const std::string& context) const {
+uint16_t MapParser::checked_id(int64_t raw, const std::string& key,
+                               const std::string& context) const {
     if (raw < 0 || raw > 65535) {
         throw MapParseError(context + ": '" + key + "' debe estar entre 0 y 65535");
     }
@@ -121,20 +128,24 @@ TileLayer MapParser::parse_tile_layer(const std::string& name, const std::string
     }
 
     if (!tile_layer_from_name(name, layer)) {
-        throw MapParseError(context + ": capa de tile desconocida '" + name + "' (validas: ground, object, entity)");
+        throw MapParseError(context + ": capa de tile desconocida '" + name +
+                            "' (validas: ground, object, entity)");
     }
 
     return layer;
 }
 
-void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palette, std::map<char, uint16_t>& index_by_glyph, const std::string& context) const {
+void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palette,
+                              std::map<char, uint16_t>& index_by_glyph,
+                              const std::string& context) const {
     const toml::array* entries = root["palette"].as_array();
     if (entries == nullptr) {
         throw MapParseError(context + ": falta la clave 'palette' (paleta de tiles del mapa)");
     }
 
     if (entries->size() > MAX_PALETTE_SIZE) {
-        throw MapParseError(context + ": la paleta tiene " + std::to_string(entries->size()) + " tiles pero el maximo es " + std::to_string(MAX_PALETTE_SIZE));
+        throw MapParseError(context + ": la paleta tiene " + std::to_string(entries->size()) +
+                            " tiles pero el maximo es " + std::to_string(MAX_PALETTE_SIZE));
     }
 
     if (entries->size() == 0) {
@@ -146,7 +157,8 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
     for (std::size_t i = 0; i < entries->size(); ++i) {
         const toml::table* entry = (*entries)[i].as_table();
         if (entry == nullptr) {
-            throw MapParseError(context + ": el tile " + std::to_string(i) + " de la paleta debe ser una tabla");
+            throw MapParseError(context + ": el tile " + std::to_string(i) +
+                                " de la paleta debe ser una tabla");
         }
 
         const std::string tile_context = context + " tile " + std::to_string(i);
@@ -164,7 +176,8 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
         }
 
         if (index_by_glyph.find(glyph) != index_by_glyph.end()) {
-            throw MapParseError(tile_context + ": el char '" + std::string(1, glyph) + "' ya lo usa otro tile");
+            throw MapParseError(tile_context + ": el char '" + std::string(1, glyph) +
+                                "' ya lo usa otro tile");
         }
 
         if (index_by_id.find(id) != index_by_id.end()) {
@@ -184,37 +197,50 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
     }
 }
 
-void MapParser::parse_tiles(const toml::table& zone_node, Zone& zone, const std::map<char, uint16_t>& index_by_glyph, const std::string& context) const {
+void MapParser::parse_tiles(const toml::table& zone_node, Zone& zone,
+                            const std::map<char, uint16_t>& index_by_glyph,
+                            const std::string& context) const {
     const toml::array* rows = zone_node["tiles"].as_array();
     if (rows == nullptr) {
         throw MapParseError(context + ": falta la clave 'tiles' (array de filas)");
     }
 
     if (rows->size() != zone.height()) {
-        throw MapParseError(context + ": 'tiles' tiene " + std::to_string(rows->size()) + " filas pero el mapa declaro height = " + std::to_string(zone.height()));
+        throw MapParseError(
+                context + ": 'tiles' tiene " + std::to_string(rows->size()) +
+                " filas pero el mapa declaro height = " + std::to_string(zone.height()));
     }
 
     for (std::size_t row_index = 0; row_index < rows->size(); ++row_index) {
         auto row = (*rows)[row_index].value<std::string>();
         if (!row) {
-            throw MapParseError(context + ": la fila " + std::to_string(row_index) + " debe ser un texto");
+            throw MapParseError(context + ": la fila " + std::to_string(row_index) +
+                                " debe ser un texto");
         }
 
         if (row->size() != zone.width()) {
-            throw MapParseError(context + ": la fila " + std::to_string(row_index) + " tiene " + std::to_string(row->size()) + " chars pero el mapa declaro width = " + std::to_string(zone.width()));
+            throw MapParseError(
+                    context + ": la fila " + std::to_string(row_index) + " tiene " +
+                    std::to_string(row->size()) +
+                    " chars pero el mapa declaro width = " + std::to_string(zone.width()));
         }
-        
+
         for (std::size_t column_index = 0; column_index < row->size(); ++column_index) {
             auto tile = index_by_glyph.find((*row)[column_index]);
             if (tile == index_by_glyph.end()) {
-                throw MapParseError(context + ": char de tile desconocido '" + std::string(1, (*row)[column_index]) + "' en la fila " + std::to_string(row_index) + ", columna " + std::to_string(column_index));
+                throw MapParseError(context + ": char de tile desconocido '" +
+                                    std::string(1, (*row)[column_index]) + "' en la fila " +
+                                    std::to_string(row_index) + ", columna " +
+                                    std::to_string(column_index));
             }
-            zone.set_tile(static_cast<uint16_t>(column_index), static_cast<uint16_t>(row_index), tile->second);
+            zone.set_tile(static_cast<uint16_t>(column_index), static_cast<uint16_t>(row_index),
+                          tile->second);
         }
     }
 }
 
-EntitySpawn MapParser::parse_entity(const toml::table& entity_node, const std::string& context) const {
+EntitySpawn MapParser::parse_entity(const toml::table& entity_node,
+                                    const std::string& context) const {
     const std::string kind_name = require_string(entity_node, "kind", context);
     const EntityKind kind = parse_entity_kind(kind_name, context);
 
@@ -229,7 +255,8 @@ EntitySpawn MapParser::parse_entity(const toml::table& entity_node, const std::s
     entity.asset_path = optional_string(entity_node, "asset_path");
 
     if (kind == EntityKind::PORTAL) {
-        entity.target_zone = checked_id(require_int(entity_node, "target_zone", context), "target_zone", context);
+        entity.target_zone = checked_id(require_int(entity_node, "target_zone", context),
+                                        "target_zone", context);
         entity.target_x = require_float(entity_node, "target_x", context);
         entity.target_y = require_float(entity_node, "target_y", context);
     }
@@ -237,7 +264,8 @@ EntitySpawn MapParser::parse_entity(const toml::table& entity_node, const std::s
     return entity;
 }
 
-void MapParser::parse_entities(const toml::table& zone_node, Zone& zone, const std::string& context) const {
+void MapParser::parse_entities(const toml::table& zone_node, Zone& zone,
+                               const std::string& context) const {
     const toml::array* entities = zone_node["entities"].as_array();
 
     if (entities == nullptr) {
@@ -247,19 +275,24 @@ void MapParser::parse_entities(const toml::table& zone_node, Zone& zone, const s
     for (std::size_t i = 0; i < entities->size(); ++i) {
         const toml::table* entity_node = (*entities)[i].as_table();
         if (entity_node == nullptr) {
-            throw MapParseError(context + ": la entidad " + std::to_string(i) + " debe ser una tabla");
+            throw MapParseError(context + ": la entidad " + std::to_string(i) +
+                                " debe ser una tabla");
         }
         zone.add_entity(parse_entity(*entity_node, context + " entidad " + std::to_string(i)));
     }
 }
 
-Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index, const std::vector<Tile>& palette, const std::map<char, uint16_t>& index_by_glyph) const {
+Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index,
+                           const std::vector<Tile>& palette,
+                           const std::map<char, uint16_t>& index_by_glyph) const {
     const std::string context = "zona " + std::to_string(zone_index);
 
     const uint16_t id = checked_id(require_int(zone_node, "id", context), "id", context);
     const ZoneType type = parse_zone_type(require_string(zone_node, "type", context), context);
-    const uint16_t width = checked_dimension(require_int(zone_node, "width", context), "width", context);
-    const uint16_t height = checked_dimension(require_int(zone_node, "height", context), "height", context);
+    const uint16_t width =
+            checked_dimension(require_int(zone_node, "width", context), "width", context);
+    const uint16_t height =
+            checked_dimension(require_int(zone_node, "height", context), "height", context);
 
     // 'level' solo aplica a las zonas dungeon; para el resto se ignora.
     uint8_t level = 0;

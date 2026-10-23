@@ -1,5 +1,3 @@
-#include <gtest/gtest.h>
-
 #include <atomic>
 #include <chrono>
 #include <exception>
@@ -11,16 +9,19 @@
 #include <utility>
 #include <vector>
 
-#include "client_protocol.h"
-#include "server.h"
+#include <gtest/gtest.h>
+
 #include "../server/src/client_handler/client_handler.h"
 #include "../server/src/client_handler/incoming_command.h"
+
+#include "client_protocol.h"
+#include "server.h"
 
 // Tests de FLUJO cliente<->servidor: un cliente que se conecta y manda algo,
 // lo que pasa con stop() mientras hay clientes conectados, desconexiones
 // abruptas, trafico concurrente de varios clientes y el lobby multiparto
 // (CREATE crea partidas nuevas; JOIN entra a las existentes).
-class ServerFlowTest : public ::testing::Test {
+class ServerFlowTest: public ::testing::Test {
 protected:
     // Corre stop()+join() con un limite de tiempo para detectar cuelgues.
     // Si expira, se desliga el worker para no colgar el runner y se devuelve false.
@@ -297,7 +298,7 @@ TEST_F(ServerFlowTest, ManyClientsThenStop) {
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 
     keep_sending.store(false);
-    for (auto& worker : workers) {
+    for (auto& worker: workers) {
         worker.join();
     }
 

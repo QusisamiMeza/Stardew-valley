@@ -13,4 +13,4 @@ struct JoinResponse {
     std::string map_name;
 };
 
-#endif // JOIN_RESPONSE_H
+#endif  // JOIN_RESPONSE_H

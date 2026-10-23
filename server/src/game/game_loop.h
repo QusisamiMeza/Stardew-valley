@@ -10,14 +10,17 @@
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
 #include "../client_handler/incoming_command.h"
+
 #include "game_loop_delegate.h"
 #include "world.h"
 
 // Hilo encargado de actualizar el estado del juego y procesar comandos periódicamente.
-class GameLoop : public Thread {
+class GameLoop: public Thread {
 public:
-    // Inicializa el ciclo de juego con la queue de comandos, el mapa base y la interfaz para eventos (GameLoopDelegate).
-    GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code, GameLoopDelegate& delegate);
+    // Inicializa el ciclo de juego con la queue de comandos, el mapa base y la interfaz para
+    // eventos (GameLoopDelegate).
+    GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
+             GameLoopDelegate& delegate);
 
     // Bucle principal de ejecución del hilo.
     virtual void run() override;

@@ -10,13 +10,16 @@
 #include "../../../common/protocol/server_protocol.h"
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
+
 #include "incoming_command.h"
 
-// Hilo encargado de deserializar comandos entrantes desde el socket y depositarlos en la queue destino.
-class Receiver : public Thread {
+// Hilo encargado de deserializar comandos entrantes desde el socket y depositarlos en la queue
+// destino.
+class Receiver: public Thread {
 public:
     // Inicializa el receptor con el ID de cliente, el protocolo de red y la queue activa.
-    Receiver(uint32_t client_id, ServerProtocol& protocol, std::atomic<Queue<IncomingCommand>*>& active_queue);
+    Receiver(uint32_t client_id, ServerProtocol& protocol,
+             std::atomic<Queue<IncomingCommand>*>& active_queue);
 
     // Bucle principal de recepción y procesamiento de comandos.
     virtual void run() override;
@@ -28,7 +31,8 @@ private:
     uint32_t client_id;
     ServerProtocol& protocol;
 
-    // Referencia a la queue destino. Puede ser redirigida desde la sala de espera hacia una partida activa.
+    // Referencia a la queue destino. Puede ser redirigida desde la sala de espera hacia una partida
+    // activa.
     std::atomic<Queue<IncomingCommand>*>& active_queue;
 
     // Deposita un comando procesado en la queue activa actual.

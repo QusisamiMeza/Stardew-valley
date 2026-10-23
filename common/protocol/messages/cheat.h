@@ -18,4 +18,4 @@ struct Cheat {
     int32_t value;
 };
 
-#endif // CHEAT_H
+#endif  // CHEAT_H

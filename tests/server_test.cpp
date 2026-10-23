@@ -1,9 +1,10 @@
-#include <gtest/gtest.h>
+#include "server.h"
 
 #include <thread>
 
+#include <gtest/gtest.h>
+
 #include "client_protocol.h"
-#include "server.h"
 
 // El cliente crea una partida con CREATE_GAME (mapa por defecto) y recibe
 // JOIN_RESPONSE con el codigo elegido; recien ahi manda MOVE_INPUT y el

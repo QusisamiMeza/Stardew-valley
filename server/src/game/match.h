@@ -18,11 +18,12 @@
 #include "../client_handler/client_handler.h"
 #include "../client_handler/incoming_command.h"
 #include "../client_handler/server_message.h"
+
 #include "game_loop.h"
 #include "game_loop_delegate.h"
 
 // Representa una partida activa con su ciclo de juego, clientes y queue de comandos.
-class Match : public GameLoopDelegate {
+class Match: public GameLoopDelegate {
 public:
     // Inicializa la partida con el mapa base, código de acceso e ID del mapa.
     Match(Map initial_map, std::string code, std::string map_id);
@@ -79,7 +80,8 @@ private:
     void on_tick() override;
 
     // Responde el resultado de un intento de unión al cliente.
-    void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) override;
+    void respond_join(uint32_t client_id, JoinStatus status,
+                      const std::string& player_name) override;
 
     // Notifica la desconexión de un cliente.
     void notify_player_left(uint32_t client_id);

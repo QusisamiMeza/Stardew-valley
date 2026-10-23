@@ -1,4 +1,4 @@
-#include <gtest/gtest.h>
+#include "map/map.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -6,19 +6,20 @@
 #include <string>
 #include <vector>
 
-#include "map/map.h"
+#include <gtest/gtest.h>
+
 #include "map/map_parser.h"
 #include "map/map_validator.h"
 #include "map/map_writer.h"
 #include "map/zone.h"
+
 #include "map_registry.h"
 
-namespace {
-const std::string GLYPH_POOL = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-~^*!:;+()@%&?";
-}
+constexpr std::string_view GLYPH_POOL =
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-~^*!:;+()@%&?";
 
 // Los helpers viven como miembros del fixture (sin namespace ni static).
-class MapTest : public ::testing::Test {
+class MapTest: public ::testing::Test {
 protected:
     MapParser parser;
     MapValidator validator;
@@ -66,7 +67,8 @@ protected:
         return map;
     }
 
-    bool has_error_containing(const std::vector<std::string>& errors, const std::string& fragment) const {
+    bool has_error_containing(const std::vector<std::string>& errors,
+                              const std::string& fragment) const {
         for (std::size_t i = 0; i < errors.size(); ++i) {
             if (errors[i].find(fragment) != std::string::npos) {
                 return true;
@@ -129,7 +131,7 @@ TEST_F(MapTest, PaletteIsSharedByEveryZone) {
     const Map map = parser.load(default_map_path());
 
     ASSERT_FALSE(map.zones().empty());
-    for (const Zone& zone : map.zones()) {
+    for (const Zone& zone: map.zones()) {
         EXPECT_EQ(zone.palette().size(), map.palette().size());
         EXPECT_EQ(zone.tile_index_of("tree"), map.tile_index_of("tree"));
     }
@@ -303,151 +305,142 @@ TEST_F(MapTest, MissingZonesThrows) {
 
 // Sin paleta el mapa no dice que tiles usa: el parser lo rechaza.
 TEST_F(MapTest, MissingPaletteThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, EmptyPaletteThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "palette = []\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "palette = []\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 // Dos tiles con el mismo char no se distinguen en la grilla.
 TEST_F(MapTest, DuplicateGlyphInPaletteThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"dirt\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"dirt\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, DuplicateIdInPaletteThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "[[palette]]\n"
-            "char = \",\"\n"
-            "id = \"grass\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[palette]]\n"
+                                 "char = \",\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, UnknownLayerThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "layer = \"cielo\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "layer = \"cielo\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, MissingWidthThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, UnknownTileCharThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\"X\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\"X\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, RowLengthMismatchThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 2\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 2\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, UnknownEntityTypeThrows) {
-    const std::string contents =
-            "name = \"x\"\n"
-            "[[palette]]\n"
-            "char = \".\"\n"
-            "id = \"grass\"\n"
-            "[[zones]]\n"
-            "id = 0\n"
-            "type = \"farm\"\n"
-            "width = 1\n"
-            "height = 1\n"
-            "tiles = [\".\"]\n"
-            "[[zones.entities]]\n"
-            "kind = \"helicopero\"\n"
-            "x = 0.5\n"
-            "y = 0.5\n";
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "tiles = [\".\"]\n"
+                                 "[[zones.entities]]\n"
+                                 "kind = \"helicopero\"\n"
+                                 "x = 0.5\n"
+                                 "y = 0.5\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -703,4 +696,3 @@ TEST_F(MapTest, ReplacingZoneReSyncedByMapPalette) {
     EXPECT_EQ(map.zones()[1].tile_index_of("grass"), map.tile_index_of("grass"));
     EXPECT_FALSE(map.zones()[1].is_solid_at(0, 0));
 }
-

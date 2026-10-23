@@ -5,9 +5,7 @@
 
 Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol,
                    std::atomic<Queue<IncomingCommand>*>& active_queue):
-        client_id(client_id),
-        protocol(protocol),
-        active_queue(active_queue) {
+        client_id(client_id), protocol(protocol), active_queue(active_queue) {
     register_handlers();
 }
 
@@ -33,14 +31,16 @@ void Receiver::run() {
             auto it = handlers.find(type);
             if (it == handlers.end()) {
                 // Comando desconocido
-                std::cerr << "Receiver(client " << client_id << "): comando desconocido (" << static_cast<int>(type) << "), cerrando conexion\n";
+                std::cerr << "Receiver(client " << client_id << "): comando desconocido ("
+                          << static_cast<int>(type) << "), cerrando conexion\n";
                 break;
             }
             it->second();
         } catch (const ClosedQueue&) {
             break;
         } catch (const std::exception& err) {
-            std::cerr << "Receiver(client " << client_id << "): error inesperado: " << err.what() << "\n";
+            std::cerr << "Receiver(client " << client_id << "): error inesperado: " << err.what()
+                      << "\n";
             break;
         }
     }

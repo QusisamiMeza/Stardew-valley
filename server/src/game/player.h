@@ -3,8 +3,9 @@
 
 #include <cstdint>
 #include <string>
-#include "utils/position.h"
+
 #include "../../../common/game_types.h"
+#include "utils/position.h"
 
 class Player {
 public:

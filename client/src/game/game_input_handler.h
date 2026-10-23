@@ -1,10 +1,12 @@
 #ifndef GAME_INPUT_HANDLER_H
 #define GAME_INPUT_HANDLER_H
 
-#include "messages/move_input.h"
 #include <functional>
 #include <map>
+
 #include <SDL2/SDL.h>
+
+#include "messages/move_input.h"
 
 class GameInputHandler {
 public:
@@ -12,7 +14,7 @@ public:
 
     void bind_action(SDL_Keycode key, std::function<void()> action);
 
-    void handle_event(const SDL_Event& event); //esta func y bind son para proximos handlers
+    void handle_event(const SDL_Event& event);  // esta func y bind son para proximos handlers
 
     bool move_changed(MoveInput& out);
 

@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <utility>
+#include <vector>
 
 const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 
@@ -12,7 +13,7 @@ bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
         return false;
     }
-    
+
     world_map = new_map;
     return true;
 }
@@ -23,7 +24,7 @@ bool World::add_player(uint32_t id, const std::string& name) {
     }
 
     const Zone* spawn_zone = world_map.farm_zone();
-    
+
     if (spawn_zone == nullptr) {
         return false;
     }
@@ -40,7 +41,8 @@ void World::remove_player(uint32_t id) { players.erase(id); }
 bool World::has_player(uint32_t id) const { return players.count(id) != 0; }
 
 bool World::has_player_name(const std::string& name) const {
-    return std::any_of(players.begin(), players.end(), [&name](const auto& entry) { return entry.second.name() == name; });
+    return std::any_of(players.begin(), players.end(),
+                       [&name](const auto& entry) { return entry.second.name() == name; });
 }
 
 std::size_t World::player_count() const { return players.size(); }
@@ -62,13 +64,13 @@ void World::apply_command(uint32_t id, const MoveInput& input) {
 }
 
 void World::update(float delta_seconds) {
-    for (auto& [id, player] : players) {
-        const Zone* zone = zone_of(player);
+    for (auto& [id, current_player]: players) {
+        const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
             continue;
         }
-        move_player(*zone, player, player.next_position(delta_seconds));
-        check_portal(player);
+        move_player(*zone, current_player, current_player.next_position(delta_seconds));
+        check_portal(current_player);
     }
 }
 
@@ -119,13 +121,14 @@ void World::check_portal(Player& player) {
 }
 
 const EntitySpawn* World::portal_at(const Zone& zone, Position pos) const {
-    for (const EntitySpawn& entity : zone.entities()) {
-        if (entity.kind == EntityKind::PORTAL && tile_coord(entity.x) == tile_coord(pos.x) &&
-            tile_coord(entity.y) == tile_coord(pos.y)) {
-            return &entity;
-        }
-    }
-    return nullptr;
+    const std::vector<EntitySpawn>& entities = zone.entities();
+    auto it =
+            std::find_if(entities.begin(), entities.end(), [this, pos](const EntitySpawn& entity) {
+                return entity.kind == EntityKind::PORTAL &&
+                       tile_coord(entity.x) == tile_coord(pos.x) &&
+                       tile_coord(entity.y) == tile_coord(pos.y);
+            });
+    return it != entities.end() ? &*it : nullptr;
 }
 
 uint16_t World::tile_coord(float value) const {
@@ -146,7 +149,7 @@ Position World::spawn_point_in(const Zone& zone) const {
 
 void World::fill_snapshot(WorldSnapshot& out) const {
     out.players.reserve(players.size());
-    for (const auto& [id, player] : players) {
-        out.players.push_back(player.to_snapshot());
+    for (const auto& [id, current_player]: players) {
+        out.players.push_back(current_player.to_snapshot());
     }
 }

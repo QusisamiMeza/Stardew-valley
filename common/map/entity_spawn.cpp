@@ -22,7 +22,7 @@ const char* entity_kind_name(EntityKind kind) {
     if (it != ENTITY_KIND_NAMES.end()) {
         return it->second;
     }
-    
+
     throw std::invalid_argument("entity_kind_name: EntityKind desconocido");
 }
 

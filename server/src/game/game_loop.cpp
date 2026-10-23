@@ -10,7 +10,8 @@
 
 constexpr auto TICK = std::chrono::milliseconds(16);
 
-GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code, GameLoopDelegate& delegate):
+GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
+                   GameLoopDelegate& delegate):
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
@@ -54,9 +55,8 @@ void GameLoop::run() {
 }
 
 void GameLoop::apply(const IncomingCommand& command) {
-    std::visit([this, &command](const auto& payload) {
-        apply_payload(command.client_id, payload);
-    }, command.payload);
+    std::visit([this, &command](const auto& payload) { apply_payload(command.client_id, payload); },
+               command.payload);
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const MoveInput& payload) {

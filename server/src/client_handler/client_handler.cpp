@@ -2,7 +2,8 @@
 
 #include <utility>
 
-ClientHandler::ClientHandler(Socket socket, uint32_t client_id, Queue<IncomingCommand>& input_queue):
+ClientHandler::ClientHandler(Socket socket, uint32_t client_id,
+                             Queue<IncomingCommand>& input_queue):
         client_id(client_id),
         protocol(std::move(socket)),
         output_queue(),

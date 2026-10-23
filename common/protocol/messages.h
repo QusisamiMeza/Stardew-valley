@@ -2,8 +2,6 @@
 #define MESSAGES_H
 
 #include "../game_types.h"  // tipos de dominio (Direction, MoveInput, ...)
-#include "protocol_enums.h"
-
 #include "messages/action.h"
 #include "messages/chat_message.h"
 #include "messages/cheat.h"
@@ -20,4 +18,6 @@
 #include "messages/world_object_snapshot.h"
 #include "messages/world_snapshot.h"
 
-#endif // MESSAGES_H
+#include "protocol_enums.h"
+
+#endif  // MESSAGES_H

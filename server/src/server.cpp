@@ -2,7 +2,8 @@
 
 #include <iostream>
 
-ServerApp::ServerApp(const char* servname, const std::string& maps_dir): maps(maps_dir), monitor(maps), acceptor(servname, monitor) {}
+ServerApp::ServerApp(const char* servname, const std::string& maps_dir):
+        maps(maps_dir), monitor(maps), acceptor(servname, monitor) {}
 
 void ServerApp::start() {
     monitor.start();

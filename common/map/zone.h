@@ -30,7 +30,8 @@ public:
     Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height);
 
     // Zona con paleta compartida (fuente de verdad del mapa).
-    Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height, std::shared_ptr<const std::vector<Tile>> palette_ref);
+    Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height,
+         std::shared_ptr<const std::vector<Tile>> palette_ref);
 
     uint16_t id() const;
     ZoneType type() const;
@@ -60,7 +61,7 @@ public:
 
     std::size_t tile_count() const;
 
-    // Determina si una celda es "solida" en el sentido de si el jugador puede pasar 
+    // Determina si una celda es "solida" en el sentido de si el jugador puede pasar
     // por encima o no.
     bool is_solid_at(uint16_t x, uint16_t y) const;
 

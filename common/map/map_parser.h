@@ -1,18 +1,20 @@
 #ifndef MAP_PARSER_H
 #define MAP_PARSER_H
 
-#include <toml++/toml.hpp>
-
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <stdexcept>
 #include <string>
+#include <vector>
+
+#include <toml++/toml.hpp>
 
 #include "map.h"
 
 
 // Excepción lanzada cuando el archivo .toml no existe, es inválido o no respeta el esquema.
-class MapParseError : public std::runtime_error {
+class MapParseError: public std::runtime_error {
 public:
     explicit MapParseError(const std::string& message);
 };
@@ -30,22 +32,27 @@ public:
 
 private:
     // Extrae un entero obligatorio de un nodo TOML.
-    int64_t require_int(const toml::table& node, const std::string& key, const std::string& context) const;
+    int64_t require_int(const toml::table& node, const std::string& key,
+                        const std::string& context) const;
 
     // Extrae un número flotante obligatorio de un nodo TOML.
-    float require_float(const toml::table& node, const std::string& key, const std::string& context) const;
+    float require_float(const toml::table& node, const std::string& key,
+                        const std::string& context) const;
 
     // Extrae una cadena obligatoria de un nodo TOML.
-    std::string require_string(const toml::table& node, const std::string& key, const std::string& context) const;
+    std::string require_string(const toml::table& node, const std::string& key,
+                               const std::string& context) const;
 
     // Obtiene una cadena opcional de un nodo TOML (retorna texto vacío si no existe).
     std::string optional_string(const toml::table& node, const std::string& key) const;
 
     // Obtiene un valor booleano opcional de un nodo TOML.
-    bool optional_bool(const toml::table& node, const std::string& key, const std::string& context) const;
+    bool optional_bool(const toml::table& node, const std::string& key,
+                       const std::string& context) const;
 
     // Valida que una dimensión de la grilla esté en el rango permitido.
-    uint16_t checked_dimension(int64_t raw, const std::string& key, const std::string& context) const;
+    uint16_t checked_dimension(int64_t raw, const std::string& key,
+                               const std::string& context) const;
 
     // Valida que un identificador numérico sea válido.
     uint16_t checked_id(int64_t raw, const std::string& key, const std::string& context) const;
@@ -60,10 +67,13 @@ private:
     TileLayer parse_tile_layer(const std::string& name, const std::string& context) const;
 
     // Parsea y valida la paleta completa de celdas del mapa.
-    void parse_palette(const toml::table& root, std::vector<Tile>& palette, std::map<char, uint16_t>& index_by_glyph, const std::string& context) const;
+    void parse_palette(const toml::table& root, std::vector<Tile>& palette,
+                       std::map<char, uint16_t>& index_by_glyph, const std::string& context) const;
 
     // Parsea la grilla de símbolos y asigna los índices de celdas a la zona.
-    void parse_tiles(const toml::table& zone_node, Zone& zone, const std::map<char, uint16_t>& index_by_glyph, const std::string& context) const;
+    void parse_tiles(const toml::table& zone_node, Zone& zone,
+                     const std::map<char, uint16_t>& index_by_glyph,
+                     const std::string& context) const;
 
     // Parsea y retorna los datos de una entidad individual.
     EntitySpawn parse_entity(const toml::table& entity_node, const std::string& context) const;
@@ -72,7 +82,9 @@ private:
     void parse_entities(const toml::table& zone_node, Zone& zone, const std::string& context) const;
 
     // Parsea y construye una zona completa con sus celdas y entidades.
-    Zone parse_zone(const toml::table& zone_node, std::size_t zone_index, const std::vector<Tile>& palette, const std::map<char, uint16_t>& index_by_glyph) const;
+    Zone parse_zone(const toml::table& zone_node, std::size_t zone_index,
+                    const std::vector<Tile>& palette,
+                    const std::map<char, uint16_t>& index_by_glyph) const;
 };
 
 #endif  // MAP_PARSER_H

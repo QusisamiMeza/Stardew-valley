@@ -1,12 +1,13 @@
 #include "map_writer.h"
 
-#include <toml++/toml.hpp>
-
 #include <cstdint>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
+
+#include <toml++/toml.hpp>
 
 MapWriteError::MapWriteError(const std::string& message): std::runtime_error(message) {}
 

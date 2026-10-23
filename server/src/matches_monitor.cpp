@@ -1,7 +1,9 @@
 #include "matches_monitor.h"
 
+#include <algorithm>
 #include <chrono>
 #include <exception>
+#include <iterator>
 #include <stdexcept>
 #include <thread>
 #include <utility>
@@ -10,15 +12,16 @@
 
 #include "game/game_limits.h"
 
-constexpr auto MONITOR_TICK = std::chrono::milliseconds(16); 
+constexpr auto MONITOR_TICK = std::chrono::milliseconds(16);
 
-MatchesMonitor::MatchesMonitor(const MapRegistry& maps): maps(maps), lobby_queue(), mtx(), lobby_clients(), matches() {
+MatchesMonitor::MatchesMonitor(const MapRegistry& maps):
+        maps(maps), lobby_queue(), mtx(), lobby_clients(), matches() {
     if (maps.find(DEFAULT_MAP_NAME) == nullptr) {
-        throw std::runtime_error( std::string("MatchesMonitor: el registro no tiene el mapa por defecto: ") + DEFAULT_MAP_NAME);
+        throw std::runtime_error(
+                std::string("MatchesMonitor: el registro no tiene el mapa por defecto: ") +
+                DEFAULT_MAP_NAME);
     }
 }
-
-void MatchesMonitor::start() { Thread::start(); }
 
 void MatchesMonitor::run() {
     auto next_tick = std::chrono::steady_clock::now();
@@ -39,7 +42,7 @@ void MatchesMonitor::run() {
             break;
         }
 
-        for (auto& handler : dead) {
+        for (auto& handler: dead) {
             handler->stop();
             handler->join();
         }
@@ -64,10 +67,10 @@ void MatchesMonitor::stop_all() {
     {
         std::lock_guard<std::mutex> lock(mtx);
 
-        for (auto& entry : matches) {
+        for (auto& entry: matches) {
             entry.second->stop();
         }
-        for (auto& entry : lobby_clients) {
+        for (auto& entry: lobby_clients) {
             entry.second->stop();
         }
     }
@@ -87,26 +90,25 @@ void MatchesMonitor::join_all() {
     std::vector<ClientHandler*> running_lobby_clients;
     {
         std::lock_guard<std::mutex> lock(mtx);
-        for (auto& entry : matches) {
-            running_matches.push_back(entry.second.get());
-        }
-        for (auto& entry : lobby_clients) {
-            running_lobby_clients.push_back(entry.second.get());
-        }
+        std::transform(matches.begin(), matches.end(), std::back_inserter(running_matches),
+                       [](const auto& entry) { return entry.second.get(); });
+        std::transform(lobby_clients.begin(), lobby_clients.end(),
+                       std::back_inserter(running_lobby_clients),
+                       [](const auto& entry) { return entry.second.get(); });
     }
 
-    for (Match* match : running_matches) {
+    for (Match* match: running_matches) {
         match->join();
     }
-    for (ClientHandler* handler : running_lobby_clients) {
+    for (ClientHandler* handler: running_lobby_clients) {
         handler->join();
     }
 }
 
 void MatchesMonitor::route_locked(const IncomingCommand& command) {
-    std::visit([this, &command](const auto& payload) {
-        handle_payload(command.client_id, payload);
-    }, command.payload);
+    std::visit(
+            [this, &command](const auto& payload) { handle_payload(command.client_id, payload); },
+            command.payload);
 }
 
 void MatchesMonitor::handle_payload(uint32_t client_id, const CreateGame& payload) {
@@ -119,12 +121,14 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const CreateGame& payloa
         return;
     }
 
-    if (payload.game_name.empty() || payload.game_name.size() > MAX_MATCH_CODE_LENGTH || matches.count(payload.game_name) != 0) {
+    if (payload.game_name.empty() || payload.game_name.size() > MAX_MATCH_CODE_LENGTH ||
+        matches.count(payload.game_name) != 0) {
         send_join_response_locked(client_id, JoinStatus::INVALID_NAME, payload.game_name, "");
         return;
     }
 
-    const std::string wanted_map = payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
+    const std::string wanted_map =
+            payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
     const Map* initial_map = maps.find(wanted_map);
     if (initial_map == nullptr) {
         send_join_response_locked(client_id, JoinStatus::GAME_NOT_FOUND, payload.game_name, "");
@@ -135,8 +139,10 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const CreateGame& payloa
     create_match_locked(client_id, payload, std::move(initial_map_copy));
 }
 
-void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map) {
-    const std::string map_id = payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
+void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& payload,
+                                         Map initial_map) {
+    const std::string map_id =
+            payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
     auto new_match = std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id);
     Match* match = new_match.get();
     matches.emplace(payload.game_name, std::move(new_match));
@@ -164,7 +170,8 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const JoinGame& payload)
         return;
     }
 
-    if (payload.player_name.empty() || payload.player_name.size() > MAX_PLAYER_NAME_LENGTH || match.has_player_name(payload.player_name)) {
+    if (payload.player_name.empty() || payload.player_name.size() > MAX_PLAYER_NAME_LENGTH ||
+        match.has_player_name(payload.player_name)) {
         send_join_response_locked(client_id, JoinStatus::INVALID_NAME, payload.game_code, "");
         return;
     }
@@ -191,9 +198,11 @@ void MatchesMonitor::transfer_to_match_locked(uint32_t client_id, Match& match) 
     lobby_clients.erase(it);
 }
 
-void MatchesMonitor::send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code, const std::string& map_name) {
+void MatchesMonitor::send_join_response_locked(uint32_t client_id, JoinStatus status,
+                                               const std::string& code,
+                                               const std::string& map_name) {
     auto it = lobby_clients.find(client_id);
-    
+
     if (it == lobby_clients.end()) {
         return;
     }
@@ -209,7 +218,7 @@ std::vector<std::unique_ptr<ClientHandler>> MatchesMonitor::reap_lobby_clients_l
             ++it;
             continue;
         }
-        
+
         dead.push_back(std::move(it->second));
         it = lobby_clients.erase(it);
     }

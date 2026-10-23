@@ -22,7 +22,7 @@ void Match::stop() {
     }
 
     std::lock_guard<std::mutex> lock(clients_mtx);
-    for (auto& [id, client] : clients) {
+    for (auto& [id, client]: clients) {
         client->stop();
     }
 }
@@ -31,7 +31,7 @@ void Match::join() {
     game_loop.join();
 
     std::lock_guard<std::mutex> lock(clients_mtx);
-    for (auto& [id, client] : clients) {
+    for (auto& [id, client]: clients) {
         client->join();
     }
 }
@@ -60,7 +60,7 @@ bool Match::has_player_name(const std::string& name) const {
 
 void Match::broadcast(const WorldSnapshot& snapshot) {
     std::lock_guard<std::mutex> lock(clients_mtx);
-    for (const auto& [id, client] : clients) {
+    for (const auto& [id, client]: clients) {
         if (playing_clients.count(id) == 0) {
             continue;
         }
@@ -80,7 +80,7 @@ void Match::on_tick() {
         dead = reap_dead_clients_locked();
     }
 
-    for (auto& handler : dead) {
+    for (auto& handler: dead) {
         const uint32_t client_id = handler->id();
         handler->stop();
         handler->join();
@@ -128,7 +128,7 @@ std::vector<std::unique_ptr<ClientHandler>> Match::reap_dead_clients_locked() {
             joined_names.erase(name_it->second);
             name_by_client.erase(name_it);
         }
-        
+
         playing_clients.erase(client_id);
         dead.push_back(std::move(it->second));
         it = clients.erase(it);

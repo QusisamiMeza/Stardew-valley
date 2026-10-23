@@ -4,7 +4,8 @@
 #include <iostream>
 #include <variant>
 
-Sender::Sender(ServerProtocol& protocol, Queue<ServerMessage>& output_queue): protocol(protocol), output_queue(output_queue) {}
+Sender::Sender(ServerProtocol& protocol, Queue<ServerMessage>& output_queue):
+        protocol(protocol), output_queue(output_queue) {}
 
 void Sender::run() {
     while (should_keep_running()) {

@@ -3,4 +3,4 @@
 
 #include "../../game_types.h"
 
-#endif // MOVE_INPUT_H
+#endif  // MOVE_INPUT_H

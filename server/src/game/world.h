@@ -9,8 +9,9 @@
 #include "../../../common/game_types.h"
 #include "../../../common/map/map.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
-#include "player.h"
 #include "utils/position.h"
+
+#include "player.h"
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
 // colisiones y transiciones de los jugadores.

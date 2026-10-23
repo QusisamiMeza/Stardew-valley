@@ -3,4 +3,4 @@
 
 #include "../../game_types.h"
 
-#endif // PLAYER_SNAPSHOT_H
+#endif  // PLAYER_SNAPSHOT_H

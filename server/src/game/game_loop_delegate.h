@@ -14,7 +14,8 @@ public:
     virtual void broadcast(const WorldSnapshot& snapshot) = 0;
 
     // Notifica el resultado del intento de ingreso de un cliente.
-    virtual void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) = 0;
+    virtual void respond_join(uint32_t client_id, JoinStatus status,
+                              const std::string& player_name) = 0;
 
     // Notifica la finalización del procesamiento de un tick.
     virtual void on_tick() = 0;

@@ -1,5 +1,6 @@
-#include "client_app.h"
 #include <iostream>
+
+#include "client_app.h"
 
 int main(int argc, char* argv[]) {
 

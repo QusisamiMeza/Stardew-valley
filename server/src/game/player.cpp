@@ -1,4 +1,5 @@
 #include "player.h"
+
 #include <cmath>
 #include <utility>
 
@@ -70,9 +71,7 @@ Position Player::next_position(float delta_seconds) const {
 void Player::set_position(Position new_pos) { pos = new_pos; }
 
 
-bool Player::is_moving() const {
-    return move_dir.x != 0.0f || move_dir.y != 0.0f;
-}
+bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
 
 PlayerSnapshot Player::to_snapshot() const {
     PlayerSnapshot snapshot{};

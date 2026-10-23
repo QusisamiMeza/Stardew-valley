@@ -19,7 +19,8 @@ public:
 
 private:
     std::map<std::string, Map> maps_by_name;
-    std::string describe_invalid(const std::string& path, const std::vector<std::string>& errors) const;
+    std::string describe_invalid(const std::string& path,
+                                 const std::vector<std::string>& errors) const;
 };
 
 #endif  // MAP_REGISTRY_H
