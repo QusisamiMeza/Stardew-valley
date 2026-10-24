@@ -1,11 +1,5 @@
 include(FetchContent)
 
-# Qt6
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_AUTOUIC ON)
-set(CMAKE_AUTORCC ON)
-
 # libSDL2pp: wrapper C++ (RAII + excepciones) sobre SDL2
 set(SDL2PP_WITH_IMAGE ON)
 set(SDL2PP_WITH_TTF ON)
@@ -20,6 +14,12 @@ FetchContent_Declare(
   GIT_TAG 0.18.1
 )
 FetchContent_MakeAvailable(libSDL2pp)
+
+# Qt6
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
 
 add_executable(client
       src/main.cpp
