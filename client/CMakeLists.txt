@@ -1,5 +1,11 @@
 include(FetchContent)
 
+# Qt6
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
 # libSDL2pp: wrapper C++ (RAII + excepciones) sobre SDL2
 set(SDL2PP_WITH_IMAGE ON)
 set(SDL2PP_WITH_TTF ON)
@@ -25,6 +31,6 @@ add_executable(client
       src/game/player_sprite.cpp
       src/game/game_input_handler.cpp
   )
-target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp)
+target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
 target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets")
