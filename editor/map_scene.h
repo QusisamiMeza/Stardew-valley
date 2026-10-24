@@ -2,13 +2,16 @@
 #define MAP_SCENE_H
 
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include <QGraphicsScene>
 
 #include "assets_info.h"
+#include "paint_tool.h"
 
 class QGraphicsPixmapItem;
+class QGraphicsRectItem;
 
 class MapScene : public QGraphicsScene
 {
@@ -20,9 +23,10 @@ public:
     void set_tile(int row, int col, LayerType layer, const QPixmap &pixmap);
     void clear_tile(int row, int col, LayerType layer);
 
-signals:
-    void cell_painted(int row, int col);
-    void cell_erased(int row, int col);
+    void set_tool(PaintTool *tool);
+
+    void show_area_preview(int row1, int col1, int row2, int col2, const QColor &color);
+    void hide_area_preview();
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
@@ -33,16 +37,16 @@ private:
     uint8_t map_tileSize;
     uint8_t map_rows;
     uint8_t map_cols;
-    int last_row = -1;
-    int last_col = -1;
+
+    PaintTool *tool = nullptr;
+    QGraphicsRectItem *area_preview = nullptr;
 
     std::vector<QGraphicsPixmapItem *> ground_items;
     std::vector<QGraphicsPixmapItem *> object_items;
 
     void create_grid_map();
     QGraphicsPixmapItem *&item_at(int row, int col, LayerType layer);
-    void handle_mouse(QGraphicsSceneMouseEvent *event);
-    bool cell_at(const QPointF &pos, int &row, int &col) const;
+    std::optional<MapCell> cell_at(const QPointF &pos) const;
 };
 
 #endif // MAP_SCENE_H

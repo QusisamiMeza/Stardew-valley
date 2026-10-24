@@ -1,13 +1,18 @@
 #include "map_scene.h"
 
+#include <algorithm>
+#include <cmath>
+
 #include <QGraphicsPixmapItem>
+#include <QGraphicsRectItem>
 #include <QGraphicsSceneMouseEvent>
 #include <QPen>
 
+static constexpr qreal GRID_LINES_Z = 10;
 static constexpr qreal EMPTY_MAP_Z = 0;
 static constexpr qreal BACKGROUND_Z = 1;
 static constexpr qreal FOREGROUND_Z = 2;
-static constexpr qreal GRID_LINES_Z = 3;
+static constexpr qreal AREA_PREVIEW_Z = 3;
 
 MapScene::MapScene(uint8_t tileSize, uint8_t rows, uint8_t cols, QObject *parent)
     : QGraphicsScene(parent), map_tileSize(tileSize), map_rows(rows), map_cols(cols),
@@ -57,42 +62,58 @@ void MapScene::clear_tile(int row, int col, LayerType layer) {
 }
 
 
+void MapScene::set_tool(PaintTool *new_tool) {
+    tool = new_tool;
+}
+
 void MapScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    handle_mouse(event);
+    const std::optional<MapCell> cell = cell_at(event->scenePos());
+    if (tool && cell) {
+        tool->press(*cell, event->button());
+    }
 }
 
 void MapScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
-    handle_mouse(event);
+    const std::optional<MapCell> cell = cell_at(event->scenePos());
+    if (tool && cell) {
+        tool->move(*cell, event->buttons());
+    }
 }
 
 void MapScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
-    last_row = -1;
-    last_col = -1;
+    if (tool) {
+        tool->release(event->button());
+    }
     QGraphicsScene::mouseReleaseEvent(event);
 }
 
-void MapScene::handle_mouse(QGraphicsSceneMouseEvent *event) {
-    int row, col;
-    if (!cell_at(event->scenePos(), row, col)) {
-        return;
+void MapScene::show_area_preview(int row1, int col1, int row2, int col2, const QColor &color) {
+    if (!area_preview) {
+        area_preview = addRect(QRectF());
+        area_preview->setZValue(AREA_PREVIEW_Z);
     }
+    area_preview->setPen(QPen(color.darker(), 0));
+    area_preview->setBrush(color);
 
-    if (event->buttons() & Qt::LeftButton) {
-        last_row = row;
-        last_col = col;
-        emit cell_painted(row, col);
-    } else if (event->buttons() & Qt::RightButton) {
-        last_row = row;
-        last_col = col;
-        emit cell_erased(row, col);
-    }
+    const int min_row = std::min(row1, row2);
+    const int min_col = std::min(col1, col2);
+    const int rows = std::abs(row2 - row1) + 1;
+    const int cols = std::abs(col2 - col1) + 1;
+    area_preview->setRect(min_col * map_tileSize, min_row * map_tileSize,
+                          cols * map_tileSize, rows * map_tileSize);
 }
 
-bool MapScene::cell_at(const QPointF &pos, int &row, int &col) const {
-    if (pos.x() < 0 || pos.y() < 0) {
-        return false;
+void MapScene::hide_area_preview() {
+    delete area_preview;
+    area_preview = nullptr;
+}
+
+std::optional<MapCell> MapScene::cell_at(const QPointF &pos) const {
+    const int col = int(std::floor(pos.x() / map_tileSize));
+    const int row = int(std::floor(pos.y() / map_tileSize));
+    if (row < 0 || row >= map_rows || col < 0 || col >= map_cols) {
+        return std::nullopt;
     }
-    col = int(pos.x()) / map_tileSize;
-    row = int(pos.y()) / map_tileSize;
-    return row < map_rows && col < map_cols;
+    
+    return MapCell{row, col};
 }

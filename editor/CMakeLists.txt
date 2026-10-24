@@ -13,6 +13,16 @@ set(PROJECT_SOURCES
     assets_set.h
     assets_info.cpp
     assets_info.h
+    map_painter.h
+    paint_tool.h
+    brush_tool.cpp
+    brush_tool.h
+    area_tool.cpp
+    area_tool.h
+    bucket_tool.cpp
+    bucket_tool.h
+    eraser_tool.cpp
+    eraser_tool.h
     recursos.qrc
 )
 

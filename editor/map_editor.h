@@ -4,17 +4,23 @@
 #include <QMainWindow>
 #include <QPixmap>
 
+#include <memory>
 #include <optional>
+#include <vector>
 
 #include "assets_info.h"
 #include "map.h"
+#include "map_painter.h"
+#include "paint_tool.h"
 
+class QActionGroup;
 class QCloseEvent;
 class QGraphicsView;
+class QHBoxLayout;
 class MapScene;
 class AssetsSet;
 
-class MapEditor : public QMainWindow
+class MapEditor : public QMainWindow, public MapPainter
 {
     Q_OBJECT
 
@@ -29,8 +35,6 @@ protected:
 
 private slots:
     void on_asset_selected(const QString &id, const QPixmap &pixmap, const AssetInfo &info);
-    void on_cell_painted(int row, int col);
-    void on_cell_erased(int row, int col);
 
 private:
     struct SelectedAsset {
@@ -45,8 +49,17 @@ private:
 
     Map map;
     std::optional<SelectedAsset> selected_asset;
+    std::vector<std::unique_ptr<PaintTool>> tools;
 
     void create_assets_set();
+    QWidget *create_mode_toolbar();
+    void add_tool(QHBoxLayout *layout, QActionGroup *group, const QString &name,
+                  std::unique_ptr<PaintTool> tool);
+
+    // MapPainter
+    void paint_cell(int row, int col) override;
+    void erase_cell(int row, int col) override;
+    void clear_cell(int row, int col) override;
 };
 
 #endif // MAP_EDITOR_H
