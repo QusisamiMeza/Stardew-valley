@@ -4,7 +4,7 @@
 #include <QTabWidget>
 #include <QListWidget>
 
-#include "assets_info.h"
+#include "model/assets_info.h"
 
 class AssetsSet : public QTabWidget
 {

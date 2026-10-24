@@ -1,4 +1,4 @@
-#include "assets_info.h"
+#include "model/assets_info.h"
 
 #include <QList>
 #include <QPair>

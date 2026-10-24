@@ -3,7 +3,7 @@
 
 #include <QColor>
 
-#include "paint_tool.h"
+#include "tools/paint_tool.h"
 
 class MapScene;
 

@@ -1,4 +1,4 @@
-#include "menu_window.h"
+#include "ui/menu_window.h"
 
 #include <QApplication>
 

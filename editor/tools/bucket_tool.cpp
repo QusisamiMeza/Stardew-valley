@@ -1,6 +1,6 @@
-#include "bucket_tool.h"
+#include "tools/bucket_tool.h"
 
-#include "map_painter.h"
+#include "tools/map_painter.h"
 
 BucketTool::BucketTool(MapScene &scene, MapPainter &painter): AreaTool(scene), painter(painter) {}
 

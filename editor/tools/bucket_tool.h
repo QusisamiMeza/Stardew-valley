@@ -1,7 +1,7 @@
 #ifndef BUCKET_TOOL_H
 #define BUCKET_TOOL_H
 
-#include "area_tool.h"
+#include "tools/area_tool.h"
 
 class MapPainter;
 

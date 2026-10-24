@@ -1,7 +1,7 @@
 #ifndef BRUSH_TOOL_H
 #define BRUSH_TOOL_H
 
-#include "paint_tool.h"
+#include "tools/paint_tool.h"
 
 class MapPainter;
 

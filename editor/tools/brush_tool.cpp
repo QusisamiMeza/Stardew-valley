@@ -1,6 +1,6 @@
-#include "brush_tool.h"
+#include "tools/brush_tool.h"
 
-#include "map_painter.h"
+#include "tools/map_painter.h"
 
 BrushTool::BrushTool(MapPainter &painter): painter(painter) {}
 

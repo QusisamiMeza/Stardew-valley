@@ -8,10 +8,10 @@
 #include <optional>
 #include <vector>
 
-#include "assets_info.h"
-#include "map.h"
-#include "map_painter.h"
-#include "paint_tool.h"
+#include "model/assets_info.h"
+#include "model/map.h"
+#include "tools/map_painter.h"
+#include "tools/paint_tool.h"
 
 class QActionGroup;
 class QCloseEvent;

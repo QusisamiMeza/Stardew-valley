@@ -1,8 +1,8 @@
-#include "area_tool.h"
+#include "tools/area_tool.h"
 
 #include <algorithm>
 
-#include "map_scene.h"
+#include "ui/map_scene.h"
 
 AreaTool::AreaTool(MapScene &scene): scene(scene) {}
 

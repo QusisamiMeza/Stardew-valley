@@ -7,8 +7,8 @@
 
 #include <QGraphicsScene>
 
-#include "assets_info.h"
-#include "paint_tool.h"
+#include "model/assets_info.h"
+#include "tools/paint_tool.h"
 
 class QGraphicsPixmapItem;
 class QGraphicsRectItem;

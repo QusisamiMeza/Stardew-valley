@@ -1,7 +1,7 @@
 #ifndef ERASER_TOOL_H
 #define ERASER_TOOL_H
 
-#include "area_tool.h"
+#include "tools/area_tool.h"
 
 class MapPainter;
 

@@ -1,6 +1,6 @@
-#include "eraser_tool.h"
+#include "tools/eraser_tool.h"
 
-#include "map_painter.h"
+#include "tools/map_painter.h"
 
 EraserTool::EraserTool(MapScene &scene, MapPainter &painter): AreaTool(scene), painter(painter) {}
 

@@ -1,4 +1,4 @@
-#include "assets_set.h"
+#include "ui/assets_set.h"
 
 #include <QDir>
 #include <QDirIterator>

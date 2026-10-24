@@ -1,10 +1,10 @@
-#include "map_editor.h"
+#include "ui/map_editor.h"
 
-#include "map_scene.h"
-#include "assets_set.h"
-#include "brush_tool.h"
-#include "bucket_tool.h"
-#include "eraser_tool.h"
+#include "ui/map_scene.h"
+#include "ui/assets_set.h"
+#include "tools/brush_tool.h"
+#include "tools/bucket_tool.h"
+#include "tools/eraser_tool.h"
 
 #include <QActionGroup>
 #include <QCloseEvent>

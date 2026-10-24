@@ -1,6 +1,6 @@
-#include "menu_window.h"
+#include "ui/menu_window.h"
 #include "ui_menu_window.h"
-#include "map_editor.h"
+#include "ui/map_editor.h"
 
 #include <QPixmap>
 #include <QPalette>
