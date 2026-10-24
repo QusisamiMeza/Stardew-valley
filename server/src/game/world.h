@@ -66,14 +66,14 @@ private:
     void move_player(const Zone& zone, Player& player, Position target);
 
     // Retorna true si `player` puede pararse con los pies en `feet`: ni celda
-    // solida ni el cuerpo de otro jugador. Es el UNICO lugar que decide si una
+    // solida ni el cuerpo de otro jugador. Es el lugar que decide si una
     // posicion es valida: los obstaculos que vengan (enemigos, objetos, animales)
     // se agregan aca y el movimiento no se toca.
     bool can_stand_at(const Zone& zone, const Player& player, Position feet) const;
 
     // Retorna true si `candidate` pisa el cuerpo de algún jugador que no sea
-    // `mover`. Solo compara contra los de su misma zona (lo filtra Body).
-    bool hits_another_player(const Player& mover, const Body& candidate) const;
+    // `to_move`. Solo compara contra los de su misma zona (lo filtra Body).
+    bool hits_another_player(const Player& to_move, const Body& candidate) const;
 
     // Evalúa e interrumpe o ejecuta la transición por portal de un jugador.
     void check_portal(Player& player);

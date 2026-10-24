@@ -81,8 +81,7 @@ const Zone* World::zone_of(const Player& player) const {
 void World::move_player(const Zone& zone, Player& player, Position target) {
     Position current = player.position();
 
-    // `target` es una posicion ABSOLUTA (la que devuelve next_position), no un
-    // desplazamiento. Se prueba eje por eje: aunque X no entre, se prueba Y
+    // Se prueba eje por eje: aunque X no entre, se prueba Y
     // sobre la X que quedo, y asi contra un obstaculo el jugador desliza en
     // vez de trabarse.
     if (can_stand_at(zone, player, Position(target.x, current.y))) {
@@ -106,9 +105,9 @@ bool World::can_stand_at(const Zone& zone, const Player& player, Position feet) 
     return !hits_another_player(player, candidate);
 }
 
-bool World::hits_another_player(const Player& mover, const Body& candidate) const {
+bool World::hits_another_player(const Player& to_move, const Body& candidate) const {
     for (const auto& [id, other]: players) {
-        if (other == mover) {
+        if (other == to_move) {
             continue;
         }
         if (candidate.collides_with(other.get_body())) {
