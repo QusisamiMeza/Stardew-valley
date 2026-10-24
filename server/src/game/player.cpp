@@ -3,8 +3,14 @@
 #include <cmath>
 #include <utility>
 
+
+//Huella del jugador en tiles. Más ancha que profunda.
+// Creo que debería salir de Game Config, será TODOeado.
+constexpr float HALFWIDTH = 0.3f;
+constexpr float DEPTH = 0.3f;
+
 Player::Player(uint32_t id, std::string name, uint16_t zone_id, Position start):
-        id(id), player_name(std::move(name)), player_zone_id(zone_id), pos(start) {}
+        id(id), player_name(std::move(name)), body(start, Hitbox(HALFWIDTH, DEPTH), zone_id) {}
 
 float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
@@ -35,11 +41,13 @@ Direction Player::direction_from_vector(const Position& direction_vector) const 
 
 const std::string& Player::name() const { return player_name; }
 
-uint16_t Player::zone_id() const { return player_zone_id; }
+uint16_t Player::zone_id() const { return body.player_zone_id; }
 
-Position Player::position() const { return pos; }
+Position Player::position() const { return body.pos; }
 
-void Player::set_zone_id(uint16_t new_zone) { player_zone_id = new_zone; }
+const Body& Player::get_body() const { return body; }
+
+void Player::set_zone_id(uint16_t new_zone) { body.player_zone_id = new_zone; }
 
 bool Player::is_portal_latched() const { return portal_latched; }
 
@@ -51,24 +59,25 @@ void Player::set_move_input(const MoveInput& input) {
 
     // Si esta quieto, facing no se toca y sigue mirando hacia donde miraba.
     if (is_moving()) {
-        facing = direction_from_vector(move_dir);
+        body.facing = direction_from_vector(move_dir);
     }
 }
-
+// TODO: debería ir también en body.h para ser usado por los enemies
 Position Player::next_position(float delta_seconds) const {
     const float step = speed * delta_seconds;
     const float length = std::sqrt(move_dir.x * move_dir.x + move_dir.y * move_dir.y);
 
     if (length == 0.0f) {
-        return pos;
+        return body.pos;
     }
 
     const float normalized_x = move_dir.x / length;
     const float normalized_y = move_dir.y / length;
+    Position pos = body.pos;
     return Position(pos.x + normalized_x * step, pos.y + normalized_y * step);
 }
 
-void Player::set_position(Position new_pos) { pos = new_pos; }
+void Player::set_position(Position new_pos) { body.pos = new_pos; }
 
 
 bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
@@ -76,12 +85,12 @@ bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f
 PlayerSnapshot Player::to_snapshot() const {
     PlayerSnapshot snapshot{};
     snapshot.player_id = id;
-    snapshot.pos_x = pos.x;
-    snapshot.pos_y = pos.y;
-    snapshot.zone_id = player_zone_id;
+    snapshot.pos_x = body.pos.x;
+    snapshot.pos_y = body.pos.y;
+    snapshot.zone_id = body.player_zone_id;
     snapshot.health_percent = 100;
     snapshot.energy_percent = 100;
-    snapshot.direction = facing;
+    snapshot.direction = body.facing;
     snapshot.current_action = 0;
     snapshot.equipped_item_id = 0;
     return snapshot;

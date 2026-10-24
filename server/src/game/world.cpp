@@ -81,15 +81,41 @@ const Zone* World::zone_of(const Player& player) const {
 void World::move_player(const Zone& zone, Player& player, Position target) {
     Position current = player.position();
 
-    if (!zone.is_solid_at(tile_coord(target.x), tile_coord(current.y))) {
+    // `target` es una posicion ABSOLUTA (la que devuelve next_position), no un
+    // desplazamiento. Se prueba eje por eje: aunque X no entre, se prueba Y
+    // sobre la X que quedo, y asi contra un obstaculo el jugador desliza en
+    // vez de trabarse.
+    if (can_stand_at(zone, player, Position(target.x, current.y))) {
         current.x = target.x;
     }
 
-    if (!zone.is_solid_at(tile_coord(current.x), tile_coord(target.y))) {
+    if (can_stand_at(zone, player, Position(current.x, target.y))) {
         current.y = target.y;
     }
 
     player.set_position(current);
+}
+
+bool World::can_stand_at(const Zone& zone, const Player& player, Position feet) const {
+    if (zone.is_solid_at(tile_coord(feet.x), tile_coord(feet.y))) {
+        return false;
+    }
+
+    Body candidate = player.get_body();
+    candidate.pos = feet;
+    return !hits_another_player(player, candidate);
+}
+
+bool World::hits_another_player(const Player& mover, const Body& candidate) const {
+    for (const auto& [id, other]: players) {
+        if (other == mover) {
+            continue;
+        }
+        if (candidate.collides_with(other.get_body())) {
+            return true;
+        }
+    }
+    return false;
 }
 
 void World::check_portal(Player& player) {

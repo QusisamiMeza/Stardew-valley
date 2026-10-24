@@ -6,6 +6,7 @@
 
 #include "../../../common/game_types.h"
 #include "utils/position.h"
+#include "utils/body.h"
 
 class Player {
 public:
@@ -14,6 +15,8 @@ public:
     const std::string& name() const;
     uint16_t zone_id() const;
     Position position() const;
+    const Body& get_body() const;
+
 
     // Cambia la zona del jugador (lo hace World al cruzar un portal).
     void set_zone_id(uint16_t new_zone);
@@ -36,6 +39,10 @@ public:
 
     PlayerSnapshot to_snapshot() const;
 
+    bool operator==(const Player& other) const noexcept {
+        return id == other.id;
+    }
+
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;
     // El copy borrado suprime el move implicito: se declara explicito porque
@@ -46,14 +53,9 @@ public:
 private:
     uint32_t id;
     std::string player_name;
-    // Zona del mapa donde esta parado: la gobierna el World (colisiones y
-    // portales la cambian).
-    uint16_t player_zone_id;
-    Position pos;
+    Body body;
     // Hacia donde se mueve AHORA. (0, 0) significa quieto.
     Position move_dir = Position(0.0f, 0.0f);
-    // Hacia donde MIRA. Solo cambia cuando hay movimiento, asi se conserva al frenar.
-    Direction facing = Direction::DOWN;
     float speed = 3.5f;  // tiles por segundo
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
