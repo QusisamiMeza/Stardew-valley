@@ -1,0 +1,30 @@
+#include "vitality.h"
+#include <algorithm>
+
+uint8_t Vitality::health_percent() const { return max_health == 0 ? 0: static_cast<uint8_t>((current_health * 100) / max_health); }
+
+uint8_t Vitality::energy_percent() const { return max_energy == 0 ? 0: static_cast<uint8_t>((current_energy * 100) / max_energy); }
+
+bool Vitality::is_exhausted() const { return current_energy * 10 <= max_energy; }
+
+bool Vitality::is_badly_hurt() const { return current_health * 5 <= max_health; }
+
+bool Vitality::is_unconscious() const { return current_health == 0 || current_energy == 0; }
+
+void Vitality::take_damage(uint16_t amount) {
+    current_health -= std::min(amount, current_health);
+}
+
+void Vitality::spend_energy(uint16_t amount) {
+    current_energy = std::min(amount, current_energy);
+}
+
+void Vitality::restore_full() {
+    current_health = max_health;
+    current_energy = max_energy;
+}
+
+void Vitality::restore_half() {
+    current_health = max_health / 2;
+    current_energy = max_energy / 2;
+}

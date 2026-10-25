@@ -7,11 +7,13 @@
 #include "../../../common/game_types.h"
 #include "utils/position.h"
 #include "utils/body.h"
+#include "utils/vitality.h"
 
 class Player {
 public:
     Player(uint32_t id, std::string name, uint16_t zone_id, Position start);
 
+    uint32_t get_id() const;
     const std::string& name() const;
     uint16_t zone_id() const;
     Position position() const;
@@ -54,6 +56,10 @@ private:
     uint32_t id;
     std::string player_name;
     Body body;
+
+    /*Datos de salud y energía*/
+    Vitality vitals;
+
     // Hacia donde se mueve AHORA. (0, 0) significa quieto.
     Position move_dir = Position(0.0f, 0.0f);
     float speed = 3.5f;  // tiles por segundo

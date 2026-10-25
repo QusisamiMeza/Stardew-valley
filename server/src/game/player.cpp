@@ -41,6 +41,8 @@ Direction Player::direction_from_vector(const Position& direction_vector) const 
 
 const std::string& Player::name() const { return player_name; }
 
+uint32_t Player::get_id() const { return id; }
+
 uint16_t Player::zone_id() const { return body.player_zone_id; }
 
 Position Player::position() const { return body.pos; }
@@ -88,8 +90,8 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.pos_x = body.pos.x;
     snapshot.pos_y = body.pos.y;
     snapshot.zone_id = body.player_zone_id;
-    snapshot.health_percent = 100;
-    snapshot.energy_percent = 100;
+    snapshot.health_percent = vitals.health_percent();
+    snapshot.energy_percent = vitals.energy_percent();
     snapshot.direction = body.facing;
     snapshot.current_action = 0;
     snapshot.equipped_item_id = 0;
