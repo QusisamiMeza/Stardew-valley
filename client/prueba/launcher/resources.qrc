@@ -1,0 +1,17 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/stardew_valley_logo.png</file>
+        <file>images/fondo_menu.jpg</file>
+        <file>images/logo.png</file>
+        <file>images/btn_new_hover.png</file>
+        <file>images/btn_new.png</file>
+        <file>images/btn_load_hover.png</file>
+        <file>images/btn_load.png</file>
+        <file>images/btn_exit_hover.png</file>
+        <file>images/btn_exit.png</file>
+        <file>images/btn_coop_hover.png</file>
+        <file>images/btn_coop.png</file>
+        <file>images/btn_back_hover.png</file>
+        <file>images/btn_back.png</file>
+    </qresource>
+</RCC>
