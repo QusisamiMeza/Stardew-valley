@@ -4,18 +4,22 @@
 #include <QWidget>
 
 namespace Ui {
-class createGameScreen;
+class CreateGameScreen;
 }
 
-class createGameScreen: public QWidget {
+class CreateGameScreen: public QWidget {
     Q_OBJECT
 
 public:
-    explicit createGameScreen(QWidget* parent = nullptr);
-    ~createGameScreen();
+    explicit CreateGameScreen(QWidget* parent = nullptr);
+    ~CreateGameScreen();
+
+signals:
+    void backRequested();
+    void nextRequested();
 
 private:
-    Ui::createGameScreen* ui;
+    Ui::CreateGameScreen* ui;
 };
 
 #endif  // CREATEGAMESCREEN_H

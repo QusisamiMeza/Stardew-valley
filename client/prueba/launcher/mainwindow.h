@@ -10,6 +10,10 @@ class MainWindow;
 QT_END_NAMESPACE
 
 class StartScreen;
+class CreateGameScreen;
+class CharacterScreen;
+class LoadGameScreen;
+class JoinGameScreen;
 
 class MainWindow: public QMainWindow {
     Q_OBJECT
@@ -21,5 +25,13 @@ public:
 private:
     Ui::MainWindow* ui;
     StartScreen* startScreen;
+    CreateGameScreen* createGameScreen;
+    CharacterScreen* characterScreen;
+    LoadGameScreen* loadGameScreen;
+    JoinGameScreen* joinGameScreen;
+    QWidget* characterOrigin = nullptr;
+
+    void showScreen(QWidget* screen);
+    void showCharacterScreen(QWidget* origin);
 };
 #endif  // MAINWINDOW_H

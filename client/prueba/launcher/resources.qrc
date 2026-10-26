@@ -13,5 +13,12 @@
         <file>images/btn_coop.png</file>
         <file>images/btn_back_hover.png</file>
         <file>images/btn_back.png</file>
+        <file>images/fondo_madera.png</file>
+        <file>images/fondo_menu_blur.jpg</file>
+        <file>images/rectangulo_madera_con_fondo_crema.png</file>
+        <file>fonts/PixelBookLigth-Regular.ttf</file>
+        <file>fonts/PixelBookCL-Regular.ttf</file>
+        <file>images/cartel_flecha_izq.png</file>
+        <file>images/cartel_flecha_der.png</file>
     </qresource>
 </RCC>

@@ -16,6 +16,9 @@ public:
 
 signals:
     void exitRequested();
+    void createRequested();
+    void loadRequested();
+    void joinRequested();
 
 private:
     Ui::StartScreen* ui;

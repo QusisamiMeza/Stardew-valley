@@ -26,6 +26,9 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         resources.qrc
         startscreen.h startscreen.cpp startscreen.ui
         creategamescreen.h creategamescreen.cpp creategamescreen.ui
+        characterscreen.h characterscreen.cpp characterscreen.ui
+        loadgamescreen.h loadgamescreen.cpp loadgamescreen.ui
+        joingamescreen.h joingamescreen.cpp joingamescreen.ui
     )
 # Define target properties for Android with Qt 6 as:
 #    set_property(TARGET launcher APPEND PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
