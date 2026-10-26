@@ -1,12 +1,12 @@
 #ifndef PROTOCOL_H
 #define PROTOCOL_H
 
-#include <arpa/inet.h>
-
 #include <cstdint>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include <arpa/inet.h>
 
 #include "../socket.h"
 
@@ -14,26 +14,32 @@
 // Tiene el socket y los helpers de (de)serializacion de strings y vectores,
 // evitando duplicarlos en ambos protocolos.
 class Protocol {
+public:
+    explicit Protocol(Socket socket);
+
+    void close();
+
+    Protocol(const Protocol&) = delete;
+    Protocol& operator=(const Protocol&) = delete;
+
 protected:
     Socket socket;
-
-    explicit Protocol(Socket socket);
 
     void send_string(const std::string& str);
     std::string receive_string();
 
     // Template para serializar cualquier vector
-    template<typename T, typename Serializer>
+    template <typename T, typename Serializer>
     void send_vector(const std::vector<T>& vec, Serializer serializer) {
         uint16_t cnt_net = htons(static_cast<uint16_t>(vec.size()));
         socket.sendall(&cnt_net, sizeof(cnt_net));
-        for (const auto& item : vec) {
+        for (const auto& item: vec) {
             serializer(item);
         }
     }
 
     // Template para deserializar cualquier vector
-    template<typename T, typename Deserializer>
+    template <typename T, typename Deserializer>
     std::vector<T> receive_vector(Deserializer deserializer) {
         uint16_t cnt_net;
         socket.recvall(&cnt_net, sizeof(cnt_net));
@@ -46,10 +52,6 @@ protected:
         }
         return vec;
     }
-
-
-    Protocol(const Protocol&) = delete;
-    Protocol& operator=(const Protocol&) = delete;
 };
 
-#endif // PROTOCOL_H
+#endif  // PROTOCOL_H

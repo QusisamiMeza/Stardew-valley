@@ -9,4 +9,4 @@ struct CreateGame {
     std::string map_name;
 };
 
-#endif // CREATE_GAME_H
+#endif  // CREATE_GAME_H

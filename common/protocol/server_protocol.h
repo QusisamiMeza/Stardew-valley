@@ -6,7 +6,7 @@
 #include "messages.h"
 #include "protocol.h"
 
-class ServerProtocol : public Protocol {
+class ServerProtocol: public Protocol {
 private:
     void send_player_snapshot(const PlayerSnapshot& player);
     void send_enemy_snapshot(const EnemySnapshot& enemy);
@@ -29,6 +29,10 @@ public:
     ChatMessage receive_chat_message();
     Cheat receive_cheat();
 
+    // true si el stream de envio o de recepcion fue cerrado, ya sea por un
+    // shutdown propio o porque el peer cerro la conexion.
+    bool is_connection_closed() const;
+
     // Envios (s->c)
 
     void send_join_response(const JoinResponse& dto);
@@ -42,4 +46,4 @@ public:
     ServerProtocol& operator=(const ServerProtocol&) = delete;
 };
 
-#endif // SERVER_PROTOCOL_H
+#endif  // SERVER_PROTOCOL_H

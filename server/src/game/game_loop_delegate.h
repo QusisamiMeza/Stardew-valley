@@ -1,0 +1,32 @@
+#ifndef GAME_LOOP_DELEGATE_H
+#define GAME_LOOP_DELEGATE_H
+
+#include <cstdint>
+#include <string>
+
+#include "../../../common/protocol/messages/world_snapshot.h"
+#include "../../../common/protocol/protocol_enums.h"
+
+// Interfaz de eventos para notificar novedades del ciclo de juego a la partida.
+class GameLoopDelegate {
+public:
+    // Notifica el nuevo estado del mundo para transmitir a los clientes.
+    virtual void broadcast(const WorldSnapshot& snapshot) = 0;
+
+    // Notifica el resultado del intento de ingreso de un cliente.
+    virtual void respond_join(uint32_t client_id, JoinStatus status,
+                              const std::string& player_name) = 0;
+
+    // Notifica la finalización del procesamiento de un tick.
+    virtual void on_tick() = 0;
+
+    virtual ~GameLoopDelegate() = default;
+
+    GameLoopDelegate(const GameLoopDelegate&) = delete;
+    GameLoopDelegate& operator=(const GameLoopDelegate&) = delete;
+
+protected:
+    GameLoopDelegate() = default;
+};
+
+#endif  // GAME_LOOP_DELEGATE_H

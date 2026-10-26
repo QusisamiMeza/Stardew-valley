@@ -1,0 +1,55 @@
+#ifndef MAP_VALIDATOR_H
+#define MAP_VALIDATOR_H
+
+#include <string>
+#include <vector>
+
+#include "map.h"
+
+// Validador de reglas y consistencia para mapas.
+class MapValidator {
+public:
+    MapValidator();
+
+    // Valida la estructura del mapa y retorna la lista de errores (vacía si es válido).
+    std::vector<std::string> validate(const Map& map) const;
+
+    MapValidator(const MapValidator&) = delete;
+    MapValidator& operator=(const MapValidator&) = delete;
+
+private:
+    // Retorna una etiqueta descriptiva de la zona para mensajes de error.
+    std::string zone_label(const Zone& zone) const;
+
+    // Retorna el nombre descriptivo de un tipo de entidad para mensajes de error.
+    std::string entity_label(EntityKind kind) const;
+
+    // Cuenta las entidades de un tipo específico presentes en una zona.
+    std::size_t count_entities(const Zone& zone, EntityKind kind) const;
+
+    // Verifica que las dimensiones de las zonas sean válidas.
+    void check_zone_dimensions(const Zone& zone, std::vector<std::string>& errors) const;
+
+    // Verifica que los identificadores de las zonas sean únicos.
+    void check_unique_zone_ids(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica la presencia y los componentes requeridos de la granja.
+    void check_farm(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica la presencia y los componentes requeridos del pueblo.
+    void check_town(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica la estructura y los niveles requeridos de la mazmorra.
+    void check_dungeon(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que los portales apunten a zonas existentes y celdas transitables.
+    void check_portals(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que todos los NPCs tengan un nombre asignado.
+    void check_npc_names(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que las entidades no estén posicionadas sobre celdas sólidas.
+    void check_walkable_entities(const Map& map, std::vector<std::string>& errors) const;
+};
+
+#endif  // MAP_VALIDATOR_H

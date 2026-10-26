@@ -1,6 +1,6 @@
 #include "protocol.h"
 
-Protocol::Protocol(Socket socket) : socket(std::move(socket)) {}
+Protocol::Protocol(Socket socket): socket(std::move(socket)) {}
 
 void Protocol::send_string(const std::string& str) {
     uint16_t len = htons(static_cast<uint16_t>(str.size()));
@@ -21,4 +21,17 @@ std::string Protocol::receive_string() {
     }
 
     return str;
+}
+
+void Protocol::close() {
+    if (socket.is_stream_send_closed() && socket.is_stream_recv_closed()) {
+        return;
+    }
+
+    try {
+        socket.shutdown(2);
+    } catch (...) {
+        // La conexion ya estaba cerrada (por ejemplo, el peer se fue).
+        // No es un error: el objetivo era dejarla cerrada.
+    }
 }

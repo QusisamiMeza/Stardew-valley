@@ -7,19 +7,12 @@ FetchContent_Declare(
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
-set(COMMON_SOURCES
-    ${CMAKE_SOURCE_DIR}/common/liberror.cpp
-    ${CMAKE_SOURCE_DIR}/common/resolver.cpp
-    ${CMAKE_SOURCE_DIR}/common/resolvererror.cpp
-    ${CMAKE_SOURCE_DIR}/common/socket.cpp
-    ${CMAKE_SOURCE_DIR}/common/protocol/protocol.cpp
-    ${CMAKE_SOURCE_DIR}/common/protocol/client_protocol.cpp
-    ${CMAKE_SOURCE_DIR}/common/protocol/server_protocol.cpp
-)
-
 add_executable(run_tests
     protocol_test.cpp
-    ${COMMON_SOURCES}
+    server_test.cpp
+    server_flow_test.cpp
+    map_test.cpp
+    world_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
@@ -27,8 +20,16 @@ target_include_directories(run_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/common/protocol
 )
 
+# Los tests de mapa cargan los .toml de ejemplo por ruta absoluta, asi no
+# dependen del directorio desde el que se corrigen.
+target_compile_definitions(run_tests PRIVATE
+    TEST_MAPS_DIR="${CMAKE_SOURCE_DIR}/assets/maps"
+)
+
 target_link_libraries(run_tests PRIVATE
     gtest_main
+    stardew_common
+    server_core
     pthread
 )
 

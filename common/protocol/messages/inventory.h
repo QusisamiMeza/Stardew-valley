@@ -24,4 +24,4 @@ struct Inventory {
     std::vector<InventorySlot> slots;
 };
 
-#endif // INVENTORY_H
+#endif  // INVENTORY_H

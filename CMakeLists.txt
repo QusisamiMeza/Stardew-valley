@@ -3,10 +3,14 @@ project(StardewNetworking CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Opción para activar o desactivar la compilación de tests
 option(BUILD_TESTS "Build test suite" OFF)
 option(BUILD_EDITOR "Enable / disable editor program." ON)
+
+# Dependencias de terceros (toml++, ...)
+include(cmake/tomlplusplus.cmake)
 
 # Incluir subdirectorios del código fuente
 add_subdirectory(common)

@@ -12,4 +12,4 @@ struct DroppedItemSnapshot {
     float pos_y;
 };
 
-#endif // DROPPED_ITEM_SNAPSHOT_H
+#endif  // DROPPED_ITEM_SNAPSHOT_H

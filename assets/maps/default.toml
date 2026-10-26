@@ -1,0 +1,544 @@
+# Mapa de ejemplo del juego. Formato:
+# - name: nombre del mapa.
+# - [[palette]]: los tipos de tile del mapa. Cada uno declara el char con el
+#   que aparece en la grilla, su id, la capa (ground/object/entity), si
+#   bloquea el paso (solid) y que sprite lo dibuja (asset_path). Agregar un
+#   tile nuevo es agregar una entrada aca: no hay que recompilar el server.
+#   Si 'layer' se omite queda en 'ground'. Si 'solid' se omite queda en false.
+#   Si 'asset_path' se omite queda vacío.
+# - [[zones]]: una seccion por zona (escena). Cada zona declara id unico,
+#   tipo (farm/town/dungeon), dimensiones y la grilla como filas de chars.
+# - [[zones.entities]]: cama (bed), aparicion (spawn), portal y NPC. Los
+#   portales llevan target_zone/target_x/target_y y los NPC su asset_path.
+name = "Valle por defecto"
+
+# ---------------------------------------------------------------------------
+# Paleta de tiles: pasto, tierra, camino, arena, agua, piso, pared, roca,
+# arbol y reja.
+# ---------------------------------------------------------------------------
+[[palette]]
+char = '.'
+id = "grass"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/grass.png"
+
+[[palette]]
+char = ','
+id = "dirt"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/dirt.png"
+
+[[palette]]
+char = '-'
+id = "path"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/path.png"
+
+[[palette]]
+char = 's'
+id = "sand"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/sand.png"
+
+[[palette]]
+char = '~'
+id = "water"
+layer = "ground"
+solid = true
+asset_path = "assets/sprites/tiles/water.png"
+
+[[palette]]
+char = '='
+id = "floor"
+layer = "ground"
+solid = false
+asset_path = "assets/sprites/tiles/floor.png"
+
+[[palette]]
+char = '#'
+id = "wall"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/wall.png"
+
+[[palette]]
+char = '*'
+id = "rock"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/rock.png"
+
+[[palette]]
+char = 'T'
+id = "tree"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/tree.png"
+
+[[palette]]
+char = 'F'
+id = "fence"
+layer = "object"
+solid = true
+asset_path = "assets/sprites/tiles/fence.png"
+
+# ---------------------------------------------------------------------------
+# Granja: donde vive el jugador. Contiene su cama y el punto de aparicion.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 0
+type = "farm"
+width = 16
+height = 16
+tiles = [
+  "TTTTTTTTTTTTTTTT",
+  "T..............T",
+  "T..............T",
+  "T..~~..........T",
+  "T..~~.....-----T",
+  "T..............T",
+  "T..............T",
+  "T..............T",
+  "T--------......T",
+  "T..............T",
+  "T..............T",
+  "T..............T",
+  "T..............T",
+  "T..............T",
+  "T..............T",
+  "TTTTTTTTTTTTTTTT",
+]
+
+[[zones.entities]]
+kind = "bed"
+x = 5.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+x = 8.5
+y = 8.5
+
+[[zones.entities]]
+kind = "portal"
+x = 8.5
+y = 14.0
+target_zone = 1
+target_x = 6.5
+target_y = 2.5
+
+# ---------------------------------------------------------------------------
+# Pueblo: mercado (NPCs) y edificio del centro comunitario (bloque de paredes).
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 1
+type = "town"
+width = 12
+height = 12
+tiles = [
+  "############",
+  "#..........#",
+  "#-........-#",
+  "#..####....#",
+  "#..####....#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "#..........#",
+  "############",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 2.5
+target_zone = 0
+target_x = 8.5
+target_y = 13.5
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 10.5
+target_zone = 2
+target_x = 1.5
+target_y = 1.5
+
+[[zones.entities]]
+kind = "npc"
+label = "pierre"
+x = 3.5
+y = 7.5
+asset_path = "assets/sprites/npcs/pierre.png"
+
+[[zones.entities]]
+kind = "npc"
+label = "clint"
+x = 8.5
+y = 7.5
+asset_path = "assets/sprites/npcs/clint.png"
+
+[[zones.entities]]
+kind = "npc"
+label = "marnie"
+x = 3.5
+y = 9.5
+asset_path = "assets/sprites/npcs/marnie.png"
+
+[[zones.entities]]
+kind = "npc"
+label = "robin"
+x = 8.5
+y = 9.5
+asset_path = "assets/sprites/npcs/robin.png"
+
+# ---------------------------------------------------------------------------
+# Mazmorra: 10 niveles encadenados por portales. Cada nivel entra en el
+# nivel 1 por el portal del pueblo y sale por el portal de vuelta.
+# Nivel 1
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 2
+type = "dungeon"
+level = 1
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 1
+target_x = 6.5
+target_y = 9.5
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 3
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 2
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 3
+type = "dungeon"
+level = 2
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 2
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 4
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 3
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 4
+type = "dungeon"
+level = 3
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 3
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 5
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 4
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 5
+type = "dungeon"
+level = 4
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 6
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 5
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 6
+type = "dungeon"
+level = 5
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 7
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 6
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 7
+type = "dungeon"
+level = 6
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 6
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 8
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 7
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 8
+type = "dungeon"
+level = 7
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 7
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 9
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 8
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 9
+type = "dungeon"
+level = 8
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 8
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 10
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 9
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 10
+type = "dungeon"
+level = 9
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 9
+target_x = 6.0
+target_y = 6.0
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 6.5
+target_zone = 11
+target_x = 1.5
+target_y = 1.5
+
+# Nivel 10: al fondo no hay salida hacia adelante.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 11
+type = "dungeon"
+level = 10
+width = 8
+height = 8
+tiles = [
+  "########",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "#......#",
+  "########",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 10
+target_x = 6.0
+target_y = 6.0

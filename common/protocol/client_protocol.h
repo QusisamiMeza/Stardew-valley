@@ -6,7 +6,7 @@
 #include "messages.h"
 #include "protocol.h"
 
-class ClientProtocol : public Protocol {
+class ClientProtocol: public Protocol {
 private:
     PlayerSnapshot receive_player_snapshot();
     EnemySnapshot receive_enemy_snapshot();
@@ -41,4 +41,4 @@ public:
     ClientProtocol& operator=(const ClientProtocol&) = delete;
 };
 
-#endif // CLIENT_PROTOCOL_H
+#endif  // CLIENT_PROTOCOL_H

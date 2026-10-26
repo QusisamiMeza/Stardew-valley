@@ -12,4 +12,4 @@ struct WorldObjectSnapshot {
     float pos_y;
 };
 
-#endif // WORLD_OBJECT_SNAPSHOT_H
+#endif  // WORLD_OBJECT_SNAPSHOT_H

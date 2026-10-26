@@ -8,8 +8,9 @@
 struct ChatMessage {
     ChatMessageType type;
     std::string sender_name;
-    std::string target_name; // nombre del destinatario (con @ para PRIVATE o comerciante con comando)
+    std::string
+            target_name;  // nombre del destinatario (con @ para PRIVATE o comerciante con comando)
     std::string message;
 };
 
-#endif // CHAT_MESSAGE_H
+#endif  // CHAT_MESSAGE_H

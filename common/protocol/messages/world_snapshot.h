@@ -25,4 +25,4 @@ struct WorldSnapshot {
     std::vector<ProjectileSnapshot> projectiles;
 };
 
-#endif // WORLD_SNAPSHOT_H
+#endif  // WORLD_SNAPSHOT_H
