@@ -12,21 +12,58 @@
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPushButton>
+#include <QSpinBox>
+#include <QToolBar>
 #include <QToolButton>
 #include <QVBoxLayout>
+
+#define MAX_MAP_SIZE 255
+#define MAP_TILE_SIZE 24
 
 MapEditor::MapEditor(QWidget *parent): QMainWindow(parent) {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
 
-    map_scene = new MapScene(32, MAP_HEIGHT, MAP_WIDTH, this);
-    view = new QGraphicsView(map_scene, this);
+    map_scene = new MapScene(MAP_TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, this);
+
+    auto *central = new QWidget(this);
+    auto *layout = new QVBoxLayout(central);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(create_top_toolbar());
+
+    view = new QGraphicsView(map_scene, central);
     view->setAlignment(Qt::AlignCenter);
-    setCentralWidget(view);
+    layout->addWidget(view);
+    setCentralWidget(central);
 
     create_assets_set();
 
     connect(assetsSet, &AssetsSet::asset_selected, this, &MapEditor::on_asset_selected);
+}
+
+QWidget *MapEditor::create_top_toolbar() {
+    auto *toolbar = new QToolBar(this);
+
+    width_spin = new QSpinBox(toolbar);
+    width_spin->setRange(MAP_WIDTH, MAX_MAP_SIZE);
+    width_spin->setValue(map.width);
+
+    height_spin = new QSpinBox(toolbar);
+    height_spin->setRange(MAP_HEIGHT, MAX_MAP_SIZE);
+    height_spin->setValue(map.height);
+
+    auto *resize_button = new QPushButton("Redimensionar", toolbar);
+    connect(resize_button, &QPushButton::clicked, this, &MapEditor::on_resize_clicked);
+
+    toolbar->addWidget(new QLabel("Ancho: ", toolbar));
+    toolbar->addWidget(width_spin);
+    toolbar->addSeparator();
+    toolbar->addWidget(new QLabel("Alto: ", toolbar));
+    toolbar->addWidget(height_spin);
+    toolbar->addSeparator();
+    toolbar->addWidget(resize_button);
+    return toolbar;
 }
 
 QWidget *MapEditor::create_mode_toolbar() {
@@ -37,7 +74,6 @@ QWidget *MapEditor::create_mode_toolbar() {
     auto *group = new QActionGroup(this);
     group->setExclusive(true);
 
-    // La primera herramienta agregada queda activa por defecto
     add_tool(layout, group, "Pincel", std::make_unique<BrushTool>(*this));
     add_tool(layout, group, "Balde", std::make_unique<BucketTool>(*map_scene, *this));
     add_tool(layout, group, "Goma", std::make_unique<EraserTool>(*map_scene, *this));
@@ -56,7 +92,6 @@ void MapEditor::add_tool(QHBoxLayout *layout, QActionGroup *group, const QString
         map_scene->set_tool(tool_ptr);
     });
 
-    // Los botones se reparten el ancho de la barra
     auto *button = new QToolButton(layout->parentWidget());
     button->setDefaultAction(action);
     button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -88,6 +123,25 @@ void MapEditor::create_assets_set() {
 
 void MapEditor::on_asset_selected(const QString &id, const QPixmap &pixmap, const AssetInfo &info) {
     selected_asset = SelectedAsset{id, pixmap, info};
+}
+
+void MapEditor::on_resize_clicked() {
+    const uint8_t width = uint8_t(width_spin->value());
+    const uint8_t height = uint8_t(height_spin->value());
+    
+    if (width == map.width && height == map.height) {
+        return;
+    }
+
+    map.width = width;
+    map.height = height;
+    map.tiles.resize(height);
+    
+    for (std::vector<Tile> &row : map.tiles) {
+        row.resize(width);
+    }
+    
+    map_scene->resize(height, width);
 }
 
 void MapEditor::paint_cell(int row, int col) {

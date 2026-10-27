@@ -7,6 +7,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # Opción para activar o desactivar la compilación de tests
 option(BUILD_TESTS "Build test suite" OFF)
+option(BUILD_GAME "Enable / disable game program." OFF)
 option(BUILD_EDITOR "Enable / disable editor program." ON)
 
 # Dependencias de terceros (toml++, ...)
@@ -14,8 +15,11 @@ include(cmake/tomlplusplus.cmake)
 
 # Incluir subdirectorios del código fuente
 add_subdirectory(common)
-add_subdirectory(client)
-add_subdirectory(server)
+
+if(BUILD_GAME)
+    add_subdirectory(client)
+    add_subdirectory(server)
+endif()
 
 # Solo entra a la carpeta tests si la opción está encendida
 if(BUILD_TESTS)

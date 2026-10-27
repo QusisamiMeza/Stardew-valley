@@ -10,6 +10,7 @@
 #include "model/assets_info.h"
 #include "tools/paint_tool.h"
 
+class QGraphicsItem;
 class QGraphicsPixmapItem;
 class QGraphicsRectItem;
 
@@ -22,6 +23,8 @@ public:
 
     void set_tile(int row, int col, LayerType layer, const QPixmap &pixmap);
     void clear_tile(int row, int col, LayerType layer);
+
+    void resize(uint8_t rows, uint8_t cols);
 
     void set_tool(PaintTool *tool);
 
@@ -43,8 +46,10 @@ private:
 
     std::vector<QGraphicsPixmapItem *> ground_items;
     std::vector<QGraphicsPixmapItem *> object_items;
+    std::vector<QGraphicsItem *> grid_items;
 
     void create_grid_map();
+    void clear_grid_map();
     QGraphicsPixmapItem *&item_at(int row, int col, LayerType layer);
     std::optional<MapCell> cell_at(const QPointF &pos) const;
 };

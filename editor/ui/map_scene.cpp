@@ -26,17 +26,61 @@ void MapScene::create_grid_map() {
     const int width = map_cols * map_tileSize;
     const int height = map_rows * map_tileSize;
 
-    addRect(0, 0, width, height, Qt::NoPen, Qt::white)->setZValue(EMPTY_MAP_Z);
+    QGraphicsItem *empty_map = addRect(0, 0, width, height, Qt::NoPen, Qt::white);
+    empty_map->setZValue(EMPTY_MAP_Z);
+    grid_items.push_back(empty_map);
 
     const QPen pen(QColor(0, 0, 0, 80), 0);
     for (int col = 0; col <= map_cols; ++col) {
         const int x = col * map_tileSize;
-        addLine(x, 0, x, height, pen)->setZValue(GRID_LINES_Z);
+        QGraphicsItem *line = addLine(x, 0, x, height, pen);
+        line->setZValue(GRID_LINES_Z);
+        grid_items.push_back(line);
     }
     for (int row = 0; row <= map_rows; ++row) {
         const int y = row * map_tileSize;
-        addLine(0, y, width, y, pen)->setZValue(GRID_LINES_Z);
+        QGraphicsItem *line = addLine(0, y, width, y, pen);
+        line->setZValue(GRID_LINES_Z);
+        grid_items.push_back(line);
     }
+}
+
+void MapScene::clear_grid_map() {
+    for (QGraphicsItem *item : grid_items) {
+        delete item;
+    }
+    grid_items.clear();
+}
+
+void MapScene::resize(uint8_t rows, uint8_t cols) {
+    hide_area_preview();
+
+    std::vector<QGraphicsPixmapItem *> new_ground(rows * cols, nullptr);
+    std::vector<QGraphicsPixmapItem *> new_object(rows * cols, nullptr);
+    
+    for (int row = 0; row < map_rows; ++row) {
+        for (int col = 0; col < map_cols; ++col) {
+            QGraphicsPixmapItem *ground = item_at(row, col, LayerType::BACKGROUND);
+            QGraphicsPixmapItem *object = item_at(row, col, LayerType::FOREGROUND);
+            if (row < rows && col < cols) {
+                new_ground[row * cols + col] = ground;
+                new_object[row * cols + col] = object;
+            } else {
+                delete ground;
+                delete object;
+            }
+        }
+    }
+    
+    ground_items = std::move(new_ground);
+    object_items = std::move(new_object);
+
+    map_rows = rows;
+    map_cols = cols;
+
+    clear_grid_map();
+    create_grid_map();
+    setSceneRect(0, 0, cols * map_tileSize, rows * map_tileSize);
 }
 
 QGraphicsPixmapItem *&MapScene::item_at(int row, int col, LayerType layer) {

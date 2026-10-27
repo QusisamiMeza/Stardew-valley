@@ -17,6 +17,7 @@ class QActionGroup;
 class QCloseEvent;
 class QGraphicsView;
 class QHBoxLayout;
+class QSpinBox;
 class MapScene;
 class AssetsSet;
 
@@ -35,6 +36,7 @@ protected:
 
 private slots:
     void on_asset_selected(const QString &id, const QPixmap &pixmap, const AssetInfo &info);
+    void on_resize_clicked();
 
 private:
     struct SelectedAsset {
@@ -46,12 +48,15 @@ private:
     MapScene *map_scene;
     QGraphicsView *view;
     AssetsSet *assetsSet;
+    QSpinBox *width_spin;
+    QSpinBox *height_spin;
 
     Map map;
     std::optional<SelectedAsset> selected_asset;
     std::vector<std::unique_ptr<PaintTool>> tools;
 
     void create_assets_set();
+    QWidget *create_top_toolbar();
     QWidget *create_mode_toolbar();
     void add_tool(QHBoxLayout *layout, QActionGroup *group, const QString &name,
                   std::unique_ptr<PaintTool> tool);
