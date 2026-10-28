@@ -33,5 +33,6 @@ private:
 
     void showScreen(QWidget* screen);
     void showCharacterScreen(QWidget* origin);
+    void onJoinCodeSubmitted(const QString& code);
 };
 #endif  // MAINWINDOW_H

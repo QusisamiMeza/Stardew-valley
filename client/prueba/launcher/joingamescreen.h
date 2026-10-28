@@ -13,12 +13,14 @@ class JoinGameScreen: public QWidget {
 public:
     explicit JoinGameScreen(QWidget* parent = nullptr);
     ~JoinGameScreen();
+    void showError(const QString& message);
 
 signals:
     void backRequested();
-    void nextRequested();
+    void codeSubmitted(const QString& code);
 
 private:
+    void onNextClicked();
     Ui::JoinGameScreen* ui;
 };
 

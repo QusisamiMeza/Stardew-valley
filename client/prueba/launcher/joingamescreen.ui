@@ -74,6 +74,12 @@
           <height>600</height>
          </rect>
         </property>
+        <property name="minimumSize">
+         <size>
+          <width>1100</width>
+          <height>600</height>
+         </size>
+        </property>
         <property name="styleSheet">
          <string notr="true">#woodPanel {
     border-image: url(:/images/fondo_madera.png) 30 30 30 30 stretch;
@@ -86,6 +92,167 @@
         <property name="frameShadow">
          <enum>QFrame::Raised</enum>
         </property>
+        <layout class="QVBoxLayout" name="verticalLayout_3">
+         <property name="topMargin">
+          <number>20</number>
+         </property>
+         <item>
+          <widget class="QFrame" name="paperSheet">
+           <property name="styleSheet">
+            <string notr="true">#paperSheet {
+    border-image: url(:/images/hoja_crema.png) 20 20 20 20 stretch;
+    border-width: 20px;
+}</string>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::StyledPanel</enum>
+           </property>
+           <property name="frameShadow">
+            <enum>QFrame::Raised</enum>
+           </property>
+           <layout class="QVBoxLayout" name="verticalLayout_2" stretch="1,0,0,0,0,2">
+            <property name="topMargin">
+             <number>9</number>
+            </property>
+            <item>
+             <spacer name="verticalSpacer_3">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>43</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+            <item>
+             <widget class="QLabel" name="subtitleLabel">
+              <property name="styleSheet">
+               <string notr="true">#subtitleLabel { font-size: 40px; color: #4a2410; }</string>
+              </property>
+              <property name="text">
+               <string>ENTER CODE</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <layout class="QHBoxLayout" name="horizontalLayout_4">
+              <property name="bottomMargin">
+               <number>10</number>
+              </property>
+              <item>
+               <spacer name="horizontalSpacer_6">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+              <item>
+               <widget class="QLineEdit" name="codeInput">
+                <property name="minimumSize">
+                 <size>
+                  <width>380</width>
+                  <height>75</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>400</width>
+                  <height>100</height>
+                 </size>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">#codeInput {
+    border-image: url(:/images/marco_madera_con_fondo_crema.png) 20 20 20 20 stretch;
+    border-width: 9px;
+    background: transparent;
+    font-size: 28px;
+    color: #4a2410;
+}</string>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignCenter</set>
+                </property>
+                <property name="placeholderText">
+                 <string>Ej: 01449</string>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <spacer name="horizontalSpacer_7">
+                <property name="orientation">
+                 <enum>Qt::Horizontal</enum>
+                </property>
+                <property name="sizeHint" stdset="0">
+                 <size>
+                  <width>40</width>
+                  <height>20</height>
+                 </size>
+                </property>
+               </spacer>
+              </item>
+             </layout>
+            </item>
+            <item>
+             <widget class="QLabel" name="descriptionLabel">
+              <property name="styleSheet">
+               <string notr="true">#descriptionLabel{font-size: 15px; color: #4a2410; }</string>
+              </property>
+              <property name="text">
+               <string>Enter the code that the game creator shared with you.</string>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="errorLabel">
+              <property name="minimumSize">
+               <size>
+                <width>0</width>
+                <height>56</height>
+               </size>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">#errorLabel { font-size: 30px; color: #FF2A12; padding-top: 20px;}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="verticalSpacer_4">
+              <property name="orientation">
+               <enum>Qt::Vertical</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>20</width>
+                <height>231</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
        </widget>
        <widget class="QLabel" name="titleBanner">
         <property name="geometry">

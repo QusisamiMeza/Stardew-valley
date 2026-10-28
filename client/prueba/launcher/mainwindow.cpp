@@ -42,8 +42,7 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     // join/coop screen
     connect(joinGameScreen, &JoinGameScreen::backRequested, this,
             [this]() { showScreen(startScreen); });
-    connect(joinGameScreen, &JoinGameScreen::nextRequested, this,
-            [this]() { showCharacterScreen(joinGameScreen); });
+    connect(joinGameScreen, &JoinGameScreen::codeSubmitted, this, &MainWindow::onJoinCodeSubmitted);
 
     // character screen
     connect(characterScreen, &CharacterScreen::backRequested, this,
@@ -61,6 +60,16 @@ void MainWindow::showScreen(QWidget* screen) { ui->stackedWidget->setCurrentWidg
 void MainWindow::showCharacterScreen(QWidget* origin) {
     characterOrigin = origin;
     showScreen(characterScreen);
+}
+
+void MainWindow::onJoinCodeSubmitted(const QString& code) {
+    // PROVISORIO para poder pasar a la prox screen. Conectar con servidor cuando se pueda
+    bool valid = (code == "1234");
+    if (!valid) {
+        joinGameScreen->showError("Invalid code");
+        return;
+    }
+    showCharacterScreen(joinGameScreen);
 }
 
 MainWindow::~MainWindow() { delete ui; }

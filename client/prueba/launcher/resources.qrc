@@ -20,5 +20,7 @@
         <file>fonts/PixelBookCL-Regular.ttf</file>
         <file>images/cartel_flecha_izq.png</file>
         <file>images/cartel_flecha_der.png</file>
+        <file>images/marco_madera_con_fondo_crema.png</file>
+        <file>images/hoja_crema.png</file>
     </qresource>
 </RCC>
