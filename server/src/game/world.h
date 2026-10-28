@@ -59,13 +59,13 @@ private:
     std::unordered_map<uint32_t, Player> players;
 
     // Retorna la zona donde se encuentra un jugador.
-    const Zone* zone_of(const Player& player) const;
+    const Zone* zone_of(const Player& player_ref) const;
 
     // Desplaza al jugador resolviendo colisiones por eje contra celdas sólidas.
-    void move_player(const Zone& zone, Player& player, Position target);
+    void move_player(const Zone& zone, Player& player_ref, Position target);
 
     // Evalúa e interrumpe o ejecuta la transición por portal de un jugador.
-    void check_portal(Player& player);
+    void check_portal(Player& player_ref);
 
     // Retorna el portal ubicado en una posición específica de la zona, si existe.
     const EntitySpawn* portal_at(const Zone& zone, Position pos) const;
