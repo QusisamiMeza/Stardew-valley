@@ -14,6 +14,8 @@ public:
 
     void bind_action(SDL_Keycode key, std::function<void()> action);
 
+    void bind_mouse_action(Uint8 button, std::function<void()> action);
+
     void handle_event(const SDL_Event& event);  // esta func y bind son para proximos handlers
 
     bool move_changed(MoveInput& out);
@@ -21,6 +23,7 @@ public:
 private:
     std::map<SDL_Scancode, MoveInput> move_keys;
     std::map<SDL_Keycode, std::function<void()>> action_keys;
+    std::map<Uint8, std::function<void()>> mouse_actions;
     MoveInput last_sent{0.0f, 0.0f};
 };
 
