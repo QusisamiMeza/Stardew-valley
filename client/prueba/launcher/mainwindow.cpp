@@ -55,7 +55,7 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     // character screen
     connect(characterScreen, &CharacterScreen::backRequested, this,
             [this]() { showScreen(characterOrigin); });
-    connect(characterScreen, &CharacterScreen::playRequested, this, &MainWindow::close);
+    connect(characterScreen, &CharacterScreen::characterConfigured, this, &MainWindow::close);
 
     // load screen
     connect(loadGameScreen, &LoadGameScreen::backRequested, this,

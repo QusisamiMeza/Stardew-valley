@@ -27,5 +27,10 @@
         <file>images/boton_superior_scroll_bar.png</file>
         <file>images/boton_inferior_scroll_bar.png</file>
         <file>images/manija_scroll_bar.png</file>
+        <file>images/shirts.png</file>
+        <file>images/pants.png</file>
+        <file>images/hats.png</file>
+        <file>images/hairstyles.png</file>
+        <file>images/farmer_base.png</file>
     </qresource>
 </RCC>
