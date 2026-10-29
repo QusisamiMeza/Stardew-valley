@@ -1,0 +1,43 @@
+#ifndef FARM_H
+#define FARM_H
+
+#include <map>
+
+#include "../utils/tile_pos.h"
+
+#include "soil_tile.h"
+
+// Los surcos de la granja de una partida.
+//
+// la Zone es el terreno tal como lo escribieron en el .toml
+// y no cambia nunca; la Farm es lo que los jugadores le hicieron encima.
+// Por eso vive en el server y el cliente no la tiene: la
+// recibe ya digerida en el snapshot.
+//
+// Solo guarda las celdas tratadas
+class Farm {
+public:
+    // Determina si la celda ya fue tratada.
+    bool is_tilled(TilePos tile) const;
+
+    // Trata la celda. Sobre una celda ya arada no hace nada: no se pisa el
+    // cultivo que pudiera estar creciendo encima.
+    void till(TilePos tile);
+
+    // Determina si la celda esta arada y regada. Sobre tierra sin tratar es
+    // false: no existe regar el pasto.
+    bool is_watered(TilePos tile) const;
+
+    // Riega la celda. Sobre tierra sin tratar no hace nada; el que llama
+    // pregunta antes con is_tilled si le importa la diferencia.
+    void water(TilePos tile);
+
+    // Los surcos de la partida, para volcarlos al snapshot.
+    const std::map<TilePos, SoilTile>& soil() const;
+
+private:
+    // Solo las celdas tratadas. Su presencia es el is_tilled.
+    std::map<TilePos, SoilTile> tilled_soil;
+};
+
+#endif  // FARM_H

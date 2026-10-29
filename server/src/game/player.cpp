@@ -4,8 +4,8 @@
 #include <utility>
 
 
-//Huella del jugador en tiles. Más ancha que profunda.
-// Creo que debería salir de Game Config, será TODOeado.
+// Huella del jugador en tiles. Más ancha que profunda.
+//  Creo que debería salir de Game Config, será TODOeado.
 constexpr float HALFWIDTH = 0.3f;
 constexpr float DEPTH = 0.3f;
 
@@ -81,6 +81,32 @@ Position Player::next_position(float delta_seconds) const {
 
 void Player::set_position(Position new_pos) { body.pos = new_pos; }
 
+bool Player::add_item(ItemType type, uint8_t quantity) {
+    for (InventorySlot& slot: slots) {
+        if (slot.type == ItemType::NONE) {
+            // Después ver lo del 0 de quality
+            slot = InventorySlot{type, quantity, 0};
+            return true;
+        }
+    }
+    // inventario lleno
+    return false;
+}
+
+ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
+
+void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
+
+bool Player::is_unconscious() const { return vitals.is_unconscious(); }
+
+void Player::select_slot(uint8_t slot) {
+    if (slot >= INVENTORY_SIZE) {
+        return;
+    }
+
+    equipped_slot = slot;
+}
+
 
 bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
 
@@ -94,6 +120,13 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.energy_percent = vitals.energy_percent();
     snapshot.direction = body.facing;
     snapshot.current_action = 0;
-    snapshot.equipped_item_id = 0;
+    snapshot.equipped_item_id = static_cast<uint8_t>(slots[equipped_slot].type);
     return snapshot;
+}
+
+Inventory Player::to_inventory() const {
+    Inventory inventory;
+    inventory.player_id = id;
+    inventory.slots.assign(slots.begin(), slots.end());
+    return inventory;
 }

@@ -13,6 +13,8 @@ void ReceiverThread::run() {
                 receive_queue.push(snapshot);
             } else if (type == ServerEventType::JOIN_RESPONSE) {
                 protocol.receive_join_response();
+            } else if (type == ServerEventType::INVENTORY_UPDATE) {
+                protocol.receive_inventory();
             } else {
                 break;
             }
