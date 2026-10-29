@@ -22,5 +22,10 @@
         <file>images/cartel_flecha_der.png</file>
         <file>images/marco_madera_con_fondo_crema.png</file>
         <file>images/hoja_crema.png</file>
+        <file>images/rectangulo_marron_redondeado.png</file>
+        <file>images/track_marron.png</file>
+        <file>images/boton_superior_scroll_bar.png</file>
+        <file>images/boton_inferior_scroll_bar.png</file>
+        <file>images/manija_scroll_bar.png</file>
     </qresource>
 </RCC>

@@ -3,6 +3,8 @@
 
 #include <QWidget>
 
+class QListWidgetItem;
+
 namespace Ui {
 class CreateGameScreen;
 }
@@ -13,12 +15,17 @@ class CreateGameScreen: public QWidget {
 public:
     explicit CreateGameScreen(QWidget* parent = nullptr);
     ~CreateGameScreen();
+    void addWorld(const QString& name, const QString& previewPath);
+    void showError(const QString& message);
 
 signals:
     void backRequested();
-    void nextRequested();
+    void gameConfigured(const QString& gameName, const QString& worldName);
 
 private:
+    QListWidgetItem* selectedWorld() const;
+    void onWorldChanged();
+    void onNextClicked();
     Ui::CreateGameScreen* ui;
 };
 

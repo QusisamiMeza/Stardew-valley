@@ -22,6 +22,14 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->stackedWidget->addWidget(loadGameScreen);
     ui->stackedWidget->addWidget(joinGameScreen);
 
+    // PROVISORIO la lista real de mundos la va a mandar el servidor.
+    createGameScreen->addWorld("default", ":/images/fondo_menu.jpg");
+    createGameScreen->addWorld("Sky Farm", ":/images/fondo_cielo.png");
+    createGameScreen->addWorld("No image", "");
+    // PROVISORIO: la lista de partidas guardadas la va a mandar el servidor
+    loadGameScreen->addSavedGame("My farm", "Vegetta777", ":/images/logo.png", false);
+    loadGameScreen->addSavedGame("Coop farm", "Player2", "", true);
+
     showScreen(startScreen);
 
     // inicio
@@ -36,7 +44,7 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     // create screen
     connect(createGameScreen, &CreateGameScreen::backRequested, this,
             [this]() { showScreen(startScreen); });
-    connect(createGameScreen, &CreateGameScreen::nextRequested, this,
+    connect(createGameScreen, &CreateGameScreen::gameConfigured, this,
             [this]() { showCharacterScreen(createGameScreen); });
 
     // join/coop screen
@@ -52,7 +60,8 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     // load screen
     connect(loadGameScreen, &LoadGameScreen::backRequested, this,
             [this]() { showScreen(startScreen); });
-    connect(loadGameScreen, &LoadGameScreen::playRequested, this, &MainWindow::close);
+    // PROVISORIO: después esto pasa el control al juego (SDL).
+    connect(loadGameScreen, &LoadGameScreen::gameSelected, this, &MainWindow::close);
 }
 
 void MainWindow::showScreen(QWidget* screen) { ui->stackedWidget->setCurrentWidget(screen); }

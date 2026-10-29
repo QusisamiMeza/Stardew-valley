@@ -3,6 +3,8 @@
 
 #include <QWidget>
 
+class QListWidgetItem;
+
 namespace Ui {
 class LoadGameScreen;
 }
@@ -13,13 +15,19 @@ class LoadGameScreen: public QWidget {
 public:
     explicit LoadGameScreen(QWidget* parent = nullptr);
     ~LoadGameScreen();
+    void addSavedGame(const QString& gameName, const QString& characterName,
+                      const QString& characterImagePath, bool multiplayer);
+    void showError(const QString& message);
 
 signals:
     void backRequested();
-    void playRequested();
+    void gameSelected(const QString& gameName);
 
 private:
     Ui::LoadGameScreen* ui;
+    QListWidgetItem* selectedGame() const;
+    void onGameChanged();
+    void onPlayClicked();
 };
 
 #endif  // LOADGAMESCREEN_H
