@@ -1,13 +1,30 @@
 #ifndef PLAYER_SPRITE_H
 #define PLAYER_SPRITE_H
 
+#include <unordered_map>
+
 #include <SDL2pp/SDL2pp.hh>
 
 #include "messages/player_snapshot.h"
 
 class PlayerSprite {
 private:
+    struct AnimState {
+        float last_x = 0.0f;
+        float last_y = 0.0f;
+        bool initialized = false;
+        Direction facing = Direction::DOWN;
+        uint32_t last_move_tick = 0;  // ultima vez que la posicion cambio
+        uint32_t last_step_tick = 0;  // ultimo avance de frame
+        int step = 0;
+    };
+
     SDL2pp::Texture body;
+    std::unordered_map<uint32_t, AnimState> states;  // por player_id
+
+    void update_state(AnimState& st, const PlayerSnapshot& player);
+    SDL2pp::Rect source_rect(const AnimState& st) const;
+
 
 public:
     explicit PlayerSprite(SDL2pp::Renderer& renderer);

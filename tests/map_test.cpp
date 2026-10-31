@@ -1,5 +1,6 @@
 #include "map/map.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -69,12 +70,9 @@ protected:
 
     bool has_error_containing(const std::vector<std::string>& errors,
                               const std::string& fragment) const {
-        for (std::size_t i = 0; i < errors.size(); ++i) {
-            if (errors[i].find(fragment) != std::string::npos) {
-                return true;
-            }
-        }
-        return false;
+        return std::any_of(errors.begin(), errors.end(), [&fragment](const std::string& error) {
+            return error.find(fragment) != std::string::npos;
+        });
     }
 };
 
@@ -281,11 +279,9 @@ TEST_F(MapTest, DefaultMapHasAllMerchants) {
 
     std::size_t npc_count = 0;
     const std::vector<EntitySpawn>& entities = town->entities();
-    for (std::size_t i = 0; i < entities.size(); ++i) {
-        if (entities[i].kind == EntityKind::NPC) {
-            ++npc_count;
-        }
-    }
+    npc_count = static_cast<std::size_t>(std::count_if(
+            entities.begin(), entities.end(),
+            [](const EntitySpawn& entity) { return entity.kind == EntityKind::NPC; }));
     EXPECT_EQ(npc_count, 4u);
 }
 

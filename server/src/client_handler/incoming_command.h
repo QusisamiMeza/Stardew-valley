@@ -14,7 +14,7 @@
 struct PlayerLeft {};
 
 struct IncomingCommand {
-    uint32_t client_id;
+    uint32_t client_id = 0;
     std::variant<MoveInput, Action, PlayerLeft, CreateGame, JoinGame> payload;
 };
 

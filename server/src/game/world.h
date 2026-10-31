@@ -70,11 +70,11 @@ private:
     Farm farm;
 
     // Retorna la zona donde se encuentra un jugador.
-    const Zone* zone_of(const Player& player) const;
+    const Zone* zone_of(const Player& player_ref) const;
 
-    // Desplaza al jugador resolviendo colisiones por eje contra celdas sólidas
+    // Desplaza al jugador resolviendo colisiones por eje contra celdas sólidas.
     // y contra los cuerpos de los demás jugadores.
-    void move_player(const Zone& zone, Player& player, Position target);
+    void move_player(const Zone& zone, Player& player_ref, Position target);
 
     // Retorna true si `player` puede pararse con los pies en `feet`: ni celda
     // solida ni el cuerpo de otro jugador. Es el lugar que decide si una
@@ -87,7 +87,7 @@ private:
     bool hits_another_player(const Player& to_move, const Body& candidate) const;
 
     // Evalúa e interrumpe o ejecuta la transición por portal de un jugador.
-    void check_portal(Player& player);
+    void check_portal(Player& player_ref);
 
     // Retorna el portal ubicado en una posición específica de la zona, si existe.
     const EntitySpawn* portal_at(const Zone& zone, Position pos) const;

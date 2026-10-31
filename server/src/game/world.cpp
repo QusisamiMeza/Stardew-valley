@@ -106,25 +106,25 @@ void World::update(float delta_seconds) {
     }
 }
 
-const Zone* World::zone_of(const Player& player) const {
-    return world_map.find_zone(player.zone_id());
+const Zone* World::zone_of(const Player& player_ref) const {
+    return world_map.find_zone(player_ref.zone_id());
 }
 
-void World::move_player(const Zone& zone, Player& player, Position target) {
-    Position current = player.position();
+void World::move_player(const Zone& zone, Player& player_ref, Position target) {
+    Position current = player_ref.position();
 
     // Se prueba eje por eje: aunque X no entre, se prueba Y
     // sobre la X que quedo, y asi contra un obstaculo el jugador desliza en
     // vez de trabarse.
-    if (can_stand_at(zone, player, Position(target.x, current.y))) {
+    if (can_stand_at(zone, player_ref, Position(target.x, current.y))) {
         current.x = target.x;
     }
 
-    if (can_stand_at(zone, player, Position(current.x, target.y))) {
+    if (can_stand_at(zone, player_ref, Position(current.x, target.y))) {
         current.y = target.y;
     }
 
-    player.set_position(current);
+    player_ref.set_position(current);
 }
 
 bool World::can_stand_at(const Zone& zone, const Player& player, Position feet) const {
@@ -149,20 +149,20 @@ bool World::hits_another_player(const Player& to_move, const Body& candidate) co
     return false;
 }
 
-void World::check_portal(Player& player) {
-    const Zone* zone = zone_of(player);
+void World::check_portal(Player& player_ref) {
+    const Zone* zone = zone_of(player_ref);
     if (zone == nullptr) {
         return;
     }
 
-    const EntitySpawn* portal = portal_at(*zone, player.position());
+    const EntitySpawn* portal = portal_at(*zone, player_ref.position());
 
     if (portal == nullptr) {
-        player.set_portal_latched(false);
+        player_ref.set_portal_latched(false);
         return;
     }
 
-    if (player.is_portal_latched()) {
+    if (player_ref.is_portal_latched()) {
         return;
     }
 
@@ -172,9 +172,9 @@ void World::check_portal(Player& player) {
         return;
     }
 
-    player.set_zone_id(destination->id());
-    player.set_position(Position(portal->target_x, portal->target_y));
-    player.set_portal_latched(true);
+    player_ref.set_zone_id(destination->id());
+    player_ref.set_position(Position(portal->target_x, portal->target_y));
+    player_ref.set_portal_latched(true);
 }
 
 const EntitySpawn* World::portal_at(const Zone& zone, Position pos) const {
