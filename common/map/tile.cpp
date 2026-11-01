@@ -4,18 +4,16 @@
 #include <stdexcept>
 
 const std::map<TileLayer, const char*> TILE_LAYER_NAMES = {
-        {TileLayer::GROUND, "ground"},
-        {TileLayer::OBJECT, "object"},
-        {TileLayer::ENTITY, "entity"},
+        {TileLayer::BACKGROUND, "ground"},
+        {TileLayer::FOREGROUND, "object"},
 };
 
 const std::map<std::string, TileLayer> TILE_LAYER_BY_NAME = {
-        {"ground", TileLayer::GROUND},
-        {"object", TileLayer::OBJECT},
-        {"entity", TileLayer::ENTITY},
+        {"ground", TileLayer::BACKGROUND},
+        {"object", TileLayer::FOREGROUND},
 };
 
-Tile default_tile_def() { return Tile{"ground", TileLayer::GROUND, false, "", '.'}; }
+Tile default_tile_def() { return Tile{"ground", TileLayer::BACKGROUND, false, "", '.'}; }
 
 const char* tile_layer_name(TileLayer layer) {
     auto it = TILE_LAYER_NAMES.find(layer);
@@ -28,7 +26,7 @@ const char* tile_layer_name(TileLayer layer) {
 
 bool tile_layer_from_name(const std::string& name, TileLayer& layer) {
     if (name.empty()) {
-        layer = TileLayer::GROUND;
+        layer = TileLayer::BACKGROUND;
         return true;
     }
 

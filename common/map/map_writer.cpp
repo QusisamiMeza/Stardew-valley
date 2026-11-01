@@ -9,6 +9,22 @@
 
 #include <toml++/toml.hpp>
 
+// Filas de glifos de una capa de la zona, con EMPTY_GLYPH en las celdas vacias o cubiertas.
+toml::array layer_rows(const Zone& zone, TileLayer layer) {
+    toml::array grid;
+    for (uint16_t row = 0; row < zone.height(); ++row) {
+        std::string line;
+        line.reserve(zone.width());
+        for (uint16_t column = 0; column < zone.width(); ++column) {
+            line.push_back(zone.has_tile_at(column, row, layer)
+                                   ? zone.tile_at(column, row, layer).glyph
+                                   : EMPTY_GLYPH);
+        }
+        grid.push_back(line);
+    }
+    return grid;
+}
+
 MapWriteError::MapWriteError(const std::string& message): std::runtime_error(message) {}
 
 MapWriter::MapWriter() {}
@@ -42,6 +58,15 @@ std::string MapWriter::write_to_string(const Map& map) const {
         entry.insert("layer", std::string(tile_layer_name(defs[i].layer)));
         entry.insert("solid", defs[i].is_solid);
         entry.insert("asset_path", defs[i].asset_path);
+
+        if (defs[i].footprint_w != 1) {
+            entry.insert("footprint_w", static_cast<int64_t>(defs[i].footprint_w));
+        }
+
+        if (defs[i].footprint_h != 1) {
+            entry.insert("footprint_h", static_cast<int64_t>(defs[i].footprint_h));
+        }
+
         palette.push_back(std::move(entry));
     }
     root.insert("palette", std::move(palette));
@@ -50,16 +75,6 @@ std::string MapWriter::write_to_string(const Map& map) const {
     const std::vector<Zone>& zone_list = map.zones();
     for (std::size_t i = 0; i < zone_list.size(); ++i) {
         const Zone& zone = zone_list[i];
-
-        toml::array grid;
-        for (uint16_t row = 0; row < zone.height(); ++row) {
-            std::string line;
-            line.reserve(zone.width());
-            for (uint16_t column = 0; column < zone.width(); ++column) {
-                line.push_back(zone.tile_at(column, row).glyph);
-            }
-            grid.push_back(line);
-        }
 
         toml::array entities;
         const std::vector<EntitySpawn>& entity_list = zone.entities();
@@ -93,7 +108,8 @@ std::string MapWriter::write_to_string(const Map& map) const {
         zone_table.insert("level", static_cast<int64_t>(zone.dungeon_level()));
         zone_table.insert("width", static_cast<int64_t>(zone.width()));
         zone_table.insert("height", static_cast<int64_t>(zone.height()));
-        zone_table.insert("tiles", std::move(grid));
+        zone_table.insert("ground", layer_rows(zone, TileLayer::BACKGROUND));
+        zone_table.insert("objects", layer_rows(zone, TileLayer::FOREGROUND));
         zone_table.insert("entities", std::move(entities));
 
         zones.push_back(std::move(zone_table));

@@ -5,6 +5,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -62,6 +63,56 @@ void MapValidator::check_zone_dimensions(const Zone& zone, std::vector<std::stri
         errors.push_back(zone_label(zone) + ": la grilla tiene " +
                          std::to_string(zone.tile_count()) + " tiles pero deberia tener " +
                          std::to_string(expected));
+    }
+}
+
+void MapValidator::check_layers(const Zone& zone, std::vector<std::string>& errors) const {
+    const std::vector<Tile>& palette = zone.palette();
+    // Tiles ya reportados por tener huella sin ser objetos, para avisar una vez por zona.
+    std::set<uint16_t> reported_footprints;
+
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            const std::string cell = " en (" + std::to_string(x) + ", " + std::to_string(y) + ")";
+
+            for (std::size_t i = 0; i < static_cast<std::size_t>(TileLayer::LAYER_COUNT); ++i) {
+                const TileLayer layer = static_cast<TileLayer>(i);
+                const uint16_t index = zone.tile_index_at(x, y, layer);
+
+                if (index == NO_TILE) {
+                    if (layer == TileLayer::BACKGROUND) {
+                        errors.push_back(zone_label(zone) + ": el fondo no tiene tile" + cell);
+                    }
+                    continue;
+                }
+
+                if (index >= palette.size()) {
+                    errors.push_back(zone_label(zone) + ": el indice " + std::to_string(index) +
+                                     " no existe en la paleta" + cell);
+                    continue;
+                }
+
+                const Tile& tile = palette[index];
+                if (tile.layer != layer) {
+                    errors.push_back(zone_label(zone) + ": el tile '" + tile.id + "' es de capa '" +
+                                     tile_layer_name(tile.layer) + "' y no puede ir en la capa '" +
+                                     tile_layer_name(layer) + "'" + cell);
+                }
+
+                const bool multi_tile = tile.footprint_w > 1 || tile.footprint_h > 1;
+                if (multi_tile && tile.layer != TileLayer::FOREGROUND &&
+                    reported_footprints.insert(index).second) {
+                    errors.push_back(zone_label(zone) + ": el tile '" + tile.id +
+                                     "' tiene huella mayor a 1x1 pero no es de capa 'object'");
+                }
+            }
+        }
+    }
+
+    std::vector<std::string> footprint_errors;
+    check_footprints(zone, footprint_errors);
+    for (const std::string& error: footprint_errors) {
+        errors.push_back(zone_label(zone) + ": " + error);
     }
 }
 
@@ -228,6 +279,7 @@ std::vector<std::string> MapValidator::validate(const Map& map) const {
     check_unique_zone_ids(map, errors);
     for (const Zone& zone: map.zones()) {
         check_zone_dimensions(zone, errors);
+        check_layers(zone, errors);
     }
     check_farm(map, errors);
     check_town(map, errors);

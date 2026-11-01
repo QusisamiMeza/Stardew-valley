@@ -50,6 +50,10 @@ private:
     bool optional_bool(const toml::table& node, const std::string& key,
                        const std::string& context) const;
 
+    // Obtiene el lado opcional de una huella (1 si no existe) y valida su rango.
+    uint8_t optional_footprint(const toml::table& node, const std::string& key,
+                               const std::string& context) const;
+
     // Valida que una dimensión de la grilla esté en el rango permitido.
     uint16_t checked_dimension(int64_t raw, const std::string& key,
                                const std::string& context) const;
@@ -70,9 +74,10 @@ private:
     void parse_palette(const toml::table& root, std::vector<Tile>& palette,
                        std::map<char, uint16_t>& index_by_glyph, const std::string& context) const;
 
-    // Parsea la grilla de símbolos y asigna los índices de celdas a la zona.
-    void parse_tiles(const toml::table& zone_node, Zone& zone,
-                     const std::map<char, uint16_t>& index_by_glyph,
+    // Parsea la grilla de símbolos de la clave indicada y asigna los índices de
+    // celdas a esa capa de la zona.
+    void parse_layer(const toml::table& zone_node, const std::string& key, TileLayer layer,
+                     Zone& zone, const std::map<char, uint16_t>& index_by_glyph,
                      const std::string& context) const;
 
     // Parsea y retorna los datos de una entidad individual.
