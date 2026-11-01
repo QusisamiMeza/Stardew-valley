@@ -192,6 +192,8 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const JoinGame& payload)
 // lobby_queue. Se declara solo porque std::visit exige cubrir todos los tipos.
 void MatchesMonitor::handle_payload(uint32_t, const MoveInput&) {}
 
+void MatchesMonitor::handle_payload(uint32_t, const Action&) {}
+
 void MatchesMonitor::handle_payload(uint32_t, const PlayerLeft&) {}
 
 void MatchesMonitor::handle_payload(uint32_t, const ChatMessage&) {}

@@ -25,4 +25,6 @@ void Sender::send_payload(const WorldSnapshot& snapshot) { protocol.send_world_s
 
 void Sender::send_payload(const JoinResponse& response) { protocol.send_join_response(response); }
 
+void Sender::send_payload(const Inventory& inventory) { protocol.send_inventory(inventory); }
+
 void Sender::send_payload(const ChatMessage& message) { protocol.send_chat_message(message); }

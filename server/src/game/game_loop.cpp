@@ -66,6 +66,10 @@ void GameLoop::apply_payload(uint32_t client_id, const MoveInput& payload) {
     world.apply_command(client_id, payload);
 }
 
+void GameLoop::apply_payload(uint32_t client_id, const Action& payload) {
+    world.apply_action(client_id, payload);
+}
+
 void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
     world.remove_player(client_id);
 }
@@ -95,6 +99,7 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
 
     if (world.has_player(client_id)) {
         delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
+        send_inventory_to(client_id);
         return;
     }
 
@@ -110,4 +115,15 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
 
     world.add_player(client_id, player_name);
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
+    // Recien ahora tiene las herramientas iniciales en los slots.
+    send_inventory_to(client_id);
+}
+
+void GameLoop::send_inventory_to(uint32_t client_id) {
+    const Player* player = world.player(client_id);
+    if (player == nullptr) {
+        return;
+    }
+
+    delegate.send_inventory(client_id, player->to_inventory());
 }

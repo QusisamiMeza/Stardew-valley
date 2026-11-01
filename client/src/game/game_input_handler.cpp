@@ -16,7 +16,19 @@ void GameInputHandler::bind_action(SDL_Keycode key, std::function<void()> action
     action_keys[key] = std::move(action);
 }
 
+void GameInputHandler::bind_mouse_action(Uint8 button, std::function<void()> action) {
+    mouse_actions[button] = std::move(action);
+}
+
 void GameInputHandler::handle_event(const SDL_Event& event) {
+    if (event.type == SDL_MOUSEBUTTONDOWN) {
+        auto it = mouse_actions.find(event.button.button);
+        if (it != mouse_actions.end()) {
+            it->second();
+        }
+        return;
+    }
+
     if (event.type != SDL_KEYDOWN || event.key.repeat) {
         return;
     }

@@ -7,8 +7,10 @@ add_library(server_core STATIC
     src/client_handler/receiver.cpp
     src/client_handler/sender.cpp
     src/game/game_loop.cpp
+    src/game/farm/farm.cpp
     src/game/match.cpp
     src/game/player.cpp
+    src/game/utils/vitality.cpp
     src/game/world.cpp
     src/game/social/chat_manager.cpp
 )

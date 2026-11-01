@@ -2,8 +2,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iostream>
 #include <utility>
 #include <vector>
+
+#include "config/game_config.h"
 
 const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 
@@ -31,8 +34,12 @@ bool World::add_player(uint32_t id, const std::string& name) {
 
     const uint16_t spawn_zone_id = spawn_zone->id();
     const Position spawn = spawn_point_in(*spawn_zone);
-
-    players.emplace(id, Player(id, name, spawn_zone_id, spawn));
+    Player new_player = Player(id, name, spawn_zone_id, spawn);
+    // añadir sus herramientas por default;
+    for (ItemType tool: STARTING_TOOLS) {
+        new_player.add_item(tool, 1);
+    }
+    players.emplace(id, std::move(new_player));
     return true;
 }
 
@@ -46,8 +53,8 @@ bool World::has_player_name(const std::string& name) const {
 }
 
 std::optional<uint32_t> World::player_id_by_name(const std::string& name) const {
-    for (const auto& [id, current_player]: players) {
-        if (current_player.name() == name) {
+    for (const auto& [id, player_ref]: players) {
+        if (player_ref.name() == name) {
             return id;
         }
     }
@@ -72,6 +79,31 @@ void World::apply_command(uint32_t id, const MoveInput& input) {
     it->second.set_move_input(input);
 }
 
+void World::apply_action(uint32_t id, const Action& action) {
+    auto it = players.find(id);
+    if (it == players.end()) {
+        return;
+    }
+    Player& actor = it->second;
+
+    switch (action.type) {
+        case ActionType::SELECT_SLOT:
+            // No toca el mundo ni cuesta energia: no pasa por ningun guard.
+            actor.select_slot(action.item_slot);
+            break;
+
+        case ActionType::USE_TOOL:
+            use_tool(actor);
+            break;
+
+        case ActionType::INTERACT:
+        case ActionType::GIVE_GIFT:
+            // TODO: necesitan el guard (consciente, no ocupado, al alcance)
+            // Por ahora se descartan.
+            break;
+    }
+}
+
 void World::update(float delta_seconds) {
     for (auto& [id, current_player]: players) {
         const Zone* zone = zone_of(current_player);
@@ -83,38 +115,63 @@ void World::update(float delta_seconds) {
     }
 }
 
-const Zone* World::zone_of(const Player& current_player) const {
-    return world_map.find_zone(current_player.zone_id());
+const Zone* World::zone_of(const Player& player_ref) const {
+    return world_map.find_zone(player_ref.zone_id());
 }
 
-void World::move_player(const Zone& zone, Player& current_player, Position target) {
-    Position current = current_player.position();
+void World::move_player(const Zone& zone, Player& player_ref, Position target) {
+    Position current = player_ref.position();
 
-    if (!zone.is_solid_at(tile_coord(target.x), tile_coord(current.y))) {
+    // Se prueba eje por eje: aunque X no entre, se prueba Y
+    // sobre la X que quedo, y asi contra un obstaculo el jugador desliza en
+    // vez de trabarse.
+    if (can_stand_at(zone, player_ref, Position(target.x, current.y))) {
         current.x = target.x;
     }
 
-    if (!zone.is_solid_at(tile_coord(current.x), tile_coord(target.y))) {
+    if (can_stand_at(zone, player_ref, Position(current.x, target.y))) {
         current.y = target.y;
     }
 
-    current_player.set_position(current);
+    player_ref.set_position(current);
 }
 
-void World::check_portal(Player& current_player) {
-    const Zone* zone = zone_of(current_player);
+bool World::can_stand_at(const Zone& zone, const Player& player_ref, Position feet) const {
+    if (zone.is_solid_at(tile_coord(feet.x), tile_coord(feet.y))) {
+        return false;
+    }
+
+    Body candidate = player_ref.get_body();
+    candidate.pos = feet;
+    return !hits_another_player(player_ref, candidate);
+}
+
+bool World::hits_another_player(const Player& to_move, const Body& candidate) const {
+    for (const auto& [id, other]: players) {
+        if (other == to_move) {
+            continue;
+        }
+        if (candidate.collides_with(other.get_body())) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void World::check_portal(Player& player_ref) {
+    const Zone* zone = zone_of(player_ref);
     if (zone == nullptr) {
         return;
     }
 
-    const EntitySpawn* portal = portal_at(*zone, current_player.position());
+    const EntitySpawn* portal = portal_at(*zone, player_ref.position());
 
     if (portal == nullptr) {
-        current_player.set_portal_latched(false);
+        player_ref.set_portal_latched(false);
         return;
     }
 
-    if (current_player.is_portal_latched()) {
+    if (player_ref.is_portal_latched()) {
         return;
     }
 
@@ -124,21 +181,23 @@ void World::check_portal(Player& current_player) {
         return;
     }
 
-    current_player.set_zone_id(destination->id());
-    current_player.set_position(Position(portal->target_x, portal->target_y));
-    current_player.set_portal_latched(true);
+    player_ref.set_zone_id(destination->id());
+    player_ref.set_position(Position(portal->target_x, portal->target_y));
+    player_ref.set_portal_latched(true);
 }
 
-const EntitySpawn* World::portal_at(const Zone& zone, Position pos) {
+const EntitySpawn* World::portal_at(const Zone& zone, Position pos) const {
     const std::vector<EntitySpawn>& entities = zone.entities();
-    auto it = std::find_if(entities.begin(), entities.end(), [pos](const EntitySpawn& entity) {
-        return entity.kind == EntityKind::PORTAL && tile_coord(entity.x) == tile_coord(pos.x) &&
-               tile_coord(entity.y) == tile_coord(pos.y);
-    });
+    auto it =
+            std::find_if(entities.begin(), entities.end(), [this, pos](const EntitySpawn& entity) {
+                return entity.kind == EntityKind::PORTAL &&
+                       tile_coord(entity.x) == tile_coord(pos.x) &&
+                       tile_coord(entity.y) == tile_coord(pos.y);
+            });
     return it != entities.end() ? &*it : nullptr;
 }
 
-uint16_t World::tile_coord(float value) {
+uint16_t World::tile_coord(float value) const {
     const float floored = std::floor(value);
     if (floored < 0.0f || floored > static_cast<float>(UINT16_MAX)) {
         return UINT16_MAX;
@@ -146,7 +205,7 @@ uint16_t World::tile_coord(float value) {
     return static_cast<uint16_t>(floored);
 }
 
-Position World::spawn_point_in(const Zone& zone) {
+Position World::spawn_point_in(const Zone& zone) const {
     const EntitySpawn* spawn = zone.find_entity(EntityKind::SPAWN_POINT);
     if (spawn == nullptr) {
         return DEFAULT_SPAWN_POSITION;
@@ -154,9 +213,146 @@ Position World::spawn_point_in(const Zone& zone) {
     return Position(spawn->x, spawn->y);
 }
 
+void World::use_tool(Player& player_ref) {
+    // Un jugador inconsciente no actua: su dia termino.
+    if (player_ref.is_unconscious()) {
+        return;
+    }
+
+    const Zone* zone = zone_of(player_ref);
+    if (zone == nullptr) {
+        return;
+    }
+
+    TilePos tile{0, 0};
+    if (!target_tile(*zone, player_ref, tile)) {
+        return;
+    }
+
+    switch (player_ref.get_current_tool()) {
+        case ItemType::HOE:
+            till_tile(player_ref, *zone, tile);
+            break;
+
+        case ItemType::WATERING_CAN:
+            water_tile(player_ref, *zone, tile);
+            break;
+
+        // TODO: placeholders hasta que existan las piedras de la mazmorra y
+        // los enemigos. No cobran energia ni tocan el mundo: solo avisan por
+        // consola que la accion llego hasta aca.
+        case ItemType::PICKAXE:
+            std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", "
+                      << tile.y << ")\n";
+            break;
+
+        case ItemType::SWORD:
+            std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x
+                      << ", " << tile.y << ")\n";
+            break;
+
+        // Lo que queda del ItemType no son herramientas (minerales, leche,
+        // huevos): usarlos no hace nada.
+        default:
+            break;
+    }
+}
+
+void World::till_tile(Player& player_ref, const Zone& zone, TilePos tile) {
+    // La granja es el unico sitio donde se puede tratar el suelo.
+    if (zone.type() != ZoneType::FARM) {
+        return;
+    }
+
+    // No se ara sobre el agua, un arbol ni una pared.
+    if (zone.is_solid_at(tile.x, tile.y)) {
+        return;
+    }
+
+    // Arar dos veces la misma celda no hace nada, y sobre todo no se cobra.
+    if (farm.is_tilled(tile)) {
+        return;
+    }
+
+    farm.till(tile);
+    // La energia se cobra al final y solo si la accion se hizo.
+    player_ref.spend_energy(TOOL_ENERGY_COST);
+}
+
+void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
+    if (zone.type() != ZoneType::FARM) {
+        return;
+    }
+
+    // Regar el pasto no existe: solo se riega tierra tratada. Y una celda
+    // tratada nunca es solida, asi que no hace falta chequearlo aparte.
+    if (!farm.is_tilled(tile)) {
+        return;
+    }
+
+    // Ya estaba mojada: no se vuelve a cobrar.
+    if (farm.is_watered(tile)) {
+        return;
+    }
+
+    farm.water(tile);
+    player_ref.spend_energy(TOOL_ENERGY_COST);
+}
+
+
+bool World::target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) const {
+    const Position player_pos = player_ref.position();
+    const Direction player_facing = player_ref.get_body().facing;
+
+    tile.x = tile_coord(player_pos.x);
+    tile.y = tile_coord(player_pos.y);
+
+    if (tile.x == UINT16_MAX || tile.y == UINT16_MAX) {
+        return false;
+    }
+
+    switch (player_facing) {
+        case Direction::UP:
+            tile.y -= 1;
+            break;
+        case Direction::DOWN:
+            tile.y += 1;
+            break;
+        case Direction::LEFT:
+            tile.x -= 1;
+            break;
+        case Direction::RIGHT:
+            tile.x += 1;
+            break;
+        case Direction::NONE:
+            return false;
+    }
+
+    if (!zone.in_bounds(tile.x, tile.y)) {
+        return false;
+    }
+
+    return true;
+}
+
 void World::fill_snapshot(WorldSnapshot& out) const {
     out.players.reserve(players.size());
     for (const auto& [id, current_player]: players) {
         out.players.push_back(current_player.to_snapshot());
+    }
+
+    // Los surcos de la granja. is_tilled va siempre en true: estar en la Farm
+    // es estar arado, no hay entradas de tierra sin tratar.
+    const std::map<TilePos, SoilTile>& soil = farm.soil();
+    out.modified_tiles.reserve(soil.size());
+    for (const auto& [tile, plot]: soil) {
+        out.modified_tiles.push_back(TileCropSnapshot{
+                .tile_x = tile.x,
+                .tile_y = tile.y,
+                .crop_type = plot.crop,
+                .growth_stage = plot.growth_stage,
+                .is_tilled = true,
+                .is_watered = plot.is_watered,
+        });
     }
 }

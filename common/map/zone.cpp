@@ -56,8 +56,8 @@ uint16_t Zone::height() const { return zone_height; }
 
 const std::vector<Tile>& Zone::palette() const { return palette_storage(); }
 
-void Zone::set_palette(const std::vector<Tile>& palette) {
-    tile_palette_fallback = palette;
+void Zone::set_palette(const std::vector<Tile>& new_palette) {
+    tile_palette_fallback = new_palette;
     tile_palette_ref.reset();
 }
 
@@ -66,14 +66,11 @@ void Zone::set_palette_ref(std::shared_ptr<const std::vector<Tile>> palette_ref)
     tile_palette_fallback.clear();
 }
 
-int Zone::tile_index_of(const std::string& id) const {
+int Zone::tile_index_of(const std::string& tile_id) const {
     const std::vector<Tile>& tile_defs = palette_storage();
-    for (std::size_t i = 0; i < tile_defs.size(); ++i) {
-        if (tile_defs[i].id == id) {
-            return static_cast<int>(i);
-        }
-    }
-    return -1;
+    auto it = std::find_if(tile_defs.begin(), tile_defs.end(),
+                           [&tile_id](const Tile& tile) { return tile.id == tile_id; });
+    return it != tile_defs.end() ? static_cast<int>(std::distance(tile_defs.begin(), it)) : -1;
 }
 
 void Zone::set_tile(uint16_t x, uint16_t y, uint16_t tile_index) {

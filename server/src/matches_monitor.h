@@ -65,6 +65,9 @@ private:
     // Procesa la orden de movimiento de un cliente (requiere mtx tomado).
     static void handle_payload(uint32_t client_id, const MoveInput& payload);
 
+    // Un cliente en el lobby todavia no tiene jugador: se descarta.
+    void handle_payload(uint32_t client_id, const Action& payload);
+
     // Procesa la desconexión de un cliente (requiere mtx tomado).
     static void handle_payload(uint32_t client_id, const PlayerLeft& payload);
 

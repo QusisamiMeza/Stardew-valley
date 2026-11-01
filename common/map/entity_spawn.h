@@ -12,12 +12,12 @@ enum class EntityKind : uint8_t {
 };
 
 struct EntitySpawn {
-    EntityKind kind{};
-    float x{};
-    float y{};
-    uint16_t target_zone{};
-    float target_x{};
-    float target_y{};
+    EntityKind kind = EntityKind::BED;
+    float x = 0.0f;
+    float y = 0.0f;
+    uint16_t target_zone = 0;
+    float target_x = 0.0f;
+    float target_y = 0.0f;
     std::string label;
     std::string asset_path;
 };

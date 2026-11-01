@@ -42,6 +42,7 @@ private:
 
     void register_handlers();
     void handle_move_input();
+    void handle_action();
     void handle_create_game();
     void handle_join_game();
     void handle_chat();

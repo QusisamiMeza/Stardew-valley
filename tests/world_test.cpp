@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -25,6 +26,32 @@ protected:
         World world(load_default_map());
         world.add_player(1, "ana");
         return std::move(world);
+    }
+
+    // Las STARTING_TOOLS entran en orden: pico, regadera, pala, espada. El
+    // slot equipado arranca en 0, asi que para arar hay que pasar a la pala.
+    void equip(World& world, uint32_t id, uint8_t slot) {
+        world.apply_action(id, Action{.type = ActionType::SELECT_SLOT,
+                                      .target_x = 0.0f,
+                                      .target_y = 0.0f,
+                                      .target_entity_id = 0,
+                                      .item_slot = slot});
+    }
+
+    void use_tool(World& world, uint32_t id) {
+        world.apply_action(id, Action{.type = ActionType::USE_TOOL,
+                                      .target_x = 0.0f,
+                                      .target_y = 0.0f,
+                                      .target_entity_id = 0,
+                                      .item_slot = 0});
+    }
+
+    // El estado de la granja se mira por el snapshot, igual que hace el
+    // GameLoop: el World no expone la Farm.
+    std::vector<TileCropSnapshot> tiles_of(const World& world) {
+        WorldSnapshot snapshot;
+        world.fill_snapshot(snapshot);
+        return snapshot.modified_tiles;
     }
 
     void walk(World& world, uint32_t id, float dir_x, float dir_y, float seconds) {
@@ -126,4 +153,231 @@ TEST_F(WorldTest, SetMapReplacesEmptyWorldMap) {
 
     EXPECT_TRUE(world.set_map(other));
     EXPECT_EQ(world.player_count(), 0u);
+}
+
+// El jugador arranca con las STARTING_TOOLS en los primeros slots, asi que
+// seleccionar el slot 1 equipa la regadera.
+TEST_F(WorldTest, SelectSlotChangesEquippedItem) {
+    World world = make_world();
+
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::PICKAXE));
+
+    world.apply_action(1, Action{.type = ActionType::SELECT_SLOT,
+                                 .target_x = 0.0f,
+                                 .target_y = 0.0f,
+                                 .target_entity_id = 0,
+                                 .item_slot = 1});
+
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::WATERING_CAN));
+}
+
+// Un slot vacio es una seleccion valida: el jugador queda con las manos vacias.
+TEST_F(WorldTest, SelectEmptySlotLeavesPlayerWithNoItem) {
+    World world = make_world();
+
+    world.apply_action(1, Action{.type = ActionType::SELECT_SLOT,
+                                 .target_x = 0.0f,
+                                 .target_y = 0.0f,
+                                 .target_entity_id = 0,
+                                 .item_slot = 8});
+
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::NONE));
+}
+
+// El indice lo manda el cliente: uno fuera del inventario no cambia nada.
+TEST_F(WorldTest, SelectSlotOutOfRangeIsIgnored) {
+    World world = make_world();
+
+    world.apply_action(1, Action{.type = ActionType::SELECT_SLOT,
+                                 .target_x = 0.0f,
+                                 .target_y = 0.0f,
+                                 .target_entity_id = 0,
+                                 .item_slot = 255});
+
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::PICKAXE));
+}
+
+TEST_F(WorldTest, ActionFromUnknownPlayerIsIgnored) {
+    World world = make_world();
+
+    world.apply_action(99, Action{.type = ActionType::SELECT_SLOT,
+                                  .target_x = 0.0f,
+                                  .target_y = 0.0f,
+                                  .target_entity_id = 0,
+                                  .item_slot = 2});
+
+    EXPECT_EQ(world.player_count(), 1u);
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::PICKAXE));
+}
+
+// El jugador spawnea en (8.5, 8.5) mirando hacia abajo, asi que la celda que
+// tiene enfrente es la (8, 9), pasto de la granja.
+TEST_F(WorldTest, HoeTillsTheTileInFront) {
+    World world = make_world();
+    equip(world, 1, 2);
+
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].tile_x, 8u);
+    EXPECT_EQ(tiles[0].tile_y, 9u);
+    EXPECT_TRUE(tiles[0].is_tilled);
+    EXPECT_FALSE(tiles[0].is_watered);
+    EXPECT_EQ(tiles[0].crop_type, CropType::NONE);
+    EXPECT_EQ(tiles[0].growth_stage, 0u);
+}
+
+// Arar cansa. Con 10 de energia y 2 por golpe queda en 80%.
+TEST_F(WorldTest, TillingSpendsEnergy) {
+    World world = make_world();
+    equip(world, 1, 2);
+    ASSERT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+
+    use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+}
+
+// La segunda pasada sobre el mismo surco no duplica la celda ni vuelve a cobrar.
+TEST_F(WorldTest, TillingTheSameTileTwiceIsFree) {
+    World world = make_world();
+    equip(world, 1, 2);
+
+    use_tool(world, 1);
+    use_tool(world, 1);
+
+    EXPECT_EQ(tiles_of(world).size(), 1u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+}
+
+// Contra el borde de arboles de la granja: la celda de enfrente es solida, no
+// se ara y no se cobra.
+TEST_F(WorldTest, HoeDoesNothingAgainstASolidTile) {
+    World world = make_world();
+    equip(world, 1, 2);
+    // Camina hasta el borde de arriba y queda mirando hacia los arboles.
+    walk(world, 1, 0.0f, -1.0f, 5.0f);
+
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// La granja es el unico sitio donde se puede tratar el suelo: en el pueblo la
+// pala no hace nada.
+TEST_F(WorldTest, HoeDoesNothingOutsideTheFarm) {
+    World world = make_world();
+    equip(world, 1, 2);
+    walk(world, 1, 0.0f, 1.0f, 4.0f);
+    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// El pico viene equipado por defecto y todavia no hace nada: no ara.
+TEST_F(WorldTest, UsingTheWrongToolDoesNotTill) {
+    World world = make_world();
+
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// Sin direccion no hay celda de enfrente. El facing arranca en DOWN y solo
+// cambia al moverse, asi que para esto hay que mirar a un jugador recien
+// spawneado que nunca se movio: ya cubierto arriba. Aca se chequea que una
+// accion de un id que no existe no toca la granja.
+TEST_F(WorldTest, UseToolFromUnknownPlayerDoesNotTouchTheFarm) {
+    World world = make_world();
+
+    use_tool(world, 99);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+}
+
+// La regadera es el slot 1. Sobre tierra ya arada la moja y cobra.
+TEST_F(WorldTest, WateringCanWetsTilledSoil) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);  // ara la (8, 9)
+    ASSERT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+
+    equip(world, 1, 1);
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_TRUE(tiles[0].is_tilled);
+    EXPECT_TRUE(tiles[0].is_watered);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 60u);
+}
+
+// Regar el pasto no existe: sin arar antes, no pasa nada y no se cobra.
+TEST_F(WorldTest, WateringCanDoesNothingOnUntilledGround) {
+    World world = make_world();
+    equip(world, 1, 1);
+
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// Regar dos veces la misma celda no vuelve a cansar.
+TEST_F(WorldTest, WateringTwiceIsFree) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+    equip(world, 1, 1);
+
+    use_tool(world, 1);
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world)[0].is_watered);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 60u);
+}
+
+// La clave de la Farm es solo (x, y), SIN zona. Este test ara la misma celda
+// que el jugador va a tener enfrente despues, ya parado en el pueblo: sin el
+// guard de ZoneType, is_tilled daria true y la regaria desde otra zona.
+TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
+    World world = make_world();
+
+    // Se para en la granja sobre la celda (6, 2) mirando hacia abajo y ara la
+    // (6, 3), que es la que va a tener enfrente cuando llegue al pueblo.
+    walk(world, 1, -1.0f, 0.0f, 0.571f);
+    walk(world, 1, 0.0f, -1.0f, 1.657f);
+    walk(world, 1, 0.0f, 1.0f, 0.02f);
+    equip(world, 1, 2);
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tilled = tiles_of(world);
+    ASSERT_EQ(tilled.size(), 1u);
+    ASSERT_EQ(tilled[0].tile_x, 6u);
+    ASSERT_EQ(tilled[0].tile_y, 3u);
+
+    // Al pueblo: el portal de la granja esta en (8.5, 14), asi que primero
+    // vuelve a esa columna y despues baja.
+    walk(world, 1, 1.0f, 0.0f, 0.571f);
+    walk(world, 1, 0.0f, 1.0f, 4.0f);
+    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+
+    equip(world, 1, 1);
+    const uint8_t energy_before = world.player(1)->to_snapshot().energy_percent;
+    use_tool(world, 1);
+
+    // Mismo (x, y), otra zona: no se riega y no se cobra.
+    EXPECT_FALSE(tiles_of(world)[0].is_watered);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
 }

@@ -48,6 +48,7 @@ void Receiver::run() {
 
 void Receiver::register_handlers() {
     handlers[CommandType::MOVE_INPUT] = [this]() { handle_move_input(); };
+    handlers[CommandType::ACTION] = [this]() { handle_action(); };
     handlers[CommandType::CREATE_GAME] = [this]() { handle_create_game(); };
     handlers[CommandType::JOIN_GAME] = [this]() { handle_join_game(); };
     handlers[CommandType::CHAT] = [this]() { handle_chat(); };
@@ -64,6 +65,20 @@ void Receiver::handle_move_input() {
     push_command(IncomingCommand{
             client_id,
             move,
+    });
+}
+
+void Receiver::handle_action() {
+    Action action = protocol.receive_action();
+
+    // Si el cliente se fue, descartamos el comando
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    push_command(IncomingCommand{
+            client_id,
+            action,
     });
 }
 

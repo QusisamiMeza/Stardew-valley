@@ -12,10 +12,10 @@
 #include "world_object_snapshot.h"
 
 struct WorldSnapshot {
-    uint32_t current_tick{};
-    uint16_t game_time_minutes{};
-    uint8_t current_day{};
-    bool is_day_ending{};
+    uint32_t current_tick = 0;
+    uint16_t game_time_minutes = 0;
+    uint8_t current_day = 0;
+    bool is_day_ending = false;
 
     std::vector<PlayerSnapshot> players;
     std::vector<EnemySnapshot> enemies;

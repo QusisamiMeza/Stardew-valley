@@ -11,16 +11,16 @@
 
 // Un slot del inventario: tipo de item, cantidad y calidad.
 struct InventorySlot {
-    ItemType type;
-    uint8_t quantity;
-    uint8_t quality;
+    ItemType type = ItemType::NONE;
+    uint8_t quantity = 0;
+    uint8_t quality = 0;
 };
 
 // Inventario de un jugador. Viaja por su propio evento (ServerEventType::INVENTORY_UPDATE)
 // y solo al dueño del inventario, en lugar de dentro de cada WorldSnapshot: es estado
 // privado por jugador y solo le importa al dueño.
 struct Inventory {
-    uint32_t player_id{};
+    uint32_t player_id = 0;
     std::vector<InventorySlot> slots;
 };
 
