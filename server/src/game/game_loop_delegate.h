@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
 
@@ -16,6 +17,10 @@ public:
     // Notifica el resultado del intento de ingreso de un cliente.
     virtual void respond_join(uint32_t client_id, JoinStatus status,
                               const std::string& player_name) = 0;
+
+    // Envia el inventario a un cliente puntual. A diferencia de broadcast,
+    // el inventario es privado de cada jugador.
+    virtual void send_inventory(uint32_t client_id, const Inventory& inventory) = 0;
 
     // Notifica la finalización del procesamiento de un tick.
     virtual void on_tick() = 0;

@@ -1,5 +1,6 @@
 #include "map/map.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -69,12 +70,9 @@ protected:
 
     bool has_error_containing(const std::vector<std::string>& errors,
                               const std::string& fragment) const {
-        for (std::size_t i = 0; i < errors.size(); ++i) {
-            if (errors[i].find(fragment) != std::string::npos) {
-                return true;
-            }
-        }
-        return false;
+        return std::any_of(errors.begin(), errors.end(), [&fragment](const std::string& error) {
+            return error.find(fragment) != std::string::npos;
+        });
     }
 };
 
@@ -86,10 +84,10 @@ TEST_F(MapTest, SolidityComesFromTheMapFile) {
     const Zone* farm = map.farm_zone();
     ASSERT_NE(farm, nullptr);
 
-    EXPECT_TRUE(farm->tile_at(0, 0).is_solid);   // arbol del borde
-    EXPECT_TRUE(farm->tile_at(3, 3).is_solid);   // agua
-    EXPECT_FALSE(farm->tile_at(5, 5).is_solid);  // pasto
-    EXPECT_FALSE(farm->tile_at(8, 8).is_solid);  // camino
+    EXPECT_TRUE(farm->tile_at(0, 0, TileLayer::FOREGROUND).is_solid);   // arbol del borde
+    EXPECT_TRUE(farm->tile_at(3, 3, TileLayer::BACKGROUND).is_solid);   // agua
+    EXPECT_FALSE(farm->tile_at(5, 5, TileLayer::BACKGROUND).is_solid);  // pasto
+    EXPECT_FALSE(farm->tile_at(8, 8, TileLayer::BACKGROUND).is_solid);  // camino
 }
 
 TEST_F(MapTest, TileAtReturnsTheDeclaredTile) {
@@ -98,11 +96,11 @@ TEST_F(MapTest, TileAtReturnsTheDeclaredTile) {
     const Zone* farm = map.farm_zone();
     ASSERT_NE(farm, nullptr);
 
-    EXPECT_EQ(farm->tile_at(0, 0).id, "tree");
-    EXPECT_EQ(farm->tile_at(0, 0).layer, TileLayer::OBJECT);
-    EXPECT_EQ(farm->tile_at(5, 5).id, "grass");
-    EXPECT_EQ(farm->tile_at(5, 5).layer, TileLayer::GROUND);
-    EXPECT_EQ(farm->tile_at(3, 3).id, "water");
+    EXPECT_EQ(farm->tile_at(0, 0, TileLayer::FOREGROUND).id, "tree");
+    EXPECT_EQ(farm->tile_at(0, 0, TileLayer::FOREGROUND).layer, TileLayer::FOREGROUND);
+    EXPECT_EQ(farm->tile_at(5, 5, TileLayer::BACKGROUND).id, "grass");
+    EXPECT_EQ(farm->tile_at(5, 5, TileLayer::BACKGROUND).layer, TileLayer::BACKGROUND);
+    EXPECT_EQ(farm->tile_at(3, 3, TileLayer::BACKGROUND).id, "water");
 }
 
 TEST_F(MapTest, PaletteDeclaresEveryTile) {
@@ -117,13 +115,13 @@ TEST_F(MapTest, PaletteDeclaresEveryTile) {
 
     const Tile& grass = palette[0];
     EXPECT_EQ(grass.id, "grass");
-    EXPECT_EQ(grass.layer, TileLayer::GROUND);
+    EXPECT_EQ(grass.layer, TileLayer::BACKGROUND);
     EXPECT_FALSE(grass.is_solid);
     EXPECT_EQ(grass.asset_path, "assets/sprites/tiles/grass.png");
 
     const Tile& tree = palette[8];
     EXPECT_EQ(tree.id, "tree");
-    EXPECT_EQ(tree.layer, TileLayer::OBJECT);
+    EXPECT_EQ(tree.layer, TileLayer::FOREGROUND);
     EXPECT_TRUE(tree.is_solid);
 }
 
@@ -190,8 +188,8 @@ TEST_F(MapTest, FindEntityReturnsFirstOfKind) {
 TEST_F(MapTest, AddingTileKeepsTheIndices) {
     Map map = make_minimal_valid_map();
 
-    const uint16_t grass = map.add_tile(Tile{"grass", TileLayer::GROUND, false, "", '.'});
-    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::OBJECT, true, "", '#'});
+    const uint16_t grass = map.add_tile(Tile{"grass", TileLayer::BACKGROUND, false, "", '.'});
+    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
 
     EXPECT_NE(grass, wall);
     EXPECT_EQ(map.tile_index_of("grass"), grass);
@@ -204,8 +202,8 @@ TEST_F(MapTest, AddingTileKeepsTheIndices) {
 TEST_F(MapTest, AddingTheSameTileUpdatesItInPlace) {
     Map map = make_minimal_valid_map();
 
-    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::OBJECT, true, "", '#'});
-    const uint16_t again = map.add_tile(Tile{"wall", TileLayer::OBJECT, false, "", '#'});
+    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    const uint16_t again = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, false, "", '#'});
 
     EXPECT_EQ(first, again);
     EXPECT_FALSE(map.palette()[first].is_solid);
@@ -215,8 +213,8 @@ TEST_F(MapTest, AddingTheSameTileUpdatesItInPlace) {
 TEST_F(MapTest, DuplicateGlyphGetsAFreeOne) {
     Map map = make_minimal_valid_map();
 
-    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::OBJECT, true, "", '#'});
-    const uint16_t second = map.add_tile(Tile{"rock", TileLayer::OBJECT, true, "", '#'});
+    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    const uint16_t second = map.add_tile(Tile{"rock", TileLayer::FOREGROUND, true, "", '#'});
 
     EXPECT_NE(first, second);
     EXPECT_NE(map.palette()[first].glyph, map.palette()[second].glyph);
@@ -233,9 +231,9 @@ TEST_F(MapTest, LoadsDefaultMap) {
     EXPECT_EQ(farm->id(), 0);
     EXPECT_EQ(farm->width(), 16);
     EXPECT_EQ(farm->height(), 16);
-    EXPECT_EQ(farm->tile_at(0, 0).id, "tree");
-    EXPECT_EQ(farm->tile_at(5, 5).id, "grass");
-    EXPECT_EQ(farm->tile_at(3, 3).id, "water");
+    EXPECT_EQ(farm->tile_at(0, 0, TileLayer::FOREGROUND).id, "tree");
+    EXPECT_EQ(farm->tile_at(5, 5, TileLayer::BACKGROUND).id, "grass");
+    EXPECT_EQ(farm->tile_at(3, 3, TileLayer::BACKGROUND).id, "water");
 
     const EntitySpawn* bed = farm->find_entity(EntityKind::BED);
     ASSERT_NE(bed, nullptr);
@@ -281,11 +279,9 @@ TEST_F(MapTest, DefaultMapHasAllMerchants) {
 
     std::size_t npc_count = 0;
     const std::vector<EntitySpawn>& entities = town->entities();
-    for (std::size_t i = 0; i < entities.size(); ++i) {
-        if (entities[i].kind == EntityKind::NPC) {
-            ++npc_count;
-        }
-    }
+    npc_count = static_cast<std::size_t>(std::count_if(
+            entities.begin(), entities.end(),
+            [](const EntitySpawn& entity) { return entity.kind == EntityKind::NPC; }));
     EXPECT_EQ(npc_count, 4u);
 }
 
@@ -311,7 +307,7 @@ TEST_F(MapTest, MissingPaletteThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -324,7 +320,7 @@ TEST_F(MapTest, EmptyPaletteThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -343,7 +339,7 @@ TEST_F(MapTest, DuplicateGlyphInPaletteThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -361,7 +357,7 @@ TEST_F(MapTest, DuplicateIdInPaletteThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -377,7 +373,7 @@ TEST_F(MapTest, UnknownLayerThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -391,7 +387,7 @@ TEST_F(MapTest, MissingWidthThrows) {
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -406,7 +402,7 @@ TEST_F(MapTest, UnknownTileCharThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\"X\"]\n";
+                                 "ground = [\"X\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -421,7 +417,7 @@ TEST_F(MapTest, RowLengthMismatchThrows) {
                                  "type = \"farm\"\n"
                                  "width = 2\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n";
+                                 "ground = [\".\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -436,7 +432,7 @@ TEST_F(MapTest, UnknownEntityTypeThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "tiles = [\".\"]\n"
+                                 "ground = [\".\"]\n"
                                  "[[zones.entities]]\n"
                                  "kind = \"helicopero\"\n"
                                  "x = 0.5\n"
@@ -544,8 +540,8 @@ TEST_F(MapTest, PortalToOutOfBoundsTargetIsInvalid) {
 TEST_F(MapTest, PortalToSolidTargetIsInvalid) {
     Map map = make_minimal_valid_map();
     // El pueblo (id 1) es 4x4: marco el tile (2, 2) como pared.
-    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::OBJECT, true, "", '#'});
-    map.zones()[1].set_tile(2, 2, wall);
+    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    map.zones()[1].set_tile(2, 2, TileLayer::FOREGROUND, wall);
     map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 2.0f, 2.0f, "", ""});
 
     const std::vector<std::string> errors = validator.validate(map);
@@ -583,8 +579,8 @@ TEST_F(MapTest, NpcWithoutNameIsInvalid) {
 // levantarse.
 TEST_F(MapTest, BedOnSolidTileIsInvalid) {
     Map map = make_minimal_valid_map();
-    const uint16_t tree = map.add_tile(Tile{"tree", TileLayer::OBJECT, true, "", 'T'});
-    map.zones()[0].set_tile(1, 1, tree);
+    const uint16_t tree = map.add_tile(Tile{"tree", TileLayer::FOREGROUND, true, "", 'T'});
+    map.zones()[0].set_tile(1, 1, TileLayer::FOREGROUND, tree);
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "tile solido"));
@@ -593,8 +589,8 @@ TEST_F(MapTest, BedOnSolidTileIsInvalid) {
 // Un NPC dentro de un arbol tampoco es un mapa valido.
 TEST_F(MapTest, NpcInsideWallIsInvalid) {
     Map map = make_minimal_valid_map();
-    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::OBJECT, true, "", '#'});
-    map.zones()[1].set_tile(1, 1, wall);
+    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    map.zones()[1].set_tile(1, 1, TileLayer::FOREGROUND, wall);
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "tile solido"));
@@ -642,8 +638,12 @@ TEST_F(MapTest, WritingAndReadingBackKeepsTheMap) {
 
         for (uint16_t row = 0; row < before.height(); ++row) {
             for (uint16_t column = 0; column < before.width(); ++column) {
-                EXPECT_EQ(after->tile_at(column, row).id, before.tile_at(column, row).id)
-                        << "tile " << column << "," << row;
+                EXPECT_EQ(after->tile_index_at(column, row, TileLayer::BACKGROUND),
+                          before.tile_index_at(column, row, TileLayer::BACKGROUND))
+                        << "fondo " << column << "," << row;
+                EXPECT_EQ(after->tile_index_at(column, row, TileLayer::FOREGROUND),
+                          before.tile_index_at(column, row, TileLayer::FOREGROUND))
+                        << "objeto " << column << "," << row;
             }
         }
 
@@ -677,7 +677,7 @@ TEST_F(MapTest, PaletteOverLimitThrows) {
     contents += "type = \"farm\"\n";
     contents += "width = 1\n";
     contents += "height = 1\n";
-    contents += "tiles = [\"" + std::string(1, GLYPH_POOL[0]) + "\"]\n";
+    contents += "ground = [\"" + std::string(1, GLYPH_POOL[0]) + "\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -691,7 +691,7 @@ TEST_F(MapTest, ReplacingZoneReSyncedByMapPalette) {
     bad.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 3.5f, 3.5f, "", ""});
     map.zones()[1] = bad;
 
-    map.add_tile(Tile{"wall", TileLayer::OBJECT, true, "", '#'});
+    map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
 
     EXPECT_EQ(map.zones()[1].tile_index_of("grass"), map.tile_index_of("grass"));
     EXPECT_FALSE(map.zones()[1].is_solid_at(0, 0));

@@ -45,8 +45,8 @@ const std::string& Map::name() const { return map_name; }
 
 const std::vector<Tile>& Map::palette() const { return *palette_ref; }
 
-void Map::set_palette(const std::vector<Tile>& palette) {
-    map_palette = palette;
+void Map::set_palette(const std::vector<Tile>& new_palette) {
+    map_palette = new_palette;
     *palette_ref = map_palette;
     sync_zone_palettes();
 }
@@ -85,12 +85,9 @@ uint16_t Map::add_tile(const Tile& def) {
 
 int Map::tile_index_of(const std::string& id) const {
     const std::vector<Tile>& tile_defs = *palette_ref;
-    for (std::size_t i = 0; i < tile_defs.size(); ++i) {
-        if (tile_defs[i].id == id) {
-            return static_cast<int>(i);
-        }
-    }
-    return -1;
+    auto it = std::find_if(tile_defs.begin(), tile_defs.end(),
+                           [&id](const Tile& tile) { return tile.id == id; });
+    return it != tile_defs.end() ? static_cast<int>(std::distance(tile_defs.begin(), it)) : -1;
 }
 
 void Map::add_zone(const Zone& zone) {
@@ -129,24 +126,20 @@ void Map::sync_zone_palettes() {
 
 bool Map::glyph_taken(char glyph, int ignore_index) const {
     const std::vector<Tile>& tile_defs = *palette_ref;
-    for (std::size_t i = 0; i < tile_defs.size(); ++i) {
-        if (static_cast<int>(i) == ignore_index) {
-            continue;
-        }
-
-        if (tile_defs[i].glyph == glyph) {
-            return true;
-        }
-    }
-
-    return false;
+    std::size_t index = 0;
+    return std::any_of(
+            tile_defs.begin(), tile_defs.end(), [&glyph, &index, ignore_index](const Tile& tile) {
+                const bool taken = static_cast<int>(index) != ignore_index && tile.glyph == glyph;
+                ++index;
+                return taken;
+            });
 }
 
 char Map::free_glyph() const {
-    for (std::size_t i = 0; i < GLYPH_POOL.size(); ++i) {
-        if (!glyph_taken(GLYPH_POOL[i], -1)) {
-            return GLYPH_POOL[i];
-        }
+    auto it = std::find_if(GLYPH_POOL.begin(), GLYPH_POOL.end(),
+                           [this](char c) { return !glyph_taken(c, -1); });
+    if (it != GLYPH_POOL.end()) {
+        return *it;
     }
     throw std::invalid_argument(
             "Map::add_tile: no hay mas caracteres libres para asignar un glifo a una nueva celda");

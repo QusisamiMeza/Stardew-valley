@@ -3,6 +3,7 @@
 
 #include "client_protocol.h"
 #include "messages.h"
+#include "outgoing_command.h"
 #include "receiver.h"
 #include "sender.h"
 
@@ -13,7 +14,10 @@ private:
     // Capaz tener una clase de coneccion en network que tenga todo esto y solo nos diga si se
     // conecto o no(?) Por mientras esto
     // TODO: un template para cada queue q sea Queue<T>
-    Queue<MoveInput> send_queue;  // por ahora solo este para hacer lo del muñeco
+    // Un solo canal de salida: el SenderThread es el unico que escribe el
+    // socket, asi que todo lo que va al server pasa por aca y el variant dice
+    // que es cada cosa.
+    Queue<OutgoingCommand> send_queue;
     Queue<WorldSnapshot> receive_queue;
 
     SenderThread sender;
@@ -29,6 +33,7 @@ public:
     JoinResponse join_game(const JoinGame& command);
 
     void send_command_move(const MoveInput& command);
+    void send_action(const Action& action);
     bool try_pop_game_state(WorldSnapshot& state);
 };
 

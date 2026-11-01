@@ -65,6 +65,16 @@ protected:
         return std::make_pair(std::move(server_side), std::move(*client));
     }
 
+    // Al entrar a una partida el servidor manda el inventario inicial. Es
+    // parte del handshake: hay que consumirlo o el stream queda corrido.
+    bool read_inventory(ClientProtocol& client) {
+        if (client.receive_event_type() != ServerEventType::INVENTORY_UPDATE) {
+            return false;
+        }
+        client.receive_inventory();
+        return true;
+    }
+
     // Lee un WORLD_SNAPSHOT completo (opcode + payload). Consumir todo el payload
     // es imprescindible para no desincronizar el stream del cliente.
     bool read_world_snapshot(ClientProtocol& client) {
@@ -97,7 +107,10 @@ protected:
             return false;
         }
         const JoinResponse response = client.receive_join_response();
-        return response.status == JoinStatus::SUCCESS && response.game_code == game_code;
+        if (response.status != JoinStatus::SUCCESS || response.game_code != game_code) {
+            return false;
+        }
+        return read_inventory(client);
     }
 
     // Une a un cliente a una partida YA existente (handshake con JOIN_GAME).
@@ -110,7 +123,10 @@ protected:
         if (client.receive_event_type() != ServerEventType::JOIN_RESPONSE) {
             return false;
         }
-        return client.receive_join_response().status == JoinStatus::SUCCESS;
+        if (client.receive_join_response().status != JoinStatus::SUCCESS) {
+            return false;
+        }
+        return read_inventory(client);
     }
 };
 

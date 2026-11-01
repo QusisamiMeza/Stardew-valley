@@ -7,24 +7,36 @@
 
 // Capa visual y lógica de una celda.
 enum class TileLayer : uint8_t {
-    GROUND = 0,
-    OBJECT,
-    ENTITY,
+    BACKGROUND = 0,
+    FOREGROUND,
+    LAYER_COUNT,
 };
+
+// Índice reservado para una celda vacía. Solo es válido en FOREGROUND.
+constexpr uint16_t NO_TILE = 0xFFFF;
+
+// Carácter de celda vacía en las filas del .toml. No puede usarse como glifo de paleta.
+constexpr char EMPTY_GLYPH = ' ';
+
+constexpr uint8_t MAX_FOOTPRINT = 8;
 
 struct Tile {
     std::string id;
-    TileLayer layer;
-    bool is_solid;
+    TileLayer layer = TileLayer::BACKGROUND;
+    bool is_solid = false;
     std::string asset_path;
-    char glyph;
+    char glyph = '\0';
+    // Celdas que ocupa y bloquea el objeto, a partir de su ancla (celda superior izquierda).
+    // Mayor a 1x1 solo es válido en FOREGROUND.
+    uint8_t footprint_w = 1;
+    uint8_t footprint_h = 1;
 };
 
 // Retorna la celda por defecto (suelo transitable).
 Tile default_tile_def();
 
-// Tamaño máximo permitido para la paleta de celdas.
-constexpr std::size_t MAX_PALETTE_SIZE = 65536;
+// Tamaño máximo permitido para la paleta de celdas (el índice NO_TILE queda reservado).
+constexpr std::size_t MAX_PALETTE_SIZE = 65535;
 
 // Retorna el nombre en texto de una capa de celda.
 const char* tile_layer_name(TileLayer layer);

@@ -110,6 +110,17 @@ void Match::on_tick() {
     }
 }
 
+void Match::send_inventory(uint32_t client_id, const Inventory& inventory) {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    auto it = clients.find(client_id);
+
+    if (it == clients.end()) {
+        return;
+    }
+
+    it->second->push_event(ServerMessage(inventory));
+}
+
 void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) {
     std::lock_guard<std::mutex> lock(clients_mtx);
     auto it = clients.find(client_id);
