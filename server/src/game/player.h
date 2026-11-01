@@ -1,19 +1,28 @@
 #ifndef PLAYER_H
 #define PLAYER_H
 
+#include <array>
 #include <cstdint>
 #include <string>
 
 #include "../../../common/game_types.h"
+#include "../../../common/protocol/messages.h"
+#include "utils/body.h"
 #include "utils/position.h"
+#include "utils/vitality.h"
 
+constexpr std::size_t INVENTORY_SIZE = 9;
+constexpr int MAX_UNITS = 50;
 class Player {
 public:
     Player(uint32_t id, std::string name, uint16_t zone_id, Position start);
 
+    uint32_t get_id() const;
     const std::string& name() const;
     uint16_t zone_id() const;
     Position position() const;
+    const Body& get_body() const;
+
 
     // Cambia la zona del jugador (lo hace World al cruzar un portal).
     void set_zone_id(uint16_t new_zone);
@@ -34,7 +43,28 @@ public:
 
     void set_position(Position new_pos);
 
+    // Intenta añadir un objeto al inventario. Devuelve true si pudo, false sino.
+    bool add_item(ItemType type, uint8_t quantity);
+
+    // Cambia el slot equipado. El indice lo manda el cliente, asi que uno
+    // fuera del inventario se ignora en vez de romper nada.
+    void select_slot(uint8_t slot);
+
+    ItemType get_current_tool() const;
+
+    // Gasta energia. El enunciado: toda accion cansa al jugador.
+    void spend_energy(uint16_t amount);
+
+    // True si se quedo sin vida o sin energia. Un jugador inconsciente no
+    // puede actuar: su dia termino.
+    bool is_unconscious() const;
+
     PlayerSnapshot to_snapshot() const;
+
+    // Vuelca el inventario completo. Solo se le manda a su propio dueño.
+    Inventory to_inventory() const;
+
+    bool operator==(const Player& other) const noexcept { return id == other.id; }
 
     Player(const Player&) = delete;
     Player& operator=(const Player&) = delete;
@@ -46,14 +76,17 @@ public:
 private:
     uint32_t id;
     std::string player_name;
-    // Zona del mapa donde esta parado: la gobierna el World (colisiones y
-    // portales la cambian).
-    uint16_t player_zone_id;
-    Position pos;
+    Body body;
+
+    /*Datos de salud y energía*/
+    Vitality vitals;
+
+
+    // inventario del jugador de tamaño 9, recorrerlo sale barato
+    std::array<InventorySlot, INVENTORY_SIZE> slots;
+    uint8_t equipped_slot = 0;
     // Hacia donde se mueve AHORA. (0, 0) significa quieto.
     Position move_dir = Position(0.0f, 0.0f);
-    // Hacia donde MIRA. Solo cambia cuando hay movimiento, asi se conserva al frenar.
-    Direction facing = Direction::DOWN;
     float speed = 3.5f;  // tiles por segundo
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.

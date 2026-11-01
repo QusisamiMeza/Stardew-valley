@@ -41,11 +41,18 @@ private:
     // Aplica la orden de movimiento recibida de un cliente.
     void apply_payload(uint32_t client_id, const MoveInput& payload);
 
+    // Aplica una accion (usar herramienta, interactuar, regalar, cambiar slot).
+    void apply_payload(uint32_t client_id, const Action& payload);
+
     // Aplica la desconexión de un cliente del mundo.
     void apply_payload(uint32_t client_id, const PlayerLeft& payload);
 
     // Valida e intenta incorporar un nuevo jugador al mundo.
     void try_join(uint32_t client_id, const std::string& player_name);
+
+    // Le manda a un cliente su inventario. Se llama cuando cambia, no por
+    // tick: es estado privado que cambia pocas veces por partida.
+    void send_inventory_to(uint32_t client_id);
 
     Queue<IncomingCommand>& input_queue;
     std::string match_code;
