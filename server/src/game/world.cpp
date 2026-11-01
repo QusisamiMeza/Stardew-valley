@@ -45,6 +45,15 @@ bool World::has_player_name(const std::string& name) const {
                        [&name](const auto& entry) { return entry.second.name() == name; });
 }
 
+std::optional<uint32_t> World::player_id_by_name(const std::string& name) const {
+    for (const auto& [id, current_player]: players) {
+        if (current_player.name() == name) {
+            return id;
+        }
+    }
+    return std::nullopt;
+}
+
 std::size_t World::player_count() const { return players.size(); }
 
 const Player* World::player(uint32_t id) const {
@@ -74,12 +83,12 @@ void World::update(float delta_seconds) {
     }
 }
 
-const Zone* World::zone_of(const Player& player) const {
-    return world_map.find_zone(player.zone_id());
+const Zone* World::zone_of(const Player& current_player) const {
+    return world_map.find_zone(current_player.zone_id());
 }
 
-void World::move_player(const Zone& zone, Player& player, Position target) {
-    Position current = player.position();
+void World::move_player(const Zone& zone, Player& current_player, Position target) {
+    Position current = current_player.position();
 
     if (!zone.is_solid_at(tile_coord(target.x), tile_coord(current.y))) {
         current.x = target.x;
@@ -89,23 +98,23 @@ void World::move_player(const Zone& zone, Player& player, Position target) {
         current.y = target.y;
     }
 
-    player.set_position(current);
+    current_player.set_position(current);
 }
 
-void World::check_portal(Player& player) {
-    const Zone* zone = zone_of(player);
+void World::check_portal(Player& current_player) {
+    const Zone* zone = zone_of(current_player);
     if (zone == nullptr) {
         return;
     }
 
-    const EntitySpawn* portal = portal_at(*zone, player.position());
+    const EntitySpawn* portal = portal_at(*zone, current_player.position());
 
     if (portal == nullptr) {
-        player.set_portal_latched(false);
+        current_player.set_portal_latched(false);
         return;
     }
 
-    if (player.is_portal_latched()) {
+    if (current_player.is_portal_latched()) {
         return;
     }
 
@@ -115,23 +124,21 @@ void World::check_portal(Player& player) {
         return;
     }
 
-    player.set_zone_id(destination->id());
-    player.set_position(Position(portal->target_x, portal->target_y));
-    player.set_portal_latched(true);
+    current_player.set_zone_id(destination->id());
+    current_player.set_position(Position(portal->target_x, portal->target_y));
+    current_player.set_portal_latched(true);
 }
 
-const EntitySpawn* World::portal_at(const Zone& zone, Position pos) const {
+const EntitySpawn* World::portal_at(const Zone& zone, Position pos) {
     const std::vector<EntitySpawn>& entities = zone.entities();
-    auto it =
-            std::find_if(entities.begin(), entities.end(), [this, pos](const EntitySpawn& entity) {
-                return entity.kind == EntityKind::PORTAL &&
-                       tile_coord(entity.x) == tile_coord(pos.x) &&
-                       tile_coord(entity.y) == tile_coord(pos.y);
-            });
+    auto it = std::find_if(entities.begin(), entities.end(), [pos](const EntitySpawn& entity) {
+        return entity.kind == EntityKind::PORTAL && tile_coord(entity.x) == tile_coord(pos.x) &&
+               tile_coord(entity.y) == tile_coord(pos.y);
+    });
     return it != entities.end() ? &*it : nullptr;
 }
 
-uint16_t World::tile_coord(float value) const {
+uint16_t World::tile_coord(float value) {
     const float floored = std::floor(value);
     if (floored < 0.0f || floored > static_cast<float>(UINT16_MAX)) {
         return UINT16_MAX;
@@ -139,7 +146,7 @@ uint16_t World::tile_coord(float value) const {
     return static_cast<uint16_t>(floored);
 }
 
-Position World::spawn_point_in(const Zone& zone) const {
+Position World::spawn_point_in(const Zone& zone) {
     const EntitySpawn* spawn = zone.find_entity(EntityKind::SPAWN_POINT);
     if (spawn == nullptr) {
         return DEFAULT_SPAWN_POSITION;

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "../../../common/protocol/messages/chat_message.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
 
@@ -16,6 +17,10 @@ public:
     // Notifica el resultado del intento de ingreso de un cliente.
     virtual void respond_join(uint32_t client_id, JoinStatus status,
                               const std::string& player_name) = 0;
+
+    virtual void deliver_chat(uint32_t client_id, const ChatMessage& message) = 0;
+
+    virtual void broadcast_chat(const ChatMessage& message) = 0;
 
     // Notifica la finalización del procesamiento de un tick.
     virtual void on_tick() = 0;

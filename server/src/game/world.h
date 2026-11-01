@@ -3,6 +3,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 
@@ -34,6 +35,9 @@ public:
     // Determina si un nombre de jugador ya existe en la partida.
     bool has_player_name(const std::string& name) const;
 
+    // Retorna el id del jugador con ese nombre, o nullopt si no existe.
+    std::optional<uint32_t> player_id_by_name(const std::string& name) const;
+
     // Retorna la cantidad total de jugadores conectados.
     std::size_t player_count() const;
 
@@ -59,22 +63,22 @@ private:
     std::unordered_map<uint32_t, Player> players;
 
     // Retorna la zona donde se encuentra un jugador.
-    const Zone* zone_of(const Player& player) const;
+    const Zone* zone_of(const Player& current_player) const;
 
     // Desplaza al jugador resolviendo colisiones por eje contra celdas sólidas.
-    void move_player(const Zone& zone, Player& player, Position target);
+    static void move_player(const Zone& zone, Player& current_player, Position target);
 
     // Evalúa e interrumpe o ejecuta la transición por portal de un jugador.
-    void check_portal(Player& player);
+    void check_portal(Player& current_player);
 
     // Retorna el portal ubicado en una posición específica de la zona, si existe.
-    const EntitySpawn* portal_at(const Zone& zone, Position pos) const;
+    static const EntitySpawn* portal_at(const Zone& zone, Position pos);
 
     // Convierte una coordenada de posición en el índice de celda correspondiente.
-    uint16_t tile_coord(float value) const;
+    static uint16_t tile_coord(float value);
 
     // Retorna el punto de aparición configurado para una zona.
-    Position spawn_point_in(const Zone& zone) const;
+    static Position spawn_point_in(const Zone& zone);
 };
 
 #endif  // WORLD_H

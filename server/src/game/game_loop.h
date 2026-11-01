@@ -10,6 +10,7 @@
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
 #include "../client_handler/incoming_command.h"
+#include "social/chat_manager.h"
 
 #include "game_loop_delegate.h"
 #include "world.h"
@@ -44,6 +45,8 @@ private:
     // Aplica la desconexión de un cliente del mundo.
     void apply_payload(uint32_t client_id, const PlayerLeft& payload);
 
+    void apply_payload(uint32_t client_id, const ChatMessage& payload);
+
     // Valida e intenta incorporar un nuevo jugador al mundo.
     void try_join(uint32_t client_id, const std::string& player_name);
 
@@ -52,6 +55,7 @@ private:
     GameLoopDelegate& delegate;
     uint32_t current_tick;
     World world;
+    ChatManager chat_manager;
 };
 
 #endif  // GAME_LOOP_H

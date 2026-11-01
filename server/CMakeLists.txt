@@ -10,6 +10,7 @@ add_library(server_core STATIC
     src/game/match.cpp
     src/game/player.cpp
     src/game/world.cpp
+    src/game/social/chat_manager.cpp
 )
 
 add_compile_definitions(DEFAULT_MAPS_DIR="${CMAKE_INSTALL_PREFIX}/share/stardew/maps")

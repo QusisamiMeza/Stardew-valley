@@ -14,10 +14,10 @@ enum class TileLayer : uint8_t {
 
 struct Tile {
     std::string id;
-    TileLayer layer;
-    bool is_solid;
+    TileLayer layer{};
+    bool is_solid{};
     std::string asset_path;
-    char glyph;
+    char glyph{};
 };
 
 // Retorna la celda por defecto (suelo transitable).

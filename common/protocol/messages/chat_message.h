@@ -6,10 +6,9 @@
 #include "../protocol_enums.h"
 
 struct ChatMessage {
-    ChatMessageType type;
+    ChatMessageType type{};
     std::string sender_name;
-    std::string
-            target_name;  // nombre del destinatario (con @ para PRIVATE o comerciante con comando)
+    std::string target_name;
     std::string message;
 };
 

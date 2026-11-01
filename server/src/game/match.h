@@ -87,6 +87,10 @@ private:
     // Notifica la desconexión de un cliente.
     void notify_player_left(uint32_t client_id);
 
+    void deliver_chat(uint32_t client_id, const ChatMessage& message) override;
+
+    void broadcast_chat(const ChatMessage& message) override;
+
     // Remueve y retorna los clientes desconectados (requiere clients_mtx tomado).
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_clients_locked();
 };

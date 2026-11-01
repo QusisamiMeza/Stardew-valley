@@ -28,6 +28,7 @@ private:
     // agregar un overload, sin tocar run().
     void send_payload(const WorldSnapshot& snapshot);
     void send_payload(const JoinResponse& response);
+    void send_payload(const ChatMessage& message);
 };
 
 #endif  // SERVER_SENDER_H

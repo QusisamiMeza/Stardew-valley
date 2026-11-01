@@ -63,10 +63,12 @@ private:
     void handle_payload(uint32_t client_id, const JoinGame& payload);
 
     // Procesa la orden de movimiento de un cliente (requiere mtx tomado).
-    void handle_payload(uint32_t client_id, const MoveInput& payload);
+    static void handle_payload(uint32_t client_id, const MoveInput& payload);
 
     // Procesa la desconexión de un cliente (requiere mtx tomado).
-    void handle_payload(uint32_t client_id, const PlayerLeft& payload);
+    static void handle_payload(uint32_t client_id, const PlayerLeft& payload);
+
+    static void handle_payload(uint32_t client_id, const ChatMessage& payload);
 
     // Crea una partida y transfiere al cliente iniciador (requiere mtx tomado).
     void create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map);

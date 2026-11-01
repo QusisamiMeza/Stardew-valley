@@ -112,6 +112,51 @@ protected:
         }
         return client.receive_join_response().status == JoinStatus::SUCCESS;
     }
+
+    // Devuelve el proximo chat, consumiendo los snapshots que llegan mientras
+    // tanto. Corta tras `max_events` para que un test que falla no se cuelgue.
+    std::optional<ChatMessage> read_next_chat(ClientProtocol& client, int max_events = 100) {
+        for (int i = 0; i < max_events; ++i) {
+            const ServerEventType type = client.receive_event_type();
+            if (type == ServerEventType::WORLD_SNAPSHOT) {
+                client.receive_world_snapshot();
+            } else if (type == ServerEventType::JOIN_RESPONSE) {
+                client.receive_join_response();
+            } else if (type == ServerEventType::CHAT_BROADCAST) {
+                return client.receive_chat_message();
+            } else {
+                return std::nullopt;
+            }
+        }
+        return std::nullopt;
+    }
+
+    // Lee chats hasta recibir `final_chat` (incluido), ignorando snapshots.
+    // El test usa un chat publico final para saber que ya recibio todo lo
+    // anterior. Si un chat que no debia llegar se hubiera entregado, apareceria
+    // antes.
+    std::vector<ChatMessage> read_chats_until_final_chat(ClientProtocol& client,
+                                                         const std::string& final_chat,
+                                                         int max_events = 100) {
+        std::vector<ChatMessage> chats;
+        for (int i = 0; i < max_events; ++i) {
+            const ServerEventType type = client.receive_event_type();
+            if (type == ServerEventType::WORLD_SNAPSHOT) {
+                client.receive_world_snapshot();
+            } else if (type == ServerEventType::JOIN_RESPONSE) {
+                client.receive_join_response();
+            } else if (type == ServerEventType::CHAT_BROADCAST) {
+                const ChatMessage chat = client.receive_chat_message();
+                chats.push_back(chat);
+                if (chat.message == final_chat) {
+                    return chats;
+                }
+            } else {
+                return chats;
+            }
+        }
+        return chats;
+    }
 };
 
 // ============================================================
@@ -514,6 +559,180 @@ TEST_F(ServerFlowTest, CreateWithDuplicateCodeIsRejected) {
     // Ambos jugadores conviven en la misma partida.
     EXPECT_TRUE(read_world_snapshot(*client_a));
     EXPECT_TRUE(read_world_snapshot(*client_b));
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// ============================================================
+// CHAT
+// ============================================================
+
+// Para comprobar que un chat no llego sin usar timeouts, los tests mandan un
+// chat publico final y leen hasta encontrarlo. No es un mensaje especial del
+// protocolo: es un chat normal que el test usa para saber que ya se proceso
+// todo lo anterior.
+
+// Un mensaje publico llega a todos los jugadores de la partida, incluido el
+// emisor, con el nombre real que el servidor conoce (no el que manda el cliente).
+TEST_F(ServerFlowTest, PublicChatReachesAllPlayersWithRealSender) {
+    const char* port = "48015";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    auto client_b = connect_client(port);
+    auto client_c = connect_client(port);
+
+    ASSERT_TRUE(create_client(*client_a, "ana", "chat-publico"));
+    ASSERT_TRUE(join_client(*client_b, "beto", "chat-publico"));
+    ASSERT_TRUE(join_client(*client_c, "caro", "chat-publico"));
+
+    client_a->send_chat_message(ChatMessage{
+            .type = ChatMessageType::PUBLIC,
+            .sender_name = "admin",
+            .target_name = "",
+            .message = "Hola, gente!",
+    });
+
+    for (ClientProtocol* client: {client_a.get(), client_b.get(), client_c.get()}) {
+        std::optional<ChatMessage> chat = read_next_chat(*client);
+        ASSERT_TRUE(chat.has_value());
+        EXPECT_EQ(chat->type, ChatMessageType::PUBLIC);
+        EXPECT_EQ(chat->sender_name, "ana");
+        EXPECT_EQ(chat->target_name, "");
+        EXPECT_EQ(chat->message, "Hola, gente!");
+    }
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// Un privado llega solo al destinatario y al emisor: el emisor recibe de vuelta
+// su propio mensaje. El tercer jugador no lo ve. Para comprobarlo sin timeouts,
+// A manda despues un chat publico final y C lee hasta encontrarlo: si el privado
+// se hubiera filtrado, apareceria antes.
+TEST_F(ServerFlowTest, PrivateChatOnlyReachesTargetAndSender) {
+    const char* port = "48016";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    auto client_b = connect_client(port);
+    auto client_c = connect_client(port);
+
+    ASSERT_TRUE(create_client(*client_a, "ana", "chat-privado"));
+    ASSERT_TRUE(join_client(*client_b, "beto", "chat-privado"));
+    ASSERT_TRUE(join_client(*client_c, "caro", "chat-privado"));
+
+    client_a->send_chat_message(ChatMessage{
+            .type = ChatMessageType::PRIVATE,
+            .sender_name = "admin",
+            .target_name = "@beto",
+            .message = "vamos a las mazmorras?",
+    });
+
+    std::optional<ChatMessage> sender_copy = read_next_chat(*client_a);
+    ASSERT_TRUE(sender_copy.has_value());
+    EXPECT_EQ(sender_copy->type, ChatMessageType::PRIVATE);
+    EXPECT_EQ(sender_copy->sender_name, "ana");
+    EXPECT_EQ(sender_copy->target_name, "beto");
+    EXPECT_EQ(sender_copy->message, "vamos a las mazmorras?");
+
+    std::optional<ChatMessage> received = read_next_chat(*client_b);
+    ASSERT_TRUE(received.has_value());
+    EXPECT_EQ(received->type, ChatMessageType::PRIVATE);
+    EXPECT_EQ(received->sender_name, "ana");
+    EXPECT_EQ(received->target_name, "beto");
+    EXPECT_EQ(received->message, "vamos a las mazmorras?");
+
+    // A manda un chat publico final. Cuando C lo recibe, ya se proceso todo lo
+    // anterior; si el privado se hubiera filtrado, apareceria antes.
+    const std::string final_chat = "fin de la prueba de privados";
+    client_a->send_chat_message(ChatMessage{
+            .type = ChatMessageType::PUBLIC,
+            .sender_name = "",
+            .target_name = "",
+            .message = final_chat,
+    });
+
+    const std::vector<ChatMessage> chats_c = read_chats_until_final_chat(*client_c, final_chat);
+    ASSERT_FALSE(chats_c.empty());
+    EXPECT_EQ(chats_c.back().message, final_chat);
+    EXPECT_EQ(chats_c.size(), 1u);
+    for (const ChatMessage& chat: chats_c) {
+        EXPECT_NE(chat.type, ChatMessageType::PRIVATE);
+        EXPECT_NE(chat.message, "vamos a las mazmorras?");
+    }
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// Un privado a un jugador que no esta conectado no se entrega y responde con
+// un aviso del sistema al remitente.
+TEST_F(ServerFlowTest, PrivateChatToNotConnectedPlayerGetsSystemInfo) {
+    const char* port = "48017";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    ASSERT_TRUE(create_client(*client_a, "ana", "chat-offline"));
+
+    client_a->send_chat_message(ChatMessage{
+            .type = ChatMessageType::PRIVATE,
+            .sender_name = "",
+            .target_name = "@fantasma",
+            .message = "estas por ahi?",
+    });
+
+    std::optional<ChatMessage> response = read_next_chat(*client_a);
+    ASSERT_TRUE(response.has_value());
+    EXPECT_EQ(response->type, ChatMessageType::SYSTEM_INFO);
+    EXPECT_NE(response->message.find("no esta conectado"), std::string::npos);
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// Un mensaje publico no cruza partidas: solo lo ven los jugadores de su match.
+// Para comprobarlo sin timeouts, B manda un chat publico final en su partida;
+// si el mensaje de A se hubiera filtrado, apareceria antes en `chats_b`.
+TEST_F(ServerFlowTest, PublicChatStaysInItsMatch) {
+    const char* port = "48018";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    auto client_b = connect_client(port);
+
+    ASSERT_TRUE(create_client(*client_a, "ana", "partida-chat-a"));
+    ASSERT_TRUE(create_client(*client_b, "beto", "partida-chat-b"));
+
+    client_a->send_chat_message(ChatMessage{
+            .type = ChatMessageType::PUBLIC,
+            .sender_name = "",
+            .target_name = "",
+            .message = "solo para partida a",
+    });
+
+    // B manda un chat publico final en su propia partida. Si el de A se hubiera
+    // filtrado, apareceria antes que este en `chats_b`.
+    const std::string final_chat = "fin de la prueba de partida b";
+    client_b->send_chat_message(ChatMessage{
+            .type = ChatMessageType::PUBLIC,
+            .sender_name = "",
+            .target_name = "",
+            .message = final_chat,
+    });
+
+    const std::vector<ChatMessage> chats_b = read_chats_until_final_chat(*client_b, final_chat);
+    ASSERT_FALSE(chats_b.empty());
+    EXPECT_EQ(chats_b.back().message, final_chat);
+    EXPECT_EQ(chats_b.size(), 1u);
+    for (const ChatMessage& chat: chats_b) {
+        EXPECT_NE(chat.message, "solo para partida a");
+    }
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }

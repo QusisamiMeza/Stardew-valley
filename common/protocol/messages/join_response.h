@@ -7,8 +7,8 @@
 #include "../protocol_enums.h"
 
 struct JoinResponse {
-    JoinStatus status;
-    uint32_t assigned_player_id;
+    JoinStatus status{};
+    uint32_t assigned_player_id{};
     std::string game_code;
     std::string map_name;
 };

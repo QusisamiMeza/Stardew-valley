@@ -20,7 +20,7 @@ struct InventorySlot {
 // y solo al dueño del inventario, en lugar de dentro de cada WorldSnapshot: es estado
 // privado por jugador y solo le importa al dueño.
 struct Inventory {
-    uint32_t player_id;
+    uint32_t player_id{};
     std::vector<InventorySlot> slots;
 };
 

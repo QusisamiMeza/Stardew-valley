@@ -194,6 +194,8 @@ void MatchesMonitor::handle_payload(uint32_t, const MoveInput&) {}
 
 void MatchesMonitor::handle_payload(uint32_t, const PlayerLeft&) {}
 
+void MatchesMonitor::handle_payload(uint32_t, const ChatMessage&) {}
+
 void MatchesMonitor::send_join_response_locked(uint32_t client_id, JoinStatus status,
                                                const std::string& code,
                                                const std::string& map_name) {
