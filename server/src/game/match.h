@@ -84,6 +84,9 @@ private:
     void respond_join(uint32_t client_id, JoinStatus status,
                       const std::string& player_name) override;
 
+    // Envía el inventario a un cliente puntual.
+    void send_inventory(uint32_t client_id, const Inventory& inventory) override;
+
     // Notifica la desconexión de un cliente.
     void notify_player_left(uint32_t client_id);
 

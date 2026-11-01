@@ -36,7 +36,13 @@ enum class JoinStatus : uint8_t {
 
 // --- Tipos del dominio del juego ---
 
-enum class EnemyType : uint8_t { SKELETON = 0x01, ORC = 0x02, VAMPIRE = 0x03, SKULL = 0x04 };
+enum class EnemyType : uint8_t {
+    SKELETON = 0x01,
+    ORC = 0x02,
+    MALE_VAMPIRE = 0x03,
+    FEMALE_VAMPIRE = 0x04,
+    SKULL = 0x05
+};
 
 enum class EnemyState : uint8_t {
     NONE = 0x00,  // sin estado especial (enemigos normales)
@@ -62,12 +68,20 @@ enum class BundleType : uint8_t {
 };
 
 enum class ItemType : uint8_t {
-    COAL = 0x01,
-    LAPIS = 0x02,
-    SILVER = 0x03,
-    GOLD = 0x04,
-    MILK = 0x05,
-    EGG = 0x06
+    NONE = 0x00,  // slot vacio
+
+    // Herramientas del jugador que no se sacan del inventario.
+    PICKAXE = 0x01,
+    WATERING_CAN = 0x02,
+    HOE = 0x03,
+    SWORD = 0x04,
+
+    COAL = 0x05,
+    LAPIS = 0x06,
+    SILVER = 0x07,
+    GOLD = 0x08,
+    MILK = 0x09,
+    EGG = 0x0A
 };
 
 enum class ActionType : uint8_t {

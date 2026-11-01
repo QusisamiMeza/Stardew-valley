@@ -74,6 +74,8 @@ public:
     // Retorna la primera entidad del tipo solicitado, o nullptr si no se encuentra en la zona.
     const EntitySpawn* find_entity(EntityKind kind) const;
 
+    bool in_bounds(uint16_t x, uint16_t y) const;
+
 private:
     uint16_t zone_id;
     ZoneType zone_type;
@@ -84,8 +86,6 @@ private:
     std::vector<Tile> tile_palette_fallback;
     std::vector<uint16_t> tiles;
     std::vector<EntitySpawn> entity_spawns;
-
-    bool in_bounds(uint16_t x, uint16_t y) const;
     std::size_t index_at(uint16_t x, uint16_t y) const;
     const Tile& tile_def_at(uint16_t tile_index) const;
     const std::vector<Tile>& palette_storage() const;

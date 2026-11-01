@@ -47,6 +47,8 @@ JoinResponse ClientNetwork::join_game(const JoinGame& command) {
 
 void ClientNetwork::send_command_move(const MoveInput& command) { send_queue.push(command); }
 
+void ClientNetwork::send_action(const Action& action) { send_queue.push(action); }
+
 bool ClientNetwork::try_pop_game_state(WorldSnapshot& state) {
     return receive_queue.try_pop(state);
 }
