@@ -52,6 +52,15 @@ bool World::has_player_name(const std::string& name) const {
                        [&name](const auto& entry) { return entry.second.name() == name; });
 }
 
+std::optional<uint32_t> World::player_id_by_name(const std::string& name) const {
+    for (const auto& [id, player_ref]: players) {
+        if (player_ref.name() == name) {
+            return id;
+        }
+    }
+    return std::nullopt;
+}
+
 std::size_t World::player_count() const { return players.size(); }
 
 const Player* World::player(uint32_t id) const {
@@ -127,14 +136,14 @@ void World::move_player(const Zone& zone, Player& player_ref, Position target) {
     player_ref.set_position(current);
 }
 
-bool World::can_stand_at(const Zone& zone, const Player& player, Position feet) const {
+bool World::can_stand_at(const Zone& zone, const Player& player_ref, Position feet) const {
     if (zone.is_solid_at(tile_coord(feet.x), tile_coord(feet.y))) {
         return false;
     }
 
-    Body candidate = player.get_body();
+    Body candidate = player_ref.get_body();
     candidate.pos = feet;
-    return !hits_another_player(player, candidate);
+    return !hits_another_player(player_ref, candidate);
 }
 
 bool World::hits_another_player(const Player& to_move, const Body& candidate) const {
@@ -204,41 +213,41 @@ Position World::spawn_point_in(const Zone& zone) const {
     return Position(spawn->x, spawn->y);
 }
 
-void World::use_tool(Player& player) {
+void World::use_tool(Player& player_ref) {
     // Un jugador inconsciente no actua: su dia termino.
-    if (player.is_unconscious()) {
+    if (player_ref.is_unconscious()) {
         return;
     }
 
-    const Zone* zone = zone_of(player);
+    const Zone* zone = zone_of(player_ref);
     if (zone == nullptr) {
         return;
     }
 
     TilePos tile{0, 0};
-    if (!target_tile(*zone, player, tile)) {
+    if (!target_tile(*zone, player_ref, tile)) {
         return;
     }
 
-    switch (player.get_current_tool()) {
+    switch (player_ref.get_current_tool()) {
         case ItemType::HOE:
-            till_tile(player, *zone, tile);
+            till_tile(player_ref, *zone, tile);
             break;
 
         case ItemType::WATERING_CAN:
-            water_tile(player, *zone, tile);
+            water_tile(player_ref, *zone, tile);
             break;
 
         // TODO: placeholders hasta que existan las piedras de la mazmorra y
         // los enemigos. No cobran energia ni tocan el mundo: solo avisan por
         // consola que la accion llego hasta aca.
         case ItemType::PICKAXE:
-            std::cout << "Jugador " << player.get_id() << " pica la celda (" << tile.x << ", "
+            std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", "
                       << tile.y << ")\n";
             break;
 
         case ItemType::SWORD:
-            std::cout << "Jugador " << player.get_id() << " ataca hacia la celda (" << tile.x
+            std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x
                       << ", " << tile.y << ")\n";
             break;
 
@@ -249,7 +258,7 @@ void World::use_tool(Player& player) {
     }
 }
 
-void World::till_tile(Player& player, const Zone& zone, TilePos tile) {
+void World::till_tile(Player& player_ref, const Zone& zone, TilePos tile) {
     // La granja es el unico sitio donde se puede tratar el suelo.
     if (zone.type() != ZoneType::FARM) {
         return;
@@ -267,10 +276,10 @@ void World::till_tile(Player& player, const Zone& zone, TilePos tile) {
 
     farm.till(tile);
     // La energia se cobra al final y solo si la accion se hizo.
-    player.spend_energy(TOOL_ENERGY_COST);
+    player_ref.spend_energy(TOOL_ENERGY_COST);
 }
 
-void World::water_tile(Player& player, const Zone& zone, TilePos tile) {
+void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -287,13 +296,13 @@ void World::water_tile(Player& player, const Zone& zone, TilePos tile) {
     }
 
     farm.water(tile);
-    player.spend_energy(TOOL_ENERGY_COST);
+    player_ref.spend_energy(TOOL_ENERGY_COST);
 }
 
 
-bool World::target_tile(const Zone& zone, const Player& player, TilePos& tile) const {
-    const Position player_pos = player.position();
-    const Direction player_facing = player.get_body().facing;
+bool World::target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) const {
+    const Position player_pos = player_ref.position();
+    const Direction player_facing = player_ref.get_body().facing;
 
     tile.x = tile_coord(player_pos.x);
     tile.y = tile_coord(player_pos.y);

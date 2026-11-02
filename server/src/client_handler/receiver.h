@@ -45,6 +45,7 @@ private:
     void handle_action();
     void handle_create_game();
     void handle_join_game();
+    void handle_chat();
 };
 
 #endif  // SERVER_RECEIVER_H

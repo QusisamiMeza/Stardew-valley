@@ -1,0 +1,41 @@
+#ifndef CHAT_MANAGER_H
+#define CHAT_MANAGER_H
+
+#include <cstdint>
+#include <functional>
+#include <map>
+#include <string>
+
+#include "../../../../common/protocol/messages/chat_message.h"
+#include "../game_loop_delegate.h"
+#include "../player.h"
+#include "../world.h"
+
+// Procesa los mensajes de chat de una partida
+class ChatManager {
+public:
+    ChatManager(const World& world, GameLoopDelegate& delegate);
+
+    // Procesa un mensaje de chat enviado por `sender_id`.
+    void handle(uint32_t sender_id, const ChatMessage& message);
+
+    ChatManager(const ChatManager&) = delete;
+    ChatManager& operator=(const ChatManager&) = delete;
+
+private:
+    const World& world;
+    GameLoopDelegate& delegate;
+
+    std::map<ChatMessageType, std::function<void(uint32_t, const Player&, const ChatMessage&)>>
+            handlers;
+
+    void register_handlers();
+
+    void handle_public(const Player& sender, const ChatMessage& message);
+    void handle_private(uint32_t sender_id, const Player& sender, const ChatMessage& message);
+    void handle_npc_command(uint32_t sender_id);
+
+    void send_system_info(uint32_t client_id, const std::string& text);
+};
+
+#endif  // CHAT_MANAGER_H

@@ -71,6 +71,8 @@ private:
     // Procesa la desconexión de un cliente (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const PlayerLeft& payload);
 
+    void handle_payload(uint32_t client_id, const ChatMessage& payload);
+
     // Crea una partida y transfiere al cliente iniciador (requiere mtx tomado).
     void create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map);
 

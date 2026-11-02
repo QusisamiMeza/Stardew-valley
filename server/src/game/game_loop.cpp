@@ -6,6 +6,8 @@
 #include <utility>
 #include <variant>
 
+#include "game/social/chat_manager.h"
+
 #include "game_limits.h"
 
 constexpr auto TICK = std::chrono::milliseconds(62);
@@ -16,7 +18,8 @@ GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::stri
         match_code(std::move(match_code)),
         delegate(delegate),
         world(std::move(world_map)),
-        current_tick(0) {}
+        current_tick(0),
+        chat_manager(world, delegate) {}
 
 void GameLoop::run() {
     const float delta_seconds = std::chrono::duration<float>(TICK).count();
@@ -69,6 +72,10 @@ void GameLoop::apply_payload(uint32_t client_id, const Action& payload) {
 
 void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
     world.remove_player(client_id);
+}
+
+void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
+    chat_manager.handle(client_id, payload);
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {

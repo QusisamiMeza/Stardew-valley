@@ -51,6 +51,7 @@ void Receiver::register_handlers() {
     handlers[CommandType::ACTION] = [this]() { handle_action(); };
     handlers[CommandType::CREATE_GAME] = [this]() { handle_create_game(); };
     handlers[CommandType::JOIN_GAME] = [this]() { handle_join_game(); };
+    handlers[CommandType::CHAT] = [this]() { handle_chat(); };
 }
 
 void Receiver::handle_move_input() {
@@ -96,6 +97,19 @@ void Receiver::handle_create_game() {
 
 void Receiver::handle_join_game() {
     JoinGame payload = protocol.receive_join_game();
+
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    push_command(IncomingCommand{
+            client_id,
+            payload,
+    });
+}
+
+void Receiver::handle_chat() {
+    ChatMessage payload = protocol.receive_chat_message();
 
     if (protocol.is_connection_closed()) {
         return;

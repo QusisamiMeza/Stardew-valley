@@ -146,6 +146,28 @@ void Match::notify_player_left(uint32_t client_id) {
     }
 }
 
+void Match::deliver_chat(uint32_t client_id, const ChatMessage& message) {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+
+    auto it = clients.find(client_id);
+    if (it == clients.end() || playing_clients.count(client_id) == 0) {
+        return;
+    }
+
+    it->second->push_event(message);
+}
+
+void Match::broadcast_chat(const ChatMessage& message) {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+
+    for (const auto& [id, client]: clients) {
+        if (playing_clients.count(id) == 0) {
+            continue;
+        }
+        client->push_event(message);
+    }
+}
+
 std::vector<std::unique_ptr<ClientHandler>> Match::reap_dead_clients_locked() {
     std::vector<std::unique_ptr<ClientHandler>> dead;
     for (auto it = clients.begin(); it != clients.end();) {

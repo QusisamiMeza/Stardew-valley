@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <unordered_map>
 
@@ -37,6 +38,9 @@ public:
 
     // Determina si un nombre de jugador ya existe en la partida.
     bool has_player_name(const std::string& name) const;
+
+    // Retorna el id del jugador con ese nombre, o nullopt si no existe.
+    std::optional<uint32_t> player_id_by_name(const std::string& name) const;
 
     // Retorna la cantidad total de jugadores conectados.
     std::size_t player_count() const;
@@ -80,7 +84,7 @@ private:
     // solida ni el cuerpo de otro jugador. Es el lugar que decide si una
     // posicion es valida: los obstaculos que vengan (enemigos, objetos, animales)
     // se agregan aca y el movimiento no se toca.
-    bool can_stand_at(const Zone& zone, const Player& player, Position feet) const;
+    bool can_stand_at(const Zone& zone, const Player& player_ref, Position feet) const;
 
     // Retorna true si `candidate` pisa el cuerpo de algún jugador que no sea
     // `to_move`. Solo compara contra los de su misma zona (lo filtra Body).
@@ -97,22 +101,22 @@ private:
 
     // Guarda en tile la celda que tienen enfrente un jugador. Útil para regar
     // picar y etc.
-    bool target_tile(const Zone& zone, const Player& player, TilePos& tile) const;
+    bool target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) const;
 
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 
     // Aplica la herramienta equipada sobre la celda que el jugador tiene
     // enfrente. Cada herramienta decide que hace con ella.
-    void use_tool(Player& player);
+    void use_tool(Player& player_ref);
 
     // Ara la celda si se puede. Valida todo antes de cobrar la energia:
     // una accion que no pasa no cansa.
-    void till_tile(Player& player, const Zone& zone, TilePos tile);
+    void till_tile(Player& player_ref, const Zone& zone, TilePos tile);
 
     // Riega la celda si esta arada. Mismo criterio que till_tile: se valida
     // todo antes de cobrar.
-    void water_tile(Player& player, const Zone& zone, TilePos tile);
+    void water_tile(Player& player_ref, const Zone& zone, TilePos tile);
 };
 
 #endif  // WORLD_H

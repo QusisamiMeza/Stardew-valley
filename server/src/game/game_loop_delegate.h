@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "../../../common/protocol/messages/chat_message.h"
 #include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
@@ -21,6 +22,10 @@ public:
     // Envia el inventario a un cliente puntual. A diferencia de broadcast,
     // el inventario es privado de cada jugador.
     virtual void send_inventory(uint32_t client_id, const Inventory& inventory) = 0;
+
+    virtual void deliver_chat(uint32_t client_id, const ChatMessage& message) = 0;
+
+    virtual void broadcast_chat(const ChatMessage& message) = 0;
 
     // Notifica la finalización del procesamiento de un tick.
     virtual void on_tick() = 0;
