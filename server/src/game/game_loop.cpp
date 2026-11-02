@@ -84,7 +84,7 @@ void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {
-    try_join(client_id, payload.player_name);
+    try_join(client_id, payload.player_name, payload.appearance);
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
@@ -93,10 +93,11 @@ void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
         return;
     }
 
-    try_join(client_id, payload.player_name);
+    try_join(client_id, payload.player_name, payload.appearance);
 }
 
-void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
+void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
+                        const PlayerAppearance& appearance) {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
         return;
@@ -118,7 +119,7 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
         return;
     }
 
-    world.add_player(client_id, player_name);
+    world.add_player(client_id, player_name, appearance);
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
     // Recien ahora tiene las herramientas iniciales en los slots.
     send_inventory_to(client_id);

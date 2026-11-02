@@ -9,8 +9,12 @@
 constexpr float HALFWIDTH = 0.3f;
 constexpr float DEPTH = 0.3f;
 
-Player::Player(uint32_t id, std::string name, uint16_t zone_id, Position start):
-        id(id), player_name(std::move(name)), body(start, Hitbox(HALFWIDTH, DEPTH), zone_id) {}
+Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
+               Position start):
+        id(id),
+        player_name(std::move(name)),
+        appearance(appearance),
+        body(start, Hitbox(HALFWIDTH, DEPTH), zone_id) {}
 
 float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
@@ -40,6 +44,8 @@ Direction Player::direction_from_vector(const Position& direction_vector) const 
 }
 
 const std::string& Player::name() const { return player_name; }
+
+const PlayerAppearance& Player::get_appearance() const { return appearance; }
 
 uint32_t Player::get_id() const { return id; }
 
@@ -126,6 +132,7 @@ bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f
 PlayerSnapshot Player::to_snapshot() const {
     PlayerSnapshot snapshot{};
     snapshot.player_id = id;
+    snapshot.appearance = appearance;
     snapshot.pos_x = body.pos.x;
     snapshot.pos_y = body.pos.y;
     snapshot.zone_id = body.player_zone_id;

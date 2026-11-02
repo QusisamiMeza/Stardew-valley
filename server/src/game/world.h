@@ -28,7 +28,7 @@ public:
     bool set_map(const Map& new_map);
 
     // Agrega un jugador en el punto de aparición inicial. Retorna false si el ID ya existe.
-    bool add_player(uint32_t id, const std::string& name);
+    bool add_player(uint32_t id, const std::string& name, PlayerAppearance appearance = {});
 
     // Remueve un jugador del mundo.
     void remove_player(uint32_t id);

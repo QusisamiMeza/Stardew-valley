@@ -5,6 +5,7 @@
 #include <string>
 #include <utility>
 
+#include "../../../common/game_types.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
 #include "../../../common/queue.h"
@@ -55,7 +56,8 @@ private:
     void apply_payload(uint32_t client_id, const ChatMessage& payload);
 
     // Valida e intenta incorporar un nuevo jugador al mundo.
-    void try_join(uint32_t client_id, const std::string& player_name);
+    void try_join(uint32_t client_id, const std::string& player_name,
+                  const PlayerAppearance& appearance);
 
     // Le manda a un cliente su inventario. Se llama cuando cambia, no por
     // tick: es estado privado que cambia pocas veces por partida.
