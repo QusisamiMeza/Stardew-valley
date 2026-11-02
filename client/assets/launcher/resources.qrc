@@ -1,0 +1,36 @@
+<RCC>
+    <qresource prefix="/">
+        <file>images/stardew_valley_logo.png</file>
+        <file>images/fondo_menu.jpg</file>
+        <file>images/logo.png</file>
+        <file>images/btn_new_hover.png</file>
+        <file>images/btn_new.png</file>
+        <file>images/btn_load_hover.png</file>
+        <file>images/btn_load.png</file>
+        <file>images/btn_exit_hover.png</file>
+        <file>images/btn_exit.png</file>
+        <file>images/btn_coop_hover.png</file>
+        <file>images/btn_coop.png</file>
+        <file>images/btn_back_hover.png</file>
+        <file>images/btn_back.png</file>
+        <file>images/fondo_madera.png</file>
+        <file>images/fondo_menu_blur.jpg</file>
+        <file>images/rectangulo_madera_con_fondo_crema.png</file>
+        <file>fonts/PixelBookLigth-Regular.ttf</file>
+        <file>fonts/PixelBookCL-Regular.ttf</file>
+        <file>images/cartel_flecha_izq.png</file>
+        <file>images/cartel_flecha_der.png</file>
+        <file>images/marco_madera_con_fondo_crema.png</file>
+        <file>images/hoja_crema.png</file>
+        <file>images/rectangulo_marron_redondeado.png</file>
+        <file>images/track_marron.png</file>
+        <file>images/boton_superior_scroll_bar.png</file>
+        <file>images/boton_inferior_scroll_bar.png</file>
+        <file>images/manija_scroll_bar.png</file>
+        <file>images/shirts.png</file>
+        <file>images/pants.png</file>
+        <file>images/hats.png</file>
+        <file>images/hairstyles.png</file>
+        <file>images/farmer_base.png</file>
+    </qresource>
+</RCC>

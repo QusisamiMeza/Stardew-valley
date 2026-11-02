@@ -15,6 +15,12 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(libSDL2pp)
 
+# Qt6
+find_package(Qt6 REQUIRED COMPONENTS Widgets)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTORCC ON)
+
 add_executable(client
       src/main.cpp
       src/client_app.cpp
@@ -24,7 +30,15 @@ add_executable(client
       src/game/game_renderer.cpp
       src/game/player_sprite.cpp
       src/game/game_input_handler.cpp
+      src/launcher/launcher.cpp
+      src/launcher/mainwindow.cpp
+      src/launcher/startscreen.cpp
+      src/launcher/creategamescreen.cpp
+      src/launcher/joingamescreen.cpp
+      src/launcher/loadgamescreen.cpp
+      src/launcher/characterscreen.cpp
+      assets/launcher/resources.qrc
   )
-target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp)
+target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
 target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets")
