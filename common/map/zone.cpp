@@ -21,6 +21,9 @@ const std::map<std::string, ZoneType> ZONE_TYPE_BY_NAME = {
 // Definición de celda por defecto para índices fuera de la paleta.
 const Tile FALLBACK_TILE = default_tile_def();
 
+// Desplazamiento reservado para una celda que ningún objeto cubre.
+constexpr uint8_t NO_ANCHOR = 0xFF;
+
 Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height):
         zone_id(id),
         zone_type(type),
@@ -31,6 +34,7 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         tile_palette_fallback(1, default_tile_def()),
         layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
                       std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
+        anchor_offsets(static_cast<std::size_t>(width) * height, AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
         entity_spawns() {}
 
 Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height,
@@ -44,6 +48,7 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         tile_palette_fallback(),
         layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
                       std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
+        anchor_offsets(static_cast<std::size_t>(width) * height, AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
         entity_spawns() {}
 
 uint16_t Zone::id() const { return zone_id; }
@@ -76,10 +81,38 @@ int Zone::tile_index_of(const std::string& tile_id) const {
 }
 
 void Zone::set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index) {
-    layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = tile_index;
+    if (layer == TileLayer::BACKGROUND) {
+        layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = tile_index;
+        return;
+    }
+
+    if (tile_index == NO_TILE) {
+        clear_tile(x, y, layer);
+        return;
+    }
+
+    const Tile& object = tile_def_at(tile_index);
+    if (!footprint_in_bounds(x, y, object)) {
+        throw std::invalid_argument("Zone::set_tile: el objeto '" + object.id + "' en (" +
+                                    std::to_string(x) + ", " + std::to_string(y) +
+                                    ") sale de la zona");
+    }
+
+    put_object(x, y, tile_index);
 }
 
-void Zone::clear_tile(uint16_t x, uint16_t y, TileLayer layer) { set_tile(x, y, layer, NO_TILE); }
+void Zone::clear_tile(uint16_t x, uint16_t y, TileLayer layer) {
+    if (layer == TileLayer::BACKGROUND) {
+        layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = NO_TILE;
+        return;
+    }
+
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+    if (object_covers(x, y, anchor_x, anchor_y)) {
+        remove_object(anchor_x, anchor_y);
+    }
+}
 
 uint16_t Zone::tile_index_at(uint16_t x, uint16_t y, TileLayer layer) const {
     return layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)];
@@ -97,32 +130,19 @@ std::size_t Zone::tile_count() const {
     return layers_tiles[static_cast<std::size_t>(TileLayer::BACKGROUND)].size();
 }
 
-// Un ancla que cubra (x, y) solo puede estar a menos de MAX_FOOTPRINT celdas
-// hacia arriba y hacia la izquierda.
 bool Zone::object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y) const {
     if (!in_bounds(x, y)) {
         return false;
     }
 
-    const uint16_t first_x = x >= MAX_FOOTPRINT - 1 ? x - (MAX_FOOTPRINT - 1) : 0;
-    const uint16_t first_y = y >= MAX_FOOTPRINT - 1 ? y - (MAX_FOOTPRINT - 1) : 0;
-
-    for (uint16_t candidate_y = first_y; candidate_y <= y; ++candidate_y) {
-        for (uint16_t candidate_x = first_x; candidate_x <= x; ++candidate_x) {
-            if (!has_tile_at(candidate_x, candidate_y, TileLayer::FOREGROUND)) {
-                continue;
-            }
-
-            const Tile& object = tile_at(candidate_x, candidate_y, TileLayer::FOREGROUND);
-            if (x < candidate_x + object.footprint_w && y < candidate_y + object.footprint_h) {
-                anchor_x = candidate_x;
-                anchor_y = candidate_y;
-                return true;
-            }
-        }
+    const AnchorOffset offset = anchor_offsets[index_at(x, y)];
+    if (offset.dx == NO_ANCHOR) {
+        return false;
     }
-    
-    return false;
+
+    anchor_x = x - offset.dx;
+    anchor_y = y - offset.dy;
+    return true;
 }
 
 bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
@@ -161,6 +181,54 @@ std::size_t Zone::index_at(uint16_t x, uint16_t y) const {
     return static_cast<std::size_t>(y) * zone_width + x;
 }
 
+bool Zone::footprint_in_bounds(uint16_t x, uint16_t y, const Tile& object) const {
+    return x + object.footprint_w <= zone_width && y + object.footprint_h <= zone_height;
+}
+
+void Zone::put_object(uint16_t x, uint16_t y, uint16_t tile_index) {
+    const Tile& object = tile_def_at(tile_index);
+    const uint16_t width = object.footprint_w;
+    const uint16_t height = object.footprint_h;
+
+    // Primero se borran los objetos que la huella pisa, incluido uno anclado en (x, y).
+    for (uint16_t cell_y = y; cell_y < y + height; ++cell_y) {
+        for (uint16_t cell_x = x; cell_x < x + width; ++cell_x) {
+            clear_tile(cell_x, cell_y, TileLayer::FOREGROUND);
+        }
+    }
+
+    layers_tiles[static_cast<std::size_t>(TileLayer::FOREGROUND)][index_at(x, y)] = tile_index;
+    for (uint16_t cell_y = y; cell_y < y + height; ++cell_y) {
+        for (uint16_t cell_x = x; cell_x < x + width; ++cell_x) {
+            anchor_offsets[index_at(cell_x, cell_y)] =
+                    AnchorOffset{static_cast<uint8_t>(cell_x - x), static_cast<uint8_t>(cell_y - y)};
+        }
+    }
+}
+
+void Zone::remove_object(uint16_t x, uint16_t y) {
+    std::vector<uint16_t>& objects = layers_tiles[static_cast<std::size_t>(TileLayer::FOREGROUND)];
+    const uint16_t tile_index = objects[index_at(x, y)];
+    if (tile_index == NO_TILE) {
+        return;
+    }
+
+    const Tile& object = tile_def_at(tile_index);
+    const uint16_t last_x = std::min<uint16_t>(x + object.footprint_w, zone_width);
+    const uint16_t last_y = std::min<uint16_t>(y + object.footprint_h, zone_height);
+
+    // Solo se desmarcan las celdas que apuntan a este ancla.
+    for (uint16_t cell_y = y; cell_y < last_y; ++cell_y) {
+        for (uint16_t cell_x = x; cell_x < last_x; ++cell_x) {
+            AnchorOffset& offset = anchor_offsets[index_at(cell_x, cell_y)];
+            if (offset.dx == cell_x - x && offset.dy == cell_y - y) {
+                offset = AnchorOffset{NO_ANCHOR, NO_ANCHOR};
+            }
+        }
+    }
+    objects[index_at(x, y)] = NO_TILE;
+}
+
 const Tile& Zone::tile_def_at(uint16_t tile_index) const {
     const std::vector<Tile>& tile_defs = palette_storage();
     if (tile_defs.empty() || tile_index >= tile_defs.size()) {
@@ -192,43 +260,4 @@ bool zone_type_from_name(const std::string& name, ZoneType& type) {
         return true;
     }
     return false;
-}
-
-void check_footprints(const Zone& zone, std::vector<std::string>& errors) {
-    // Por cada celda, indice lineal del ancla que la ocupa (-1 si esta libre).
-    std::vector<int> owner(zone.tile_count(), -1);
-
-    for (uint16_t y = 0; y < zone.height(); ++y) {
-        for (uint16_t x = 0; x < zone.width(); ++x) {
-            if (!zone.has_tile_at(x, y, TileLayer::FOREGROUND)) {
-                continue;
-            }
-
-            const Tile& object = zone.tile_at(x, y, TileLayer::FOREGROUND);
-            const std::string label = "el objeto '" + object.id + "' en (" + std::to_string(x) +
-                                      ", " + std::to_string(y) + ")";
-
-            if (x + object.footprint_w > zone.width() || y + object.footprint_h > zone.height()) {
-                errors.push_back(label + " sale de la zona");
-                continue;
-            }
-
-            const int anchor = y * zone.width() + x;
-            bool overlaps = false;
-            for (uint16_t cell_y = y; cell_y < y + object.footprint_h && !overlaps; ++cell_y) {
-                for (uint16_t cell_x = x; cell_x < x + object.footprint_w && !overlaps; ++cell_x) {
-                    const int cell = cell_y * zone.width() + cell_x;
-                    if (owner[cell] == -1) {
-                        owner[cell] = anchor;
-                        continue;
-                    }
-
-                    overlaps = true;
-                    errors.push_back(label + " se pisa con el objeto en (" +
-                                     std::to_string(owner[cell] % zone.width()) + ", " +
-                                     std::to_string(owner[cell] / zone.width()) + ")");
-                }
-            }
-        }
-    }
 }

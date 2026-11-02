@@ -108,12 +108,6 @@ void MapValidator::check_layers(const Zone& zone, std::vector<std::string>& erro
             }
         }
     }
-
-    std::vector<std::string> footprint_errors;
-    check_footprints(zone, footprint_errors);
-    for (const std::string& error: footprint_errors) {
-        errors.push_back(zone_label(zone) + ": " + error);
-    }
 }
 
 void MapValidator::check_unique_zone_ids(const Map& map, std::vector<std::string>& errors) const {

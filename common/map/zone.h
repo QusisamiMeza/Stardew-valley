@@ -28,7 +28,8 @@ bool zone_type_from_name(const std::string& name, ZoneType& type);
 // de la celda.
 // El fondo siempre tiene tile. En la capa de objetos solo se guarda el ancla
 // (celda superior izquierda) de cada objeto; las celdas vacias o cubiertas por
-// su huella valen NO_TILE.
+// su huella valen NO_TILE. Una grilla paralela guarda, en cada celda cubierta,
+// el desplazamiento hasta el ancla de su objeto.
 class Zone {
 public:
     Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height);
@@ -48,18 +49,22 @@ public:
 
     // Actualiza la paleta de la zona con una nueva lista de tipos de celda.
     // Para no romper la grilla, las celdas existentes deben conservar su índice
-    // (los tipos nuevos solo deben agregarse al final).
+    // (los tipos nuevos solo deben agregarse al final). La cobertura de los objetos
+    // no se recalcula: la paleta se asigna antes de colocarlos, y la huella de un
+    // tile ya colocado no debe cambiar.
     void set_palette(const std::vector<Tile>& palette);
     void set_palette_ref(std::shared_ptr<const std::vector<Tile>> palette_ref);
 
     // Indice de la celda con ese id, o -1 si la zona no lo tiene.
     int tile_index_of(const std::string& id) const;
 
-    // Escribe solo la celda indicada, no la huella completa del objeto.
+    // En BACKGROUND escribe la celda. En FOREGROUND coloca el objeto con ancla en
+    // (x, y): marca su huella y borra los objetos que pise. Lanza
+    // std::invalid_argument si la huella sale de la zona.
     void set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index);
 
-    // Deja la celda en NO_TILE. Para borrar un objeto desde una celda cubierta,
-    // buscar primero su ancla con object_covers.
+    // En BACKGROUND deja la celda en NO_TILE. En FOREGROUND borra el objeto que
+    // cubre la celda, desde cualquier celda de su huella.
     void clear_tile(uint16_t x, uint16_t y, TileLayer layer);
 
     // Indice del tipo de celda de la zona. En FOREGROUND, una celda cubierta
@@ -75,7 +80,7 @@ public:
     // Cantidad de celdas por capa.
     std::size_t tile_count() const;
 
-    // Busca un objeto cuya huella cubra (x, y). Si lo encuentra, devuelve true
+    // Determina si la huella de algun objeto cubre (x, y). Si es asi, devuelve true
     // y las coordenadas de su ancla.
     bool object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y) const;
 
@@ -95,6 +100,11 @@ public:
     bool in_bounds(uint16_t x, uint16_t y) const;
 
 private:
+    struct AnchorOffset {
+        uint8_t dx;
+        uint8_t dy;
+    };
+
     uint16_t zone_id;
     ZoneType zone_type;
     uint8_t level;
@@ -104,14 +114,22 @@ private:
     std::vector<Tile> tile_palette_fallback;
     std::array<std::vector<uint16_t>, static_cast<std::size_t>(TileLayer::LAYER_COUNT)>
             layers_tiles;
+    std::vector<AnchorOffset> anchor_offsets;
     std::vector<EntitySpawn> entity_spawns;
     std::size_t index_at(uint16_t x, uint16_t y) const;
+
+    // Determina si la huella del objeto con ancla en (x, y) cabe en la zona.
+    bool footprint_in_bounds(uint16_t x, uint16_t y, const Tile& object) const;
+
+    // Coloca el objeto con ancla en (x, y) y marca su huella, borrando los que pise.
+    // Precondicion: footprint_in_bounds.
+    void put_object(uint16_t x, uint16_t y, uint16_t tile_index);
+
+    // Borra el objeto con ancla en (x, y) y desmarca su huella.
+    void remove_object(uint16_t x, uint16_t y);
+
     const Tile& tile_def_at(uint16_t tile_index) const;
     const std::vector<Tile>& palette_storage() const;
 };
-
-// Agrega a errors un mensaje por cada objeto cuya huella sale de la zona o pisa
-// la de otro objeto. La comparten el parser y el validador para que no diverjan.
-void check_footprints(const Zone& zone, std::vector<std::string>& errors);
 
 #endif  // ZONE_H

@@ -18,8 +18,6 @@ constexpr uint16_t NO_TILE = 0xFFFF;
 // Carácter de celda vacía en las filas del .toml. No puede usarse como glifo de paleta.
 constexpr char EMPTY_GLYPH = ' ';
 
-constexpr uint8_t MAX_FOOTPRINT = 8;
-
 struct Tile {
     std::string id;
     TileLayer layer = TileLayer::BACKGROUND;
@@ -27,7 +25,7 @@ struct Tile {
     std::string asset_path;
     char glyph = '\0';
     // Celdas que ocupa y bloquea el objeto, a partir de su ancla (celda superior izquierda).
-    // Mayor a 1x1 solo es válido en FOREGROUND.
+    // Cada lado vale al menos 1. Mayor a 1x1 solo es válido en FOREGROUND.
     uint8_t footprint_w = 1;
     uint8_t footprint_h = 1;
 };
