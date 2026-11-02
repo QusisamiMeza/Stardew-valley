@@ -45,7 +45,11 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     connect(createGameScreen, &CreateGameScreen::backRequested, this,
             [this]() { showScreen(startScreen); });
     connect(createGameScreen, &CreateGameScreen::gameConfigured, this,
-            [this]() { showCharacterScreen(createGameScreen); });
+            [this](const QString& gameName, const QString& worldName) {
+                launcherResult.gameName = gameName.toStdString();
+                launcherResult.worldName = worldName.toStdString();
+                showCharacterScreen(createGameScreen);
+            });
 
     // join/coop screen
     connect(joinGameScreen, &JoinGameScreen::backRequested, this,
@@ -55,13 +59,24 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     // character screen
     connect(characterScreen, &CharacterScreen::backRequested, this,
             [this]() { showScreen(characterOrigin); });
-    connect(characterScreen, &CharacterScreen::characterConfigured, this, &MainWindow::close);
+    connect(characterScreen, &CharacterScreen::characterConfigured, this,
+            [this](const QString& name, int hat, int hair, int shirt, int pants) {
+                launcherResult.characterName = name.toStdString();
+                launcherResult.look = {hat, hair, shirt, pants};
+                launcherResult.mode = (characterOrigin == createGameScreen) ? LauncherMode::Create :
+                                                                              LauncherMode::Join;
+                close();
+            });
 
     // load screen
     connect(loadGameScreen, &LoadGameScreen::backRequested, this,
             [this]() { showScreen(startScreen); });
     // PROVISORIO: después esto pasa el control al juego (SDL).
-    connect(loadGameScreen, &LoadGameScreen::gameSelected, this, &MainWindow::close);
+    connect(loadGameScreen, &LoadGameScreen::gameSelected, this, [this](const QString& gameName) {
+        launcherResult.gameName = gameName.toStdString();
+        launcherResult.mode = LauncherMode::Load;
+        close();
+    });
 }
 
 void MainWindow::showScreen(QWidget* screen) { ui->stackedWidget->setCurrentWidget(screen); }
@@ -78,6 +93,7 @@ void MainWindow::onJoinCodeSubmitted(const QString& code) {
         joinGameScreen->showError("Invalid code");
         return;
     }
+    launcherResult.joinCode = code.toStdString();
     showCharacterScreen(joinGameScreen);
 }
 

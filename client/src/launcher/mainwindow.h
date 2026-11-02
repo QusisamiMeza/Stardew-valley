@@ -3,6 +3,8 @@
 
 #include <QMainWindow>
 
+#include "launcherresult.h"
+
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class MainWindow;
@@ -20,6 +22,7 @@ class MainWindow: public QMainWindow {
 
 public:
     explicit MainWindow(QWidget* parent = nullptr);
+    const LauncherResult& result() const { return launcherResult; }
     ~MainWindow();
 
 private:
@@ -30,6 +33,7 @@ private:
     LoadGameScreen* loadGameScreen;
     JoinGameScreen* joinGameScreen;
     QWidget* characterOrigin = nullptr;
+    LauncherResult launcherResult;
 
     void showScreen(QWidget* screen);
     void showCharacterScreen(QWidget* origin);

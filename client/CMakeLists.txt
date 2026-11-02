@@ -30,6 +30,14 @@ add_executable(client
       src/game/game_renderer.cpp
       src/game/player_sprite.cpp
       src/game/game_input_handler.cpp
+      src/launcher/launcher.cpp
+      src/launcher/mainwindow.cpp
+      src/launcher/startscreen.cpp
+      src/launcher/creategamescreen.cpp
+      src/launcher/joingamescreen.cpp
+      src/launcher/loadgamescreen.cpp
+      src/launcher/characterscreen.cpp
+      assets/launcher/resources.qrc
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
