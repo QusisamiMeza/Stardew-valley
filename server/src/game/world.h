@@ -3,13 +3,17 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <string>
 #include <unordered_map>
 
 #include "../../../common/game_types.h"
 #include "../../../common/map/map.h"
+#include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
+#include "farm/farm.h"
 #include "utils/position.h"
+#include "utils/tile_pos.h"
 
 #include "player.h"
 
@@ -43,6 +47,10 @@ public:
     // Aplica una orden de movimiento al jugador correspondiente.
     void apply_command(uint32_t id, const MoveInput& input);
 
+    // Aplica una accion del jugador (usar herramienta, interactuar, regalar,
+    // cambiar de slot).
+    void apply_action(uint32_t id, const Action& action);
+
     // Actualiza la posición de los jugadores, colisiones con celdas sólidas y portales.
     void update(float delta_seconds);
 
@@ -57,15 +65,29 @@ public:
 private:
     Map world_map;
     std::unordered_map<uint32_t, Player> players;
+    // Los surcos de la granja. Son estado de la partida, no del mapa: la
+    // Zone de la granja no cambia cuando alguien ara.
+    Farm farm;
 
     // Retorna la zona donde se encuentra un jugador.
-    const Zone* zone_of(const Player& player) const;
+    const Zone* zone_of(const Player& player_ref) const;
 
     // Desplaza al jugador resolviendo colisiones por eje contra celdas sólidas.
-    void move_player(const Zone& zone, Player& player, Position target);
+    // y contra los cuerpos de los demás jugadores.
+    void move_player(const Zone& zone, Player& player_ref, Position target);
+
+    // Retorna true si `player` puede pararse con los pies en `feet`: ni celda
+    // solida ni el cuerpo de otro jugador. Es el lugar que decide si una
+    // posicion es valida: los obstaculos que vengan (enemigos, objetos, animales)
+    // se agregan aca y el movimiento no se toca.
+    bool can_stand_at(const Zone& zone, const Player& player, Position feet) const;
+
+    // Retorna true si `candidate` pisa el cuerpo de algún jugador que no sea
+    // `to_move`. Solo compara contra los de su misma zona (lo filtra Body).
+    bool hits_another_player(const Player& to_move, const Body& candidate) const;
 
     // Evalúa e interrumpe o ejecuta la transición por portal de un jugador.
-    void check_portal(Player& player);
+    void check_portal(Player& player_ref);
 
     // Retorna el portal ubicado en una posición específica de la zona, si existe.
     const EntitySpawn* portal_at(const Zone& zone, Position pos) const;
@@ -73,8 +95,24 @@ private:
     // Convierte una coordenada de posición en el índice de celda correspondiente.
     uint16_t tile_coord(float value) const;
 
+    // Guarda en tile la celda que tienen enfrente un jugador. Útil para regar
+    // picar y etc.
+    bool target_tile(const Zone& zone, const Player& player, TilePos& tile) const;
+
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
+
+    // Aplica la herramienta equipada sobre la celda que el jugador tiene
+    // enfrente. Cada herramienta decide que hace con ella.
+    void use_tool(Player& player);
+
+    // Ara la celda si se puede. Valida todo antes de cobrar la energia:
+    // una accion que no pasa no cansa.
+    void till_tile(Player& player, const Zone& zone, TilePos tile);
+
+    // Riega la celda si esta arada. Mismo criterio que till_tile: se valida
+    // todo antes de cobrar.
+    void water_tile(Player& player, const Zone& zone, TilePos tile);
 };
 
 #endif  // WORLD_H

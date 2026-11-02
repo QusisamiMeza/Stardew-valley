@@ -34,6 +34,14 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
     // sepa que asset cargar.
     EXPECT_EQ(response.map_name, DEFAULT_MAP_NAME);
 
+    // Al entrar, el servidor le manda su inventario con las herramientas
+    // iniciales. Hay que consumirlo para no desincronizar el stream.
+    ASSERT_EQ(client.receive_event_type(), ServerEventType::INVENTORY_UPDATE);
+    const Inventory inventory = client.receive_inventory();
+    EXPECT_EQ(inventory.player_id, response.assigned_player_id);
+    EXPECT_EQ(inventory.slots.size(), 9u);
+    EXPECT_EQ(inventory.slots[0].type, ItemType::PICKAXE);
+
     MoveInput move{.dir_x = 1.0f, .dir_y = 0.0f};
     client.send_move_input(move);
 

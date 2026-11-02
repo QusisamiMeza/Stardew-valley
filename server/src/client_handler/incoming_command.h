@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <variant>
 
+#include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/create_game.h"
 #include "../../../common/protocol/messages/join_game.h"
 #include "../../../common/protocol/messages/move_input.h"
@@ -13,8 +14,8 @@
 struct PlayerLeft {};
 
 struct IncomingCommand {
-    uint32_t client_id;
-    std::variant<MoveInput, PlayerLeft, CreateGame, JoinGame> payload;
+    uint32_t client_id = 0;
+    std::variant<MoveInput, Action, PlayerLeft, CreateGame, JoinGame> payload;
 };
 
 #endif  // INCOMING_COMMAND_H
