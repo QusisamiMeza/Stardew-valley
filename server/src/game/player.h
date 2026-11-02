@@ -15,10 +15,12 @@ constexpr std::size_t INVENTORY_SIZE = 9;
 constexpr int MAX_UNITS = 50;
 class Player {
 public:
-    Player(uint32_t id, std::string name, uint16_t zone_id, Position start);
+    Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
+           Position start);
 
     uint32_t get_id() const;
     const std::string& name() const;
+    const PlayerAppearance& get_appearance() const;
     uint16_t zone_id() const;
     Position position() const;
     const Body& get_body() const;
@@ -83,6 +85,7 @@ public:
 private:
     uint32_t id;
     std::string player_name;
+    PlayerAppearance appearance;
     Body body;
 
     /*Datos de salud y energía*/
