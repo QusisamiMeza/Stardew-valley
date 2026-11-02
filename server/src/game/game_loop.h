@@ -12,6 +12,7 @@
 #include "../client_handler/incoming_command.h"
 #include "social/chat_manager.h"
 
+#include "cheat_manager.h"
 #include "game_loop_delegate.h"
 #include "world.h"
 
@@ -45,6 +46,9 @@ private:
     // Aplica una accion (usar herramienta, interactuar, regalar, cambiar slot).
     void apply_payload(uint32_t client_id, const Action& payload);
 
+    // Aplica un cheat recibido de un cliente.
+    void apply_payload(uint32_t client_id, const Cheat& payload);
+
     // Aplica la desconexión de un cliente del mundo.
     void apply_payload(uint32_t client_id, const PlayerLeft& payload);
 
@@ -63,6 +67,7 @@ private:
     uint32_t current_tick;
     World world;
     ChatManager chat_manager;
+    CheatManager cheat_manager;
 };
 
 #endif  // GAME_LOOP_H

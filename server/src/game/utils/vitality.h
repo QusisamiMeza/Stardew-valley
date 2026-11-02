@@ -21,6 +21,10 @@ public:
     // No descansó o se desmayó
     void restore_half();
 
+    void set_health(uint16_t amount);
+
+    void set_energy(uint16_t amount);
+
 private:
     uint16_t current_health;
     uint16_t max_health;

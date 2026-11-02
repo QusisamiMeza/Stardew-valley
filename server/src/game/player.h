@@ -23,6 +23,13 @@ public:
     Position position() const;
     const Body& get_body() const;
 
+    void set_health(uint16_t amount);
+
+    void set_energy(uint16_t amount);
+
+    void add_gold(uint32_t amount);
+    void remove_gold(uint32_t amount);
+    uint32_t get_gold() const;
 
     // Cambia la zona del jugador (lo hace World al cruzar un portal).
     void set_zone_id(uint16_t new_zone);
@@ -80,7 +87,7 @@ private:
 
     /*Datos de salud y energía*/
     Vitality vitals;
-
+    uint32_t gold = 0;
 
     // inventario del jugador de tamaño 9, recorrerlo sale barato
     std::array<InventorySlot, INVENTORY_SIZE> slots;

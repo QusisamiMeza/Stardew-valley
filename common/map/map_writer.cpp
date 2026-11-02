@@ -16,9 +16,9 @@ toml::array layer_rows(const Zone& zone, TileLayer layer) {
         std::string line;
         line.reserve(zone.width());
         for (uint16_t column = 0; column < zone.width(); ++column) {
-            line.push_back(zone.has_tile_at(column, row, layer)
-                                   ? zone.tile_at(column, row, layer).glyph
-                                   : EMPTY_GLYPH);
+            line.push_back(zone.has_tile_at(column, row, layer) ?
+                                   zone.tile_at(column, row, layer).glyph :
+                                   EMPTY_GLYPH);
         }
         grid.push_back(line);
     }

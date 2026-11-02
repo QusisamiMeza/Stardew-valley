@@ -215,8 +215,9 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
         def.footprint_h = optional_footprint(*entry, "footprint_h", tile_context);
 
         if ((def.footprint_w > 1 || def.footprint_h > 1) && def.layer != TileLayer::FOREGROUND) {
-            throw MapParseError(tile_context +
-                                ": solo los tiles de capa 'object' pueden tener huella mayor a 1x1");
+            throw MapParseError(
+                    tile_context +
+                    ": solo los tiles de capa 'object' pueden tener huella mayor a 1x1");
         }
 
         index_by_glyph[glyph] = static_cast<uint16_t>(palette.size());
@@ -225,9 +226,8 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
     }
 }
 
-void MapParser::parse_layer(const toml::table& zone_node, const std::string& key,
-                            TileLayer layer, Zone& zone,
-                            const std::map<char, uint16_t>& index_by_glyph,
+void MapParser::parse_layer(const toml::table& zone_node, const std::string& key, TileLayer layer,
+                            Zone& zone, const std::map<char, uint16_t>& index_by_glyph,
                             const std::string& context) const {
     // La capa de objetos es opcional: si falta, queda toda vacia.
     if (layer == TileLayer::FOREGROUND && zone_node.get(key) == nullptr) {
@@ -248,8 +248,8 @@ void MapParser::parse_layer(const toml::table& zone_node, const std::string& key
     for (std::size_t row_index = 0; row_index < rows->size(); ++row_index) {
         auto row = (*rows)[row_index].value<std::string>();
         if (!row) {
-            throw MapParseError(context + ": la fila " + std::to_string(row_index) + " de '" +
-                                key + "' debe ser un texto");
+            throw MapParseError(context + ": la fila " + std::to_string(row_index) + " de '" + key +
+                                "' debe ser un texto");
         }
 
         if (row->size() != zone.width()) {
