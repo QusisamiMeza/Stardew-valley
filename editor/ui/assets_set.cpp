@@ -78,6 +78,16 @@ void AssetsSet::add_asset(QListWidget *list, const QString &id, const QPixmap &a
     item->setData(ID_ROLE, id);
     item->setData(PIXMAP_ROLE, asset);
     item->setData(INFO_ROLE, QVariant::fromValue(info));
+
+    assets_by_id.insert(id, {asset, info});
+}
+
+std::optional<AssetsSet::Asset> AssetsSet::find_asset(const QString &id) const {
+    const auto it = assets_by_id.constFind(id);
+    if (it == assets_by_id.constEnd()) {
+        return std::nullopt;
+    }
+    return *it;
 }
 
 

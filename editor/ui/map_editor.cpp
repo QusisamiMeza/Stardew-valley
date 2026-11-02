@@ -5,15 +5,21 @@
 #include "tools/brush_tool.h"
 #include "tools/bucket_tool.h"
 #include "tools/eraser_tool.h"
+#include "map/map_parser.h"
+#include "map/map_validator.h"
+#include "map/map_writer.h"
 
 #include <algorithm>
 
 #include <QActionGroup>
 #include <QCloseEvent>
 #include <QDockWidget>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QToolBar>
@@ -26,6 +32,9 @@
 #define MAP_WIDTH 24
 
 #define DEFAULT_GROUND_INDEX 0
+
+static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
+static const QString MAP_FILE_FILTER = "Mapas (*.toml)";
 
 static TileLayer to_tile_layer(LayerType layer) {
     return layer == LayerType::BACKGROUND ? TileLayer::BACKGROUND : TileLayer::FOREGROUND;
@@ -73,6 +82,11 @@ QWidget *MapEditor::create_top_toolbar() {
     auto *resize_button = new QPushButton("Redimensionar", toolbar);
     connect(resize_button, &QPushButton::clicked, this, &MapEditor::on_resize_clicked);
 
+    auto *save_button = new QPushButton("Guardar Mapa", toolbar);
+    connect(save_button, &QPushButton::clicked, this, &MapEditor::on_save_clicked);
+
+    toolbar->addWidget(save_button);
+    toolbar->addSeparator();
     toolbar->addWidget(new QLabel("Ancho: ", toolbar));
     toolbar->addWidget(width_spin);
     toolbar->addSeparator();
@@ -188,6 +202,46 @@ void MapEditor::on_resize_clicked() {
     map.add_zone(new_zone);
 
     map_scene->resize(uint8_t(height), uint8_t(width));
+}
+
+void MapEditor::on_save_clicked() {
+    const std::vector<std::string> errors = MapValidator().validate(map);
+    if (!errors.empty() && !confirm_invalid_save(errors)) {
+        return;
+    }
+
+    QString path = QFileDialog::getSaveFileName(this, "Guardar mapa", MAPS_DIR, MAP_FILE_FILTER);
+    if (path.isEmpty()) {
+        return;
+    }
+
+    if (!path.endsWith(".toml")) {
+        path += ".toml";
+    }
+
+    try {
+        MapWriter().write(map, path.toStdString());
+        QMessageBox::information(this, "Éxito", "¡Mapa guardado correctamente!");
+    } catch (const MapWriteError &error) {
+        QMessageBox::critical(this, "Guardar mapa",
+                              QString("No se pudo guardar el mapa:\n%1").arg(error.what()));
+    }
+}
+
+bool MapEditor::confirm_invalid_save(const std::vector<std::string> &errors) {
+    QStringList details;
+    for (const std::string &error : errors) {
+        details << QString::fromStdString(error);
+    }
+
+    QMessageBox box(QMessageBox::Warning, "Mapa inválido",
+                    QString("El mapa tiene %1 errores y el juego no lo va a poder cargar.\n"
+                            "Si se guarda en la carpeta de mapas del servidor, este no arranca.\n\n"
+                            "¿Guardar igual?").arg(errors.size()),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    box.setDetailedText(details.join("\n"));
+    box.setDefaultButton(QMessageBox::No);
+    return box.exec() == QMessageBox::Yes;
 }
 
 void MapEditor::paint_cell(int row, int col) {

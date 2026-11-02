@@ -37,6 +37,7 @@ protected:
 private slots:
     void on_asset_selected(const QString &id, const QPixmap &pixmap, const AssetInfo &info);
     void on_resize_clicked();
+    void on_save_clicked();
 
 private:
     struct SelectedAsset {
@@ -58,6 +59,8 @@ private:
 
     Zone &current_zone();
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
+
+    bool confirm_invalid_save(const std::vector<std::string> &errors);
 
     void create_assets_set();
     QWidget *create_top_toolbar();

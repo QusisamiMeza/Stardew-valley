@@ -23,6 +23,7 @@ public:
 
     void set_tile(int row, int col, LayerType layer, const QPixmap &pixmap);
     void clear_tile(int row, int col, LayerType layer);
+    void clear_tiles();
 
     void resize(uint8_t rows, uint8_t cols);
 

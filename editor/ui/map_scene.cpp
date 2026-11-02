@@ -107,6 +107,15 @@ void MapScene::clear_tile(int row, int col, LayerType layer) {
     item = nullptr;
 }
 
+void MapScene::clear_tiles() {
+    for (auto *items : {&ground_items, &object_items}) {
+        for (QGraphicsPixmapItem *&item : *items) {
+            delete item;
+            item = nullptr;
+        }
+    }
+}
+
 
 void MapScene::set_tool(PaintTool *new_tool) {
     tool = new_tool;
