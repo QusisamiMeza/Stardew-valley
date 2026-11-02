@@ -32,6 +32,9 @@ public:
     // pregunta antes con is_tilled si le importa la diferencia.
     void water(TilePos tile);
 
+    // Riega todos los cultivos plantados (cheat)
+    void water_all();
+
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;
 

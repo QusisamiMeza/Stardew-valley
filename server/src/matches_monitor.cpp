@@ -194,6 +194,8 @@ void MatchesMonitor::handle_payload(uint32_t, const MoveInput&) {}
 
 void MatchesMonitor::handle_payload(uint32_t, const Action&) {}
 
+void MatchesMonitor::handle_payload(uint32_t, const Cheat&) {}
+
 void MatchesMonitor::handle_payload(uint32_t, const PlayerLeft&) {}
 
 void MatchesMonitor::handle_payload(uint32_t, const ChatMessage&) {}

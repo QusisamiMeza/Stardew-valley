@@ -71,6 +71,38 @@ const Player* World::player(uint32_t id) const {
     return &it->second;
 }
 
+void World::set_player_health(uint32_t id, uint16_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.set_health(amount);
+    }
+}
+
+void World::set_player_energy(uint32_t id, uint16_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.set_energy(amount);
+    }
+}
+
+void World::add_player_gold(uint32_t id, uint32_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.add_gold(amount);
+    }
+}
+
+void World::remove_player_gold(uint32_t id, uint32_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.remove_gold(amount);
+    }
+}
+
+void World::water_all_farm() { farm.water_all(); }
+
+const Farm& World::get_farm() const { return farm; }
+
 void World::apply_command(uint32_t id, const MoveInput& input) {
     auto it = players.find(id);
     if (it == players.end()) {

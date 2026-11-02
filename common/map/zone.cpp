@@ -121,7 +121,7 @@ bool Zone::object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& a
             }
         }
     }
-    
+
     return false;
 }
 
