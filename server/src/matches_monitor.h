@@ -68,6 +68,9 @@ private:
     // Un cliente en el lobby todavia no tiene jugador: se descarta.
     void handle_payload(uint32_t client_id, const Action& payload);
 
+    // Un cliente en el lobby todavia no tiene jugador: se descarta.
+    void handle_payload(uint32_t client_id, const Cheat& payload);
+
     // Procesa la desconexión de un cliente (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const PlayerLeft& payload);
 

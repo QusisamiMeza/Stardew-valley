@@ -28,7 +28,7 @@ public:
     bool set_map(const Map& new_map);
 
     // Agrega un jugador en el punto de aparición inicial. Retorna false si el ID ya existe.
-    bool add_player(uint32_t id, const std::string& name);
+    bool add_player(uint32_t id, const std::string& name, PlayerAppearance appearance = {});
 
     // Remueve un jugador del mundo.
     void remove_player(uint32_t id);
@@ -47,6 +47,13 @@ public:
 
     // Retorna un puntero al jugador indicado, o nullptr si no existe.
     const Player* player(uint32_t id) const;
+
+    void set_player_health(uint32_t id, uint16_t amount);
+    void set_player_energy(uint32_t id, uint16_t amount);
+    void add_player_gold(uint32_t id, uint32_t amount);
+    void remove_player_gold(uint32_t id, uint32_t amount);
+    void water_all_farm();
+    const Farm& get_farm() const;
 
     // Aplica una orden de movimiento al jugador correspondiente.
     void apply_command(uint32_t id, const MoveInput& input);

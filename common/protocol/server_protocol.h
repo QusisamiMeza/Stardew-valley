@@ -3,12 +3,16 @@
 
 #include <arpa/inet.h>
 
+#include "../game_types.h"
+
 #include "messages.h"
 #include "protocol.h"
 
 class ServerProtocol: public Protocol {
 private:
     void send_player_snapshot(const PlayerSnapshot& player);
+    void send_player_appearance(const PlayerAppearance& appearance);
+    PlayerAppearance receive_player_appearance();
     void send_enemy_snapshot(const EnemySnapshot& enemy);
     void send_tile_crop_snapshot(const TileCropSnapshot& tile);
     void send_dropped_item_snapshot(const DroppedItemSnapshot& item);

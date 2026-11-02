@@ -17,9 +17,10 @@ GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::stri
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
-        world(std::move(world_map)),
         current_tick(0),
-        chat_manager(world, delegate) {}
+        world(std::move(world_map)),
+        chat_manager(world, delegate),
+        cheat_manager(world) {}
 
 void GameLoop::run() {
     const float delta_seconds = std::chrono::duration<float>(TICK).count();
@@ -70,6 +71,10 @@ void GameLoop::apply_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
 }
 
+void GameLoop::apply_payload(uint32_t client_id, const Cheat& payload) {
+    cheat_manager.handle(client_id, payload);
+}
+
 void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
     world.remove_player(client_id);
 }
@@ -79,7 +84,7 @@ void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {
-    try_join(client_id, payload.player_name);
+    try_join(client_id, payload.player_name, payload.appearance);
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
@@ -88,10 +93,11 @@ void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
         return;
     }
 
-    try_join(client_id, payload.player_name);
+    try_join(client_id, payload.player_name, payload.appearance);
 }
 
-void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
+void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
+                        const PlayerAppearance& appearance) {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
         return;
@@ -113,7 +119,7 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name) {
         return;
     }
 
-    world.add_player(client_id, player_name);
+    world.add_player(client_id, player_name, appearance);
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
     // Recien ahora tiene las herramientas iniciales en los slots.
     send_inventory_to(client_id);

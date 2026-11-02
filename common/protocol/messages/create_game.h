@@ -3,8 +3,11 @@
 
 #include <string>
 
+#include "../../game_types.h"
+
 struct CreateGame {
     std::string player_name;
+    PlayerAppearance appearance{};
     std::string game_name;
     std::string map_name;
 };

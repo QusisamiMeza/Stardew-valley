@@ -3,6 +3,8 @@
 #include <exception>
 #include <iostream>
 
+#include "protocol_enums.h"
+
 Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol,
                    std::atomic<Queue<IncomingCommand>*>& active_queue):
         client_id(client_id), protocol(protocol), active_queue(active_queue) {
@@ -52,6 +54,7 @@ void Receiver::register_handlers() {
     handlers[CommandType::CREATE_GAME] = [this]() { handle_create_game(); };
     handlers[CommandType::JOIN_GAME] = [this]() { handle_join_game(); };
     handlers[CommandType::CHAT] = [this]() { handle_chat(); };
+    handlers[CommandType::CHEAT] = [this]() { handle_cheat(); };
 }
 
 void Receiver::handle_move_input() {
@@ -118,5 +121,18 @@ void Receiver::handle_chat() {
     push_command(IncomingCommand{
             client_id,
             payload,
+    });
+}
+
+void Receiver::handle_cheat() {
+    Cheat cheat = protocol.receive_cheat();
+
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    push_command(IncomingCommand{
+            client_id,
+            cheat,
     });
 }

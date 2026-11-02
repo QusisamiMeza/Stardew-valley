@@ -14,6 +14,7 @@ add_executable(run_tests
     map_test.cpp
     world_test.cpp
     farm_test.cpp
+    cheat_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE

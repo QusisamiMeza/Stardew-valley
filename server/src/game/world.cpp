@@ -21,7 +21,7 @@ bool World::set_map(const Map& new_map) {
     return true;
 }
 
-bool World::add_player(uint32_t id, const std::string& name) {
+bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance) {
     if (players.count(id) != 0) {
         return false;
     }
@@ -34,7 +34,7 @@ bool World::add_player(uint32_t id, const std::string& name) {
 
     const uint16_t spawn_zone_id = spawn_zone->id();
     const Position spawn = spawn_point_in(*spawn_zone);
-    Player new_player = Player(id, name, spawn_zone_id, spawn);
+    Player new_player = Player(id, name, appearance, spawn_zone_id, spawn);
     // añadir sus herramientas por default;
     for (ItemType tool: STARTING_TOOLS) {
         new_player.add_item(tool, 1);
@@ -70,6 +70,38 @@ const Player* World::player(uint32_t id) const {
     }
     return &it->second;
 }
+
+void World::set_player_health(uint32_t id, uint16_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.set_health(amount);
+    }
+}
+
+void World::set_player_energy(uint32_t id, uint16_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.set_energy(amount);
+    }
+}
+
+void World::add_player_gold(uint32_t id, uint32_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.add_gold(amount);
+    }
+}
+
+void World::remove_player_gold(uint32_t id, uint32_t amount) {
+    auto it = players.find(id);
+    if (it != players.end()) {
+        it->second.remove_gold(amount);
+    }
+}
+
+void World::water_all_farm() { farm.water_all(); }
+
+const Farm& World::get_farm() const { return farm; }
 
 void World::apply_command(uint32_t id, const MoveInput& input) {
     auto it = players.find(id);

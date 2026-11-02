@@ -5,6 +5,8 @@
 
 #include <arpa/inet.h>
 
+#include "../game_types.h"
+
 ClientProtocol::ClientProtocol(Socket socket): Protocol(std::move(socket)) {}
 
 // Metodos auxiliares privados para recibir cada snapshot distinto del world
@@ -15,6 +17,8 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     uint32_t player_id_net;
     socket.recvall(&player_id_net, sizeof(player_id_net));
     player.player_id = ntohl(player_id_net);
+
+    player.appearance = receive_player_appearance();
 
     socket.recvall(&player.pos_x, sizeof(player.pos_x));
     socket.recvall(&player.pos_y, sizeof(player.pos_y));
@@ -34,6 +38,32 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     socket.recvall(&player.equipped_item_id, sizeof(player.equipped_item_id));
 
     return player;
+}
+
+PlayerAppearance ClientProtocol::receive_player_appearance() {
+    PlayerAppearance appearance;
+    socket.recvall(&appearance.skin_tone, sizeof(appearance.skin_tone));
+    socket.recvall(&appearance.hair_style, sizeof(appearance.hair_style));
+    socket.recvall(&appearance.hair_color.r, sizeof(appearance.hair_color.r));
+    socket.recvall(&appearance.hair_color.g, sizeof(appearance.hair_color.g));
+    socket.recvall(&appearance.hair_color.b, sizeof(appearance.hair_color.b));
+    socket.recvall(&appearance.shirt_id, sizeof(appearance.shirt_id));
+    socket.recvall(&appearance.pants_color.r, sizeof(appearance.pants_color.r));
+    socket.recvall(&appearance.pants_color.g, sizeof(appearance.pants_color.g));
+    socket.recvall(&appearance.pants_color.b, sizeof(appearance.pants_color.b));
+    return appearance;
+}
+
+void ClientProtocol::send_player_appearance(const PlayerAppearance& appearance) {
+    socket.sendall(&appearance.skin_tone, sizeof(appearance.skin_tone));
+    socket.sendall(&appearance.hair_style, sizeof(appearance.hair_style));
+    socket.sendall(&appearance.hair_color.r, sizeof(appearance.hair_color.r));
+    socket.sendall(&appearance.hair_color.g, sizeof(appearance.hair_color.g));
+    socket.sendall(&appearance.hair_color.b, sizeof(appearance.hair_color.b));
+    socket.sendall(&appearance.shirt_id, sizeof(appearance.shirt_id));
+    socket.sendall(&appearance.pants_color.r, sizeof(appearance.pants_color.r));
+    socket.sendall(&appearance.pants_color.g, sizeof(appearance.pants_color.g));
+    socket.sendall(&appearance.pants_color.b, sizeof(appearance.pants_color.b));
 }
 
 EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
@@ -154,6 +184,7 @@ void ClientProtocol::send_create_game(const CreateGame& dto) {
     socket.sendall(&opcode, sizeof(opcode));
 
     send_string(dto.player_name);
+    send_player_appearance(dto.appearance);
     send_string(dto.game_name);
     send_string(dto.map_name);
 }
@@ -163,6 +194,7 @@ void ClientProtocol::send_join_game(const JoinGame& dto) {
     socket.sendall(&opcode, sizeof(opcode));
 
     send_string(dto.player_name);
+    send_player_appearance(dto.appearance);
     send_string(dto.game_code);
 }
 

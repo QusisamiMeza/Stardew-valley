@@ -1,16 +1,47 @@
 #include "server_protocol.h"
 
+#include <cstdint>
 #include <utility>
 
 #include <arpa/inet.h>
+
+#include "../game_types.h"
 
 ServerProtocol::ServerProtocol(Socket socket): Protocol(std::move(socket)) {}
 
 // Metodos privados auxiliares
 
+void ServerProtocol::send_player_appearance(const PlayerAppearance& appearance) {
+    socket.sendall(&appearance.skin_tone, sizeof(appearance.skin_tone));
+    socket.sendall(&appearance.hair_style, sizeof(appearance.hair_style));
+    socket.sendall(&appearance.hair_color.r, sizeof(appearance.hair_color.r));
+    socket.sendall(&appearance.hair_color.g, sizeof(appearance.hair_color.g));
+    socket.sendall(&appearance.hair_color.b, sizeof(appearance.hair_color.b));
+    socket.sendall(&appearance.shirt_id, sizeof(appearance.shirt_id));
+    socket.sendall(&appearance.pants_color.r, sizeof(appearance.pants_color.r));
+    socket.sendall(&appearance.pants_color.g, sizeof(appearance.pants_color.g));
+    socket.sendall(&appearance.pants_color.b, sizeof(appearance.pants_color.b));
+}
+
+PlayerAppearance ServerProtocol::receive_player_appearance() {
+    PlayerAppearance appearance;
+    socket.recvall(&appearance.skin_tone, sizeof(appearance.skin_tone));
+    socket.recvall(&appearance.hair_style, sizeof(appearance.hair_style));
+    socket.recvall(&appearance.hair_color.r, sizeof(appearance.hair_color.r));
+    socket.recvall(&appearance.hair_color.g, sizeof(appearance.hair_color.g));
+    socket.recvall(&appearance.hair_color.b, sizeof(appearance.hair_color.b));
+    socket.recvall(&appearance.shirt_id, sizeof(appearance.shirt_id));
+    socket.recvall(&appearance.pants_color.r, sizeof(appearance.pants_color.r));
+    socket.recvall(&appearance.pants_color.g, sizeof(appearance.pants_color.g));
+    socket.recvall(&appearance.pants_color.b, sizeof(appearance.pants_color.b));
+    return appearance;
+}
+
 void ServerProtocol::send_player_snapshot(const PlayerSnapshot& player) {
     uint32_t player_id_net = htonl(player.player_id);
     socket.sendall(&player_id_net, sizeof(player_id_net));
+
+    send_player_appearance(player.appearance);
 
     socket.sendall(&player.pos_x, sizeof(player.pos_x));
     socket.sendall(&player.pos_y, sizeof(player.pos_y));
@@ -115,6 +146,7 @@ bool ServerProtocol::is_connection_closed() const {
 CreateGame ServerProtocol::receive_create_game() {
     CreateGame dto;
     dto.player_name = receive_string();
+    dto.appearance = receive_player_appearance();
     dto.game_name = receive_string();
     dto.map_name = receive_string();
     return dto;
@@ -123,6 +155,7 @@ CreateGame ServerProtocol::receive_create_game() {
 JoinGame ServerProtocol::receive_join_game() {
     JoinGame dto;
     dto.player_name = receive_string();
+    dto.appearance = receive_player_appearance();
     dto.game_code = receive_string();
     return dto;
 }
