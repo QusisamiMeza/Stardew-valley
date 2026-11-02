@@ -30,6 +30,11 @@ private:
     // Verifica que las dimensiones de las zonas sean válidas.
     void check_zone_dimensions(const Zone& zone, std::vector<std::string>& errors) const;
 
+    // Verifica que cada celda tenga un tile válido para su capa y que las huellas de
+    // los objetos no salgan de la zona ni se pisen. Cubre los mapas armados por código,
+    // que no pasan por el parser.
+    void check_layers(const Zone& zone, std::vector<std::string>& errors) const;
+
     // Verifica que los identificadores de las zonas sean únicos.
     void check_unique_zone_ids(const Map& map, std::vector<std::string>& errors) const;
 

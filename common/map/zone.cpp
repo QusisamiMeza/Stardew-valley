@@ -29,7 +29,8 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         zone_height(height),
         tile_palette_ref(),
         tile_palette_fallback(1, default_tile_def()),
-        tiles(static_cast<std::size_t>(width) * static_cast<std::size_t>(height), 0),
+        layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
+                      std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
         entity_spawns() {}
 
 Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height,
@@ -41,7 +42,8 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         zone_height(height),
         tile_palette_ref(std::move(palette_ref)),
         tile_palette_fallback(),
-        tiles(static_cast<std::size_t>(width) * static_cast<std::size_t>(height), 0),
+        layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
+                      std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
         entity_spawns() {}
 
 uint16_t Zone::id() const { return zone_id; }
@@ -73,21 +75,69 @@ int Zone::tile_index_of(const std::string& tile_id) const {
     return it != tile_defs.end() ? static_cast<int>(std::distance(tile_defs.begin(), it)) : -1;
 }
 
-void Zone::set_tile(uint16_t x, uint16_t y, uint16_t tile_index) {
-    tiles[index_at(x, y)] = tile_index;
+void Zone::set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index) {
+    layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = tile_index;
 }
 
-uint16_t Zone::tile_index_at(uint16_t x, uint16_t y) const { return tiles[index_at(x, y)]; }
+void Zone::clear_tile(uint16_t x, uint16_t y, TileLayer layer) { set_tile(x, y, layer, NO_TILE); }
 
-const Tile& Zone::tile_at(uint16_t x, uint16_t y) const { return tile_def_at(tile_index_at(x, y)); }
+uint16_t Zone::tile_index_at(uint16_t x, uint16_t y, TileLayer layer) const {
+    return layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)];
+}
 
-std::size_t Zone::tile_count() const { return tiles.size(); }
+bool Zone::has_tile_at(uint16_t x, uint16_t y, TileLayer layer) const {
+    return tile_index_at(x, y, layer) != NO_TILE;
+}
+
+const Tile& Zone::tile_at(uint16_t x, uint16_t y, TileLayer layer) const {
+    return tile_def_at(tile_index_at(x, y, layer));
+}
+
+std::size_t Zone::tile_count() const {
+    return layers_tiles[static_cast<std::size_t>(TileLayer::BACKGROUND)].size();
+}
+
+// Un ancla que cubra (x, y) solo puede estar a menos de MAX_FOOTPRINT celdas
+// hacia arriba y hacia la izquierda.
+bool Zone::object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y) const {
+    if (!in_bounds(x, y)) {
+        return false;
+    }
+
+    const uint16_t first_x = x >= MAX_FOOTPRINT - 1 ? x - (MAX_FOOTPRINT - 1) : 0;
+    const uint16_t first_y = y >= MAX_FOOTPRINT - 1 ? y - (MAX_FOOTPRINT - 1) : 0;
+
+    for (uint16_t candidate_y = first_y; candidate_y <= y; ++candidate_y) {
+        for (uint16_t candidate_x = first_x; candidate_x <= x; ++candidate_x) {
+            if (!has_tile_at(candidate_x, candidate_y, TileLayer::FOREGROUND)) {
+                continue;
+            }
+
+            const Tile& object = tile_at(candidate_x, candidate_y, TileLayer::FOREGROUND);
+            if (x < candidate_x + object.footprint_w && y < candidate_y + object.footprint_h) {
+                anchor_x = candidate_x;
+                anchor_y = candidate_y;
+                return true;
+            }
+        }
+    }
+    
+    return false;
+}
 
 bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
     if (!in_bounds(x, y)) {
         return true;
     }
-    return tile_def_at(tile_index_at(x, y)).is_solid;
+
+    if (tile_at(x, y, TileLayer::BACKGROUND).is_solid) {
+        return true;
+    }
+
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+    return object_covers(x, y, anchor_x, anchor_y) &&
+           tile_at(anchor_x, anchor_y, TileLayer::FOREGROUND).is_solid;
 }
 
 bool Zone::contains(float x, float y) const {
@@ -142,4 +192,43 @@ bool zone_type_from_name(const std::string& name, ZoneType& type) {
         return true;
     }
     return false;
+}
+
+void check_footprints(const Zone& zone, std::vector<std::string>& errors) {
+    // Por cada celda, indice lineal del ancla que la ocupa (-1 si esta libre).
+    std::vector<int> owner(zone.tile_count(), -1);
+
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            if (!zone.has_tile_at(x, y, TileLayer::FOREGROUND)) {
+                continue;
+            }
+
+            const Tile& object = zone.tile_at(x, y, TileLayer::FOREGROUND);
+            const std::string label = "el objeto '" + object.id + "' en (" + std::to_string(x) +
+                                      ", " + std::to_string(y) + ")";
+
+            if (x + object.footprint_w > zone.width() || y + object.footprint_h > zone.height()) {
+                errors.push_back(label + " sale de la zona");
+                continue;
+            }
+
+            const int anchor = y * zone.width() + x;
+            bool overlaps = false;
+            for (uint16_t cell_y = y; cell_y < y + object.footprint_h && !overlaps; ++cell_y) {
+                for (uint16_t cell_x = x; cell_x < x + object.footprint_w && !overlaps; ++cell_x) {
+                    const int cell = cell_y * zone.width() + cell_x;
+                    if (owner[cell] == -1) {
+                        owner[cell] = anchor;
+                        continue;
+                    }
+
+                    overlaps = true;
+                    errors.push_back(label + " se pisa con el objeto en (" +
+                                     std::to_string(owner[cell] % zone.width()) + ", " +
+                                     std::to_string(owner[cell] / zone.width()) + ")");
+                }
+            }
+        }
+    }
 }
