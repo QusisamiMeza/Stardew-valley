@@ -29,3 +29,17 @@ void Vitality::restore_half() {
     current_health = max_health / 2;
     current_energy = max_energy / 2;
 }
+
+void Vitality::set_health(uint16_t amount) {
+    current_health = amount;
+    if (current_health > max_health) {
+        max_health = current_health;
+    }
+}
+
+void Vitality::set_energy(uint16_t amount) {
+    current_energy = amount;
+    if (current_energy > max_energy) {
+        max_energy = current_energy;
+    }
+}

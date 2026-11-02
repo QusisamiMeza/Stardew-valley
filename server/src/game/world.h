@@ -48,6 +48,13 @@ public:
     // Retorna un puntero al jugador indicado, o nullptr si no existe.
     const Player* player(uint32_t id) const;
 
+    void set_player_health(uint32_t id, uint16_t amount);
+    void set_player_energy(uint32_t id, uint16_t amount);
+    void add_player_gold(uint32_t id, uint32_t amount);
+    void remove_player_gold(uint32_t id, uint32_t amount);
+    void water_all_farm();
+    const Farm& get_farm() const;
+
     // Aplica una orden de movimiento al jugador correspondiente.
     void apply_command(uint32_t id, const MoveInput& input);
 

@@ -34,7 +34,8 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         tile_palette_fallback(1, default_tile_def()),
         layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
                       std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
-        anchor_offsets(static_cast<std::size_t>(width) * height, AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
+        anchor_offsets(static_cast<std::size_t>(width) * height,
+                       AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
         entity_spawns() {}
 
 Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height,
@@ -48,7 +49,8 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         tile_palette_fallback(),
         layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
                       std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
-        anchor_offsets(static_cast<std::size_t>(width) * height, AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
+        anchor_offsets(static_cast<std::size_t>(width) * height,
+                       AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
         entity_spawns() {}
 
 uint16_t Zone::id() const { return zone_id; }
@@ -200,8 +202,8 @@ void Zone::put_object(uint16_t x, uint16_t y, uint16_t tile_index) {
     layers_tiles[static_cast<std::size_t>(TileLayer::FOREGROUND)][index_at(x, y)] = tile_index;
     for (uint16_t cell_y = y; cell_y < y + height; ++cell_y) {
         for (uint16_t cell_x = x; cell_x < x + width; ++cell_x) {
-            anchor_offsets[index_at(cell_x, cell_y)] =
-                    AnchorOffset{static_cast<uint8_t>(cell_x - x), static_cast<uint8_t>(cell_y - y)};
+            anchor_offsets[index_at(cell_x, cell_y)] = AnchorOffset{
+                    static_cast<uint8_t>(cell_x - x), static_cast<uint8_t>(cell_y - y)};
         }
     }
 }

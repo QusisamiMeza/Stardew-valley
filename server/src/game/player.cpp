@@ -1,8 +1,8 @@
 #include "player.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
-
 
 // Huella del jugador en tiles. Más ancha que profunda.
 //  Creo que debería salir de Game Config, será TODOeado.
@@ -49,6 +49,22 @@ Position Player::position() const { return body.pos; }
 
 const Body& Player::get_body() const { return body; }
 
+void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
+
+void Player::set_energy(uint16_t amount) { vitals.set_energy(amount); }
+
+void Player::add_gold(uint32_t amount) { gold += amount; }
+
+void Player::remove_gold(uint32_t amount) {
+    if (amount >= gold) {
+        gold = 0;
+    } else {
+        gold -= amount;
+    }
+}
+
+uint32_t Player::get_gold() const { return gold; }
+
 void Player::set_zone_id(uint16_t new_zone) { body.player_zone_id = new_zone; }
 
 bool Player::is_portal_latched() const { return portal_latched; }
@@ -82,14 +98,12 @@ Position Player::next_position(float delta_seconds) const {
 void Player::set_position(Position new_pos) { body.pos = new_pos; }
 
 bool Player::add_item(ItemType type, uint8_t quantity) {
-    for (InventorySlot& slot: slots) {
-        if (slot.type == ItemType::NONE) {
-            // Después ver lo del 0 de quality
-            slot = InventorySlot{type, quantity, 0};
-            return true;
-        }
+    auto it = std::find_if(slots.begin(), slots.end(),
+                           [](const InventorySlot& slot) { return slot.type == ItemType::NONE; });
+    if (it != slots.end()) {
+        *it = InventorySlot{type, quantity, 0};
+        return true;
     }
-    // inventario lleno
     return false;
 }
 
@@ -106,7 +120,6 @@ void Player::select_slot(uint8_t slot) {
 
     equipped_slot = slot;
 }
-
 
 bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
 

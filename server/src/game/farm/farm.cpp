@@ -23,4 +23,10 @@ void Farm::water(TilePos tile) {
     it->second.is_watered = true;
 }
 
+void Farm::water_all() {
+    for (auto& entry: tilled_soil) {
+        entry.second.is_watered = true;
+    }
+}
+
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }

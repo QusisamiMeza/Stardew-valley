@@ -17,9 +17,10 @@ GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::stri
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
-        world(std::move(world_map)),
         current_tick(0),
-        chat_manager(world, delegate) {}
+        world(std::move(world_map)),
+        chat_manager(world, delegate),
+        cheat_manager(world) {}
 
 void GameLoop::run() {
     const float delta_seconds = std::chrono::duration<float>(TICK).count();
@@ -68,6 +69,10 @@ void GameLoop::apply_payload(uint32_t client_id, const MoveInput& payload) {
 
 void GameLoop::apply_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
+}
+
+void GameLoop::apply_payload(uint32_t client_id, const Cheat& payload) {
+    cheat_manager.handle(client_id, payload);
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
