@@ -42,28 +42,18 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
 
 PlayerAppearance ClientProtocol::receive_player_appearance() {
     PlayerAppearance appearance;
-    socket.recvall(&appearance.skin_tone, sizeof(appearance.skin_tone));
-    socket.recvall(&appearance.hair_style, sizeof(appearance.hair_style));
-    socket.recvall(&appearance.hair_color.r, sizeof(appearance.hair_color.r));
-    socket.recvall(&appearance.hair_color.g, sizeof(appearance.hair_color.g));
-    socket.recvall(&appearance.hair_color.b, sizeof(appearance.hair_color.b));
-    socket.recvall(&appearance.shirt_id, sizeof(appearance.shirt_id));
-    socket.recvall(&appearance.pants_color.r, sizeof(appearance.pants_color.r));
-    socket.recvall(&appearance.pants_color.g, sizeof(appearance.pants_color.g));
-    socket.recvall(&appearance.pants_color.b, sizeof(appearance.pants_color.b));
+    socket.recvall(&appearance.hat, sizeof(appearance.hat));
+    socket.recvall(&appearance.hair, sizeof(appearance.hair));
+    socket.recvall(&appearance.shirt, sizeof(appearance.shirt));
+    socket.recvall(&appearance.pants, sizeof(appearance.pants));
     return appearance;
 }
 
 void ClientProtocol::send_player_appearance(const PlayerAppearance& appearance) {
-    socket.sendall(&appearance.skin_tone, sizeof(appearance.skin_tone));
-    socket.sendall(&appearance.hair_style, sizeof(appearance.hair_style));
-    socket.sendall(&appearance.hair_color.r, sizeof(appearance.hair_color.r));
-    socket.sendall(&appearance.hair_color.g, sizeof(appearance.hair_color.g));
-    socket.sendall(&appearance.hair_color.b, sizeof(appearance.hair_color.b));
-    socket.sendall(&appearance.shirt_id, sizeof(appearance.shirt_id));
-    socket.sendall(&appearance.pants_color.r, sizeof(appearance.pants_color.r));
-    socket.sendall(&appearance.pants_color.g, sizeof(appearance.pants_color.g));
-    socket.sendall(&appearance.pants_color.b, sizeof(appearance.pants_color.b));
+    socket.sendall(&appearance.hat, sizeof(appearance.hat));
+    socket.sendall(&appearance.hair, sizeof(appearance.hair));
+    socket.sendall(&appearance.shirt, sizeof(appearance.shirt));
+    socket.sendall(&appearance.pants, sizeof(appearance.pants));
 }
 
 EnemySnapshot ClientProtocol::receive_enemy_snapshot() {

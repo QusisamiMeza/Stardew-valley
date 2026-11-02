@@ -73,15 +73,10 @@ protected:
     }
 
     void expect_appearance_eq(const PlayerAppearance& actual, const PlayerAppearance& expected) {
-        EXPECT_EQ(actual.skin_tone, expected.skin_tone);
-        EXPECT_EQ(actual.hair_style, expected.hair_style);
-        EXPECT_EQ(actual.hair_color.r, expected.hair_color.r);
-        EXPECT_EQ(actual.hair_color.g, expected.hair_color.g);
-        EXPECT_EQ(actual.hair_color.b, expected.hair_color.b);
-        EXPECT_EQ(actual.shirt_id, expected.shirt_id);
-        EXPECT_EQ(actual.pants_color.r, expected.pants_color.r);
-        EXPECT_EQ(actual.pants_color.g, expected.pants_color.g);
-        EXPECT_EQ(actual.pants_color.b, expected.pants_color.b);
+        EXPECT_EQ(actual.hat, expected.hat);
+        EXPECT_EQ(actual.hair, expected.hair);
+        EXPECT_EQ(actual.shirt, expected.shirt);
+        EXPECT_EQ(actual.pants, expected.pants);
     }
 
     void expect_player_eq(const PlayerSnapshot& actual, const PlayerSnapshot& expected) {
@@ -104,11 +99,10 @@ protected:
 
 TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
     PlayerAppearance appearance{
-            .skin_tone = 2,
-            .hair_style = 3,
-            .hair_color = ColorRGB{.r = 120, .g = 80, .b = 40},
-            .shirt_id = 5,
-            .pants_color = ColorRGB{.r = 20, .g = 30, .b = 100},
+            .hat = 12,
+            .hair = 3,
+            .shirt = 5,
+            .pants = 8,
     };
     CreateGame sent{.player_name = "FarmerJohn",
                     .appearance = appearance,
@@ -153,11 +147,10 @@ TEST_F(ProtocolTest, CreateGame_LongPlayerNameRoundTrip) {
 
 TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
     PlayerAppearance appearance{
-            .skin_tone = 1,
-            .hair_style = 4,
-            .hair_color = ColorRGB{.r = 200, .g = 150, .b = 50},
-            .shirt_id = 2,
-            .pants_color = ColorRGB{.r = 40, .g = 40, .b = 40},
+            .hat = 0,
+            .hair = 4,
+            .shirt = 2,
+            .pants = 14,
     };
     JoinGame sent{.player_name = "Pandamos", .appearance = appearance, .game_code = "ABC123"};
 
@@ -569,11 +562,10 @@ TEST_F(ProtocolTest, WorldSnapshot_PlayerWithCustomAppearanceRoundTrip) {
             .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
 
     PlayerAppearance custom_app{
-            .skin_tone = 3,
-            .hair_style = 5,
-            .hair_color = ColorRGB{.r = 10, .g = 20, .b = 30},
-            .shirt_id = 7,
-            .pants_color = ColorRGB{.r = 40, .g = 50, .b = 60},
+            .hat = 45,
+            .hair = 5,
+            .shirt = 7,
+            .pants = 2,
     };
     sent.players.push_back(
             make_player(42, 10.5f, 20.0f, 100, 85, Direction::DOWN, 0, 1, 0, custom_app));

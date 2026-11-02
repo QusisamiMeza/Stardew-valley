@@ -29,15 +29,10 @@ protected:
     }
 
     void expect_appearance_eq(const PlayerAppearance& actual, const PlayerAppearance& expected) {
-        EXPECT_EQ(actual.skin_tone, expected.skin_tone);
-        EXPECT_EQ(actual.hair_style, expected.hair_style);
-        EXPECT_EQ(actual.hair_color.r, expected.hair_color.r);
-        EXPECT_EQ(actual.hair_color.g, expected.hair_color.g);
-        EXPECT_EQ(actual.hair_color.b, expected.hair_color.b);
-        EXPECT_EQ(actual.shirt_id, expected.shirt_id);
-        EXPECT_EQ(actual.pants_color.r, expected.pants_color.r);
-        EXPECT_EQ(actual.pants_color.g, expected.pants_color.g);
-        EXPECT_EQ(actual.pants_color.b, expected.pants_color.b);
+        EXPECT_EQ(actual.hat, expected.hat);
+        EXPECT_EQ(actual.hair, expected.hair);
+        EXPECT_EQ(actual.shirt, expected.shirt);
+        EXPECT_EQ(actual.pants, expected.pants);
     }
 
     // Las STARTING_TOOLS entran en orden: pico, regadera, pala, espada. El
@@ -397,11 +392,10 @@ TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
     World world(load_default_map());
     PlayerAppearance appearance{
-            .skin_tone = 2,
-            .hair_style = 3,
-            .hair_color = ColorRGB{.r = 255, .g = 128, .b = 64},
-            .shirt_id = 4,
-            .pants_color = ColorRGB{.r = 10, .g = 20, .b = 30},
+            .hat = 10,
+            .hair = 3,
+            .shirt = 4,
+            .pants = 5,
     };
     ASSERT_TRUE(world.add_player(1, "custom_player", appearance));
 
