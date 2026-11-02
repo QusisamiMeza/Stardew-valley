@@ -1,0 +1,44 @@
+# Regiones de objects_01_set.png que no se recortan en tiles de 16x16 (coordenadas en px).
+# Las celdas de 16x16 que no pisan ninguna región se siguen recortando normalmente.
+
+[[sprite]]
+name = "banco"
+x = 32
+y = 48
+w = 32
+h = 32
+
+[[sprite]]
+name = "buzon_gris"
+x = 0
+y = 80
+w = 16
+h = 32
+
+[[sprite]]
+name = "buzon_rojo"
+x = 16
+y = 80
+w = 16
+h = 32
+
+[[sprite]]
+name = "buzon_azul"
+x = 32
+y = 80
+w = 16
+h = 32
+
+[[sprite]]
+name = "farol_rojo"
+x = 48
+y = 80
+w = 16
+h = 32
+
+[[sprite]]
+name = "farol_azul"
+x = 64
+y = 80
+w = 16
+h = 32

@@ -1,15 +1,22 @@
 #include "ui/assets_set.h"
 
+#include <algorithm>
+#include <string>
+
+#include <QDebug>
 #include <QDir>
 #include <QDirIterator>
 #include <QPixmap>
+
+#include <toml++/toml.hpp>
 
 static constexpr int ID_ROLE = Qt::UserRole;
 static constexpr int PIXMAP_ROLE = Qt::UserRole + 1;
 static constexpr int INFO_ROLE = Qt::UserRole + 2;
 
-AssetsSet::AssetsSet(const QString &assets_path, QWidget *parent):
-        QTabWidget(parent), assets_path(assets_path) {
+AssetsSet::AssetsSet(const QString &assets_path, int map_tile_size, QWidget *parent):
+        QTabWidget(parent), assets_path(assets_path),
+        icon_scale(qreal(map_tile_size) / SOURCE_TILE_SIZE) {
     load_assets();
 }
 
@@ -40,7 +47,7 @@ void AssetsSet::load_assets() {
 
             const QString id = category + "/" + file.completeBaseName();
             if (file.completeBaseName().endsWith("_set")) {
-                add_asset_set(list, id, pixmap, info);
+                add_asset_set(list, id, pixmap, info, load_sprites(file, pixmap.size()));
             } else {
                 add_asset(list, id, pixmap, info);
             }
@@ -51,7 +58,7 @@ void AssetsSet::load_assets() {
 QListWidget *AssetsSet::create_tab(const QString &category) {
     auto *list = new QListWidget(this);
     list->setViewMode(QListView::IconMode);
-    list->setIconSize(QSize(ICON_SIZE, ICON_SIZE));
+    list->setIconSize(QSize(0, 0));
     list->setResizeMode(QListView::Adjust);
     list->setMovement(QListView::Static);
     list->setSpacing(4);
@@ -64,7 +71,8 @@ QListWidget *AssetsSet::create_tab(const QString &category) {
 
 void AssetsSet::add_asset(QListWidget *list, const QString &id, const QPixmap &asset,
                           const AssetInfo &info) {
-    const QPixmap icon = asset.scaled(ICON_SIZE, ICON_SIZE, Qt::KeepAspectRatio, Qt::FastTransformation);
+    const QPixmap icon = asset.scaled(asset.size() * icon_scale, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+    list->setIconSize(list->iconSize().expandedTo(icon.size()));
 
     auto *item = new QListWidgetItem(QIcon(icon), QString(), list);
     item->setData(ID_ROLE, id);
@@ -88,15 +96,81 @@ bool AssetsSet::is_empty_asset(const QPixmap &asset) {
     return true;
 }
 
+// Lee <set>.toml (si existe) con las regiones que no se deben recortar en tiles:
+//   [[sprite]]
+//   name = "banco"
+//   x = 32
+//   y = 48
+//   w = 32
+//   h = 32
+QList<AssetsSet::Sprite> AssetsSet::load_sprites(const QFileInfo &set_file, const QSize &set_size) {
+    QList<Sprite> sprites;
+    const QString path = set_file.dir().filePath(set_file.completeBaseName() + ".toml");
+    if (!QFileInfo::exists(path)) {
+        return sprites;
+    }
+
+    toml::table table;
+    try {
+        table = toml::parse_file(path.toStdString());
+    } catch (const toml::parse_error &error) {
+        qWarning() << "No se pudo leer" << path << ":" << QString::fromStdString(std::string(error.description()));
+        return sprites;
+    }
+
+    const toml::array *entries = table["sprite"].as_array();
+    if (!entries) {
+        return sprites;
+    }
+
+    const QRect bounds(QPoint(0, 0), set_size);
+    for (const toml::node &entry : *entries) {
+        const toml::table *sprite = entry.as_table();
+        if (!sprite) {
+            continue;
+        }
+
+        const auto name = (*sprite)["name"].value<std::string>();
+        const auto x = (*sprite)["x"].value<int>();
+        const auto y = (*sprite)["y"].value<int>();
+        const auto w = (*sprite)["w"].value<int>();
+        const auto h = (*sprite)["h"].value<int>();
+        if (!name || !x || !y || !w || !h) {
+            qWarning() << path << ": sprite incompleto (requiere name, x, y, w, h)";
+            continue;
+        }
+
+        const QRect rect(*x, *y, *w, *h);
+        if (rect.isEmpty() || !bounds.contains(rect)) {
+            qWarning() << path << ": el sprite" << QString::fromStdString(*name) << "queda fuera del set";
+            continue;
+        }
+        sprites.append({QString::fromStdString(*name), rect});
+    }
+
+    return sprites;
+}
+
 void AssetsSet::add_asset_set(QListWidget *list, const QString &id, const QPixmap &set,
-                              const AssetInfo &info) {
+                              const AssetInfo &info, const QList<Sprite> &sprites) {
+    for (const Sprite &sprite : sprites) {
+        add_asset(list, id + ":" + sprite.name, set.copy(sprite.rect), info);
+    }
+
     const int cols = set.width() / SOURCE_TILE_SIZE;
     const int rows = set.height() / SOURCE_TILE_SIZE;
-    
+
     for (int row = 0; row < rows; ++row) {
         for (int col = 0; col < cols; ++col) {
-            const QPixmap asset = set.copy(col * SOURCE_TILE_SIZE, row * SOURCE_TILE_SIZE,
-                                          SOURCE_TILE_SIZE, SOURCE_TILE_SIZE);
+            const QRect cell(col * SOURCE_TILE_SIZE, row * SOURCE_TILE_SIZE,
+                             SOURCE_TILE_SIZE, SOURCE_TILE_SIZE);
+            const bool in_sprite = std::any_of(sprites.begin(), sprites.end(),
+                    [&cell](const Sprite &sprite) { return sprite.rect.intersects(cell); });
+            if (in_sprite) {
+                continue;
+            }
+
+            const QPixmap asset = set.copy(cell);
             if (is_empty_asset(asset)) {
                 continue;
             }

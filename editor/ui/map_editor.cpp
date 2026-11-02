@@ -6,6 +6,8 @@
 #include "tools/bucket_tool.h"
 #include "tools/eraser_tool.h"
 
+#include <algorithm>
+
 #include <QActionGroup>
 #include <QCloseEvent>
 #include <QDockWidget>
@@ -20,10 +22,25 @@
 
 #define MAX_MAP_SIZE 255
 #define MAP_TILE_SIZE 24
+#define MAP_HEIGHT 24
+#define MAP_WIDTH 24
 
-MapEditor::MapEditor(QWidget *parent): QMainWindow(parent) {
+#define DEFAULT_GROUND_INDEX 0
+
+static TileLayer to_tile_layer(LayerType layer) {
+    return layer == LayerType::BACKGROUND ? TileLayer::BACKGROUND : TileLayer::FOREGROUND;
+}
+
+static uint8_t footprint_of(int pixels) {
+    const int cells = (pixels + SOURCE_TILE_SIZE - 1) / SOURCE_TILE_SIZE;
+    return uint8_t(std::clamp(cells, 1, int(MAX_FOOTPRINT)));
+}
+
+MapEditor::MapEditor(QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
+
+    map.add_zone(Zone(current_zone_id, ZoneType::FARM, 0, MAP_WIDTH, MAP_HEIGHT));
 
     map_scene = new MapScene(MAP_TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, this);
 
@@ -47,11 +64,11 @@ QWidget *MapEditor::create_top_toolbar() {
 
     width_spin = new QSpinBox(toolbar);
     width_spin->setRange(MAP_WIDTH, MAX_MAP_SIZE);
-    width_spin->setValue(map.width);
+    width_spin->setValue(current_zone().width());
 
     height_spin = new QSpinBox(toolbar);
     height_spin->setRange(MAP_HEIGHT, MAX_MAP_SIZE);
-    height_spin->setValue(map.height);
+    height_spin->setValue(current_zone().height());
 
     auto *resize_button = new QPushButton("Redimensionar", toolbar);
     connect(resize_button, &QPushButton::clicked, this, &MapEditor::on_resize_clicked);
@@ -104,7 +121,7 @@ void MapEditor::add_tool(QHBoxLayout *layout, QActionGroup *group, const QString
 }
 
 void MapEditor::create_assets_set() {
-    assetsSet = new AssetsSet(ASSETS_DIR, this);
+    assetsSet = new AssetsSet(ASSETS_DIR, MAP_TILE_SIZE, this);
 
     auto *panel = new QWidget(this);
     auto *layout = new QVBoxLayout(panel);
@@ -125,23 +142,52 @@ void MapEditor::on_asset_selected(const QString &id, const QPixmap &pixmap, cons
     selected_asset = SelectedAsset{id, pixmap, info};
 }
 
+Zone &MapEditor::current_zone() {
+    return *map.find_zone(current_zone_id);
+}
+
 void MapEditor::on_resize_clicked() {
-    const uint8_t width = uint8_t(width_spin->value());
-    const uint8_t height = uint8_t(height_spin->value());
-    
-    if (width == map.width && height == map.height) {
+    const uint16_t width = uint16_t(width_spin->value());
+    const uint16_t height = uint16_t(height_spin->value());
+    Zone &old_zone = current_zone();
+
+    if (width == old_zone.width() && height == old_zone.height()) {
         return;
     }
 
-    map.width = width;
-    map.height = height;
-    map.tiles.resize(height);
-    
-    for (std::vector<Tile> &row : map.tiles) {
-        row.resize(width);
+    Zone new_zone(old_zone.id(), old_zone.type(), old_zone.dungeon_level(), width, height);
+
+    for (uint16_t y = 0; y < height && y < old_zone.height(); ++y) {
+        for (uint16_t x = 0; x < width && x < old_zone.width(); ++x) {
+            new_zone.set_tile(x, y, TileLayer::BACKGROUND,
+                              old_zone.tile_index_at(x, y, TileLayer::BACKGROUND));
+
+            if (!old_zone.has_tile_at(x, y, TileLayer::FOREGROUND)) {
+                continue;
+            }
+            // Un objeto multi-tile cuya ancla sigue entrando pero el resto no, se descarta
+            const Tile &object = old_zone.tile_at(x, y, TileLayer::FOREGROUND);
+            if (x + object.footprint_w > width || y + object.footprint_h > height) {
+                map_scene->clear_tile(y, x, LayerType::FOREGROUND);
+                continue;
+            }
+
+            new_zone.set_tile(x, y, TileLayer::FOREGROUND,
+                              old_zone.tile_index_at(x, y, TileLayer::FOREGROUND));
+        }
     }
-    
-    map_scene->resize(height, width);
+
+    for (const EntitySpawn &entity : old_zone.entities()) {
+        if (new_zone.contains(entity.x, entity.y)) {
+            new_zone.add_entity(entity);
+        }
+    }
+
+    std::vector<Zone> &zones = map.zones();
+    zones.erase(zones.begin() + (&old_zone - zones.data()));
+    map.add_zone(new_zone);
+
+    map_scene->resize(uint8_t(height), uint8_t(width));
 }
 
 void MapEditor::paint_cell(int row, int col) {
@@ -149,38 +195,77 @@ void MapEditor::paint_cell(int row, int col) {
         return;
     }
 
-    Tile &tile = map.tiles[row][col];
     const AssetInfo &info = selected_asset->info;
-    if (info.layer == LayerType::BACKGROUND) {
-        tile.ground = selected_asset->id.toStdString();
-    } else {
-        tile.object = selected_asset->id.toStdString();
-        tile.collidable = info.collidable;
+    Tile def;
+    def.id = selected_asset->id.toStdString();
+    def.layer = to_tile_layer(info.layer);
+    def.is_solid = info.collidable;
+    def.asset_path = def.id;
+
+    if (def.layer == TileLayer::FOREGROUND) {
+        def.footprint_w = footprint_of(selected_asset->pixmap.width());
+        def.footprint_h = footprint_of(selected_asset->pixmap.height());
+        row -= def.footprint_h - 1;
+        if (!is_object_in_bounds(row, col, def.footprint_w, def.footprint_h)) {
+            return;
+        }
     }
+
+    const uint16_t index = map.add_tile(def);
+    current_zone().set_tile(uint16_t(col), uint16_t(row), def.layer, index);
     map_scene->set_tile(row, col, info.layer, selected_asset->pixmap);
 }
 
-void MapEditor::erase_cell(int row, int col) {
-    Tile &tile = map.tiles[row][col];
-    
-    if (!tile.object.empty()) {
-        tile.object.clear();
-        tile.collidable = false;
-        map_scene->clear_tile(row, col, LayerType::FOREGROUND);
+bool MapEditor::is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h) {
+    Zone &zone = current_zone();
+    if (row < 0 || col + footprint_w > zone.width() || row + footprint_h > zone.height()) {
+        return false;
+    }
 
-    } else if (!tile.ground.empty()) {
-        tile.ground.clear();
+    for (int y = row; y < row + footprint_h; ++y) {
+        for (int x = col; x < col + footprint_w; ++x) {
+            uint16_t anchor_x = 0;
+            uint16_t anchor_y = 0;
+            if (zone.object_covers(uint16_t(x), uint16_t(y), anchor_x, anchor_y) &&
+                (anchor_x != col || anchor_y != row)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+void MapEditor::erase_cell(int row, int col) {
+    Zone &zone = current_zone();
+    const uint16_t x = uint16_t(col);
+    const uint16_t y = uint16_t(row);
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+
+    if (zone.object_covers(x, y, anchor_x, anchor_y)) {
+        zone.clear_tile(anchor_x, anchor_y, TileLayer::FOREGROUND);
+        map_scene->clear_tile(anchor_y, anchor_x, LayerType::FOREGROUND);
+
+    } else if (zone.tile_index_at(x, y, TileLayer::BACKGROUND) != DEFAULT_GROUND_INDEX) {
+        zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
         map_scene->clear_tile(row, col, LayerType::BACKGROUND);
     }
 }
 
 void MapEditor::clear_cell(int row, int col) {
-    Tile &tile = map.tiles[row][col];
-    tile.ground.clear();
-    tile.object.clear();
-    tile.collidable = false;
+    Zone &zone = current_zone();
+    const uint16_t x = uint16_t(col);
+    const uint16_t y = uint16_t(row);
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+
+    if (zone.object_covers(x, y, anchor_x, anchor_y)) {
+        zone.clear_tile(anchor_x, anchor_y, TileLayer::FOREGROUND);
+        map_scene->clear_tile(anchor_y, anchor_x, LayerType::FOREGROUND);
+    }
+    zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
     map_scene->clear_tile(row, col, LayerType::BACKGROUND);
-    map_scene->clear_tile(row, col, LayerType::FOREGROUND);
 }
 
 void MapEditor::closeEvent(QCloseEvent *event) {

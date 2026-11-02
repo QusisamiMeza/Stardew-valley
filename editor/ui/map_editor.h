@@ -8,8 +8,8 @@
 #include <optional>
 #include <vector>
 
+#include "map/map.h"
 #include "model/assets_info.h"
-#include "model/map.h"
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
 
@@ -52,8 +52,12 @@ private:
     QSpinBox *height_spin;
 
     Map map;
+    uint16_t current_zone_id = 0;
     std::optional<SelectedAsset> selected_asset;
     std::vector<std::unique_ptr<PaintTool>> tools;
+
+    Zone &current_zone();
+    bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
 
     void create_assets_set();
     QWidget *create_top_toolbar();

@@ -1,4 +1,5 @@
 #include "ui/map_scene.h"
+#include "ui/assets_set.h"
 
 #include <algorithm>
 #include <cmath>
@@ -91,7 +92,8 @@ QGraphicsPixmapItem *&MapScene::item_at(int row, int col, LayerType layer) {
 void MapScene::set_tile(int row, int col, LayerType layer, const QPixmap &pixmap) {
     clear_tile(row, col, layer);
 
-    const QPixmap scaled = pixmap.scaled(map_tileSize, map_tileSize, Qt::IgnoreAspectRatio, Qt::FastTransformation);
+    const qreal scale = qreal(map_tileSize) / SOURCE_TILE_SIZE;
+    const QPixmap scaled = pixmap.scaled(pixmap.size() * scale, Qt::IgnoreAspectRatio, Qt::FastTransformation);
     
     QGraphicsPixmapItem *item = addPixmap(scaled);
     item->setPos(col * map_tileSize, row * map_tileSize);

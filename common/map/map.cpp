@@ -125,6 +125,12 @@ void Map::sync_zone_palettes() {
 }
 
 bool Map::glyph_taken(char glyph, int ignore_index) const {
+    // Un glifo nulo o el de celda vacía nunca son válidos: se tratan como ocupados para
+    // que add_tile asigne uno libre (o conserve el que la celda ya tenía).
+    if (glyph == '\0' || glyph == EMPTY_GLYPH) {
+        return true;
+    }
+
     const std::vector<Tile>& tile_defs = *palette_ref;
     std::size_t index = 0;
     return std::any_of(

@@ -57,7 +57,7 @@ private:
     // Sincroniza la referencia de la paleta con las zonas del mapa.
     void sync_zone_palettes();
 
-    // Determina si un símbolo ya está asignado a otra celda.
+    // Determina si un símbolo ya está asignado a otra celda o no puede usarse ('\0' o EMPTY_GLYPH).
     bool glyph_taken(char glyph, int ignore_index) const;
 
     // Busca un símbolo libre disponible para asignar.

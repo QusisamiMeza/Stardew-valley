@@ -13,7 +13,6 @@ set(PROJECT_SOURCES
     ui/assets_set.cpp
     ui/assets_set.h
 
-    model/map.h
     model/assets_info.cpp
     model/assets_info.h
 
@@ -38,6 +37,6 @@ target_include_directories(stardew_editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 # TODO: cambiar por la ruta de instalación (~/.local/share/NAME/) cuando esté el instalador
 target_compile_definitions(stardew_editor PRIVATE ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets")
 
-target_link_libraries(stardew_editor Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(stardew_editor Qt${QT_VERSION_MAJOR}::Widgets common_map)
 
 set_target_properties(stardew_editor PROPERTIES AUTOUIC ON AUTOMOC ON AUTORCC ON)
