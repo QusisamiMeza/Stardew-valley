@@ -15,7 +15,7 @@ public:
     ~JoinGameScreen();
     void showError(const QString& message);
 
-signals:
+Q_SIGNALS:
     void backRequested();
     void codeSubmitted(const QString& code);
 

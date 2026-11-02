@@ -19,7 +19,7 @@ public:
                       const QString& characterImagePath, bool multiplayer);
     void showError(const QString& message);
 
-signals:
+Q_SIGNALS:
     void backRequested();
     void gameSelected(const QString& gameName);
 

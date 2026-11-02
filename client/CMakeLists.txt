@@ -41,4 +41,4 @@ add_executable(client
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
-target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets")
+target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets" QT_NO_KEYWORDS)

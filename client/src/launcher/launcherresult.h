@@ -1,7 +1,10 @@
 #ifndef LAUNCHERRESULT_H
 #define LAUNCHERRESULT_H
 
+#include <optional>
 #include <string>
+
+#include "messages.h"
 
 enum class LauncherMode { Cancelled, Create, Join, Load };
 
@@ -19,6 +22,8 @@ struct LauncherResult {
     std::string joinCode;       // Join
     std::string characterName;  // Create y Join
     CharacterLook look;         // Create y Join
+
+    std::optional<JoinResponse> joinResponse;
 };
 
 #endif  // LAUNCHERRESULT_H

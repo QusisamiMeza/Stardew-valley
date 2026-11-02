@@ -18,7 +18,7 @@ public:
     void addWorld(const QString& name, const QString& previewPath);
     void showError(const QString& message);
 
-signals:
+Q_SIGNALS:
     void backRequested();
     void gameConfigured(const QString& gameName, const QString& worldName);
 

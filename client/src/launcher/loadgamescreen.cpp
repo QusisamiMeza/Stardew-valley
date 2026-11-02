@@ -68,5 +68,5 @@ void LoadGameScreen::onPlayClicked() {
         return;
     }
     // cppcheck-suppress shadowFunction
-    emit gameSelected(game->text());
+    Q_EMIT gameSelected(game->text());
 }

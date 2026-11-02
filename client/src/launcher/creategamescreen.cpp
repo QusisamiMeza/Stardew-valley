@@ -59,5 +59,5 @@ void CreateGameScreen::onNextClicked() {
     }
 
     // cppcheck-suppress shadowFunction
-    emit gameConfigured(gameName, world->text());
+    Q_EMIT gameConfigured(gameName, world->text());
 }
