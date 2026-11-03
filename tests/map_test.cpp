@@ -117,7 +117,7 @@ TEST_F(MapTest, PaletteDeclaresEveryTile) {
     EXPECT_EQ(grass.id, "grass");
     EXPECT_EQ(grass.layer, TileLayer::BACKGROUND);
     EXPECT_FALSE(grass.is_solid);
-    EXPECT_EQ(grass.asset_path, "assets/sprites/tiles/grass.png");
+    EXPECT_EQ(grass.asset_path, "sprites/tiles/grass.png");
 
     const Tile& tree = palette[8];
     EXPECT_EQ(tree.id, "tree");
@@ -148,7 +148,7 @@ TEST_F(MapTest, EntityAssetPathIsParsed) {
     for (std::size_t i = 0; i < entities.size(); ++i) {
         if (entities[i].kind == EntityKind::NPC && entities[i].label == "pierre") {
             found_pierre = true;
-            EXPECT_EQ(entities[i].asset_path, "assets/sprites/npcs/pierre.png");
+            EXPECT_EQ(entities[i].asset_path, "sprites/npcs/pierre.png");
         }
     }
     EXPECT_TRUE(found_pierre);

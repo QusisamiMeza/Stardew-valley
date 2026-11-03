@@ -9,6 +9,7 @@
 
 #include "game/game_input_handler.h"
 #include "game/game_renderer.h"
+#include "map/map_parser.h"
 
 // Cantidad de slots del inventario. Duplica el INVENTORY_SIZE del server
 // porque ese vive en server/game/player.h y el cliente no lo puede incluir.
@@ -43,7 +44,10 @@ int ClientApp::run() {
         SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,
                               600, SDL_WINDOW_RESIZABLE);
         SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
-        GameRenderer game_renderer(renderer);
+
+        const Map map =
+                MapParser().load(std::string(MAPS_PATH) + "/" + join_res.map_name + ".toml");
+        GameRenderer game_renderer(renderer, map, join_res.assigned_player_id);
 
         bool is_running = true;
         network.start();
