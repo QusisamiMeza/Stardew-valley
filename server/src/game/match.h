@@ -32,8 +32,8 @@ public:
 
     GameInfo get_game_info() const;
     bool is_multiplayer() const;
-    const std::string& owner_name() const;
-    const std::string& owner_token_hash() const;
+    std::string owner_name() const;
+    std::string owner_token_hash() const;
     bool has_player_token(const std::string& token_hash) const;
 
     // Inicia el hilo del ciclo de juego.

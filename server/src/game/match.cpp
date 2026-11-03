@@ -45,12 +45,12 @@ bool Match::is_multiplayer() const {
     return multiplayer_mode;
 }
 
-const std::string& Match::owner_name() const {
+std::string Match::owner_name() const {
     std::lock_guard<std::mutex> lock(clients_mtx);
     return owner_name_val;
 }
 
-const std::string& Match::owner_token_hash() const {
+std::string Match::owner_token_hash() const {
     std::lock_guard<std::mutex> lock(clients_mtx);
     return owner_hash;
 }

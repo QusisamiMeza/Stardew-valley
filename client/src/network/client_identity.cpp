@@ -30,11 +30,9 @@ std::string ClientIdentity::get_or_create_token() {
     std::filesystem::create_directories(dir, ec);
 
     std::random_device rd;
-    std::mt19937_64 gen(rd());
-    std::uniform_int_distribution<uint64_t> dis;
 
-    uint64_t p1 = dis(gen);
-    uint64_t p2 = dis(gen);
+    uint64_t p1 = (static_cast<uint64_t>(rd()) << 32) | rd();
+    uint64_t p2 = (static_cast<uint64_t>(rd()) << 32) | rd();
 
     std::ostringstream ss;
     ss << std::hex << std::setfill('0') << std::setw(16) << p1 << std::setw(16) << p2;
