@@ -55,6 +55,9 @@ void Receiver::register_handlers() {
     handlers[CommandType::JOIN_GAME] = [this]() { handle_join_game(); };
     handlers[CommandType::CHAT] = [this]() { handle_chat(); };
     handlers[CommandType::CHEAT] = [this]() { handle_cheat(); };
+    handlers[CommandType::LIST_WORLDS] = [this]() { handle_list_worlds(); };
+    handlers[CommandType::LIST_GAMES] = [this]() { handle_list_games(); };
+    handlers[CommandType::END_DAY_OK] = [this]() { handle_end_day_ok(); };
 }
 
 void Receiver::handle_move_input() {
@@ -135,4 +138,22 @@ void Receiver::handle_cheat() {
             client_id,
             cheat,
     });
+}
+
+void Receiver::handle_list_worlds() {
+    if (protocol.is_connection_closed())
+        return;
+    push_command(IncomingCommand{client_id, ListWorlds{}});
+}
+
+void Receiver::handle_list_games() {
+    if (protocol.is_connection_closed())
+        return;
+    push_command(IncomingCommand{client_id, ListGames{}});
+}
+
+void Receiver::handle_end_day_ok() {
+    if (protocol.is_connection_closed())
+        return;
+    push_command(IncomingCommand{client_id, EndDayOk{}});
 }

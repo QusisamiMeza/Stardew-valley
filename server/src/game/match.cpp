@@ -7,11 +7,24 @@
 
 #include "game_limits.h"
 
-Match::Match(Map initial_map, std::string code, std::string map_id):
+Match::Match(Map initial_map, std::string code, std::string map_id,
+             std::shared_ptr<SaveRepository> saves, GameSave initial_save):
         game_code(std::move(code)),
         map_id(std::move(map_id)),
+        game_info{game_code, initial_save.owner_name, initial_save.owner_appearance,
+                  initial_save.multiplayer},
         input_queue(),
-        game_loop(input_queue, std::move(initial_map), game_code, *this) {}
+        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
+                  std::move(initial_save)) {}
+
+GameInfo Match::get_game_info() const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    GameInfo info = game_info;
+    if (playing_clients.size() > 1) {
+        info.multiplayer = true;
+    }
+    return info;
+}
 
 void Match::start() { game_loop.start(); }
 
@@ -133,6 +146,9 @@ void Match::respond_join(uint32_t client_id, JoinStatus status, const std::strin
         playing_clients.insert(client_id);
         joined_names.insert(player_name);
         name_by_client[client_id] = player_name;
+        if (playing_clients.size() > 1) {
+            game_info.multiplayer = true;
+        }
     }
 
     it->second->push_event(ServerMessage(JoinResponse{status, client_id, game_code, map_id}));

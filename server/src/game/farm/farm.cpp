@@ -1,5 +1,32 @@
 #include "farm.h"
 
+std::vector<FarmTileSave> Farm::to_save() const {
+    std::vector<FarmTileSave> result;
+    result.reserve(tilled_soil.size());
+    for (const auto& [pos, soil]: tilled_soil) {
+        FarmTileSave tile;
+        tile.tile_x = pos.x;
+        tile.tile_y = pos.y;
+        tile.is_watered = soil.is_watered;
+        tile.crop = soil.crop;
+        tile.growth_stage = soil.growth_stage;
+        result.push_back(tile);
+    }
+    return result;
+}
+
+void Farm::restore(const std::vector<FarmTileSave>& tiles) {
+    tilled_soil.clear();
+    for (const auto& tile: tiles) {
+        TilePos pos(tile.tile_x, tile.tile_y);
+        SoilTile soil;
+        soil.is_watered = tile.is_watered;
+        soil.crop = tile.crop;
+        soil.growth_stage = tile.growth_stage;
+        tilled_soil[pos] = soil;
+    }
+}
+
 bool Farm::is_tilled(TilePos tile) const { return tilled_soil.count(tile) != 0; }
 
 void Farm::till(TilePos tile) {

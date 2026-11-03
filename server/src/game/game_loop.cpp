@@ -2,25 +2,70 @@
 
 #include <chrono>
 #include <cstddef>
+#include <memory>
 #include <thread>
 #include <utility>
 #include <variant>
 
 #include "game/social/chat_manager.h"
+#include "persistence/save_repository.h"
 
 #include "game_limits.h"
 
 constexpr auto TICK = std::chrono::milliseconds(62);
 
 GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
-                   GameLoopDelegate& delegate):
+                   GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
+                   GameSave initial_save):
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
         current_tick(0),
         world(std::move(world_map)),
         chat_manager(world, delegate),
-        cheat_manager(world) {}
+        cheat_manager(world),
+        saves(std::move(saves)),
+        metadata(std::move(initial_save)),
+        pending_players() {
+
+    if (!metadata.farm_tiles.empty()) {
+        world.restore_farm(metadata.farm_tiles);
+    }
+
+    for (auto& player_save: metadata.players) {
+        pending_players.emplace(player_save.name, std::move(player_save));
+    }
+}
+
+void GameLoop::persist_state() {
+    if (!saves || !saves->is_enabled())
+        return;
+    try {
+        saves->save(build_save());
+    } catch (const std::exception& e) {
+        std::cerr << "GameLoop: error guardando estado: " << e.what() << std::endl;
+    }
+}
+
+GameSave GameLoop::build_save() const {
+    GameSave save = metadata;
+    save.game_name = match_code;
+    save.farm_tiles = world.save_farm();
+
+    std::vector<PlayerSave> active_players = world.save_players();
+    std::map<std::string, PlayerSave> all_players = pending_players;
+    for (auto& active: active_players) {
+        all_players[active.name] = std::move(active);
+    }
+
+    save.players.clear();
+    save.players.reserve(all_players.size());
+    for (auto& [name, p_save]: all_players) {
+        save.players.push_back(std::move(p_save));
+    }
+
+    return save;
+}
 
 void GameLoop::run() {
     const float delta_seconds = std::chrono::duration<float>(TICK).count();
@@ -56,6 +101,8 @@ void GameLoop::run() {
         }
         std::this_thread::sleep_until(next_tick);
     }
+
+    persist_state();
 }
 
 void GameLoop::apply(const IncomingCommand& command) {
@@ -76,7 +123,12 @@ void GameLoop::apply_payload(uint32_t client_id, const Cheat& payload) {
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
-    world.remove_player(client_id);
+    const Player* p = world.player(client_id);
+    if (p) {
+        pending_players[p->name()] = p->to_save();
+        world.remove_player(client_id);
+        persist_state();
+    }
 }
 
 void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
@@ -95,6 +147,11 @@ void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
 
     try_join(client_id, payload.player_name, payload.appearance);
 }
+
+void GameLoop::apply_payload(uint32_t, const EndDayOk&) { persist_state(); }
+
+void GameLoop::apply_payload(uint32_t, const ListWorlds&) {}
+void GameLoop::apply_payload(uint32_t, const ListGames&) {}
 
 void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
                         const PlayerAppearance& appearance) {
@@ -119,10 +176,29 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
         return;
     }
 
-    world.add_player(client_id, player_name, appearance);
+    bool added = false;
+    auto it_pending = pending_players.find(player_name);
+
+    if (it_pending != pending_players.end()) {
+        PlayerSave player_save = std::move(it_pending->second);
+        pending_players.erase(it_pending);
+        added = world.add_restored_player(client_id, player_save);
+    } else {
+        added = world.add_player(client_id, player_name, appearance);
+    }
+
+    if (!added) {
+        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
+        return;
+    }
+
+    if (world.player_count() > 1) {
+        metadata.multiplayer = true;
+    }
+
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name);
-    // Recien ahora tiene las herramientas iniciales en los slots.
     send_inventory_to(client_id);
+    persist_state();
 }
 
 void GameLoop::send_inventory_to(uint32_t client_id) {

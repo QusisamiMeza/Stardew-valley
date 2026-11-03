@@ -7,6 +7,8 @@
 
 #include "../game_types.h"
 
+#include "protocol_enums.h"
+
 ClientProtocol::ClientProtocol(Socket socket): Protocol(std::move(socket)) {}
 
 // Metodos auxiliares privados para recibir cada snapshot distinto del world
@@ -240,6 +242,16 @@ void ClientProtocol::send_end_day_ok() {
     socket.sendall(&opcode, sizeof(opcode));
 }
 
+void ClientProtocol::send_list_worlds() {
+    uint8_t opcode = static_cast<uint8_t>(CommandType::LIST_WORLDS);
+    socket.sendall(&opcode, sizeof(opcode));
+}
+
+void ClientProtocol::send_list_games() {
+    uint8_t opcode = static_cast<uint8_t>(CommandType::LIST_GAMES);
+    socket.sendall(&opcode, sizeof(opcode));
+}
+
 // Metodos de recepcion (s->c)
 
 ServerEventType ClientProtocol::receive_event_type() {
@@ -321,3 +333,26 @@ Inventory ClientProtocol::receive_inventory() {
 
     return dto;
 }
+
+WorldInfo ClientProtocol::receive_world_info() {
+    std::string map_id = receive_string();
+    std::string display_name = receive_string();
+    return WorldInfo{std::move(map_id), std::move(display_name)};
+}
+
+WorldList ClientProtocol::receive_world_list() {
+    return WorldList{receive_vector<WorldInfo>([this]() { return receive_world_info(); })};
+}
+
+GameInfo ClientProtocol::receive_game_info() {
+    std::string game_name = receive_string();
+    std::string owner_name = receive_string();
+    PlayerAppearance appearance = receive_player_appearance();
+    uint8_t multiplayer_raw = 0;
+    socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
+    return GameInfo{std::move(game_name), std::move(owner_name), appearance, multiplayer_raw != 0};
+}
+
+GameList ClientProtocol::receive_game_list() {
+    return GameList{receive_vector<GameInfo>([this]() { return receive_game_info(); })};
+};

@@ -7,6 +7,7 @@
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages.h"
+#include "persistence/game_save.h"
 #include "utils/body.h"
 #include "utils/position.h"
 #include "utils/vitality.h"
@@ -17,6 +18,10 @@ class Player {
 public:
     Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
            Position start);
+
+    PlayerSave to_save() const;
+    void restore_from_save(const PlayerSave& save);
+    void set_facing(Direction dir);
 
     uint32_t get_id() const;
     const std::string& name() const;
@@ -72,6 +77,7 @@ public:
 
     // Vuelca el inventario completo. Solo se le manda a su propio dueño.
     Inventory to_inventory() const;
+
 
     bool operator==(const Player& other) const noexcept { return id == other.id; }
 

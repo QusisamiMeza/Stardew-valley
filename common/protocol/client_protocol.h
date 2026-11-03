@@ -19,6 +19,8 @@ private:
     WorldObjectSnapshot receive_world_object_snapshot();
     ProjectileSnapshot receive_projectile_snapshot();
     InventorySlot receive_inventory_slot();
+    WorldInfo receive_world_info();
+    GameInfo receive_game_info();
 
 public:
     explicit ClientProtocol(Socket socket);
@@ -32,6 +34,8 @@ public:
     void send_chat_message(const ChatMessage& dto);
     void send_cheat(const Cheat& dto);
     void send_end_day_ok();
+    void send_list_worlds();
+    void send_list_games();
 
     // Recepciones (s->c)
 
@@ -40,6 +44,8 @@ public:
     WorldSnapshot receive_world_snapshot();
     ChatMessage receive_chat_message();
     Inventory receive_inventory();
+    WorldList receive_world_list();
+    GameList receive_game_list();
 
     ClientProtocol(const ClientProtocol&) = delete;
     ClientProtocol& operator=(const ClientProtocol&) = delete;

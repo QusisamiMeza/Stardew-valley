@@ -1,0 +1,69 @@
+#include <gtest/gtest.h>
+
+#include "persistence/save_serializer.h"
+
+TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
+    GameSave save;
+    save.game_name = "PelicanFarm";
+    save.map_id = "default";
+    save.owner_name = "FarmerJohn";
+    save.owner_appearance = PlayerAppearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
+    save.multiplayer = true;
+
+    PlayerSave player;
+    player.name = "FarmerJohn";
+    player.appearance = PlayerAppearance{.hat = 5, .hair = 6, .shirt = 7, .pants = 8};
+    player.pos_x = 10.5f;
+    player.pos_y = 20.25f;
+    player.zone_id = 3;
+    player.facing = Direction::LEFT;
+    player.health_current = 90;
+    player.health_max = 100;
+    player.energy_current = 40;
+    player.energy_max = 120;
+    player.gold = 500;
+    player.equipped_slot = 2;
+    player.inventory.push_back(InventorySlot{ItemType::GOLD, 7, 3});
+    save.players.push_back(player);
+
+    FarmTileSave tile;
+    tile.tile_x = 4;
+    tile.tile_y = 5;
+    tile.is_watered = true;
+    tile.crop = CropType::STRAWBERRY;
+    tile.growth_stage = 2;
+    save.farm_tiles.push_back(tile);
+
+    SaveSerializer serializer;
+    GameSave restored = serializer.deserialize(serializer.serialize(save));
+
+    EXPECT_EQ(restored.game_name, save.game_name);
+    EXPECT_EQ(restored.map_id, save.map_id);
+    EXPECT_EQ(restored.owner_name, save.owner_name);
+    EXPECT_EQ(restored.owner_appearance.hat, save.owner_appearance.hat);
+    EXPECT_EQ(restored.multiplayer, save.multiplayer);
+
+    ASSERT_EQ(restored.players.size(), 1u);
+    const PlayerSave& restored_player = restored.players[0];
+    EXPECT_EQ(restored_player.name, player.name);
+    EXPECT_FLOAT_EQ(restored_player.pos_x, player.pos_x);
+    EXPECT_FLOAT_EQ(restored_player.pos_y, player.pos_y);
+    EXPECT_EQ(restored_player.zone_id, player.zone_id);
+    EXPECT_EQ(restored_player.facing, player.facing);
+    EXPECT_EQ(restored_player.health_current, player.health_current);
+    EXPECT_EQ(restored_player.energy_current, player.energy_current);
+    EXPECT_EQ(restored_player.gold, player.gold);
+    EXPECT_EQ(restored_player.equipped_slot, player.equipped_slot);
+
+    ASSERT_EQ(restored_player.inventory.size(), 1u);
+    EXPECT_EQ(restored_player.inventory[0].type, player.inventory[0].type);
+    EXPECT_EQ(restored_player.inventory[0].quantity, player.inventory[0].quantity);
+    EXPECT_EQ(restored_player.inventory[0].quality, player.inventory[0].quality);
+
+    ASSERT_EQ(restored.farm_tiles.size(), 1u);
+    EXPECT_EQ(restored.farm_tiles[0].tile_x, tile.tile_x);
+    EXPECT_EQ(restored.farm_tiles[0].tile_y, tile.tile_y);
+    EXPECT_EQ(restored.farm_tiles[0].is_watered, tile.is_watered);
+    EXPECT_EQ(restored.farm_tiles[0].crop, tile.crop);
+    EXPECT_EQ(restored.farm_tiles[0].growth_stage, tile.growth_stage);
+}

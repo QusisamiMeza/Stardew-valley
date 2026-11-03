@@ -27,6 +27,24 @@ void ClientNetwork::stop() {
     receiver.join();
 }
 
+WorldList ClientNetwork::list_worlds() {
+    protocol.send_list_worlds();
+    ServerEventType type = protocol.receive_event_type();
+    if (type != ServerEventType::WORLD_LIST) {
+        throw std::runtime_error("Se esperaba WORLD_LIST del servidor al listar mundos");
+    }
+    return protocol.receive_world_list();
+}
+
+GameList ClientNetwork::list_games() {
+    protocol.send_list_games();
+    ServerEventType type = protocol.receive_event_type();
+    if (type != ServerEventType::GAME_LIST) {
+        throw std::runtime_error("Se esperaba GAME_LIST del servidor al listar partidas");
+    }
+    return protocol.receive_game_list();
+}
+
 JoinResponse ClientNetwork::create_game(const CreateGame& command) {
     protocol.send_create_game(command);
     ServerEventType type = protocol.receive_event_type();

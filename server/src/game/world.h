@@ -13,6 +13,7 @@
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "farm/farm.h"
+#include "persistence/game_save.h"
 #include "utils/position.h"
 #include "utils/tile_pos.h"
 
@@ -23,6 +24,11 @@
 class World {
 public:
     explicit World(Map world_map);
+
+    bool add_restored_player(uint32_t id, const PlayerSave& save);
+    std::vector<PlayerSave> save_players() const;
+    std::vector<FarmTileSave> save_farm() const;
+    void restore_farm(const std::vector<FarmTileSave>& tiles);
 
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);

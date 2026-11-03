@@ -26,7 +26,10 @@
 class Match: public GameLoopDelegate {
 public:
     // Inicializa la partida con el mapa base, código de acceso e ID del mapa.
-    Match(Map initial_map, std::string code, std::string map_id);
+    Match(Map initial_map, std::string code, std::string map_id,
+          std::shared_ptr<SaveRepository> saves = nullptr, GameSave initial_save = {});
+
+    GameInfo get_game_info() const;
 
     // Inicia el hilo del ciclo de juego.
     void start();
@@ -68,6 +71,7 @@ public:
 private:
     std::string game_code;
     std::string map_id;
+    GameInfo game_info;
     Queue<IncomingCommand> input_queue;
     GameLoop game_loop;
 
