@@ -2,6 +2,7 @@
 #define FARM_H
 
 #include <map>
+#include <vector>
 
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"

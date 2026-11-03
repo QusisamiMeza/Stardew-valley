@@ -1,5 +1,7 @@
 #include "farm.h"
 
+#include <vector>
+
 std::vector<FarmTileSave> Farm::to_save() const {
     std::vector<FarmTileSave> result;
     result.reserve(tilled_soil.size());
