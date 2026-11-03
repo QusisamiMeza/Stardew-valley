@@ -7,6 +7,8 @@
 
 #include "messages/player_snapshot.h"
 
+#include "camera.h"
+
 class PlayerSprite {
 private:
     struct AnimState {
@@ -28,7 +30,7 @@ private:
 
 public:
     explicit PlayerSprite(SDL2pp::Renderer& renderer);
-    void draw(SDL2pp::Renderer& renderer, const PlayerSnapshot& player);
+    void draw(SDL2pp::Renderer& renderer, const Camera& camera, const PlayerSnapshot& player);
 };
 
 #endif

@@ -11,11 +11,13 @@
 #include "map/tile.h"
 #include "map/zone.h"
 
+#include "camera.h"
+
 class MapRenderer {
 public:
     MapRenderer(SDL2pp::Renderer& renderer, const Map& map);
 
-    void draw_background(uint16_t zone_id);
+    void draw_background(uint16_t zone_id, const Camera& camera);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;
