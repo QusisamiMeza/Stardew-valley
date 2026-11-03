@@ -107,7 +107,9 @@ TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
     CreateGame sent{.player_name = "FarmerJohn",
                     .appearance = appearance,
                     .game_name = "PelicanFarm",
-                    .map_name = "Standard"};
+                    .map_name = "Standard",
+                    .multiplayer = true,
+                    .token = "tok123"};
 
     client_proto->send_create_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CREATE_GAME);
@@ -117,6 +119,8 @@ TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_name, sent.game_name);
     EXPECT_EQ(received.map_name, sent.map_name);
+    EXPECT_EQ(received.multiplayer, sent.multiplayer);
+    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
@@ -152,7 +156,10 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
             .shirt = 2,
             .pants = 14,
     };
-    JoinGame sent{.player_name = "Pandamos", .appearance = appearance, .game_code = "ABC123"};
+    JoinGame sent{.player_name = "Pandamos",
+                  .appearance = appearance,
+                  .game_code = "ABC123",
+                  .token = "tok_join"};
 
     client_proto->send_join_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::JOIN_GAME);
@@ -161,6 +168,7 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
     EXPECT_EQ(received.player_name, sent.player_name);
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_code, sent.game_code);
+    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, JoinGame_EmptyCodeRoundTrip) {
@@ -330,6 +338,50 @@ TEST_F(ProtocolTest, Chat_EmptyMessageRoundTrip) {
 TEST_F(ProtocolTest, EndDayOk_SendsCorrectOpcode) {
     client_proto->send_end_day_ok();
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::END_DAY_OK);
+}
+
+// ============================================================
+// LISTADOS
+// ============================================================
+
+TEST_F(ProtocolTest, ListWorlds_RoundTrip) {
+    client_proto->send_list_worlds();
+    EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_WORLDS);
+
+    WorldList sent;
+    sent.worlds.push_back(WorldInfo{"default", "Standard Farm"});
+    sent.worlds.push_back(WorldInfo{"forest", "Forest Farm"});
+
+    server_proto->send_world_list(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_LIST);
+
+    WorldList received = client_proto->receive_world_list();
+    ASSERT_EQ(received.worlds.size(), sent.worlds.size());
+    EXPECT_EQ(received.worlds[0].map_id, sent.worlds[0].map_id);
+    EXPECT_EQ(received.worlds[0].display_name, sent.worlds[0].display_name);
+    EXPECT_EQ(received.worlds[1].map_id, sent.worlds[1].map_id);
+    EXPECT_EQ(received.worlds[1].display_name, sent.worlds[1].display_name);
+}
+
+TEST_F(ProtocolTest, ListGames_RoundTrip) {
+    client_proto->send_list_games("my_token");
+    EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_GAMES);
+    ListGames lg = server_proto->receive_list_games();
+    EXPECT_EQ(lg.token, "my_token");
+
+    PlayerAppearance appearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
+    GameList sent;
+    sent.games.push_back(GameInfo{"Farm", "Owner", appearance, true});
+
+    server_proto->send_game_list(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::GAME_LIST);
+
+    GameList received = client_proto->receive_game_list();
+    ASSERT_EQ(received.games.size(), sent.games.size());
+    EXPECT_EQ(received.games[0].game_name, sent.games[0].game_name);
+    EXPECT_EQ(received.games[0].owner_name, sent.games[0].owner_name);
+    expect_appearance_eq(received.games[0].owner_appearance, sent.games[0].owner_appearance);
+    EXPECT_EQ(received.games[0].multiplayer, sent.games[0].multiplayer);
 }
 
 // ============================================================

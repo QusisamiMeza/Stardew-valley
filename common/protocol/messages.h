@@ -8,6 +8,7 @@
 #include "messages/create_game.h"
 #include "messages/dropped_item_snapshot.h"
 #include "messages/enemy_snapshot.h"
+#include "messages/game_info.h"
 #include "messages/inventory.h"
 #include "messages/join_game.h"
 #include "messages/join_response.h"
@@ -15,6 +16,7 @@
 #include "messages/player_snapshot.h"
 #include "messages/projectile_snapshot.h"
 #include "messages/tile_crop_snapshot.h"
+#include "messages/world_info.h"
 #include "messages/world_object_snapshot.h"
 #include "messages/world_snapshot.h"
 

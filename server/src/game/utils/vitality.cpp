@@ -2,6 +2,18 @@
 
 #include <algorithm>
 
+uint16_t Vitality::get_health() const { return current_health; }
+uint16_t Vitality::get_max_health() const { return max_health; }
+uint16_t Vitality::get_energy() const { return current_energy; }
+uint16_t Vitality::get_max_energy() const { return max_energy; }
+
+void Vitality::restore_state(uint16_t cur_hp, uint16_t max_hp, uint16_t cur_nrg, uint16_t max_nrg) {
+    max_health = max_hp;
+    current_health = cur_hp;
+    max_energy = max_nrg;
+    current_energy = cur_nrg;
+}
+
 uint8_t Vitality::health_percent() const {
     return max_health == 0 ? 0 : static_cast<uint8_t>((current_health * 100) / max_health);
 }
