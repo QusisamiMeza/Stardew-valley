@@ -25,70 +25,70 @@ char = '.'
 id = "grass"
 layer = "ground"
 solid = false
-asset_path = "assets/sprites/tiles/grass.png"
+asset_path = "sprites/tiles/grass.png"
 
 [[palette]]
 char = ','
 id = "dirt"
 layer = "ground"
 solid = false
-asset_path = "assets/sprites/tiles/dirt.png"
+asset_path = "sprites/tiles/dirt.png"
 
 [[palette]]
 char = '-'
 id = "path"
 layer = "ground"
 solid = false
-asset_path = "assets/sprites/tiles/path.png"
+asset_path = "sprites/tiles/path.png"
 
 [[palette]]
 char = 's'
 id = "sand"
 layer = "ground"
 solid = false
-asset_path = "assets/sprites/tiles/sand.png"
+asset_path = "sprites/tiles/sand.png"
 
 [[palette]]
 char = '~'
 id = "water"
 layer = "ground"
 solid = true
-asset_path = "assets/sprites/tiles/water.png"
+asset_path = "sprites/tiles/water.png"
 
 [[palette]]
 char = '='
 id = "floor"
 layer = "ground"
 solid = false
-asset_path = "assets/sprites/tiles/floor.png"
+asset_path = "sprites/tiles/floor.png"
 
 [[palette]]
 char = '#'
 id = "wall"
 layer = "object"
 solid = true
-asset_path = "assets/sprites/tiles/wall.png"
+asset_path = "sprites/tiles/wall.png"
 
 [[palette]]
 char = '*'
 id = "rock"
 layer = "object"
 solid = true
-asset_path = "assets/sprites/tiles/rock.png"
+asset_path = "sprites/tiles/rock.png"
 
 [[palette]]
 char = 'T'
 id = "tree"
 layer = "object"
 solid = true
-asset_path = "assets/sprites/tiles/tree.png"
+asset_path = "sprites/tiles/tree.png"
 
 [[palette]]
 char = 'F'
 id = "fence"
 layer = "object"
 solid = true
-asset_path = "assets/sprites/tiles/fence.png"
+asset_path = "sprites/tiles/fence.png"
 
 # ---------------------------------------------------------------------------
 # Granja: donde vive el jugador. Contiene su cama y el punto de aparicion.
@@ -211,28 +211,28 @@ kind = "npc"
 label = "pierre"
 x = 3.5
 y = 7.5
-asset_path = "assets/sprites/npcs/pierre.png"
+asset_path = "sprites/npcs/pierre.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "clint"
 x = 8.5
 y = 7.5
-asset_path = "assets/sprites/npcs/clint.png"
+asset_path = "sprites/npcs/clint.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "marnie"
 x = 3.5
 y = 9.5
-asset_path = "assets/sprites/npcs/marnie.png"
+asset_path = "sprites/npcs/marnie.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "robin"
 x = 8.5
 y = 9.5
-asset_path = "assets/sprites/npcs/robin.png"
+asset_path = "sprites/npcs/robin.png"
 
 # ---------------------------------------------------------------------------
 # Mazmorra: 10 niveles encadenados por portales. Cada nivel entra en el
