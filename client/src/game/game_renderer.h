@@ -1,21 +1,29 @@
 #ifndef GAME_RENDERER_H
 #define GAME_RENDERER_H
 
+#include <cstdint>
+
 #include <SDL2pp/SDL2pp.hh>
 
+#include "map/map.h"
 #include "messages/world_snapshot.h"
 
+#include "map_renderer.h"
 #include "player_sprite.h"
 
 class GameRenderer {
 public:
-    explicit GameRenderer(SDL2pp::Renderer& renderer);
+    explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
 
     void render(const WorldSnapshot& snapshot);
 
 private:
     SDL2pp::Renderer& renderer;
     PlayerSprite player_sprite;
+    MapRenderer map_renderer;
+    uint32_t local_player_id;
+
+    uint16_t local_zone(const WorldSnapshot& snapshot) const;
 };
 
 #endif
