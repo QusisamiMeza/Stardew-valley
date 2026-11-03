@@ -13,11 +13,12 @@
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
 
-class QActionGroup;
+class QButtonGroup;
 class QCloseEvent;
 class QGraphicsView;
 class QHBoxLayout;
 class QSpinBox;
+class QToolButton;
 class MapScene;
 class AssetsSet;
 
@@ -56,6 +57,7 @@ private:
     uint16_t current_zone_id = 0;
     std::optional<SelectedAsset> selected_asset;
     std::vector<std::unique_ptr<PaintTool>> tools;
+    PaintTool *active_tool = nullptr;
 
     Zone &current_zone();
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
@@ -65,8 +67,9 @@ private:
     void create_assets_set();
     QWidget *create_top_toolbar();
     QWidget *create_mode_toolbar();
-    void add_tool(QHBoxLayout *layout, QActionGroup *group, const QString &name,
-                  std::unique_ptr<PaintTool> tool);
+    QToolButton *add_tool(QHBoxLayout *layout, QButtonGroup *group, const QString &name,
+                          std::unique_ptr<PaintTool> tool);
+    void connect_scene_to_tools();
 
     // MapPainter
     void paint_cell(int row, int col) override;

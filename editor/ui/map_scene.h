@@ -2,13 +2,11 @@
 #define MAP_SCENE_H
 
 #include <cstdint>
-#include <optional>
 #include <vector>
 
 #include <QGraphicsScene>
 
 #include "model/assets_info.h"
-#include "tools/paint_tool.h"
 
 class QGraphicsItem;
 class QGraphicsPixmapItem;
@@ -27,10 +25,13 @@ public:
 
     void resize(uint8_t rows, uint8_t cols);
 
-    void set_tool(PaintTool *tool);
-
     void show_area_preview(int row1, int col1, int row2, int col2, const QColor &color);
     void hide_area_preview();
+
+signals:
+    void cell_pressed(int row, int col, Qt::MouseButton button);
+    void cell_moved(int row, int col, Qt::MouseButtons buttons);
+    void mouse_released(Qt::MouseButton button);
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent *event) override;
@@ -42,7 +43,6 @@ private:
     uint8_t map_rows;
     uint8_t map_cols;
 
-    PaintTool *tool = nullptr;
     QGraphicsRectItem *area_preview = nullptr;
 
     std::vector<QGraphicsPixmapItem *> ground_items;
@@ -52,7 +52,7 @@ private:
     void create_grid_map();
     void clear_grid_map();
     QGraphicsPixmapItem *&item_at(int row, int col, LayerType layer);
-    std::optional<MapCell> cell_at(const QPointF &pos) const;
+    bool cell_at(const QPointF &pos, int &row, int &col) const;
 };
 
 #endif // MAP_SCENE_H

@@ -117,28 +117,22 @@ void MapScene::clear_tiles() {
 }
 
 
-void MapScene::set_tool(PaintTool *new_tool) {
-    tool = new_tool;
-}
-
 void MapScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
-    const std::optional<MapCell> cell = cell_at(event->scenePos());
-    if (tool && cell) {
-        tool->press(*cell, event->button());
+    int row, col;
+    if (cell_at(event->scenePos(), row, col)) {
+        emit cell_pressed(row, col, event->button());
     }
 }
 
 void MapScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event) {
-    const std::optional<MapCell> cell = cell_at(event->scenePos());
-    if (tool && cell) {
-        tool->move(*cell, event->buttons());
+    int row, col;
+    if (cell_at(event->scenePos(), row, col)) {
+        emit cell_moved(row, col, event->buttons());
     }
 }
 
 void MapScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event) {
-    if (tool) {
-        tool->release(event->button());
-    }
+    emit mouse_released(event->button());
     QGraphicsScene::mouseReleaseEvent(event);
 }
 
@@ -163,12 +157,8 @@ void MapScene::hide_area_preview() {
     area_preview = nullptr;
 }
 
-std::optional<MapCell> MapScene::cell_at(const QPointF &pos) const {
-    const int col = int(std::floor(pos.x() / map_tileSize));
-    const int row = int(std::floor(pos.y() / map_tileSize));
-    if (row < 0 || row >= map_rows || col < 0 || col >= map_cols) {
-        return std::nullopt;
-    }
-    
-    return MapCell{row, col};
+bool MapScene::cell_at(const QPointF &pos, int &row, int &col) const {
+    col = int(std::floor(pos.x() / map_tileSize));
+    row = int(std::floor(pos.y() / map_tileSize));
+    return row >= 0 && row < map_rows && col >= 0 && col < map_cols;
 }

@@ -11,8 +11,8 @@ class AreaTool : public PaintTool {
 public:
     explicit AreaTool(MapScene &scene);
 
-    void press(const MapCell &cell, Qt::MouseButton button) override;
-    void move(const MapCell &cell, Qt::MouseButtons buttons) override;
+    void press(int row, int col, Qt::MouseButton button) override;
+    void move(int row, int col, Qt::MouseButtons buttons) override;
     void release(Qt::MouseButton button) override;
 
 protected:
@@ -22,8 +22,10 @@ protected:
 private:
     MapScene &scene;
     bool selecting = false;
-    MapCell start{};
-    MapCell end{};
+    int start_row = 0;
+    int start_col = 0;
+    int end_row = 0;
+    int end_col = 0;
 
     void update_preview();
     void cancel();

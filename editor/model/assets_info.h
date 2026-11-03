@@ -1,7 +1,6 @@
 #ifndef ASSETS_INFO_H
 #define ASSETS_INFO_H
 
-#include <QMetaType>
 #include <QString>
 
 enum class AssetType {

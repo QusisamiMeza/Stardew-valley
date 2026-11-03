@@ -3,15 +3,10 @@
 
 #include <Qt>
 
-struct MapCell {
-    int row;
-    int col;
-};
-
 class PaintTool {
 public:
-    virtual void press(const MapCell &cell, Qt::MouseButton button) = 0;
-    virtual void move(const MapCell &cell, Qt::MouseButtons buttons) = 0;
+    virtual void press(int row, int col, Qt::MouseButton button) = 0;
+    virtual void move(int row, int col, Qt::MouseButtons buttons) = 0;
     virtual void release(Qt::MouseButton button) = 0;
 
     virtual ~PaintTool() = default;

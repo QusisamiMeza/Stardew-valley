@@ -5,9 +5,6 @@
 #include <QPixmap>
 #include <QPalette>
 #include <QBrush>
-#include <QResizeEvent>
-#include <QFileDialog>
-#include <QMessageBox>
 
 EditorMenu::EditorMenu(QWidget *parent): QDialog(parent), ui(new Ui::EditorMenu) {
     ui->setupUi(this);

@@ -6,7 +6,7 @@
 
 AreaTool::AreaTool(MapScene &scene): scene(scene) {}
 
-void AreaTool::press(const MapCell &cell, Qt::MouseButton button) {
+void AreaTool::press(int row, int col, Qt::MouseButton button) {
     if (button == Qt::RightButton) {
         cancel();
         return;
@@ -16,16 +16,17 @@ void AreaTool::press(const MapCell &cell, Qt::MouseButton button) {
     }
 
     selecting = true;
-    start = cell;
-    end = cell;
+    start_row = end_row = row;
+    start_col = end_col = col;
     update_preview();
 }
 
-void AreaTool::move(const MapCell &cell, Qt::MouseButtons) {
+void AreaTool::move(int row, int col, Qt::MouseButtons) {
     if (!selecting) {
         return;
     }
-    end = cell;
+    end_row = row;
+    end_col = col;
     update_preview();
 }
 
@@ -34,10 +35,10 @@ void AreaTool::release(Qt::MouseButton button) {
         return;
     }
 
-    const int row1 = std::min(start.row, end.row);
-    const int col1 = std::min(start.col, end.col);
-    const int row2 = std::max(start.row, end.row);
-    const int col2 = std::max(start.col, end.col);
+    const int row1 = std::min(start_row, end_row);
+    const int col1 = std::min(start_col, end_col);
+    const int row2 = std::max(start_row, end_row);
+    const int col2 = std::max(start_col, end_col);
     cancel();
 
     for (int row = row1; row <= row2; ++row) {
@@ -55,5 +56,5 @@ void AreaTool::cancel() {
 }
 
 void AreaTool::update_preview() {
-    scene.show_area_preview(start.row, start.col, end.row, end.col, preview_color());
+    scene.show_area_preview(start_row, start_col, end_row, end_col, preview_color());
 }

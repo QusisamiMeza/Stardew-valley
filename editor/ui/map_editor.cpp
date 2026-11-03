@@ -5,17 +5,15 @@
 #include "tools/brush_tool.h"
 #include "tools/bucket_tool.h"
 #include "tools/eraser_tool.h"
-#include "map/map_parser.h"
 #include "map/map_validator.h"
 #include "map/map_writer.h"
 
 #include <algorithm>
 
-#include <QActionGroup>
+#include <QButtonGroup>
 #include <QCloseEvent>
 #include <QDockWidget>
 #include <QFileDialog>
-#include <QFileInfo>
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -64,8 +62,18 @@ MapEditor::MapEditor(QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
     setCentralWidget(central);
 
     create_assets_set();
+    connect_scene_to_tools();
 
     connect(assetsSet, &AssetsSet::asset_selected, this, &MapEditor::on_asset_selected);
+}
+
+void MapEditor::connect_scene_to_tools() {
+    connect(map_scene, &MapScene::cell_pressed, this,
+            [this](int row, int col, Qt::MouseButton button) { active_tool->press(row, col, button); });
+    connect(map_scene, &MapScene::cell_moved, this,
+            [this](int row, int col, Qt::MouseButtons buttons) { active_tool->move(row, col, buttons); });
+    connect(map_scene, &MapScene::mouse_released, this,
+            [this](Qt::MouseButton button) { active_tool->release(button); });
 }
 
 QWidget *MapEditor::create_top_toolbar() {
@@ -102,36 +110,40 @@ QWidget *MapEditor::create_mode_toolbar() {
     auto *layout = new QHBoxLayout(toolbar);
     layout->setContentsMargins(0, 0, 0, 0);
 
-    auto *group = new QActionGroup(this);
-    group->setExclusive(true);
+    auto *group = new QButtonGroup(toolbar);
 
-    add_tool(layout, group, "Pincel", std::make_unique<BrushTool>(*this));
+    QToolButton *brush = add_tool(layout, group, "Pincel", std::make_unique<BrushTool>(*this));
     add_tool(layout, group, "Balde", std::make_unique<BucketTool>(*map_scene, *this));
-    add_tool(layout, group, "Goma", std::make_unique<EraserTool>(*map_scene, *this));
+    QToolButton *eraser = add_tool(layout, group, "Goma", std::make_unique<EraserTool>(*map_scene, *this));
+
+    // Elegir un asset con la goma activa pasa al pincel
+    connect(assetsSet, &AssetsSet::asset_selected, this, [brush, eraser]() {
+        if (eraser->isChecked()) {
+            brush->click();
+        }
+    });
+
+    brush->click();
     return toolbar;
 }
 
-void MapEditor::add_tool(QHBoxLayout *layout, QActionGroup *group, const QString &name,
-                         std::unique_ptr<PaintTool> tool) {
+QToolButton *MapEditor::add_tool(QHBoxLayout *layout, QButtonGroup *group, const QString &name,
+                                 std::unique_ptr<PaintTool> tool) {
     PaintTool *tool_ptr = tool.get();
     tools.push_back(std::move(tool));
 
-    auto *action = new QAction(name, this);
-    action->setCheckable(true);
-    group->addAction(action);
-    connect(action, &QAction::triggered, this, [this, tool_ptr]() {
-        map_scene->set_tool(tool_ptr);
-    });
-
     auto *button = new QToolButton(layout->parentWidget());
-    button->setDefaultAction(action);
+    button->setText(name);
+    button->setCheckable(true);
     button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    group->addButton(button);
     layout->addWidget(button);
 
-    if (tools.size() == 1) {
-        action->setChecked(true);
-        map_scene->set_tool(tool_ptr);
-    }
+    connect(button, &QToolButton::clicked, this, [this, tool_ptr]() {
+        active_tool = tool_ptr;
+    });
+    
+    return button;
 }
 
 void MapEditor::create_assets_set() {
@@ -228,6 +240,7 @@ void MapEditor::on_save_clicked() {
     }
 }
 
+// TODO: borrar esto y usar un QMessageBox con detalles, como en el validador de mapas
 bool MapEditor::confirm_invalid_save(const std::vector<std::string> &errors) {
     QStringList details;
     for (const std::string &error : errors) {
