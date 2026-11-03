@@ -1,0 +1,34 @@
+BUILD_DIR := build
+PORT      := 8080
+HOST      := localhost
+
+.PHONY: all configure build editor client server run-editor run-client run-server clean
+
+all: build
+
+configure:
+	cmake -S . -B $(BUILD_DIR)
+
+build: configure
+	cmake --build $(BUILD_DIR) -j
+
+editor: configure
+	cmake --build $(BUILD_DIR) -j --target stardew_editor
+
+client: configure
+	cmake --build $(BUILD_DIR) -j --target client
+
+server: configure
+	cmake --build $(BUILD_DIR) -j --target server
+
+run-editor: editor
+	./$(BUILD_DIR)/stardew_editor
+
+run-server: server
+	./$(BUILD_DIR)/server/server $(PORT)
+
+run-client: client
+	./$(BUILD_DIR)/client/client $(HOST) $(PORT)
+
+clean:
+	rm -rf $(BUILD_DIR)
