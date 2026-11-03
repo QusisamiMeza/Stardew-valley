@@ -1,9 +1,24 @@
 #include "receiver.h"
 
+#include <algorithm>
+#include <cctype>
 #include <exception>
 #include <iostream>
+#include <string>
+#include <utility>
 
 #include "protocol_enums.h"
+
+namespace {
+
+bool is_valid_token(const std::string& token) {
+    if (token.size() != 32)
+        return false;
+    return std::all_of(token.begin(), token.end(),
+                       [](unsigned char ch) { return std::isxdigit(ch); });
+}
+
+}  // namespace
 
 Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol,
                    std::atomic<Queue<IncomingCommand>*>& active_queue):
@@ -95,6 +110,14 @@ void Receiver::handle_create_game() {
         return;
     }
 
+    if (!is_valid_token(payload.token)) {
+        std::cerr << "Receiver(client " << client_id
+                  << "): token invalido en CreateGame, cerrando conexion\n";
+        protocol.close();
+        stop();
+        return;
+    }
+
     push_command(IncomingCommand{
             client_id,
             payload,
@@ -105,6 +128,14 @@ void Receiver::handle_join_game() {
     JoinGame payload = protocol.receive_join_game();
 
     if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    if (!is_valid_token(payload.token)) {
+        std::cerr << "Receiver(client " << client_id
+                  << "): token invalido en JoinGame, cerrando conexion\n";
+        protocol.close();
+        stop();
         return;
     }
 
@@ -147,9 +178,17 @@ void Receiver::handle_list_worlds() {
 }
 
 void Receiver::handle_list_games() {
+    auto payload = protocol.receive_list_games();
     if (protocol.is_connection_closed())
         return;
-    push_command(IncomingCommand{client_id, ListGames{}});
+    if (!is_valid_token(payload.token)) {
+        std::cerr << "Receiver(client " << client_id
+                  << "): token invalido en ListGames, cerrando conexion\n";
+        protocol.close();
+        stop();
+        return;
+    }
+    push_command(IncomingCommand{client_id, std::move(payload)});
 }
 
 void Receiver::handle_end_day_ok() {

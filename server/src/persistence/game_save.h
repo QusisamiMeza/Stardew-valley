@@ -11,6 +11,7 @@
 
 struct PlayerSave {
     std::string name;
+    std::string token_hash;
     PlayerAppearance appearance;
     float pos_x = 0.0f;
     float pos_y = 0.0f;

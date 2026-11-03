@@ -139,6 +139,10 @@ CreateGame ServerProtocol::receive_create_game() {
     dto.appearance = receive_player_appearance();
     dto.game_name = receive_string();
     dto.map_name = receive_string();
+    uint8_t multiplayer_raw = 0;
+    socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
+    dto.multiplayer = multiplayer_raw != 0;
+    dto.token = receive_string();
     return dto;
 }
 
@@ -147,6 +151,13 @@ JoinGame ServerProtocol::receive_join_game() {
     dto.player_name = receive_string();
     dto.appearance = receive_player_appearance();
     dto.game_code = receive_string();
+    dto.token = receive_string();
+    return dto;
+}
+
+ListGames ServerProtocol::receive_list_games() {
+    ListGames dto;
+    dto.token = receive_string();
     return dto;
 }
 

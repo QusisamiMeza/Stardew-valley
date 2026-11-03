@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <utility>
 
 SaveRepository::SaveRepository(std::string directory):
         dir_path(std::move(directory)), enabled(!dir_path.empty()), serializer() {

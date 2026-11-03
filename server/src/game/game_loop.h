@@ -2,6 +2,7 @@
 #define GAME_LOOP_H
 
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <utility>
@@ -75,7 +76,7 @@ private:
 
     // Valida e intenta incorporar un nuevo jugador al mundo.
     void try_join(uint32_t client_id, const std::string& player_name,
-                  const PlayerAppearance& appearance);
+                  const PlayerAppearance& appearance, const std::string& token);
 
     // Le manda a un cliente su inventario. Se llama cuando cambia, no por
     // tick: es estado privado que cambia pocas veces por partida.

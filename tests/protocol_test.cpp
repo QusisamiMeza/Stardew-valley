@@ -107,7 +107,9 @@ TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
     CreateGame sent{.player_name = "FarmerJohn",
                     .appearance = appearance,
                     .game_name = "PelicanFarm",
-                    .map_name = "Standard"};
+                    .map_name = "Standard",
+                    .multiplayer = true,
+                    .token = "tok123"};
 
     client_proto->send_create_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CREATE_GAME);
@@ -117,6 +119,8 @@ TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_name, sent.game_name);
     EXPECT_EQ(received.map_name, sent.map_name);
+    EXPECT_EQ(received.multiplayer, sent.multiplayer);
+    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
@@ -152,7 +156,10 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
             .shirt = 2,
             .pants = 14,
     };
-    JoinGame sent{.player_name = "Pandamos", .appearance = appearance, .game_code = "ABC123"};
+    JoinGame sent{.player_name = "Pandamos",
+                  .appearance = appearance,
+                  .game_code = "ABC123",
+                  .token = "tok_join"};
 
     client_proto->send_join_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::JOIN_GAME);
@@ -161,6 +168,7 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
     EXPECT_EQ(received.player_name, sent.player_name);
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_code, sent.game_code);
+    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, JoinGame_EmptyCodeRoundTrip) {
@@ -356,8 +364,10 @@ TEST_F(ProtocolTest, ListWorlds_RoundTrip) {
 }
 
 TEST_F(ProtocolTest, ListGames_RoundTrip) {
-    client_proto->send_list_games();
+    client_proto->send_list_games("my_token");
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_GAMES);
+    ListGames lg = server_proto->receive_list_games();
+    EXPECT_EQ(lg.token, "my_token");
 
     PlayerAppearance appearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
     GameList sent;

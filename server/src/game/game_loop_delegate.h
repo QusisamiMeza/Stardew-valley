@@ -16,8 +16,8 @@ public:
     virtual void broadcast(const WorldSnapshot& snapshot) = 0;
 
     // Notifica el resultado del intento de ingreso de un cliente.
-    virtual void respond_join(uint32_t client_id, JoinStatus status,
-                              const std::string& player_name) = 0;
+    virtual void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
+                              const std::string& token_hash = "") = 0;
 
     // Envia el inventario a un cliente puntual. A diferencia de broadcast,
     // el inventario es privado de cada jugador.

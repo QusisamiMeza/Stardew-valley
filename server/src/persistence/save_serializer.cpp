@@ -1,9 +1,104 @@
 #include "save_serializer.h"
 
+#include <algorithm>
+#include <cstdint>
 #include <sstream>
 #include <stdexcept>
+#include <string>
+#include <utility>
 
 #include <toml++/toml.hpp>
+
+namespace {
+
+uint8_t parse_uint8(int64_t val, uint8_t default_val = 0) {
+    if (val < 0 || val > 255) {
+        return default_val;
+    }
+    return static_cast<uint8_t>(val);
+}
+
+uint16_t parse_uint16(int64_t val, uint16_t default_val = 0) {
+    if (val < 0 || val > 65535) {
+        return default_val;
+    }
+    return static_cast<uint16_t>(val);
+}
+
+uint32_t parse_gold(int64_t val) {
+    if (val < 0) {
+        return 0;
+    }
+    if (val > static_cast<int64_t>(UINT32_MAX)) {
+        return UINT32_MAX;
+    }
+    return static_cast<uint32_t>(val);
+}
+
+Direction parse_direction(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(Direction::UP):
+            return Direction::UP;
+        case static_cast<int64_t>(Direction::DOWN):
+            return Direction::DOWN;
+        case static_cast<int64_t>(Direction::LEFT):
+            return Direction::LEFT;
+        case static_cast<int64_t>(Direction::RIGHT):
+            return Direction::RIGHT;
+        case static_cast<int64_t>(Direction::NONE):
+            return Direction::NONE;
+        default:
+            return Direction::DOWN;
+    }
+}
+
+CropType parse_crop_type(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(CropType::NONE):
+            return CropType::NONE;
+        case static_cast<int64_t>(CropType::STRAWBERRY):
+            return CropType::STRAWBERRY;
+        case static_cast<int64_t>(CropType::GREEN_ONION):
+            return CropType::GREEN_ONION;
+        case static_cast<int64_t>(CropType::POTATO):
+            return CropType::POTATO;
+        case static_cast<int64_t>(CropType::PUMPKIN):
+            return CropType::PUMPKIN;
+        default:
+            return CropType::NONE;
+    }
+}
+
+ItemType parse_item_type(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(ItemType::NONE):
+            return ItemType::NONE;
+        case static_cast<int64_t>(ItemType::PICKAXE):
+            return ItemType::PICKAXE;
+        case static_cast<int64_t>(ItemType::WATERING_CAN):
+            return ItemType::WATERING_CAN;
+        case static_cast<int64_t>(ItemType::HOE):
+            return ItemType::HOE;
+        case static_cast<int64_t>(ItemType::SWORD):
+            return ItemType::SWORD;
+        case static_cast<int64_t>(ItemType::COAL):
+            return ItemType::COAL;
+        case static_cast<int64_t>(ItemType::LAPIS):
+            return ItemType::LAPIS;
+        case static_cast<int64_t>(ItemType::SILVER):
+            return ItemType::SILVER;
+        case static_cast<int64_t>(ItemType::GOLD):
+            return ItemType::GOLD;
+        case static_cast<int64_t>(ItemType::MILK):
+            return ItemType::MILK;
+        case static_cast<int64_t>(ItemType::EGG):
+            return ItemType::EGG;
+        default:
+            return ItemType::NONE;
+    }
+}
+
+}  // namespace
 
 std::string SaveSerializer::serialize(const GameSave& save) const {
     toml::table tbl;
@@ -24,6 +119,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     for (const auto& player: save.players) {
         toml::table p_tbl;
         p_tbl.insert_or_assign("name", player.name);
+        p_tbl.insert_or_assign("token_hash", player.token_hash);
         p_tbl.insert_or_assign("pos_x", static_cast<double>(player.pos_x));
         p_tbl.insert_or_assign("pos_y", static_cast<double>(player.pos_y));
         p_tbl.insert_or_assign("zone_id", static_cast<int64_t>(player.zone_id));
@@ -89,10 +185,10 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
     save.multiplayer = tbl["multiplayer"].value_or(false);
 
     if (const auto* owner_app = tbl["owner_appearance"].as_table()) {
-        save.owner_appearance.hat = static_cast<uint8_t>((*owner_app)["hat"].value_or(0));
-        save.owner_appearance.hair = static_cast<uint8_t>((*owner_app)["hair"].value_or(0));
-        save.owner_appearance.shirt = static_cast<uint8_t>((*owner_app)["shirt"].value_or(0));
-        save.owner_appearance.pants = static_cast<uint8_t>((*owner_app)["pants"].value_or(0));
+        save.owner_appearance.hat = parse_uint8((*owner_app)["hat"].value_or<int64_t>(0));
+        save.owner_appearance.hair = parse_uint8((*owner_app)["hair"].value_or<int64_t>(0));
+        save.owner_appearance.shirt = parse_uint8((*owner_app)["shirt"].value_or<int64_t>(0));
+        save.owner_appearance.pants = parse_uint8((*owner_app)["pants"].value_or<int64_t>(0));
     }
 
     if (const auto* players_arr = tbl["players"].as_array()) {
@@ -102,22 +198,31 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                 continue;
             PlayerSave p;
             p.name = (*p_tbl)["name"].value_or("");
-            p.pos_x = static_cast<float>((*p_tbl)["pos_x"].value_or(0.0));
-            p.pos_y = static_cast<float>((*p_tbl)["pos_y"].value_or(0.0));
-            p.zone_id = static_cast<uint16_t>((*p_tbl)["zone_id"].value_or(0));
-            p.facing = static_cast<Direction>((*p_tbl)["facing"].value_or(0));
-            p.health_current = static_cast<uint16_t>((*p_tbl)["health_current"].value_or(0));
-            p.health_max = static_cast<uint16_t>((*p_tbl)["health_max"].value_or(0));
-            p.energy_current = static_cast<uint16_t>((*p_tbl)["energy_current"].value_or(0));
-            p.energy_max = static_cast<uint16_t>((*p_tbl)["energy_max"].value_or(0));
-            p.gold = static_cast<uint32_t>((*p_tbl)["gold"].value_or(0));
-            p.equipped_slot = static_cast<uint8_t>((*p_tbl)["equipped_slot"].value_or(0));
+            p.token_hash = (*p_tbl)["token_hash"].value_or("");
+            p.pos_x = static_cast<float>((*p_tbl)["pos_x"].value_or<double>(0.0));
+            p.pos_y = static_cast<float>((*p_tbl)["pos_y"].value_or<double>(0.0));
+            p.zone_id = parse_uint16((*p_tbl)["zone_id"].value_or<int64_t>(0));
+            p.facing = parse_direction((*p_tbl)["facing"].value_or<int64_t>(0));
+            p.health_max = std::max<uint16_t>(
+                    1, parse_uint16((*p_tbl)["health_max"].value_or<int64_t>(100), 100));
+            p.health_current = std::min(
+                    p.health_max,
+                    parse_uint16((*p_tbl)["health_current"].value_or<int64_t>(p.health_max),
+                                 p.health_max));
+            p.energy_max = std::max<uint16_t>(
+                    1, parse_uint16((*p_tbl)["energy_max"].value_or<int64_t>(100), 100));
+            p.energy_current = std::min(
+                    p.energy_max,
+                    parse_uint16((*p_tbl)["energy_current"].value_or<int64_t>(p.energy_max),
+                                 p.energy_max));
+            p.gold = parse_gold((*p_tbl)["gold"].value_or<int64_t>(0));
+            p.equipped_slot = parse_uint8((*p_tbl)["equipped_slot"].value_or<int64_t>(0));
 
             if (const auto* app = (*p_tbl)["appearance"].as_table()) {
-                p.appearance.hat = static_cast<uint8_t>((*app)["hat"].value_or(0));
-                p.appearance.hair = static_cast<uint8_t>((*app)["hair"].value_or(0));
-                p.appearance.shirt = static_cast<uint8_t>((*app)["shirt"].value_or(0));
-                p.appearance.pants = static_cast<uint8_t>((*app)["pants"].value_or(0));
+                p.appearance.hat = parse_uint8((*app)["hat"].value_or<int64_t>(0));
+                p.appearance.hair = parse_uint8((*app)["hair"].value_or<int64_t>(0));
+                p.appearance.shirt = parse_uint8((*app)["shirt"].value_or<int64_t>(0));
+                p.appearance.pants = parse_uint8((*app)["pants"].value_or<int64_t>(0));
             }
 
             if (const auto* inv_arr = (*p_tbl)["inventory"].as_array()) {
@@ -126,9 +231,14 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                     if (!s_tbl)
                         continue;
                     InventorySlot slot;
-                    slot.type = static_cast<ItemType>((*s_tbl)["type"].value_or(0));
-                    slot.quantity = static_cast<uint8_t>((*s_tbl)["quantity"].value_or(0));
-                    slot.quality = static_cast<uint8_t>((*s_tbl)["quality"].value_or(0));
+                    slot.type = parse_item_type((*s_tbl)["type"].value_or<int64_t>(0));
+                    slot.quantity = parse_uint8((*s_tbl)["quantity"].value_or<int64_t>(0));
+                    slot.quality = parse_uint8((*s_tbl)["quality"].value_or<int64_t>(0));
+                    if (slot.quantity == 0 || slot.type == ItemType::NONE) {
+                        slot.type = ItemType::NONE;
+                        slot.quantity = 0;
+                        slot.quality = 0;
+                    }
                     p.inventory.push_back(slot);
                 }
             }
@@ -142,11 +252,11 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             if (!f_tbl)
                 continue;
             FarmTileSave tile;
-            tile.tile_x = static_cast<uint16_t>((*f_tbl)["tile_x"].value_or(0));
-            tile.tile_y = static_cast<uint16_t>((*f_tbl)["tile_y"].value_or(0));
+            tile.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
+            tile.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
             tile.is_watered = (*f_tbl)["is_watered"].value_or(false);
-            tile.crop = static_cast<CropType>((*f_tbl)["crop"].value_or(0));
-            tile.growth_stage = static_cast<uint8_t>((*f_tbl)["growth_stage"].value_or(0));
+            tile.crop = parse_crop_type((*f_tbl)["crop"].value_or<int64_t>(0));
+            tile.growth_stage = parse_uint8((*f_tbl)["growth_stage"].value_or<int64_t>(0));
             save.farm_tiles.push_back(tile);
         }
     }

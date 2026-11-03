@@ -1,6 +1,7 @@
 #include "client_protocol.h"
 
 #include <cstdint>
+#include <string>
 #include <utility>
 
 #include <arpa/inet.h>
@@ -179,6 +180,9 @@ void ClientProtocol::send_create_game(const CreateGame& dto) {
     send_player_appearance(dto.appearance);
     send_string(dto.game_name);
     send_string(dto.map_name);
+    uint8_t multiplayer_raw = dto.multiplayer ? 1 : 0;
+    socket.sendall(&multiplayer_raw, sizeof(multiplayer_raw));
+    send_string(dto.token);
 }
 
 void ClientProtocol::send_join_game(const JoinGame& dto) {
@@ -188,6 +192,7 @@ void ClientProtocol::send_join_game(const JoinGame& dto) {
     send_string(dto.player_name);
     send_player_appearance(dto.appearance);
     send_string(dto.game_code);
+    send_string(dto.token);
 }
 
 void ClientProtocol::send_move_input(const MoveInput& dto) {
@@ -247,9 +252,10 @@ void ClientProtocol::send_list_worlds() {
     socket.sendall(&opcode, sizeof(opcode));
 }
 
-void ClientProtocol::send_list_games() {
+void ClientProtocol::send_list_games(const std::string& token) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::LIST_GAMES);
     socket.sendall(&opcode, sizeof(opcode));
+    send_string(token);
 }
 
 // Metodos de recepcion (s->c)
@@ -355,4 +361,4 @@ GameInfo ClientProtocol::receive_game_info() {
 
 GameList ClientProtocol::receive_game_list() {
     return GameList{receive_vector<GameInfo>([this]() { return receive_game_info(); })};
-};
+}

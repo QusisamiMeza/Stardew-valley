@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "game/game_limits.h"
+#include "persistence/token_hash.h"
 
 MatchesMonitor::MatchesMonitor(const MapRegistry& maps, std::shared_ptr<SaveRepository> saves):
         maps(maps),
@@ -147,9 +148,12 @@ void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& p
     initial_save.map_id = map_id;
     initial_save.owner_name = payload.player_name;
     initial_save.owner_appearance = payload.appearance;
+    initial_save.multiplayer = payload.multiplayer;
+
+    std::string owner_token_hash = compute_token_hash(payload.token);
 
     auto new_match = std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id,
-                                             saves, std::move(initial_save));
+                                             saves, std::move(initial_save), owner_token_hash);
     Match* match = new_match.get();
 
     JoinStatus status = match->try_join_client(handler, payload.player_name);
@@ -202,6 +206,17 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const JoinGame& payload)
         match = loaded_match.get();
     }
 
+    std::string token_hash = compute_token_hash(payload.token);
+
+    if (!match->is_multiplayer()) {
+        // En singleplayer solo se permite el ingreso si el hash del token coincide con el del
+        // duenio y el nombre coincide con owner_name.
+        if (payload.player_name != match->owner_name() || token_hash != match->owner_token_hash()) {
+            send_join_response_locked(client_id, JoinStatus::NOT_AUTHORIZED, payload.game_code, "");
+            return;
+        }
+    }
+
     auto handler = std::move(it_client->second);
     lobby_clients.erase(it_client);
 
@@ -229,23 +244,34 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const ListWorlds&) {
     it->second->push_event(ServerMessage(WorldList{maps.list()}));
 }
 
-void MatchesMonitor::handle_payload(uint32_t client_id, const ListGames&) {
+void MatchesMonitor::handle_payload(uint32_t client_id, const ListGames& payload) {
     auto it = lobby_clients.find(client_id);
     if (it == lobby_clients.end())
         return;
 
+    std::string token_hash = compute_token_hash(payload.token);
     std::map<std::string, GameInfo> merged_games;
 
-    // 1. Partidas guardadas en disco
+    // 1. Partidas guardadas en disco (inactivas)
     std::vector<GameSave> saved = saves->list();
     for (const auto& s: saved) {
-        merged_games[s.game_name] =
-                GameInfo{s.game_name, s.owner_name, s.owner_appearance, s.multiplayer};
+        if (matches.count(s.game_name) != 0) {
+            continue;  // Si esta activa en memoria, la fuente de verdad es Match
+        }
+        bool matches_token =
+                std::any_of(s.players.begin(), s.players.end(),
+                            [&token_hash](const auto& p) { return p.token_hash == token_hash; });
+        if (matches_token) {
+            merged_games[s.game_name] =
+                    GameInfo{s.game_name, s.owner_name, s.owner_appearance, s.multiplayer};
+        }
     }
 
-    // 2. Partidas activas en memoria (tienen precedencia sobre el disco)
+    // 2. Partidas activas en memoria
     for (const auto& [code, match]: matches) {
-        merged_games[code] = match->get_game_info();
+        if (match->has_player_token(token_hash)) {
+            merged_games[code] = match->get_game_info();
+        }
     }
 
     std::vector<GameInfo> list;

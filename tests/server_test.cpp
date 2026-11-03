@@ -6,6 +6,10 @@
 
 #include "client_protocol.h"
 
+namespace {
+const char* const TEST_TOKEN = "0123456789abcdef0123456789abcdef";
+}  // namespace
+
 // El cliente crea una partida con CREATE_GAME (mapa por defecto) y recibe
 // JOIN_RESPONSE con el codigo elegido; recien ahi manda MOVE_INPUT y el
 // servidor responde WORLD_SNAPSHOT con su jugador adentro.
@@ -24,6 +28,8 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
             .player_name = "bruno",
             .game_name = "partida de prueba",
             .map_name = "",
+            .multiplayer = false,
+            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     const JoinResponse response = client.receive_join_response();
@@ -74,6 +80,8 @@ TEST(ServerIntegrationTest, CreateGameWithUnknownMapIsRejected) {
             .player_name = "bruno",
             .game_name = "fallida",
             .map_name = "mapa-que-no-existe",
+            .multiplayer = false,
+            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::GAME_NOT_FOUND);
@@ -83,6 +91,8 @@ TEST(ServerIntegrationTest, CreateGameWithUnknownMapIsRejected) {
             .player_name = "bruno",
             .game_name = "partida-2",
             .map_name = DEFAULT_MAP_NAME,
+            .multiplayer = false,
+            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::SUCCESS);
@@ -110,6 +120,8 @@ TEST(ServerIntegrationTest, CreateGameWithInvalidPlayerNameIsRejected) {
             .player_name = "",
             .game_name = "partida",
             .map_name = "",
+            .multiplayer = false,
+            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::INVALID_NAME);
@@ -120,6 +132,8 @@ TEST(ServerIntegrationTest, CreateGameWithInvalidPlayerNameIsRejected) {
             .player_name = "bruno",
             .game_name = "partida",
             .map_name = "",
+            .multiplayer = false,
+            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::SUCCESS);

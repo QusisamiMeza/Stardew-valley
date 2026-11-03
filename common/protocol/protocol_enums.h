@@ -35,7 +35,8 @@ enum class JoinStatus : uint8_t {
     SUCCESS = 0x00,
     GAME_NOT_FOUND = 0x01,
     GAME_FULL = 0x02,
-    INVALID_NAME = 0x03
+    INVALID_NAME = 0x03,
+    NOT_AUTHORIZED = 0x04
 };
 
 

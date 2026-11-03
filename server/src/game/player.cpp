@@ -48,6 +48,7 @@ void Player::set_facing(Direction dir) { body.facing = dir; }
 PlayerSave Player::to_save() const {
     PlayerSave save;
     save.name = player_name;
+    save.token_hash = token_hash;
     save.appearance = appearance;
     save.pos_x = body.pos.x;
     save.pos_y = body.pos.y;
@@ -64,6 +65,7 @@ PlayerSave Player::to_save() const {
 }
 
 void Player::restore_from_save(const PlayerSave& save) {
+    token_hash = save.token_hash;
     vitals.restore_state(save.health_current, save.health_max, save.energy_current,
                          save.energy_max);
     gold = save.gold;

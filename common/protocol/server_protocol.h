@@ -34,6 +34,7 @@ public:
     Action receive_action();
     ChatMessage receive_chat_message();
     Cheat receive_cheat();
+    ListGames receive_list_games();
 
     // true si el stream de envio o de recepcion fue cerrado, ya sea por un
     // shutdown propio o porque el peer cerro la conexion.

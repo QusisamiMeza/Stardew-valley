@@ -12,6 +12,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
 
     PlayerSave player;
     player.name = "FarmerJohn";
+    player.token_hash = "abcdef0123456789";
     player.appearance = PlayerAppearance{.hat = 5, .hair = 6, .shirt = 7, .pants = 8};
     player.pos_x = 10.5f;
     player.pos_y = 20.25f;
@@ -46,6 +47,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     ASSERT_EQ(restored.players.size(), 1u);
     const PlayerSave& restored_player = restored.players[0];
     EXPECT_EQ(restored_player.name, player.name);
+    EXPECT_EQ(restored_player.token_hash, player.token_hash);
     EXPECT_FLOAT_EQ(restored_player.pos_x, player.pos_x);
     EXPECT_FLOAT_EQ(restored_player.pos_y, player.pos_y);
     EXPECT_EQ(restored_player.zone_id, player.zone_id);
@@ -66,4 +68,76 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.farm_tiles[0].is_watered, tile.is_watered);
     EXPECT_EQ(restored.farm_tiles[0].crop, tile.crop);
     EXPECT_EQ(restored.farm_tiles[0].growth_stage, tile.growth_stage);
+}
+
+TEST(SaveSerializerTest, PreservesGoldGreaterThanSignedInt32) {
+    GameSave save;
+    save.game_name = "RichFarm";
+    save.map_id = "default";
+    save.owner_name = "Scrooge";
+
+    PlayerSave player;
+    player.name = "Scrooge";
+    player.gold = 3000000000u;  // > 2.147.483.647
+    save.players.push_back(player);
+
+    SaveSerializer serializer;
+    std::string toml_str = serializer.serialize(save);
+    GameSave restored = serializer.deserialize(toml_str);
+
+    ASSERT_EQ(restored.players.size(), 1u);
+    EXPECT_EQ(restored.players[0].gold, 3000000000u);
+}
+
+TEST(SaveSerializerTest, ValidatesCorruptEnumsAndNumbers) {
+    std::string corrupt_toml = R"(
+version = 1
+game_name = "Test"
+map_id = "default"
+owner_name = "Tester"
+multiplayer = false
+
+[[players]]
+name = "Tester"
+pos_x = 0.0
+pos_y = 0.0
+zone_id = 999999
+facing = 42
+health_current = 500000
+health_max = 500000
+energy_current = 500000
+energy_max = 500000
+gold = 500000000000000
+equipped_slot = 999
+
+[[players.inventory]]
+type = 250
+quantity = 9999
+
+[[farm_tiles]]
+tile_x = 70000
+tile_y = 70000
+is_watered = false
+crop = 123
+growth_stage = 500
+)";
+
+    SaveSerializer serializer;
+    GameSave restored = serializer.deserialize(corrupt_toml);
+
+    ASSERT_EQ(restored.players.size(), 1u);
+    const auto& p = restored.players[0];
+    EXPECT_EQ(p.zone_id, 0);               // uint16 default
+    EXPECT_EQ(p.facing, Direction::DOWN);  // enum fallback
+    EXPECT_EQ(p.gold, UINT32_MAX);         // clamped to UINT32_MAX
+    EXPECT_EQ(p.equipped_slot, 0);         // uint8 fallback
+
+    ASSERT_EQ(p.inventory.size(), 1u);
+    EXPECT_EQ(p.inventory[0].type, ItemType::NONE);  // enum fallback
+    EXPECT_EQ(p.inventory[0].quantity, 0);           // uint8 fallback
+    EXPECT_EQ(p.inventory[0].quality, 0);
+
+    ASSERT_EQ(restored.farm_tiles.size(), 1u);
+    EXPECT_EQ(restored.farm_tiles[0].crop, CropType::NONE);  // enum fallback
+    EXPECT_EQ(restored.farm_tiles[0].growth_stage, 0);       // uint8 fallback
 }

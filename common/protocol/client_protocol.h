@@ -1,6 +1,8 @@
 #ifndef CLIENT_PROTOCOL_H
 #define CLIENT_PROTOCOL_H
 
+#include <string>
+
 #include <arpa/inet.h>
 
 #include "../game_types.h"
@@ -35,7 +37,7 @@ public:
     void send_cheat(const Cheat& dto);
     void send_end_day_ok();
     void send_list_worlds();
-    void send_list_games();
+    void send_list_games(const std::string& token = "");
 
     // Recepciones (s->c)
 
