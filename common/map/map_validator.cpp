@@ -4,7 +4,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <iterator>
 #include <map>
 #include <set>
 #include <stdexcept>
@@ -109,12 +108,6 @@ void MapValidator::check_layers(const Zone& zone, std::vector<std::string>& erro
             }
         }
     }
-
-    std::vector<std::string> footprint_errors;
-    check_footprints(zone, footprint_errors);
-    std::transform(
-            footprint_errors.begin(), footprint_errors.end(), std::back_inserter(errors),
-            [this, &zone](const std::string& error) { return zone_label(zone) + ": " + error; });
 }
 
 void MapValidator::check_unique_zone_ids(const Map& map, std::vector<std::string>& errors) const {

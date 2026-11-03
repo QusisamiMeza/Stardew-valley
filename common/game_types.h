@@ -23,18 +23,11 @@ struct MoveInput {
     float dir_y = 0.0f;
 };
 
-struct ColorRGB {
-    uint8_t r = 0;
-    uint8_t g = 0;
-    uint8_t b = 0;
-};
-
 struct PlayerAppearance {
-    uint8_t skin_tone = 0;
-    uint8_t hair_style = 0;
-    ColorRGB hair_color{};
-    uint8_t shirt_id = 0;
-    ColorRGB pants_color{};
+    uint8_t hat = 0;
+    uint8_t hair = 0;
+    uint8_t shirt = 0;
+    uint8_t pants = 0;
 };
 
 struct PlayerSnapshot {
