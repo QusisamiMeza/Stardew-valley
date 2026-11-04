@@ -24,7 +24,7 @@ int ClientApp::run() {
         const std::string match_name = "partida_1";
 
         JoinResponse join_res = network.create_game(CreateGame{
-                .player_name = player_name, .game_name = match_name, .map_name = "default"});
+                .player_name = player_name, .game_name = match_name, .map_name = "prueba"});
 
         if (join_res.status != JoinStatus::SUCCESS) {
             join_res = network.join_game(

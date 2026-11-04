@@ -87,7 +87,7 @@ SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
     return inserted.first->second;
 }
 
-void MapRenderer::draw_background(uint16_t zone_id) {
+void MapRenderer::draw_background(uint16_t zone_id, const Camera& camera) {
     auto baked = baked_zones.find(zone_id);
     if (baked == baked_zones.end()) {
         const Zone* zone = map.find_zone(zone_id);
@@ -99,6 +99,8 @@ void MapRenderer::draw_background(uint16_t zone_id) {
     }
 
     SDL2pp::Texture& photo = baked->second;
-    const SDL2pp::Rect dst(0, 0, photo.GetWidth() * SPRITE_SCALE, photo.GetHeight() * SPRITE_SCALE);
+    const SDL2pp::Point origin = camera.world_to_screen(0, 0);
+    const SDL2pp::Rect dst(origin.x, origin.y, photo.GetWidth() * SPRITE_SCALE,
+                           photo.GetHeight() * SPRITE_SCALE);
     renderer.Copy(photo, SDL2pp::NullOpt, dst);
 }

@@ -6,31 +6,39 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         renderer(renderer),
         player_sprite(renderer),
         map_renderer(renderer, map),
-        local_player_id(local_player_id) {}
+        local_player_id(local_player_id),
+        map(map) {}
 
-uint16_t GameRenderer::local_zone(const WorldSnapshot& snapshot) const {
-    const auto local_player = std::find_if(
+std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
+    const auto it = std::find_if(
             snapshot.players.begin(), snapshot.players.end(),
             [this](const PlayerSnapshot& player) { return player.player_id == local_player_id; });
-
-    if (local_player == snapshot.players.end()) {
-        return 0;
+    if (it == snapshot.players.end()) {
+        return std::nullopt;
     }
-    return local_player->zone_id;
+    return *it;
 }
 
 void GameRenderer::render(const WorldSnapshot& snapshot) {
-    renderer.SetDrawColor(0, 0, 0, 255);  // negro provisional
+    renderer.SetDrawColor(0, 0, 0, 255);
     renderer.Clear();
 
-    const uint16_t zone_id = local_zone(snapshot);
-    map_renderer.draw_background(zone_id);
+    const std::optional<PlayerSnapshot> player_current = local_player(snapshot);
+    const Zone* zone = player_current ? map.find_zone(player_current->zone_id) : nullptr;
+    if (zone != nullptr) {
+        const SDL2pp::Point view = renderer.GetOutputSize();
+        camera.center_on(player_current->pos_x, player_current->pos_y, view.x, view.y,
+                         zone->width(), zone->height());
+    }
+    const uint16_t zone_id = player_current ? player_current->zone_id : 0;
+
+    map_renderer.draw_background(zone_id, camera);
 
     for (const PlayerSnapshot& player: snapshot.players) {
         if (player.zone_id != zone_id) {
             continue;
         }
-        player_sprite.draw(renderer, player);
+        player_sprite.draw(renderer, camera, player);
     }
 
     renderer.Present();

@@ -12,4 +12,7 @@
 #define SPRITE_SCALE 3
 #define WALK_FRAME_MS 120
 
+// camera
+#define TILE_SCREEN_PX (TILE_SIZE * SPRITE_SCALE)
+
 #endif

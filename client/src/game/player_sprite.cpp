@@ -74,14 +74,16 @@ SDL2pp::Rect PlayerSprite::source_rect(const AnimState& st) const {
 }
 
 
-void PlayerSprite::draw(SDL2pp::Renderer& renderer, const PlayerSnapshot& player) {
+void PlayerSprite::draw(SDL2pp::Renderer& renderer, const Camera& camera,
+                        const PlayerSnapshot& player) {
     AnimState& st = states[player.player_id];
     update_state(st, player);
 
     const int width = FRAME_WIDTH * SPRITE_SCALE;
     const int height = FRAME_HEIGHT * SPRITE_SCALE;
-    const int x = static_cast<int>(player.pos_x * TILE_SIZE) - width / 2;
-    const int y = static_cast<int>(player.pos_y * TILE_SIZE) - height;
+    const SDL2pp::Point feet = camera.world_to_screen(player.pos_x, player.pos_y);
+    const int x = feet.x - width / 2;
+    const int y = feet.y - height;
 
     const SDL_RendererFlip flip =
             (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
