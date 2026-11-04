@@ -25,7 +25,7 @@ TEST_F(CheatTest, SetHealthModifiesPlayerHealth) {
     World world = make_world();
     CheatManager cheat_manager(world);
 
-    cheat_manager.handle(1, Cheat{CheatType::SET_HEALTH, 5});
+    cheat_manager.handle(1, Cheat{CheatType::SET_HEALTH, 50});
 
     const Player* player = world.player(1);
     ASSERT_NE(player, nullptr);
@@ -48,7 +48,7 @@ TEST_F(CheatTest, SetEnergyModifiesPlayerEnergy) {
     World world = make_world();
     CheatManager cheat_manager(world);
 
-    cheat_manager.handle(1, Cheat{CheatType::SET_ENERGY, 1});
+    cheat_manager.handle(1, Cheat{CheatType::SET_ENERGY, 10});
 
     const Player* player = world.player(1);
     ASSERT_NE(player, nullptr);

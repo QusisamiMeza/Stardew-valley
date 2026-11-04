@@ -13,10 +13,12 @@
 #include "game/game_limits.h"
 #include "persistence/token_hash.h"
 
-MatchesMonitor::MatchesMonitor(const MapRegistry& maps, std::shared_ptr<SaveRepository> saves):
+MatchesMonitor::MatchesMonitor(const MapRegistry& maps, std::shared_ptr<SaveRepository> saves,
+                               GameConfig game_config):
         maps(maps),
-        saves(saves ? std::move(saves) : std::make_shared<SaveRepository>("")),
         lobby_queue(),
+        saves(saves ? std::move(saves) : std::make_shared<SaveRepository>("")),
+        config(std::move(game_config)),
         mtx(),
         lobby_clients(),
         matches() {
@@ -152,8 +154,9 @@ void MatchesMonitor::create_match_locked(uint32_t client_id, const CreateGame& p
 
     std::string owner_token_hash = compute_token_hash(payload.token);
 
-    auto new_match = std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id,
-                                             saves, std::move(initial_save), owner_token_hash);
+    auto new_match =
+            std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id, saves,
+                                    std::move(initial_save), owner_token_hash, config);
     Match* match = new_match.get();
 
     JoinStatus status = match->try_join_client(handler, payload.player_name);
@@ -202,7 +205,7 @@ void MatchesMonitor::handle_payload(uint32_t client_id, const JoinGame& payload)
         }
 
         loaded_match = std::make_unique<Match>(*map, loaded_save->game_name, loaded_save->map_id,
-                                               saves, std::move(*loaded_save));
+                                               saves, std::move(*loaded_save), "", config);
         match = loaded_match.get();
     }
 

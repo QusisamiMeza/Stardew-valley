@@ -240,7 +240,7 @@ TEST_F(WorldTest, HoeTillsTheTileInFront) {
     EXPECT_EQ(tiles[0].growth_stage, 0u);
 }
 
-// Arar cansa. Con 10 de energia y 2 por golpe queda en 80%.
+// Arar cansa. Con 100 de energia y 2 por golpe queda en 98%.
 TEST_F(WorldTest, TillingSpendsEnergy) {
     World world = make_world();
     equip(world, 1, 2);
@@ -248,7 +248,7 @@ TEST_F(WorldTest, TillingSpendsEnergy) {
 
     use_tool(world, 1);
 
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
 }
 
 // La segunda pasada sobre el mismo surco no duplica la celda ni vuelve a cobrar.
@@ -260,7 +260,7 @@ TEST_F(WorldTest, TillingTheSameTileTwiceIsFree) {
     use_tool(world, 1);
 
     EXPECT_EQ(tiles_of(world).size(), 1u);
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
 }
 
 // Contra el borde de arboles de la granja: la celda de enfrente es solida, no
@@ -318,7 +318,7 @@ TEST_F(WorldTest, WateringCanWetsTilledSoil) {
     World world = make_world();
     equip(world, 1, 2);
     use_tool(world, 1);  // ara la (8, 9)
-    ASSERT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+    ASSERT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
 
     equip(world, 1, 1);
     use_tool(world, 1);
@@ -327,7 +327,7 @@ TEST_F(WorldTest, WateringCanWetsTilledSoil) {
     ASSERT_EQ(tiles.size(), 1u);
     EXPECT_TRUE(tiles[0].is_tilled);
     EXPECT_TRUE(tiles[0].is_watered);
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 60u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
 // Regar el pasto no existe: sin arar antes, no pasa nada y no se cobra.
@@ -352,7 +352,7 @@ TEST_F(WorldTest, WateringTwiceIsFree) {
     use_tool(world, 1);
 
     EXPECT_TRUE(tiles_of(world)[0].is_watered);
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 60u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
 // La clave de la Farm es solo (x, y), SIN zona. Este test ara la misma celda
@@ -387,6 +387,60 @@ TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
     // Mismo (x, y), otra zona: no se riega y no se cobra.
     EXPECT_FALSE(tiles_of(world)[0].is_watered);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
+}
+
+// El mundo arranca el dia 1 a las 6:00.
+TEST_F(WorldTest, StartsAtDayOneAtSixAm) {
+    World world = make_world();
+
+    EXPECT_EQ(world.current_day(), 1u);
+    EXPECT_EQ(world.game_time_minutes(), 6u * 60u);
+    EXPECT_FALSE(world.is_day_ending());
+}
+
+// update() avisa del fin del dia una sola vez, en el tick que cruza las 2:00.
+TEST_F(WorldTest, UpdateSignalsTheEndOfTheDayOnce) {
+    World world = make_world();
+
+    // De a un dia entero por delta: el primero cruza las 2:00.
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_TRUE(world.is_day_ending());
+    EXPECT_EQ(world.game_time_minutes(), 2u * 60u);
+
+    // Ya aviso: no vuelve a avisar ni mueve el reloj.
+    EXPECT_FALSE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_EQ(world.current_day(), 1u);
+}
+
+// advance_day deja el reloj listo para el dia siguiente.
+TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
+    World world = make_world();
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+
+    world.advance_day();
+
+    EXPECT_EQ(world.current_day(), 2u);
+    EXPECT_EQ(world.game_time_minutes(), 6u * 60u);
+    EXPECT_FALSE(world.is_day_ending());
+
+    // Y vuelve a contar: el dia 2 tambien llega a su fin.
+    EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+}
+
+// Sin cabaña ni cama, todos despiertan como el que no durmio en la suya: con la
+// mitad de la vida y de la energia.
+TEST_F(WorldTest, AdvanceDayWakesPlayersUpAtHalf) {
+    World world = make_world();
+    world.set_player_health(1, 0);
+    world.set_player_energy(1, 0);
+    ASSERT_TRUE(world.player(1)->is_unconscious());
+
+    world.advance_day();
+
+    EXPECT_EQ(world.player(1)->to_snapshot().health_percent, 50u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 50u);
+    // Y vuelve a poder actuar: su dia nuevo empezo.
+    EXPECT_FALSE(world.player(1)->is_unconscious());
 }
 
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
