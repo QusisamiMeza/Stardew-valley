@@ -18,10 +18,11 @@ public:
     void addSavedGame(const QString& gameName, const QString& characterName,
                       const QString& characterImagePath, bool multiplayer);
     void showError(const QString& message);
+    void clearSavedGames();
 
-signals:
+Q_SIGNALS:
     void backRequested();
-    void gameSelected(const QString& gameName);
+    void gameSelected(const QString& gameName, const QString& characterName);
 
 private:
     Ui::LoadGameScreen* ui;

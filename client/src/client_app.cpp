@@ -5,7 +5,6 @@
 #include <utility>
 
 #include <SDL2pp/SDL2pp.hh>
-#include <unistd.h>
 
 #include "game/game_input_handler.h"
 #include "game/game_renderer.h"
@@ -16,26 +15,11 @@
 // Deberia salir de la config compartida.
 constexpr uint8_t INVENTORY_SLOTS = 9;
 
-ClientApp::ClientApp(const char* hostname, const char* servername): network(hostname, servername) {}
+ClientApp::ClientApp(ClientNetwork& network): network(network) {}
 
-int ClientApp::run() {
+int ClientApp::run(const LauncherResult& result) {
     try {
-        std::string player_name = "Player_" + std::to_string(getpid() % 10000);
-        const std::string match_name = "partida_1";
-
-        JoinResponse join_res = network.create_game(CreateGame{
-                .player_name = player_name, .game_name = match_name, .map_name = "prueba"});
-
-        if (join_res.status != JoinStatus::SUCCESS) {
-            join_res = network.join_game(
-                    JoinGame{.player_name = player_name, .game_code = match_name});
-        }
-
-        if (join_res.status != JoinStatus::SUCCESS) {
-            std::cerr << "No se pudo ingresar a la partida. Status: "
-                      << static_cast<int>(join_res.status) << '\n';
-            return 1;
-        }
+        const JoinResponse& join_res = *result.joinResponse;
 
         std::cout << "Conectado a la partida '" << join_res.game_code
                   << "' con ID de jugador: " << join_res.assigned_player_id << '\n';
