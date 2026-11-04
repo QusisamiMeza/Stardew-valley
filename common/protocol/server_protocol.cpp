@@ -139,6 +139,10 @@ CreateGame ServerProtocol::receive_create_game() {
     dto.appearance = receive_player_appearance();
     dto.game_name = receive_string();
     dto.map_name = receive_string();
+    uint8_t multiplayer_raw = 0;
+    socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
+    dto.multiplayer = multiplayer_raw != 0;
+    dto.token = receive_string();
     return dto;
 }
 
@@ -147,6 +151,13 @@ JoinGame ServerProtocol::receive_join_game() {
     dto.player_name = receive_string();
     dto.appearance = receive_player_appearance();
     dto.game_code = receive_string();
+    dto.token = receive_string();
+    return dto;
+}
+
+ListGames ServerProtocol::receive_list_games() {
+    ListGames dto;
+    dto.token = receive_string();
     return dto;
 }
 
@@ -264,6 +275,31 @@ void ServerProtocol::send_inventory(const Inventory& dto) {
     socket.sendall(&player_id_net, sizeof(player_id_net));
 
     send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
+}
+
+void ServerProtocol::send_world_info(const WorldInfo& info) {
+    send_string(info.map_id);
+    send_string(info.display_name);
+}
+
+void ServerProtocol::send_world_list(const WorldList& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::WORLD_LIST);
+    socket.sendall(&opcode, sizeof(opcode));
+    send_vector(dto.worlds, [this](const WorldInfo& w) { send_world_info(w); });
+}
+
+void ServerProtocol::send_game_info(const GameInfo& info) {
+    send_string(info.game_name);
+    send_string(info.owner_name);
+    send_player_appearance(info.owner_appearance);
+    uint8_t mp_raw = info.multiplayer ? 1 : 0;
+    socket.sendall(&mp_raw, sizeof(mp_raw));
+}
+
+void ServerProtocol::send_game_list(const GameList& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::GAME_LIST);
+    socket.sendall(&opcode, sizeof(opcode));
+    send_vector(dto.games, [this](const GameInfo& g) { send_game_info(g); });
 }
 
 void ServerProtocol::send_day_ended() {

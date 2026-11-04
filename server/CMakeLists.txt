@@ -14,6 +14,8 @@ add_library(server_core STATIC
     src/game/utils/vitality.cpp
     src/game/world.cpp
     src/game/social/chat_manager.cpp
+    src/persistence/save_repository.cpp
+    src/persistence/save_serializer.cpp
 )
 
 add_compile_definitions(DEFAULT_MAPS_DIR="${CMAKE_INSTALL_PREFIX}/share/stardew/maps")

@@ -2,8 +2,10 @@
 #define FARM_H
 
 #include <map>
+#include <vector>
 
 #include "../utils/tile_pos.h"
+#include "persistence/game_save.h"
 
 #include "soil_tile.h"
 
@@ -17,6 +19,9 @@
 // Solo guarda las celdas tratadas
 class Farm {
 public:
+    std::vector<FarmTileSave> to_save() const;
+    void restore(const std::vector<FarmTileSave>& tiles);
+
     // Determina si la celda ya fue tratada.
     bool is_tilled(TilePos tile) const;
 

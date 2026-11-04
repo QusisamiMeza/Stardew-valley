@@ -46,6 +46,9 @@ private:
     void handle_join_game();
     void handle_chat();
     void handle_cheat();
+    void handle_list_worlds();
+    void handle_list_games();
+    void handle_end_day_ok();
 };
 
 #endif  // SERVER_RECEIVER_H

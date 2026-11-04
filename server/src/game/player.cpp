@@ -43,6 +43,46 @@ Direction Player::direction_from_vector(const Position& direction_vector) const 
     return Direction::UP;
 }
 
+void Player::set_facing(Direction dir) { body.facing = dir; }
+
+PlayerSave Player::to_save() const {
+    PlayerSave save;
+    save.name = player_name;
+    save.token_hash = token_hash;
+    save.appearance = appearance;
+    save.pos_x = body.pos.x;
+    save.pos_y = body.pos.y;
+    save.zone_id = body.player_zone_id;
+    save.facing = body.facing;
+    save.health_current = vitals.get_health();
+    save.health_max = vitals.get_max_health();
+    save.energy_current = vitals.get_energy();
+    save.energy_max = vitals.get_max_energy();
+    save.gold = gold;
+    save.equipped_slot = equipped_slot;
+    save.inventory.assign(slots.begin(), slots.end());
+    return save;
+}
+
+void Player::restore_from_save(const PlayerSave& save) {
+    token_hash = save.token_hash;
+    vitals.restore_state(save.health_current, save.health_max, save.energy_current,
+                         save.energy_max);
+    gold = save.gold;
+    equipped_slot = save.equipped_slot < INVENTORY_SIZE ? save.equipped_slot : 0;
+    body.pos = Position(save.pos_x, save.pos_y);
+    body.player_zone_id = save.zone_id;
+    body.facing = save.facing;
+
+    for (std::size_t i = 0; i < INVENTORY_SIZE; ++i) {
+        if (i < save.inventory.size()) {
+            slots[i] = save.inventory[i];
+        } else {
+            slots[i] = InventorySlot{ItemType::NONE, 0};
+        }
+    }
+}
+
 const std::string& Player::name() const { return player_name; }
 
 const PlayerAppearance& Player::get_appearance() const { return appearance; }

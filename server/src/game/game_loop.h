@@ -2,6 +2,8 @@
 #define GAME_LOOP_H
 
 #include <cstdint>
+#include <map>
+#include <memory>
 #include <string>
 #include <utility>
 
@@ -11,6 +13,8 @@
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
 #include "../client_handler/incoming_command.h"
+#include "persistence/game_save.h"
+#include "persistence/save_repository.h"
 #include "social/chat_manager.h"
 
 #include "cheat_manager.h"
@@ -23,7 +27,8 @@ public:
     // Inicializa el ciclo de juego con la queue de comandos, el mapa base y la interfaz para
     // eventos (GameLoopDelegate).
     GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
-             GameLoopDelegate& delegate);
+             GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
+             GameSave initial_save);
 
     // Bucle principal de ejecución del hilo.
     virtual void run() override;
@@ -32,6 +37,10 @@ public:
     GameLoop& operator=(const GameLoop&) = delete;
 
 private:
+    std::shared_ptr<SaveRepository> saves;
+    GameSave metadata;
+    std::map<std::string, PlayerSave> pending_players;
+
     // Procesa un comando entrante según su tipo.
     void apply(const IncomingCommand& command);
 
@@ -55,9 +64,19 @@ private:
 
     void apply_payload(uint32_t client_id, const ChatMessage& payload);
 
+    void apply_payload(uint32_t client_id, const ListWorlds& payload);
+
+    void apply_payload(uint32_t client_id, const ListGames& payload);
+
+    void apply_payload(uint32_t client_id, const EndDayOk& payload);
+
+    void persist_state();
+
+    GameSave build_save() const;
+
     // Valida e intenta incorporar un nuevo jugador al mundo.
     void try_join(uint32_t client_id, const std::string& player_name,
-                  const PlayerAppearance& appearance);
+                  const PlayerAppearance& appearance, const std::string& token);
 
     // Le manda a un cliente su inventario. Se llama cuando cambia, no por
     // tick: es estado privado que cambia pocas veces por partida.

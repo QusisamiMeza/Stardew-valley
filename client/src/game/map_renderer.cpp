@@ -1,0 +1,78 @@
+#include "map_renderer.h"
+
+#include <algorithm>
+#include <iostream>
+#include <utility>
+
+#include "../constants.h"
+
+
+MapRenderer::MapRenderer(SDL2pp::Renderer& renderer, const Map& map, SpriteCatalog& sprites):
+        renderer(renderer), map(map), sprites(sprites) {}
+
+SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
+    const int width_px = zone.width() * TILE_SIZE;
+    const int height_px = zone.height() * TILE_SIZE;
+
+    SDL2pp::Texture baked(renderer, SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, width_px,
+                          height_px);
+
+    renderer.SetTarget(baked);
+    renderer.SetDrawColor(255, 0, 255, 255);
+    renderer.Clear();
+
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            const Tile& tile = zone.tile_at(x, y, TileLayer::BACKGROUND);
+            const Layer layer = sprites.frame(tile.id);
+            const SDL2pp::Rect dst(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+            renderer.Copy(*layer.texture, layer.src, dst);
+        }
+    }
+
+    renderer.SetTarget();
+
+    auto inserted = baked_zones.emplace(zone.id(), std::move(baked));
+    return inserted.first->second;
+}
+
+void MapRenderer::draw_background(uint16_t zone_id, const Camera& camera) {
+    auto baked = baked_zones.find(zone_id);
+    if (baked == baked_zones.end()) {
+        const Zone* zone = map.find_zone(zone_id);
+        if (zone == nullptr) {
+            return;
+        }
+        bake_zone(*zone);
+        baked = baked_zones.find(zone_id);
+    }
+
+    SDL2pp::Texture& photo = baked->second;
+    const SDL2pp::Point origin = camera.world_to_screen(0, 0);
+    const SDL2pp::Rect dst(origin.x, origin.y, photo.GetWidth() * SPRITE_SCALE,
+                           photo.GetHeight() * SPRITE_SCALE);
+    renderer.Copy(photo, SDL2pp::NullOpt, dst);
+}
+
+void MapRenderer::collect_objects(uint16_t zone_id, const Camera& camera,
+                                  std::vector<Drawable>& out) {
+    const Zone* zone = map.find_zone(zone_id);
+    if (zone == nullptr) {
+        return;
+    }
+
+    for (uint16_t y = 0; y < zone->height(); ++y) {
+        for (uint16_t x = 0; x < zone->width(); ++x) {
+            if (!zone->has_tile_at(x, y, TileLayer::FOREGROUND)) {
+                continue;  // celda sin objeto
+            }
+            const Tile& tile = zone->tile_at(x, y, TileLayer::FOREGROUND);
+
+            // los pies del objeto: borde inferior, centrado en su huella
+            const float base_x = x + tile.footprint_w / 2.0f;
+            const float base_y = static_cast<float>(y + tile.footprint_h);
+
+            out.push_back(sprites.make_static(tile.id, base_x, base_y, camera));
+        }
+    }
+}

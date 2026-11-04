@@ -1,0 +1,265 @@
+#include "save_serializer.h"
+
+#include <algorithm>
+#include <cstdint>
+#include <sstream>
+#include <stdexcept>
+#include <string>
+#include <utility>
+
+#include <toml++/toml.hpp>
+
+namespace {
+
+uint8_t parse_uint8(int64_t val, uint8_t default_val = 0) {
+    if (val < 0 || val > 255) {
+        return default_val;
+    }
+    return static_cast<uint8_t>(val);
+}
+
+uint16_t parse_uint16(int64_t val, uint16_t default_val = 0) {
+    if (val < 0 || val > 65535) {
+        return default_val;
+    }
+    return static_cast<uint16_t>(val);
+}
+
+uint32_t parse_gold(int64_t val) {
+    if (val < 0) {
+        return 0;
+    }
+    if (val > static_cast<int64_t>(UINT32_MAX)) {
+        return UINT32_MAX;
+    }
+    return static_cast<uint32_t>(val);
+}
+
+Direction parse_direction(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(Direction::UP):
+            return Direction::UP;
+        case static_cast<int64_t>(Direction::DOWN):
+            return Direction::DOWN;
+        case static_cast<int64_t>(Direction::LEFT):
+            return Direction::LEFT;
+        case static_cast<int64_t>(Direction::RIGHT):
+            return Direction::RIGHT;
+        case static_cast<int64_t>(Direction::NONE):
+            return Direction::NONE;
+        default:
+            return Direction::DOWN;
+    }
+}
+
+CropType parse_crop_type(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(CropType::NONE):
+            return CropType::NONE;
+        case static_cast<int64_t>(CropType::STRAWBERRY):
+            return CropType::STRAWBERRY;
+        case static_cast<int64_t>(CropType::GREEN_ONION):
+            return CropType::GREEN_ONION;
+        case static_cast<int64_t>(CropType::POTATO):
+            return CropType::POTATO;
+        case static_cast<int64_t>(CropType::PUMPKIN):
+            return CropType::PUMPKIN;
+        default:
+            return CropType::NONE;
+    }
+}
+
+ItemType parse_item_type(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(ItemType::NONE):
+            return ItemType::NONE;
+        case static_cast<int64_t>(ItemType::PICKAXE):
+            return ItemType::PICKAXE;
+        case static_cast<int64_t>(ItemType::WATERING_CAN):
+            return ItemType::WATERING_CAN;
+        case static_cast<int64_t>(ItemType::HOE):
+            return ItemType::HOE;
+        case static_cast<int64_t>(ItemType::SWORD):
+            return ItemType::SWORD;
+        case static_cast<int64_t>(ItemType::COAL):
+            return ItemType::COAL;
+        case static_cast<int64_t>(ItemType::LAPIS):
+            return ItemType::LAPIS;
+        case static_cast<int64_t>(ItemType::SILVER):
+            return ItemType::SILVER;
+        case static_cast<int64_t>(ItemType::GOLD):
+            return ItemType::GOLD;
+        case static_cast<int64_t>(ItemType::MILK):
+            return ItemType::MILK;
+        case static_cast<int64_t>(ItemType::EGG):
+            return ItemType::EGG;
+        default:
+            return ItemType::NONE;
+    }
+}
+
+}  // namespace
+
+std::string SaveSerializer::serialize(const GameSave& save) const {
+    toml::table tbl;
+    tbl.insert_or_assign("version", static_cast<int64_t>(save.version));
+    tbl.insert_or_assign("game_name", save.game_name);
+    tbl.insert_or_assign("map_id", save.map_id);
+    tbl.insert_or_assign("owner_name", save.owner_name);
+    tbl.insert_or_assign("multiplayer", save.multiplayer);
+
+    toml::table owner_app;
+    owner_app.insert_or_assign("hat", save.owner_appearance.hat);
+    owner_app.insert_or_assign("hair", save.owner_appearance.hair);
+    owner_app.insert_or_assign("shirt", save.owner_appearance.shirt);
+    owner_app.insert_or_assign("pants", save.owner_appearance.pants);
+    tbl.insert_or_assign("owner_appearance", std::move(owner_app));
+
+    toml::array players_arr;
+    for (const auto& player: save.players) {
+        toml::table p_tbl;
+        p_tbl.insert_or_assign("name", player.name);
+        p_tbl.insert_or_assign("token_hash", player.token_hash);
+        p_tbl.insert_or_assign("pos_x", static_cast<double>(player.pos_x));
+        p_tbl.insert_or_assign("pos_y", static_cast<double>(player.pos_y));
+        p_tbl.insert_or_assign("zone_id", static_cast<int64_t>(player.zone_id));
+        p_tbl.insert_or_assign("facing", static_cast<int64_t>(player.facing));
+        p_tbl.insert_or_assign("health_current", static_cast<int64_t>(player.health_current));
+        p_tbl.insert_or_assign("health_max", static_cast<int64_t>(player.health_max));
+        p_tbl.insert_or_assign("energy_current", static_cast<int64_t>(player.energy_current));
+        p_tbl.insert_or_assign("energy_max", static_cast<int64_t>(player.energy_max));
+        p_tbl.insert_or_assign("gold", static_cast<int64_t>(player.gold));
+        p_tbl.insert_or_assign("equipped_slot", static_cast<int64_t>(player.equipped_slot));
+
+        toml::table app;
+        app.insert_or_assign("hat", player.appearance.hat);
+        app.insert_or_assign("hair", player.appearance.hair);
+        app.insert_or_assign("shirt", player.appearance.shirt);
+        app.insert_or_assign("pants", player.appearance.pants);
+        p_tbl.insert_or_assign("appearance", std::move(app));
+
+        toml::array inv_arr;
+        for (const auto& slot: player.inventory) {
+            toml::table s_tbl;
+            s_tbl.insert_or_assign("type", static_cast<int64_t>(slot.type));
+            s_tbl.insert_or_assign("quantity", static_cast<int64_t>(slot.quantity));
+            s_tbl.insert_or_assign("quality", static_cast<int64_t>(slot.quality));
+            inv_arr.push_back(std::move(s_tbl));
+        }
+        p_tbl.insert_or_assign("inventory", std::move(inv_arr));
+
+        players_arr.push_back(std::move(p_tbl));
+    }
+    tbl.insert_or_assign("players", std::move(players_arr));
+
+    toml::array farm_arr;
+    for (const auto& tile: save.farm_tiles) {
+        toml::table f_tbl;
+        f_tbl.insert_or_assign("tile_x", static_cast<int64_t>(tile.tile_x));
+        f_tbl.insert_or_assign("tile_y", static_cast<int64_t>(tile.tile_y));
+        f_tbl.insert_or_assign("is_watered", tile.is_watered);
+        f_tbl.insert_or_assign("crop", static_cast<int64_t>(tile.crop));
+        f_tbl.insert_or_assign("growth_stage", static_cast<int64_t>(tile.growth_stage));
+        farm_arr.push_back(std::move(f_tbl));
+    }
+    tbl.insert_or_assign("farm_tiles", std::move(farm_arr));
+
+    std::ostringstream ss;
+    ss << tbl;
+    return ss.str();
+}
+
+GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
+    toml::table tbl = toml::parse(toml_content);
+
+    int64_t version = tbl["version"].value_or<int64_t>(0);
+    if (version != 1) {
+        throw std::runtime_error("SaveSerializer: versión de save incompatible o desconocida");
+    }
+
+    GameSave save;
+    save.version = static_cast<uint32_t>(version);
+    save.game_name = tbl["game_name"].value_or("");
+    save.map_id = tbl["map_id"].value_or("");
+    save.owner_name = tbl["owner_name"].value_or("");
+    save.multiplayer = tbl["multiplayer"].value_or(false);
+
+    if (const auto* owner_app = tbl["owner_appearance"].as_table()) {
+        save.owner_appearance.hat = parse_uint8((*owner_app)["hat"].value_or<int64_t>(0));
+        save.owner_appearance.hair = parse_uint8((*owner_app)["hair"].value_or<int64_t>(0));
+        save.owner_appearance.shirt = parse_uint8((*owner_app)["shirt"].value_or<int64_t>(0));
+        save.owner_appearance.pants = parse_uint8((*owner_app)["pants"].value_or<int64_t>(0));
+    }
+
+    if (const auto* players_arr = tbl["players"].as_array()) {
+        for (const auto& node: *players_arr) {
+            const auto* p_tbl = node.as_table();
+            if (!p_tbl)
+                continue;
+            PlayerSave p;
+            p.name = (*p_tbl)["name"].value_or("");
+            p.token_hash = (*p_tbl)["token_hash"].value_or("");
+            p.pos_x = static_cast<float>((*p_tbl)["pos_x"].value_or<double>(0.0));
+            p.pos_y = static_cast<float>((*p_tbl)["pos_y"].value_or<double>(0.0));
+            p.zone_id = parse_uint16((*p_tbl)["zone_id"].value_or<int64_t>(0));
+            p.facing = parse_direction((*p_tbl)["facing"].value_or<int64_t>(0));
+            p.health_max = std::max<uint16_t>(
+                    1, parse_uint16((*p_tbl)["health_max"].value_or<int64_t>(100), 100));
+            p.health_current = std::min(
+                    p.health_max,
+                    parse_uint16((*p_tbl)["health_current"].value_or<int64_t>(p.health_max),
+                                 p.health_max));
+            p.energy_max = std::max<uint16_t>(
+                    1, parse_uint16((*p_tbl)["energy_max"].value_or<int64_t>(100), 100));
+            p.energy_current = std::min(
+                    p.energy_max,
+                    parse_uint16((*p_tbl)["energy_current"].value_or<int64_t>(p.energy_max),
+                                 p.energy_max));
+            p.gold = parse_gold((*p_tbl)["gold"].value_or<int64_t>(0));
+            p.equipped_slot = parse_uint8((*p_tbl)["equipped_slot"].value_or<int64_t>(0));
+
+            if (const auto* app = (*p_tbl)["appearance"].as_table()) {
+                p.appearance.hat = parse_uint8((*app)["hat"].value_or<int64_t>(0));
+                p.appearance.hair = parse_uint8((*app)["hair"].value_or<int64_t>(0));
+                p.appearance.shirt = parse_uint8((*app)["shirt"].value_or<int64_t>(0));
+                p.appearance.pants = parse_uint8((*app)["pants"].value_or<int64_t>(0));
+            }
+
+            if (const auto* inv_arr = (*p_tbl)["inventory"].as_array()) {
+                for (const auto& inv_node: *inv_arr) {
+                    const auto* s_tbl = inv_node.as_table();
+                    if (!s_tbl)
+                        continue;
+                    InventorySlot slot;
+                    slot.type = parse_item_type((*s_tbl)["type"].value_or<int64_t>(0));
+                    slot.quantity = parse_uint8((*s_tbl)["quantity"].value_or<int64_t>(0));
+                    slot.quality = parse_uint8((*s_tbl)["quality"].value_or<int64_t>(0));
+                    if (slot.quantity == 0 || slot.type == ItemType::NONE) {
+                        slot.type = ItemType::NONE;
+                        slot.quantity = 0;
+                        slot.quality = 0;
+                    }
+                    p.inventory.push_back(slot);
+                }
+            }
+            save.players.push_back(std::move(p));
+        }
+    }
+
+    if (const auto* farm_arr = tbl["farm_tiles"].as_array()) {
+        for (const auto& node: *farm_arr) {
+            const auto* f_tbl = node.as_table();
+            if (!f_tbl)
+                continue;
+            FarmTileSave tile;
+            tile.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
+            tile.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
+            tile.is_watered = (*f_tbl)["is_watered"].value_or(false);
+            tile.crop = parse_crop_type((*f_tbl)["crop"].value_or<int64_t>(0));
+            tile.growth_stage = parse_uint8((*f_tbl)["growth_stage"].value_or<int64_t>(0));
+            save.farm_tiles.push_back(tile);
+        }
+    }
+
+    return save;
+}

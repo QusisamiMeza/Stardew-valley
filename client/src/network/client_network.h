@@ -26,8 +26,12 @@ private:
 public:
     ClientNetwork(const char* hostname, const char* servername);
 
+
     void start();
     void stop();
+
+    WorldList list_worlds();
+    GameList list_games();
 
     JoinResponse create_game(const CreateGame& command);
     JoinResponse join_game(const JoinGame& command);

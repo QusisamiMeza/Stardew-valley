@@ -1,0 +1,48 @@
+#ifndef GAME_SAVE_H
+#define GAME_SAVE_H
+
+#include <cstdint>
+#include <string>
+#include <vector>
+
+#include "../../common/game_types.h"
+#include "../../common/protocol/messages/inventory.h"
+#include "../../common/protocol/protocol_enums.h"
+
+struct PlayerSave {
+    std::string name;
+    std::string token_hash;
+    PlayerAppearance appearance;
+    float pos_x = 0.0f;
+    float pos_y = 0.0f;
+    uint16_t zone_id = 0;
+    Direction facing = Direction::DOWN;
+    uint16_t health_current = 0;
+    uint16_t health_max = 0;
+    uint16_t energy_current = 0;
+    uint16_t energy_max = 0;
+    uint32_t gold = 0;
+    uint8_t equipped_slot = 0;
+    std::vector<InventorySlot> inventory;
+};
+
+struct FarmTileSave {
+    uint16_t tile_x = 0;
+    uint16_t tile_y = 0;
+    bool is_watered = false;
+    CropType crop = CropType::NONE;
+    uint8_t growth_stage = 0;
+};
+
+struct GameSave {
+    uint32_t version = 1;
+    std::string game_name;
+    std::string map_id;
+    std::string owner_name;
+    PlayerAppearance owner_appearance;
+    bool multiplayer = false;
+    std::vector<PlayerSave> players;
+    std::vector<FarmTileSave> farm_tiles;
+};
+
+#endif  // GAME_SAVE_H

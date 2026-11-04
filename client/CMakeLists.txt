@@ -24,6 +24,7 @@ set(CMAKE_AUTORCC ON)
 add_executable(client
       src/main.cpp
       src/client_app.cpp
+      src/network/client_identity.cpp
       src/network/client_network.cpp
       src/network/receiver.cpp
       src/network/sender.cpp
@@ -38,7 +39,12 @@ add_executable(client
       src/launcher/loadgamescreen.cpp
       src/launcher/characterscreen.cpp
       assets/launcher/resources.qrc
+      src/game/map_renderer.cpp
+      src/game/camera.cpp
+      src/game/texture_manager.cpp
+      src/game/sprite_catalog.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
-target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets" QT_NO_KEYWORDS)
+target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_CURRENT_SOURCE_DIR}/assets" MAPS_PATH="${CMAKE_SOURCE_DIR}/assets/maps" QT_NO_KEYWORDS)
+

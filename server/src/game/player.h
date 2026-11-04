@@ -4,9 +4,11 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <utility>
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages.h"
+#include "persistence/game_save.h"
 #include "utils/body.h"
 #include "utils/position.h"
 #include "utils/vitality.h"
@@ -17,6 +19,12 @@ class Player {
 public:
     Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
            Position start);
+
+    PlayerSave to_save() const;
+    void restore_from_save(const PlayerSave& save);
+    void set_facing(Direction dir);
+    const std::string& get_token_hash() const { return token_hash; }
+    void set_token_hash(std::string hash) { token_hash = std::move(hash); }
 
     uint32_t get_id() const;
     const std::string& name() const;
@@ -73,6 +81,7 @@ public:
     // Vuelca el inventario completo. Solo se le manda a su propio dueño.
     Inventory to_inventory() const;
 
+
     bool operator==(const Player& other) const noexcept { return id == other.id; }
 
     Player(const Player&) = delete;
@@ -85,6 +94,7 @@ public:
 private:
     uint32_t id;
     std::string player_name;
+    std::string token_hash;
     PlayerAppearance appearance;
     Body body;
 

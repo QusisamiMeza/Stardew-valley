@@ -1,12 +1,14 @@
 #include "client_app.h"
 
 #include <iostream>
+#include <string>
 #include <utility>
 
 #include <SDL2pp/SDL2pp.hh>
 
 #include "game/game_input_handler.h"
 #include "game/game_renderer.h"
+#include "map/map_parser.h"
 
 // Cantidad de slots del inventario. Duplica el INVENTORY_SIZE del server
 // porque ese vive en server/game/player.h y el cliente no lo puede incluir.
@@ -17,7 +19,22 @@ ClientApp::ClientApp(ClientNetwork& network): network(network) {}
 
 int ClientApp::run(const LauncherResult& result) {
     try {
-        const JoinResponse& join_res = *result.joinResponse;
+        std::string player_name = "Player_" + std::to_string(getpid() % 10000);
+        const std::string match_name = "partida_1";
+
+        JoinResponse join_res = network.create_game(CreateGame{
+                .player_name = player_name, .game_name = match_name, .map_name = "prueba"});
+
+        if (join_res.status != JoinStatus::SUCCESS) {
+            join_res = network.join_game(
+                    JoinGame{.player_name = player_name, .game_code = match_name});
+        }
+
+        if (join_res.status != JoinStatus::SUCCESS) {
+            std::cerr << "No se pudo ingresar a la partida. Status: "
+                      << static_cast<int>(join_res.status) << '\n';
+            return 1;
+        }
 
         std::cout << "Conectado a la partida '" << join_res.game_code
                   << "' con ID de jugador: " << join_res.assigned_player_id << '\n';
@@ -26,7 +43,10 @@ int ClientApp::run(const LauncherResult& result) {
         SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,
                               600, SDL_WINDOW_RESIZABLE);
         SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
-        GameRenderer game_renderer(renderer);
+
+        const Map map =
+                MapParser().load(std::string(MAPS_PATH) + "/" + join_res.map_name + ".toml");
+        GameRenderer game_renderer(renderer, map, join_res.assigned_player_id);
 
         bool is_running = true;
         network.start();
