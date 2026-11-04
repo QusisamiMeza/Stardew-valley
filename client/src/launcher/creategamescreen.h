@@ -15,8 +15,9 @@ class CreateGameScreen: public QWidget {
 public:
     explicit CreateGameScreen(QWidget* parent = nullptr);
     ~CreateGameScreen();
-    void addWorld(const QString& name, const QString& previewPath);
+    void addWorld(const QString& displayName, const QString& mapId, const QString& previewPath);
     void showError(const QString& message);
+    void clearWorlds();
 
 Q_SIGNALS:
     void backRequested();

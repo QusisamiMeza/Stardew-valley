@@ -39,6 +39,7 @@ private:
     LauncherResult launcherResult;
     const QMap<JoinStatus, QString> statusMessages;
 
+    void refreshWorlds();
     void showScreen(QWidget* screen);
     void showCharacterScreen(QWidget* origin);
     void onJoinCodeSubmitted(const QString& code);
