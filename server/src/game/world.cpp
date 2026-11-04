@@ -12,6 +12,47 @@ const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 
 World::World(Map world_map): world_map(std::move(world_map)), players() {}
 
+bool World::add_restored_player(uint32_t id, const PlayerSave& save) {
+    if (players.count(id) != 0 || has_player_name(save.name)) {
+        return false;
+    }
+
+    const Zone* target_zone = world_map.find_zone(save.zone_id);
+    Position target_pos(save.pos_x, save.pos_y);
+
+    if (target_zone == nullptr) {
+        target_zone = world_map.farm_zone();
+        if (target_zone == nullptr) {
+            return false;
+        }
+        target_pos = spawn_point_in(*target_zone);
+    }
+
+    Player player(id, save.name, save.appearance, target_zone->id(), target_pos);
+    player.restore_from_save(save);
+
+    if (save.zone_id != target_zone->id()) {
+        player.set_position(target_pos);
+        player.set_zone_id(target_zone->id());
+    }
+
+    players.emplace(id, std::move(player));
+    return true;
+}
+
+std::vector<PlayerSave> World::save_players() const {
+    std::vector<PlayerSave> result;
+    result.reserve(players.size());
+    for (const auto& [id, player]: players) {
+        result.push_back(player.to_save());
+    }
+    return result;
+}
+
+std::vector<FarmTileSave> World::save_farm() const { return farm.to_save(); }
+
+void World::restore_farm(const std::vector<FarmTileSave>& tiles) { farm.restore(tiles); }
+
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
         return false;
@@ -21,7 +62,8 @@ bool World::set_map(const Map& new_map) {
     return true;
 }
 
-bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance) {
+bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance,
+                       std::string token_hash) {
     if (players.count(id) != 0) {
         return false;
     }
@@ -35,6 +77,7 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     const uint16_t spawn_zone_id = spawn_zone->id();
     const Position spawn = spawn_point_in(*spawn_zone);
     Player new_player = Player(id, name, appearance, spawn_zone_id, spawn);
+    new_player.set_token_hash(std::move(token_hash));
     // añadir sus herramientas por default;
     for (ItemType tool: STARTING_TOOLS) {
         new_player.add_item(tool, 1);

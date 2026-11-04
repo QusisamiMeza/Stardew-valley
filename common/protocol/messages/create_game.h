@@ -10,6 +10,8 @@ struct CreateGame {
     PlayerAppearance appearance{};
     std::string game_name;
     std::string map_name;
+    bool multiplayer = false;
+    std::string token;
 };
 
 #endif  // CREATE_GAME_H

@@ -1,7 +1,10 @@
 #ifndef SERVER_H
 #define SERVER_H
 
+#include <memory>
 #include <string>
+
+#include "persistence/save_repository.h"
 
 #include "acceptor.h"
 #include "map_registry.h"
@@ -11,7 +14,8 @@
 class ServerApp {
 public:
     // `maps_dir` es el directorio de archivos .toml que carga el registry.
-    ServerApp(const char* servname, const std::string& maps_dir);
+    // `saves_dir` vacio desactiva la persistencia.
+    ServerApp(const char* servname, const std::string& maps_dir, const std::string& saves_dir = "");
 
     int run();
 
@@ -24,6 +28,7 @@ public:
 
 private:
     MapRegistry maps;
+    std::shared_ptr<SaveRepository> saves;
     MatchesMonitor monitor;
     Acceptor acceptor;
 };

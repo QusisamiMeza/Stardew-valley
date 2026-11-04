@@ -8,6 +8,13 @@ public:
     explicit Vitality(uint16_t ch = 10, uint16_t mh = 10, uint16_t ce = 10, uint16_t me = 10):
             current_health(ch), max_health(mh), current_energy(ce), max_energy(me) {}
 
+    uint16_t get_health() const;
+    uint16_t get_max_health() const;
+    uint16_t get_energy() const;
+    uint16_t get_max_energy() const;
+
+    void restore_state(uint16_t cur_hp, uint16_t max_hp, uint16_t cur_nrg, uint16_t max_nrg);
+
     uint8_t health_percent() const;
     uint8_t energy_percent() const;
     bool is_exhausted() const;

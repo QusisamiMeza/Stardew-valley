@@ -2,6 +2,8 @@
 
 #include <utility>
 
+#include "client_identity.h"
+
 ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
         protocol(std::move(Socket(hostname, servername))),
         send_queue(),
@@ -27,8 +29,30 @@ void ClientNetwork::stop() {
     receiver.join();
 }
 
+WorldList ClientNetwork::list_worlds() {
+    protocol.send_list_worlds();
+    ServerEventType type = protocol.receive_event_type();
+    if (type != ServerEventType::WORLD_LIST) {
+        throw std::runtime_error("Se esperaba WORLD_LIST del servidor al listar mundos");
+    }
+    return protocol.receive_world_list();
+}
+
+GameList ClientNetwork::list_games() {
+    protocol.send_list_games(ClientIdentity::get_or_create_token());
+    ServerEventType type = protocol.receive_event_type();
+    if (type != ServerEventType::GAME_LIST) {
+        throw std::runtime_error("Se esperaba GAME_LIST del servidor al listar partidas");
+    }
+    return protocol.receive_game_list();
+}
+
 JoinResponse ClientNetwork::create_game(const CreateGame& command) {
-    protocol.send_create_game(command);
+    CreateGame cmd = command;
+    if (cmd.token.empty()) {
+        cmd.token = ClientIdentity::get_or_create_token();
+    }
+    protocol.send_create_game(cmd);
     ServerEventType type = protocol.receive_event_type();
     if (type != ServerEventType::JOIN_RESPONSE) {
         throw std::runtime_error("Se esperaba JOIN_RESPONSE del servidor al crear partida");
@@ -37,7 +61,11 @@ JoinResponse ClientNetwork::create_game(const CreateGame& command) {
 }
 
 JoinResponse ClientNetwork::join_game(const JoinGame& command) {
-    protocol.send_join_game(command);
+    JoinGame cmd = command;
+    if (cmd.token.empty()) {
+        cmd.token = ClientIdentity::get_or_create_token();
+    }
+    protocol.send_join_game(cmd);
     ServerEventType type = protocol.receive_event_type();
     if (type != ServerEventType::JOIN_RESPONSE) {
         throw std::runtime_error("Se esperaba JOIN_RESPONSE del servidor al unirse a la partida");

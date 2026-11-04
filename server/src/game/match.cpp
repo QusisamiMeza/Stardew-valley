@@ -4,14 +4,61 @@
 #include <utility>
 
 #include "../../../common/protocol/protocol_enums.h"
+#include "persistence/token_hash.h"
 
 #include "game_limits.h"
 
-Match::Match(Map initial_map, std::string code, std::string map_id):
+Match::Match(Map initial_map, std::string code, std::string map_id,
+             std::shared_ptr<SaveRepository> saves, GameSave initial_save,
+             std::string owner_token_hash):
         game_code(std::move(code)),
         map_id(std::move(map_id)),
+        game_info{game_code, initial_save.owner_name, initial_save.owner_appearance,
+                  initial_save.multiplayer},
+        owner_name_val(initial_save.owner_name),
+        owner_hash(std::move(owner_token_hash)),
+        multiplayer_mode(initial_save.multiplayer),
+        known_token_hashes(),
         input_queue(),
-        game_loop(input_queue, std::move(initial_map), game_code, *this) {}
+        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
+                  initial_save) {
+    if (!owner_hash.empty()) {
+        known_token_hashes.insert(owner_hash);
+    }
+    for (const auto& p: initial_save.players) {
+        if (!p.token_hash.empty()) {
+            known_token_hashes.insert(p.token_hash);
+            if (p.name == owner_name_val && owner_hash.empty()) {
+                owner_hash = p.token_hash;
+            }
+        }
+    }
+}
+
+GameInfo Match::get_game_info() const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return game_info;
+}
+
+bool Match::is_multiplayer() const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return multiplayer_mode;
+}
+
+std::string Match::owner_name() const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return owner_name_val;
+}
+
+std::string Match::owner_token_hash() const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return owner_hash;
+}
+
+bool Match::has_player_token(const std::string& token_hash) const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+    return known_token_hashes.count(token_hash) != 0;
+}
 
 void Match::start() { game_loop.start(); }
 
@@ -51,10 +98,6 @@ JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler,
     }
 
     const uint32_t client_id = handler->id();
-
-    playing_clients.insert(client_id);
-    joined_names.insert(player_name);
-    name_by_client[client_id] = player_name;
 
     handler->set_target_queue(input_queue);
 
@@ -121,7 +164,8 @@ void Match::send_inventory(uint32_t client_id, const Inventory& inventory) {
     it->second->push_event(ServerMessage(inventory));
 }
 
-void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name) {
+void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
+                         const std::string& token_hash) {
     std::lock_guard<std::mutex> lock(clients_mtx);
     auto it = clients.find(client_id);
 
@@ -133,6 +177,12 @@ void Match::respond_join(uint32_t client_id, JoinStatus status, const std::strin
         playing_clients.insert(client_id);
         joined_names.insert(player_name);
         name_by_client[client_id] = player_name;
+        if (!token_hash.empty()) {
+            known_token_hashes.insert(token_hash);
+            if (owner_hash.empty() && player_name == owner_name_val) {
+                owner_hash = token_hash;
+            }
+        }
     }
 
     it->second->push_event(ServerMessage(JoinResponse{status, client_id, game_code, map_id}));
