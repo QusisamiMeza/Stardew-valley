@@ -1,5 +1,7 @@
 #include <iostream>
 
+#include "launcher/launcher.h"
+
 #include "client_app.h"
 
 int main(int argc, char* argv[]) {
@@ -8,6 +10,11 @@ int main(int argc, char* argv[]) {
     const char* servername = (argc >= 3) ? argv[2] : "8080";
 
     try {
+        const LauncherResult result = runLauncher(argc, argv);
+        if (result.mode == LauncherMode::Cancelled) {
+            return 0;
+        }
+
         ClientApp app(hostname, servername);
         return app.run();
     } catch (const std::exception& e) {

@@ -3,10 +3,15 @@
 
 #include <string>
 
+#include "../../game_types.h"
+
 struct CreateGame {
     std::string player_name;
+    PlayerAppearance appearance{};
     std::string game_name;
     std::string map_name;
+    bool multiplayer = false;
+    std::string token;
 };
 
 #endif  // CREATE_GAME_H

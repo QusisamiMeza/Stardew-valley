@@ -48,6 +48,15 @@ const Map* MapRegistry::find(const std::string& name) const {
     return &it->second;
 }
 
+std::vector<WorldInfo> MapRegistry::list() const {
+    std::vector<WorldInfo> result;
+    result.reserve(maps_by_name.size());
+    for (const auto& [id, map]: maps_by_name) {
+        result.push_back(WorldInfo{id, map.name()});
+    }
+    return result;
+}
+
 std::string MapRegistry::describe_invalid(const std::string& path,
                                           const std::vector<std::string>& errors) const {
     std::ostringstream message;

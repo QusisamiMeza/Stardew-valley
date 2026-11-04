@@ -1,7 +1,11 @@
 #ifndef CLIENT_PROTOCOL_H
 #define CLIENT_PROTOCOL_H
 
+#include <string>
+
 #include <arpa/inet.h>
+
+#include "../game_types.h"
 
 #include "messages.h"
 #include "protocol.h"
@@ -9,12 +13,16 @@
 class ClientProtocol: public Protocol {
 private:
     PlayerSnapshot receive_player_snapshot();
+    PlayerAppearance receive_player_appearance();
+    void send_player_appearance(const PlayerAppearance& appearance);
     EnemySnapshot receive_enemy_snapshot();
     TileCropSnapshot receive_tile_crop_snapshot();
     DroppedItemSnapshot receive_dropped_item_snapshot();
     WorldObjectSnapshot receive_world_object_snapshot();
     ProjectileSnapshot receive_projectile_snapshot();
     InventorySlot receive_inventory_slot();
+    WorldInfo receive_world_info();
+    GameInfo receive_game_info();
 
 public:
     explicit ClientProtocol(Socket socket);
@@ -28,6 +36,8 @@ public:
     void send_chat_message(const ChatMessage& dto);
     void send_cheat(const Cheat& dto);
     void send_end_day_ok();
+    void send_list_worlds();
+    void send_list_games(const std::string& token = "");
 
     // Recepciones (s->c)
 
@@ -36,6 +46,8 @@ public:
     WorldSnapshot receive_world_snapshot();
     ChatMessage receive_chat_message();
     Inventory receive_inventory();
+    WorldList receive_world_list();
+    GameList receive_game_list();
 
     ClientProtocol(const ClientProtocol&) = delete;
     ClientProtocol& operator=(const ClientProtocol&) = delete;

@@ -31,8 +31,10 @@ protected:
 
     PlayerSnapshot make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f, uint8_t hp = 100,
                                uint8_t energy = 85, Direction dir = Direction::DOWN,
-                               uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0) {
+                               uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0,
+                               PlayerAppearance appearance = {}) {
         return PlayerSnapshot{.player_id = id,
+                              .appearance = appearance,
                               .pos_x = x,
                               .pos_y = y,
                               .zone_id = zone,
@@ -70,8 +72,16 @@ protected:
         return DroppedItemSnapshot{.entity_id = id, .item_type = type, .pos_x = x, .pos_y = y};
     }
 
+    void expect_appearance_eq(const PlayerAppearance& actual, const PlayerAppearance& expected) {
+        EXPECT_EQ(actual.hat, expected.hat);
+        EXPECT_EQ(actual.hair, expected.hair);
+        EXPECT_EQ(actual.shirt, expected.shirt);
+        EXPECT_EQ(actual.pants, expected.pants);
+    }
+
     void expect_player_eq(const PlayerSnapshot& actual, const PlayerSnapshot& expected) {
         EXPECT_EQ(actual.player_id, expected.player_id);
+        expect_appearance_eq(actual.appearance, expected.appearance);
         EXPECT_FLOAT_EQ(actual.pos_x, expected.pos_x);
         EXPECT_FLOAT_EQ(actual.pos_y, expected.pos_y);
         EXPECT_EQ(actual.zone_id, expected.zone_id);
@@ -88,16 +98,29 @@ protected:
 // ============================================================
 
 TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
-    CreateGame sent{
-            .player_name = "FarmerJohn", .game_name = "PelicanFarm", .map_name = "Standard"};
+    PlayerAppearance appearance{
+            .hat = 12,
+            .hair = 3,
+            .shirt = 5,
+            .pants = 8,
+    };
+    CreateGame sent{.player_name = "FarmerJohn",
+                    .appearance = appearance,
+                    .game_name = "PelicanFarm",
+                    .map_name = "Standard",
+                    .multiplayer = true,
+                    .token = "tok123"};
 
     client_proto->send_create_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CREATE_GAME);
 
     CreateGame received = server_proto->receive_create_game();
     EXPECT_EQ(received.player_name, sent.player_name);
+    expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_name, sent.game_name);
     EXPECT_EQ(received.map_name, sent.map_name);
+    EXPECT_EQ(received.multiplayer, sent.multiplayer);
+    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
@@ -127,14 +150,25 @@ TEST_F(ProtocolTest, CreateGame_LongPlayerNameRoundTrip) {
 // ============================================================
 
 TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
-    JoinGame sent{.player_name = "Pandamos", .game_code = "ABC123"};
+    PlayerAppearance appearance{
+            .hat = 0,
+            .hair = 4,
+            .shirt = 2,
+            .pants = 14,
+    };
+    JoinGame sent{.player_name = "Pandamos",
+                  .appearance = appearance,
+                  .game_code = "ABC123",
+                  .token = "tok_join"};
 
     client_proto->send_join_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::JOIN_GAME);
 
     JoinGame received = server_proto->receive_join_game();
     EXPECT_EQ(received.player_name, sent.player_name);
+    expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_code, sent.game_code);
+    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, JoinGame_EmptyCodeRoundTrip) {
@@ -304,6 +338,50 @@ TEST_F(ProtocolTest, Chat_EmptyMessageRoundTrip) {
 TEST_F(ProtocolTest, EndDayOk_SendsCorrectOpcode) {
     client_proto->send_end_day_ok();
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::END_DAY_OK);
+}
+
+// ============================================================
+// LISTADOS
+// ============================================================
+
+TEST_F(ProtocolTest, ListWorlds_RoundTrip) {
+    client_proto->send_list_worlds();
+    EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_WORLDS);
+
+    WorldList sent;
+    sent.worlds.push_back(WorldInfo{"default", "Standard Farm"});
+    sent.worlds.push_back(WorldInfo{"forest", "Forest Farm"});
+
+    server_proto->send_world_list(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_LIST);
+
+    WorldList received = client_proto->receive_world_list();
+    ASSERT_EQ(received.worlds.size(), sent.worlds.size());
+    EXPECT_EQ(received.worlds[0].map_id, sent.worlds[0].map_id);
+    EXPECT_EQ(received.worlds[0].display_name, sent.worlds[0].display_name);
+    EXPECT_EQ(received.worlds[1].map_id, sent.worlds[1].map_id);
+    EXPECT_EQ(received.worlds[1].display_name, sent.worlds[1].display_name);
+}
+
+TEST_F(ProtocolTest, ListGames_RoundTrip) {
+    client_proto->send_list_games("my_token");
+    EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_GAMES);
+    ListGames lg = server_proto->receive_list_games();
+    EXPECT_EQ(lg.token, "my_token");
+
+    PlayerAppearance appearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
+    GameList sent;
+    sent.games.push_back(GameInfo{"Farm", "Owner", appearance, true});
+
+    server_proto->send_game_list(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::GAME_LIST);
+
+    GameList received = client_proto->receive_game_list();
+    ASSERT_EQ(received.games.size(), sent.games.size());
+    EXPECT_EQ(received.games[0].game_name, sent.games[0].game_name);
+    EXPECT_EQ(received.games[0].owner_name, sent.games[0].owner_name);
+    expect_appearance_eq(received.games[0].owner_appearance, sent.games[0].owner_appearance);
+    EXPECT_EQ(received.games[0].multiplayer, sent.games[0].multiplayer);
 }
 
 // ============================================================
@@ -528,6 +606,28 @@ TEST_F(ProtocolTest, WorldSnapshot_IsDayEndingRoundTrip) {
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
     EXPECT_TRUE(received.is_day_ending);
+}
+
+
+TEST_F(ProtocolTest, WorldSnapshot_PlayerWithCustomAppearanceRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+
+    PlayerAppearance custom_app{
+            .hat = 45,
+            .hair = 5,
+            .shirt = 7,
+            .pants = 2,
+    };
+    sent.players.push_back(
+            make_player(42, 10.5f, 20.0f, 100, 85, Direction::DOWN, 0, 1, 0, custom_app));
+
+    server_proto->send_world_snapshot(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_SNAPSHOT);
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.players.size(), 1u);
+    expect_player_eq(received.players[0], sent.players[0]);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_SinglePlayerRoundTrip) {

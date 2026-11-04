@@ -14,7 +14,9 @@ enum class CommandType : uint8_t {
     ACTION = 0x04,
     CHAT = 0x05,
     END_DAY_OK = 0x06,
-    CHEAT = 0x07
+    CHEAT = 0x07,
+    LIST_WORLDS = 0x08,
+    LIST_GAMES = 0x09,
 };
 
 enum class ServerEventType : uint8_t {
@@ -23,14 +25,18 @@ enum class ServerEventType : uint8_t {
     CHAT_BROADCAST = 0x03,
     DAY_ENDED = 0x04,
     GAME_OVER = 0x05,
-    INVENTORY_UPDATE = 0x06
+    INVENTORY_UPDATE = 0x06,
+    WORLD_LIST = 0x07,
+    GAME_LIST = 0x08
+
 };
 
 enum class JoinStatus : uint8_t {
     SUCCESS = 0x00,
     GAME_NOT_FOUND = 0x01,
     GAME_FULL = 0x02,
-    INVALID_NAME = 0x03
+    INVALID_NAME = 0x03,
+    NOT_AUTHORIZED = 0x04
 };
 
 

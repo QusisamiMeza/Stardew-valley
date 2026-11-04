@@ -26,7 +26,15 @@
 class Match: public GameLoopDelegate {
 public:
     // Inicializa la partida con el mapa base, código de acceso e ID del mapa.
-    Match(Map initial_map, std::string code, std::string map_id);
+    Match(Map initial_map, std::string code, std::string map_id,
+          std::shared_ptr<SaveRepository> saves = nullptr, GameSave initial_save = {},
+          std::string owner_token_hash = "");
+
+    GameInfo get_game_info() const;
+    bool is_multiplayer() const;
+    std::string owner_name() const;
+    std::string owner_token_hash() const;
+    bool has_player_token(const std::string& token_hash) const;
 
     // Inicia el hilo del ciclo de juego.
     void start();
@@ -68,11 +76,16 @@ public:
 private:
     std::string game_code;
     std::string map_id;
+    GameInfo game_info;
     Queue<IncomingCommand> input_queue;
     GameLoop game_loop;
 
     mutable std::mutex clients_mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> clients;
+    std::string owner_name_val;
+    std::string owner_hash;
+    bool multiplayer_mode;
+    std::set<std::string> known_token_hashes;
     std::set<uint32_t> playing_clients;
     std::set<std::string> joined_names;
     std::map<uint32_t, std::string> name_by_client;
@@ -81,14 +94,18 @@ private:
     void on_tick() override;
 
     // Responde el resultado de un intento de unión al cliente.
-    void respond_join(uint32_t client_id, JoinStatus status,
-                      const std::string& player_name) override;
+    void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
+                      const std::string& token_hash = "") override;
 
     // Envía el inventario a un cliente puntual.
     void send_inventory(uint32_t client_id, const Inventory& inventory) override;
 
     // Notifica la desconexión de un cliente.
     void notify_player_left(uint32_t client_id);
+
+    void deliver_chat(uint32_t client_id, const ChatMessage& message) override;
+
+    void broadcast_chat(const ChatMessage& message) override;
 
     // Remueve y retorna los clientes desconectados (requiere clients_mtx tomado).
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_clients_locked();

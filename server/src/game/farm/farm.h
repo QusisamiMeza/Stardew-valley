@@ -2,8 +2,10 @@
 #define FARM_H
 
 #include <map>
+#include <vector>
 
 #include "../utils/tile_pos.h"
+#include "persistence/game_save.h"
 
 #include "soil_tile.h"
 
@@ -17,6 +19,9 @@
 // Solo guarda las celdas tratadas
 class Farm {
 public:
+    std::vector<FarmTileSave> to_save() const;
+    void restore(const std::vector<FarmTileSave>& tiles);
+
     // Determina si la celda ya fue tratada.
     bool is_tilled(TilePos tile) const;
 
@@ -31,6 +36,9 @@ public:
     // Riega la celda. Sobre tierra sin tratar no hace nada; el que llama
     // pregunta antes con is_tilled si le importa la diferencia.
     void water(TilePos tile);
+
+    // Riega todos los cultivos plantados (cheat)
+    void water_all();
 
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;

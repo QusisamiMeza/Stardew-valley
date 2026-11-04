@@ -28,6 +28,13 @@ protected:
         return std::move(world);
     }
 
+    void expect_appearance_eq(const PlayerAppearance& actual, const PlayerAppearance& expected) {
+        EXPECT_EQ(actual.hat, expected.hat);
+        EXPECT_EQ(actual.hair, expected.hair);
+        EXPECT_EQ(actual.shirt, expected.shirt);
+        EXPECT_EQ(actual.pants, expected.pants);
+    }
+
     // Las STARTING_TOOLS entran en orden: pico, regadera, pala, espada. El
     // slot equipado arranca en 0, asi que para arar hay que pasar a la pala.
     void equip(World& world, uint32_t id, uint8_t slot) {
@@ -380,4 +387,20 @@ TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
     // Mismo (x, y), otra zona: no se riega y no se cobra.
     EXPECT_FALSE(tiles_of(world)[0].is_watered);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
+}
+
+TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
+    World world(load_default_map());
+    PlayerAppearance appearance{
+            .hat = 10,
+            .hair = 3,
+            .shirt = 4,
+            .pants = 5,
+    };
+    ASSERT_TRUE(world.add_player(1, "custom_player", appearance));
+
+    const Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    expect_appearance_eq(player->get_appearance(), appearance);
+    expect_appearance_eq(player->to_snapshot().appearance, appearance);
 }

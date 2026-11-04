@@ -19,22 +19,30 @@ enum class Direction : uint8_t {
 };
 
 struct MoveInput {
-    float dir_x;
-    float dir_y;
+    float dir_x = 0.0f;
+    float dir_y = 0.0f;
+};
+
+struct PlayerAppearance {
+    uint8_t hat = 0;
+    uint8_t hair = 0;
+    uint8_t shirt = 0;
+    uint8_t pants = 0;
 };
 
 struct PlayerSnapshot {
-    uint32_t player_id;
-    float pos_x;
-    float pos_y;
+    uint32_t player_id = 0;
+    PlayerAppearance appearance{};
+    float pos_x = 0.0f;
+    float pos_y = 0.0f;
     // Zona del mapa donde esta el jugador (granja, pueblo, nivel de
     // mazmorra): el cliente la usa para dibujarlo en la escena correcta.
-    uint16_t zone_id;
-    uint8_t health_percent;
-    uint8_t energy_percent;
-    Direction direction;
-    uint8_t current_action;
-    uint8_t equipped_item_id;
+    uint16_t zone_id = 0;
+    uint8_t health_percent = 0;
+    uint8_t energy_percent = 0;
+    Direction direction = Direction::DOWN;
+    uint8_t current_action = 0;
+    uint8_t equipped_item_id = 0;
     // El inventario queda fuera de este snapshot: es estado por jugador y creo
     // que seria mejor enviarlo aparte, ya que solo le importa al owner del
     // mismo y complicaria las cosas en el handler.

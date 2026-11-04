@@ -1,0 +1,458 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LoadGameScreen</class>
+ <widget class="QWidget" name="LoadGameScreen">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1366</width>
+    <height>768</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Form</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">#LoadGameScreen { border-image: url(:/images/fondo_menu_blur.jpg); }</string>
+  </property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <item>
+    <spacer name="verticalSpacer">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>28</width>
+       <height>13</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout">
+     <item>
+      <spacer name="horizontalSpacer">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QWidget" name="panelContainer" native="true">
+       <property name="minimumSize">
+        <size>
+         <width>1100</width>
+         <height>650</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>1100</width>
+         <height>650</height>
+        </size>
+       </property>
+       <widget class="QFrame" name="woodPanel">
+        <property name="geometry">
+         <rect>
+          <x>0</x>
+          <y>50</y>
+          <width>1100</width>
+          <height>600</height>
+         </rect>
+        </property>
+        <property name="minimumSize">
+         <size>
+          <width>1100</width>
+          <height>600</height>
+         </size>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">#woodPanel {
+    border-image: url(:/images/fondo_madera.png) 30 30 30 30 stretch;
+    border-width: 30px;
+}</string>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::StyledPanel</enum>
+        </property>
+        <property name="frameShadow">
+         <enum>QFrame::Raised</enum>
+        </property>
+        <layout class="QHBoxLayout" name="horizontalLayout_4" stretch="3,0,3">
+         <property name="spacing">
+          <number>5</number>
+         </property>
+         <property name="leftMargin">
+          <number>20</number>
+         </property>
+         <property name="topMargin">
+          <number>20</number>
+         </property>
+         <property name="rightMargin">
+          <number>20</number>
+         </property>
+         <property name="bottomMargin">
+          <number>20</number>
+         </property>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_3">
+           <item>
+            <widget class="QLabel" name="infoLabel">
+             <property name="styleSheet">
+              <string notr="true">#infoLabel {
+    font-size: 30px;
+    color: #FFFFFF;
+	padding-left: 10px;
+}</string>
+             </property>
+             <property name="text">
+              <string>Select Game:</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QListWidget" name="saveGameList">
+             <property name="styleSheet">
+              <string notr="true">#saveGameList {
+    border-image: url(:/images/rectangulo_marron_redondeado.png) 40 40 40 40 stretch;
+    border-width: 20px;
+    background: transparent;
+    font-size: 24px;
+    color: #4a2410;
+outline: none;
+}
+
+#saveGameList::item {
+    background-color: #f5d49e;
+    margin: 4px;
+    padding: 8px;
+	border-radius: 3px;
+}
+#saveGameList::item:hover { background: #fbe6c0; }
+#saveGameList::item:selected {
+    background: #e8b86d;
+    color: #2e1206;
+}
+
+#saveGameList QScrollBar:vertical {
+    width: 24px;
+    margin: 11px 0 11px 0;
+    background: transparent;
+    border-image: url(:/images/track_marron.png) 100 0 100 0 stretch;
+    border-width: 11px 0;
+}
+#saveGameList QScrollBar::handle:vertical {
+    border-image: url(:/images/manija_scroll_bar.png) 100 0 100 0 stretch;
+    border-width: 8px 0;
+    min-height: 30px;
+}
+#saveGameList QScrollBar::sub-line:vertical {
+    border-image: url(:/images/boton_superior_scroll_bar.png);
+    height: 22px;
+    subcontrol-position: top;
+    subcontrol-origin: margin;
+}
+#saveGameList QScrollBar::add-line:vertical {
+    border-image: url(:/images/boton_inferior_scroll_bar.png);
+    height: 22px;
+    subcontrol-position: bottom;
+    subcontrol-origin: margin;
+}
+#saveGameList QScrollBar::up-arrow:vertical,
+#saveGameList QScrollBar::down-arrow:vertical { background: none; }
+#saveGameList QScrollBar::add-page:vertical,
+#saveGameList QScrollBar::sub-page:vertical { background: none; }</string>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_6">
+           <property name="orientation">
+            <enum>Qt::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+         <item>
+          <widget class="QFrame" name="infoGame">
+           <property name="styleSheet">
+            <string notr="true">#infoGame {
+    border-image: url(:/images/hoja_crema.png);
+}</string>
+           </property>
+           <property name="frameShape">
+            <enum>QFrame::StyledPanel</enum>
+           </property>
+           <property name="frameShadow">
+            <enum>QFrame::Raised</enum>
+           </property>
+           <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,9,2,0">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <property name="leftMargin">
+             <number>25</number>
+            </property>
+            <property name="topMargin">
+             <number>25</number>
+            </property>
+            <property name="rightMargin">
+             <number>25</number>
+            </property>
+            <property name="bottomMargin">
+             <number>30</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="typeGame">
+              <property name="styleSheet">
+               <string notr="true">#typeGame {
+    color: #4a2410;
+}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="characterImage">
+              <property name="enabled">
+               <bool>true</bool>
+              </property>
+              <property name="sizePolicy">
+               <sizepolicy hsizetype="Ignored" vsizetype="Ignored">
+                <horstretch>0</horstretch>
+                <verstretch>0</verstretch>
+               </sizepolicy>
+              </property>
+              <property name="styleSheet">
+               <string notr="true">#characterImage {color: #4a2410;}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="nameCharacterLabel">
+              <property name="styleSheet">
+               <string notr="true">#nameCharacterLabel {
+    font-size: 40px;
+    color: #4a2410;
+}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignBottom|Qt::AlignHCenter</set>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QLabel" name="errorLabel">
+              <property name="styleSheet">
+               <string notr="true">#errorLabel { font-size: 20px; color: #FF2A12;}</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="alignment">
+               <set>Qt::AlignCenter</set>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QLabel" name="titleBanner">
+        <property name="geometry">
+         <rect>
+          <x>310</x>
+          <y>0</y>
+          <width>480</width>
+          <height>90</height>
+         </rect>
+        </property>
+        <property name="styleSheet">
+         <string notr="true">#titleBanner {
+    border-image: url(:/images/rectangulo_madera_con_fondo_crema.png) 25 25 25 25 stretch;
+    border-width: 20px;
+    font-size: 55px;
+    color: #4a2410;
+	padding-top: 5px;
+}</string>
+        </property>
+        <property name="text">
+         <string>LOAD GAME</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+       </widget>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer_2">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_3">
+     <item>
+      <spacer name="horizontalSpacer_3">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+     <item>
+      <widget class="QWidget" name="buttonBar" native="true">
+       <property name="minimumSize">
+        <size>
+         <width>1100</width>
+         <height>70</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>1100</width>
+         <height>70</height>
+        </size>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <item>
+         <widget class="QPushButton" name="backButton">
+          <property name="minimumSize">
+           <size>
+            <width>148</width>
+            <height>55</height>
+           </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">#backButton {
+    border-image: url(:/images/cartel_flecha_izq.png);
+    padding-left: 44px;
+    font-size: 30px;
+    color: #2e1206;
+}
+#backButton:hover { color: #ffd84a; }</string>
+          </property>
+          <property name="text">
+           <string>BACK</string>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacer_5">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>771</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="playButton">
+          <property name="minimumSize">
+           <size>
+            <width>148</width>
+            <height>55</height>
+           </size>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">#playButton {
+    border-image: url(:/images/cartel_flecha_der.png);
+    padding-right: 44px;
+    font-size: 30px;
+    color: #2e1206;
+}
+#playButton:hover { color: #ffd84a; }</string>
+          </property>
+          <property name="text">
+           <string>PLAY</string>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <spacer name="horizontalSpacer_4">
+       <property name="orientation">
+        <enum>Qt::Horizontal</enum>
+       </property>
+       <property name="sizeHint" stdset="0">
+        <size>
+         <width>40</width>
+         <height>20</height>
+        </size>
+       </property>
+      </spacer>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <spacer name="verticalSpacer_2">
+     <property name="orientation">
+      <enum>Qt::Vertical</enum>
+     </property>
+     <property name="sizeHint" stdset="0">
+      <size>
+       <width>20</width>
+       <height>5</height>
+      </size>
+     </property>
+    </spacer>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

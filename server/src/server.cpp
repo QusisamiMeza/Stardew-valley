@@ -2,8 +2,12 @@
 
 #include <iostream>
 
-ServerApp::ServerApp(const char* servname, const std::string& maps_dir):
-        maps(maps_dir), monitor(maps), acceptor(servname, monitor) {}
+ServerApp::ServerApp(const char* servname, const std::string& maps_dir,
+                     const std::string& saves_dir):
+        maps(maps_dir),
+        saves(std::make_shared<SaveRepository>(saves_dir)),
+        monitor(maps, saves),
+        acceptor(servname, monitor) {}
 
 void ServerApp::start() {
     monitor.start();

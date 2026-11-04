@@ -29,6 +29,9 @@ private:
     void send_payload(const WorldSnapshot& snapshot);
     void send_payload(const JoinResponse& response);
     void send_payload(const Inventory& inventory);
+    void send_payload(const ChatMessage& message);
+    void send_payload(const WorldList& payload);
+    void send_payload(const GameList& payload);
 };
 
 #endif  // SERVER_SENDER_H

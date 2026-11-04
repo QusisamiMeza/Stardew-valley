@@ -1,9 +1,14 @@
 #include "client_protocol.h"
 
 #include <cstdint>
+#include <string>
 #include <utility>
 
 #include <arpa/inet.h>
+
+#include "../game_types.h"
+
+#include "protocol_enums.h"
 
 ClientProtocol::ClientProtocol(Socket socket): Protocol(std::move(socket)) {}
 
@@ -15,6 +20,8 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     uint32_t player_id_net;
     socket.recvall(&player_id_net, sizeof(player_id_net));
     player.player_id = ntohl(player_id_net);
+
+    player.appearance = receive_player_appearance();
 
     socket.recvall(&player.pos_x, sizeof(player.pos_x));
     socket.recvall(&player.pos_y, sizeof(player.pos_y));
@@ -34,6 +41,22 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     socket.recvall(&player.equipped_item_id, sizeof(player.equipped_item_id));
 
     return player;
+}
+
+PlayerAppearance ClientProtocol::receive_player_appearance() {
+    PlayerAppearance appearance;
+    socket.recvall(&appearance.hat, sizeof(appearance.hat));
+    socket.recvall(&appearance.hair, sizeof(appearance.hair));
+    socket.recvall(&appearance.shirt, sizeof(appearance.shirt));
+    socket.recvall(&appearance.pants, sizeof(appearance.pants));
+    return appearance;
+}
+
+void ClientProtocol::send_player_appearance(const PlayerAppearance& appearance) {
+    socket.sendall(&appearance.hat, sizeof(appearance.hat));
+    socket.sendall(&appearance.hair, sizeof(appearance.hair));
+    socket.sendall(&appearance.shirt, sizeof(appearance.shirt));
+    socket.sendall(&appearance.pants, sizeof(appearance.pants));
 }
 
 EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
@@ -154,8 +177,12 @@ void ClientProtocol::send_create_game(const CreateGame& dto) {
     socket.sendall(&opcode, sizeof(opcode));
 
     send_string(dto.player_name);
+    send_player_appearance(dto.appearance);
     send_string(dto.game_name);
     send_string(dto.map_name);
+    uint8_t multiplayer_raw = dto.multiplayer ? 1 : 0;
+    socket.sendall(&multiplayer_raw, sizeof(multiplayer_raw));
+    send_string(dto.token);
 }
 
 void ClientProtocol::send_join_game(const JoinGame& dto) {
@@ -163,7 +190,9 @@ void ClientProtocol::send_join_game(const JoinGame& dto) {
     socket.sendall(&opcode, sizeof(opcode));
 
     send_string(dto.player_name);
+    send_player_appearance(dto.appearance);
     send_string(dto.game_code);
+    send_string(dto.token);
 }
 
 void ClientProtocol::send_move_input(const MoveInput& dto) {
@@ -216,6 +245,17 @@ void ClientProtocol::send_cheat(const Cheat& dto) {
 void ClientProtocol::send_end_day_ok() {
     uint8_t opcode = static_cast<uint8_t>(CommandType::END_DAY_OK);
     socket.sendall(&opcode, sizeof(opcode));
+}
+
+void ClientProtocol::send_list_worlds() {
+    uint8_t opcode = static_cast<uint8_t>(CommandType::LIST_WORLDS);
+    socket.sendall(&opcode, sizeof(opcode));
+}
+
+void ClientProtocol::send_list_games(const std::string& token) {
+    uint8_t opcode = static_cast<uint8_t>(CommandType::LIST_GAMES);
+    socket.sendall(&opcode, sizeof(opcode));
+    send_string(token);
 }
 
 // Metodos de recepcion (s->c)
@@ -298,4 +338,27 @@ Inventory ClientProtocol::receive_inventory() {
     dto.slots = receive_vector<InventorySlot>([this]() { return receive_inventory_slot(); });
 
     return dto;
+}
+
+WorldInfo ClientProtocol::receive_world_info() {
+    std::string map_id = receive_string();
+    std::string display_name = receive_string();
+    return WorldInfo{std::move(map_id), std::move(display_name)};
+}
+
+WorldList ClientProtocol::receive_world_list() {
+    return WorldList{receive_vector<WorldInfo>([this]() { return receive_world_info(); })};
+}
+
+GameInfo ClientProtocol::receive_game_info() {
+    std::string game_name = receive_string();
+    std::string owner_name = receive_string();
+    PlayerAppearance appearance = receive_player_appearance();
+    uint8_t multiplayer_raw = 0;
+    socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
+    return GameInfo{std::move(game_name), std::move(owner_name), appearance, multiplayer_raw != 0};
+}
+
+GameList ClientProtocol::receive_game_list() {
+    return GameList{receive_vector<GameInfo>([this]() { return receive_game_info(); })};
 }

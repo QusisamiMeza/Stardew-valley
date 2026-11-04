@@ -1,0 +1,72 @@
+#include "loadgamescreen.h"
+
+#include <QListWidgetItem>
+#include <QPixmap>
+
+#include "ui_loadgamescreen.h"
+
+namespace {
+constexpr int CharacterNameRole = Qt::UserRole;
+constexpr int CharacterImageRole = Qt::UserRole + 1;
+constexpr int MultiplayerRole = Qt::UserRole + 2;
+}  // namespace
+
+LoadGameScreen::LoadGameScreen(QWidget* parent): QWidget(parent), ui(new Ui::LoadGameScreen) {
+    ui->setupUi(this);
+    setAttribute(Qt::WA_StyledBackground, true);
+
+    connect(ui->backButton, &QPushButton::clicked, this, &LoadGameScreen::backRequested);
+    connect(ui->playButton, &QPushButton::clicked, this, &LoadGameScreen::onPlayClicked);
+    connect(ui->saveGameList, &QListWidget::itemSelectionChanged, this,
+            &LoadGameScreen::onGameChanged);
+}
+
+LoadGameScreen::~LoadGameScreen() { delete ui; }
+
+void LoadGameScreen::addSavedGame(const QString& gameName, const QString& characterName,
+                                  const QString& characterImagePath, bool multiplayer) {
+    auto* item = new QListWidgetItem(gameName, ui->saveGameList);
+    item->setData(CharacterNameRole, characterName);
+    item->setData(CharacterImageRole, characterImagePath);
+    item->setData(MultiplayerRole, multiplayer);
+}
+
+void LoadGameScreen::showError(const QString& message) { ui->errorLabel->setText(message); }
+
+QListWidgetItem* LoadGameScreen::selectedGame() const {
+    const QList<QListWidgetItem*> selected = ui->saveGameList->selectedItems();
+    return selected.isEmpty() ? nullptr : selected.first();
+}
+
+void LoadGameScreen::onGameChanged() {
+    ui->errorLabel->clear();
+
+    QListWidgetItem* game = selectedGame();
+    if (!game) {
+        ui->typeGame->clear();
+        ui->nameCharacterLabel->clear();
+        ui->characterImage->clear();
+        return;
+    }
+
+    ui->typeGame->setText(game->data(MultiplayerRole).toBool() ? "Multiplayer" : "Single player");
+    ui->nameCharacterLabel->setText(game->data(CharacterNameRole).toString());
+
+    QPixmap image(game->data(CharacterImageRole).toString());
+    if (image.isNull()) {
+        ui->characterImage->setText("No preview");
+        return;
+    }
+    ui->characterImage->setPixmap(
+            image.scaled(ui->characterImage->size(), Qt::KeepAspectRatio, Qt::FastTransformation));
+}
+
+void LoadGameScreen::onPlayClicked() {
+    QListWidgetItem* game = selectedGame();
+    if (!game) {
+        showError("Choose a game");
+        return;
+    }
+    // cppcheck-suppress shadowFunction
+    emit gameSelected(game->text());
+}

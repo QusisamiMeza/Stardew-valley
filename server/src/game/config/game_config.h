@@ -17,20 +17,20 @@ constexpr uint16_t TOOL_ENERGY_COST = 2;
 enum class DaySpeed { SLOW = 0, MEDIUM, FAST };
 
 struct PlayerConfig {
-    uint16_t life;
-    uint16_t energy;
-    uint16_t players_weapon_damage;
+    uint16_t life{};
+    uint16_t energy{};
+    uint16_t players_weapon_damage{};
 };
 
 struct EnemyStats {
-    uint16_t life;
-    uint16_t damage;
+    uint16_t life{};
+    uint16_t damage{};
 };
 
 struct GameConfig {
-    int max_players;
-    DaySpeed day_speed;
-    PlayerConfig player_config;
+    int max_players{};
+    DaySpeed day_speed{};
+    PlayerConfig player_config{};
 
     std::unordered_map<EnemyType, EnemyStats> enemies;
 };

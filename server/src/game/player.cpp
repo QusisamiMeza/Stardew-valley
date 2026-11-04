@@ -1,16 +1,20 @@
 #include "player.h"
 
+#include <algorithm>
 #include <cmath>
 #include <utility>
-
 
 // Huella del jugador en tiles. Más ancha que profunda.
 //  Creo que debería salir de Game Config, será TODOeado.
 constexpr float HALFWIDTH = 0.3f;
 constexpr float DEPTH = 0.3f;
 
-Player::Player(uint32_t id, std::string name, uint16_t zone_id, Position start):
-        id(id), player_name(std::move(name)), body(start, Hitbox(HALFWIDTH, DEPTH), zone_id) {}
+Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
+               Position start):
+        id(id),
+        player_name(std::move(name)),
+        appearance(appearance),
+        body(start, Hitbox(HALFWIDTH, DEPTH), zone_id) {}
 
 float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
@@ -39,7 +43,49 @@ Direction Player::direction_from_vector(const Position& direction_vector) const 
     return Direction::UP;
 }
 
+void Player::set_facing(Direction dir) { body.facing = dir; }
+
+PlayerSave Player::to_save() const {
+    PlayerSave save;
+    save.name = player_name;
+    save.token_hash = token_hash;
+    save.appearance = appearance;
+    save.pos_x = body.pos.x;
+    save.pos_y = body.pos.y;
+    save.zone_id = body.player_zone_id;
+    save.facing = body.facing;
+    save.health_current = vitals.get_health();
+    save.health_max = vitals.get_max_health();
+    save.energy_current = vitals.get_energy();
+    save.energy_max = vitals.get_max_energy();
+    save.gold = gold;
+    save.equipped_slot = equipped_slot;
+    save.inventory.assign(slots.begin(), slots.end());
+    return save;
+}
+
+void Player::restore_from_save(const PlayerSave& save) {
+    token_hash = save.token_hash;
+    vitals.restore_state(save.health_current, save.health_max, save.energy_current,
+                         save.energy_max);
+    gold = save.gold;
+    equipped_slot = save.equipped_slot < INVENTORY_SIZE ? save.equipped_slot : 0;
+    body.pos = Position(save.pos_x, save.pos_y);
+    body.player_zone_id = save.zone_id;
+    body.facing = save.facing;
+
+    for (std::size_t i = 0; i < INVENTORY_SIZE; ++i) {
+        if (i < save.inventory.size()) {
+            slots[i] = save.inventory[i];
+        } else {
+            slots[i] = InventorySlot{ItemType::NONE, 0};
+        }
+    }
+}
+
 const std::string& Player::name() const { return player_name; }
+
+const PlayerAppearance& Player::get_appearance() const { return appearance; }
 
 uint32_t Player::get_id() const { return id; }
 
@@ -48,6 +94,22 @@ uint16_t Player::zone_id() const { return body.player_zone_id; }
 Position Player::position() const { return body.pos; }
 
 const Body& Player::get_body() const { return body; }
+
+void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
+
+void Player::set_energy(uint16_t amount) { vitals.set_energy(amount); }
+
+void Player::add_gold(uint32_t amount) { gold += amount; }
+
+void Player::remove_gold(uint32_t amount) {
+    if (amount >= gold) {
+        gold = 0;
+    } else {
+        gold -= amount;
+    }
+}
+
+uint32_t Player::get_gold() const { return gold; }
 
 void Player::set_zone_id(uint16_t new_zone) { body.player_zone_id = new_zone; }
 
@@ -82,14 +144,12 @@ Position Player::next_position(float delta_seconds) const {
 void Player::set_position(Position new_pos) { body.pos = new_pos; }
 
 bool Player::add_item(ItemType type, uint8_t quantity) {
-    for (InventorySlot& slot: slots) {
-        if (slot.type == ItemType::NONE) {
-            // Después ver lo del 0 de quality
-            slot = InventorySlot{type, quantity, 0};
-            return true;
-        }
+    auto it = std::find_if(slots.begin(), slots.end(),
+                           [](const InventorySlot& slot) { return slot.type == ItemType::NONE; });
+    if (it != slots.end()) {
+        *it = InventorySlot{type, quantity, 0};
+        return true;
     }
-    // inventario lleno
     return false;
 }
 
@@ -107,12 +167,12 @@ void Player::select_slot(uint8_t slot) {
     equipped_slot = slot;
 }
 
-
 bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
 
 PlayerSnapshot Player::to_snapshot() const {
     PlayerSnapshot snapshot{};
     snapshot.player_id = id;
+    snapshot.appearance = appearance;
     snapshot.pos_x = body.pos.x;
     snapshot.pos_y = body.pos.y;
     snapshot.zone_id = body.player_zone_id;

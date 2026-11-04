@@ -28,7 +28,8 @@ class MatchesMonitor: public Thread {
 public:
     // Inicializa el monitor con el registro de mapas. Lanza std::runtime_error si falta el mapa por
     // defecto.
-    explicit MatchesMonitor(const MapRegistry& maps);
+    explicit MatchesMonitor(const MapRegistry& maps,
+                            std::shared_ptr<SaveRepository> saves = nullptr);
 
     // Registra un nuevo cliente en la sala de espera.
     void accept_client(Socket socket, uint32_t client_id);
@@ -48,6 +49,7 @@ public:
 private:
     const MapRegistry& maps;
     Queue<IncomingCommand> lobby_queue;
+    std::shared_ptr<SaveRepository> saves;
 
     mutable std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
@@ -68,8 +70,19 @@ private:
     // Un cliente en el lobby todavia no tiene jugador: se descarta.
     void handle_payload(uint32_t client_id, const Action& payload);
 
+    // Un cliente en el lobby todavia no tiene jugador: se descarta.
+    void handle_payload(uint32_t client_id, const Cheat& payload);
+
     // Procesa la desconexión de un cliente (requiere mtx tomado).
     void handle_payload(uint32_t client_id, const PlayerLeft& payload);
+
+    void handle_payload(uint32_t client_id, const ChatMessage& payload);
+
+    void handle_payload(uint32_t client_id, const ListWorlds& payload);
+
+    void handle_payload(uint32_t client_id, const ListGames& payload);
+
+    void handle_payload(uint32_t client_id, const EndDayOk& payload);
 
     // Crea una partida y transfiere al cliente iniciador (requiere mtx tomado).
     void create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map);

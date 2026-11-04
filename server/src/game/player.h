@@ -4,9 +4,11 @@
 #include <array>
 #include <cstdint>
 #include <string>
+#include <utility>
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages.h"
+#include "persistence/game_save.h"
 #include "utils/body.h"
 #include "utils/position.h"
 #include "utils/vitality.h"
@@ -15,14 +17,29 @@ constexpr std::size_t INVENTORY_SIZE = 9;
 constexpr int MAX_UNITS = 50;
 class Player {
 public:
-    Player(uint32_t id, std::string name, uint16_t zone_id, Position start);
+    Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
+           Position start);
+
+    PlayerSave to_save() const;
+    void restore_from_save(const PlayerSave& save);
+    void set_facing(Direction dir);
+    const std::string& get_token_hash() const { return token_hash; }
+    void set_token_hash(std::string hash) { token_hash = std::move(hash); }
 
     uint32_t get_id() const;
     const std::string& name() const;
+    const PlayerAppearance& get_appearance() const;
     uint16_t zone_id() const;
     Position position() const;
     const Body& get_body() const;
 
+    void set_health(uint16_t amount);
+
+    void set_energy(uint16_t amount);
+
+    void add_gold(uint32_t amount);
+    void remove_gold(uint32_t amount);
+    uint32_t get_gold() const;
 
     // Cambia la zona del jugador (lo hace World al cruzar un portal).
     void set_zone_id(uint16_t new_zone);
@@ -64,6 +81,7 @@ public:
     // Vuelca el inventario completo. Solo se le manda a su propio dueño.
     Inventory to_inventory() const;
 
+
     bool operator==(const Player& other) const noexcept { return id == other.id; }
 
     Player(const Player&) = delete;
@@ -76,11 +94,13 @@ public:
 private:
     uint32_t id;
     std::string player_name;
+    std::string token_hash;
+    PlayerAppearance appearance;
     Body body;
 
     /*Datos de salud y energía*/
     Vitality vitals;
-
+    uint32_t gold = 0;
 
     // inventario del jugador de tamaño 9, recorrerlo sale barato
     std::array<InventorySlot, INVENTORY_SIZE> slots;

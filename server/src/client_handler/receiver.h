@@ -13,7 +13,7 @@
 
 #include "incoming_command.h"
 
-// Hilo encargado de deserializar comandos entrantes desde el socket y depositarlos en la queue
+// Hilo encargado de deserializar comandos entrantes desde el socket y encolarlos en la queue
 // destino.
 class Receiver: public Thread {
 public:
@@ -31,11 +31,10 @@ private:
     uint32_t client_id;
     ServerProtocol& protocol;
 
-    // Referencia a la queue destino. Puede ser redirigida desde la sala de espera hacia una partida
-    // activa.
+    // Referencia a la queue destino. Puede ser redirigida desde el lobby hacia una partida activa.
     std::atomic<Queue<IncomingCommand>*>& active_queue;
 
-    // Deposita un comando procesado en la queue activa actual.
+    // Encola un comando procesado en la queue activa actual.
     void push_command(IncomingCommand&& command);
 
     std::map<CommandType, std::function<void()>> handlers;
@@ -45,6 +44,11 @@ private:
     void handle_action();
     void handle_create_game();
     void handle_join_game();
+    void handle_chat();
+    void handle_cheat();
+    void handle_list_worlds();
+    void handle_list_games();
+    void handle_end_day_ok();
 };
 
 #endif  // SERVER_RECEIVER_H

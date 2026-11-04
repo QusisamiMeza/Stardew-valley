@@ -4,14 +4,17 @@
 #include <cstddef>
 #include <cstdint>
 #include <map>
+#include <optional>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "../../../common/game_types.h"
 #include "../../../common/map/map.h"
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "farm/farm.h"
+#include "persistence/game_save.h"
 #include "utils/position.h"
 #include "utils/tile_pos.h"
 
@@ -23,11 +26,17 @@ class World {
 public:
     explicit World(Map world_map);
 
+    bool add_restored_player(uint32_t id, const PlayerSave& save);
+    std::vector<PlayerSave> save_players() const;
+    std::vector<FarmTileSave> save_farm() const;
+    void restore_farm(const std::vector<FarmTileSave>& tiles);
+
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
 
     // Agrega un jugador en el punto de aparición inicial. Retorna false si el ID ya existe.
-    bool add_player(uint32_t id, const std::string& name);
+    bool add_player(uint32_t id, const std::string& name, PlayerAppearance appearance = {},
+                    std::string token_hash = "");
 
     // Remueve un jugador del mundo.
     void remove_player(uint32_t id);
@@ -38,11 +47,21 @@ public:
     // Determina si un nombre de jugador ya existe en la partida.
     bool has_player_name(const std::string& name) const;
 
+    // Retorna el id del jugador con ese nombre, o nullopt si no existe.
+    std::optional<uint32_t> player_id_by_name(const std::string& name) const;
+
     // Retorna la cantidad total de jugadores conectados.
     std::size_t player_count() const;
 
     // Retorna un puntero al jugador indicado, o nullptr si no existe.
     const Player* player(uint32_t id) const;
+
+    void set_player_health(uint32_t id, uint16_t amount);
+    void set_player_energy(uint32_t id, uint16_t amount);
+    void add_player_gold(uint32_t id, uint32_t amount);
+    void remove_player_gold(uint32_t id, uint32_t amount);
+    void water_all_farm();
+    const Farm& get_farm() const;
 
     // Aplica una orden de movimiento al jugador correspondiente.
     void apply_command(uint32_t id, const MoveInput& input);
@@ -80,7 +99,7 @@ private:
     // solida ni el cuerpo de otro jugador. Es el lugar que decide si una
     // posicion es valida: los obstaculos que vengan (enemigos, objetos, animales)
     // se agregan aca y el movimiento no se toca.
-    bool can_stand_at(const Zone& zone, const Player& player, Position feet) const;
+    bool can_stand_at(const Zone& zone, const Player& player_ref, Position feet) const;
 
     // Retorna true si `candidate` pisa el cuerpo de algún jugador que no sea
     // `to_move`. Solo compara contra los de su misma zona (lo filtra Body).
@@ -97,22 +116,22 @@ private:
 
     // Guarda en tile la celda que tienen enfrente un jugador. Útil para regar
     // picar y etc.
-    bool target_tile(const Zone& zone, const Player& player, TilePos& tile) const;
+    bool target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) const;
 
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 
     // Aplica la herramienta equipada sobre la celda que el jugador tiene
     // enfrente. Cada herramienta decide que hace con ella.
-    void use_tool(Player& player);
+    void use_tool(Player& player_ref);
 
     // Ara la celda si se puede. Valida todo antes de cobrar la energia:
     // una accion que no pasa no cansa.
-    void till_tile(Player& player, const Zone& zone, TilePos tile);
+    void till_tile(Player& player_ref, const Zone& zone, TilePos tile);
 
     // Riega la celda si esta arada. Mismo criterio que till_tile: se valida
     // todo antes de cobrar.
-    void water_tile(Player& player, const Zone& zone, TilePos tile);
+    void water_tile(Player& player_ref, const Zone& zone, TilePos tile);
 };
 
 #endif  // WORLD_H
