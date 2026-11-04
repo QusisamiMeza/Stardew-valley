@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "../network/client_network.h"
 #include "./ui_mainwindow.h"
 
 #include "characterscreen.h"
@@ -8,7 +9,16 @@
 #include "loadgamescreen.h"
 #include "startscreen.h"
 
-MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWindow) {
+MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
+        QMainWindow(parent),
+        network(network),
+        ui(new Ui::MainWindow),
+        statusMessages({
+                {JoinStatus::GAME_NOT_FOUND, "Game not found"},
+                {JoinStatus::GAME_FULL, "Game is full"},
+                {JoinStatus::INVALID_NAME, "Invalid name"},
+                {JoinStatus::NOT_AUTHORIZED, "Not authorized for this game"},
+        }) {
     ui->setupUi(this);
     startScreen = new StartScreen(this);
     createGameScreen = new CreateGameScreen(this);
@@ -22,21 +32,17 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     ui->stackedWidget->addWidget(loadGameScreen);
     ui->stackedWidget->addWidget(joinGameScreen);
 
-    // PROVISORIO la lista real de mundos la va a mandar el servidor.
-    createGameScreen->addWorld("default", ":/images/fondo_menu.jpg");
-    createGameScreen->addWorld("Sky Farm", ":/images/fondo_cielo.png");
-    createGameScreen->addWorld("No image", "");
-    // PROVISORIO: la lista de partidas guardadas la va a mandar el servidor
-    loadGameScreen->addSavedGame("My farm", "Vegetta777", ":/images/logo.png", false);
-    loadGameScreen->addSavedGame("Coop farm", "Player2", "", true);
-
     showScreen(startScreen);
 
     // inicio
-    connect(startScreen, &StartScreen::createRequested, this,
-            [this]() { showScreen(createGameScreen); });
-    connect(startScreen, &StartScreen::loadRequested, this,
-            [this]() { showScreen(loadGameScreen); });
+    connect(startScreen, &StartScreen::createRequested, this, [this]() {
+        refreshWorlds();
+        showScreen(createGameScreen);
+    });
+    connect(startScreen, &StartScreen::loadRequested, this, [this]() {
+        refreshSavedGames();
+        showScreen(loadGameScreen);
+    });
     connect(startScreen, &StartScreen::joinRequested, this,
             [this]() { showScreen(joinGameScreen); });
     connect(startScreen, &StartScreen::exitRequested, this, &MainWindow::close);
@@ -60,23 +66,13 @@ MainWindow::MainWindow(QWidget* parent): QMainWindow(parent), ui(new Ui::MainWin
     connect(characterScreen, &CharacterScreen::backRequested, this,
             [this]() { showScreen(characterOrigin); });
     connect(characterScreen, &CharacterScreen::characterConfigured, this,
-            [this](const QString& name, int hat, int hair, int shirt, int pants) {
-                launcherResult.characterName = name.toStdString();
-                launcherResult.look = {hat, hair, shirt, pants};
-                launcherResult.mode = (characterOrigin == createGameScreen) ? LauncherMode::Create :
-                                                                              LauncherMode::Join;
-                close();
-            });
+            &MainWindow::onCharacterConfigured);
 
     // load screen
     connect(loadGameScreen, &LoadGameScreen::backRequested, this,
             [this]() { showScreen(startScreen); });
-    // PROVISORIO: después esto pasa el control al juego (SDL).
-    connect(loadGameScreen, &LoadGameScreen::gameSelected, this, [this](const QString& gameName) {
-        launcherResult.gameName = gameName.toStdString();
-        launcherResult.mode = LauncherMode::Load;
-        close();
-    });
+
+    connect(loadGameScreen, &LoadGameScreen::gameSelected, this, &MainWindow::onGameSelected);
 }
 
 void MainWindow::showScreen(QWidget* screen) { ui->stackedWidget->setCurrentWidget(screen); }
@@ -87,14 +83,84 @@ void MainWindow::showCharacterScreen(QWidget* origin) {
 }
 
 void MainWindow::onJoinCodeSubmitted(const QString& code) {
-    // PROVISORIO para poder pasar a la prox screen. Conectar con servidor cuando se pueda
-    bool valid = (code == "1234");
-    if (!valid) {
-        joinGameScreen->showError("Invalid code");
-        return;
-    }
     launcherResult.joinCode = code.toStdString();
     showCharacterScreen(joinGameScreen);
 }
 
+void MainWindow::onCharacterConfigured(const QString& name, int hat, int hair, int shirt,
+                                       int pants) {
+    const bool isCreate = (characterOrigin == createGameScreen);
+    const PlayerAppearance appearance{static_cast<uint8_t>(hat), static_cast<uint8_t>(hair),
+                                      static_cast<uint8_t>(shirt), static_cast<uint8_t>(pants)};
+    try {
+        JoinResponse response;
+        if (isCreate) {
+            response = network.create_game(CreateGame{.player_name = name.toStdString(),
+                                                      .appearance = appearance,
+                                                      .game_name = launcherResult.gameName,
+                                                      .map_name = launcherResult.worldName});
+        } else {
+            response = network.join_game(JoinGame{.player_name = name.toStdString(),
+                                                  .appearance = appearance,
+                                                  .game_code = launcherResult.joinCode});
+        }
+        if (response.status != JoinStatus::SUCCESS) {
+            characterScreen->showError(statusMessages.value(response.status, "Unknown error"));
+            return;
+        }
+        launcherResult.characterName = name.toStdString();
+        launcherResult.look = appearance;
+        launcherResult.joinResponse = response;
+        launcherResult.mode = isCreate ? LauncherMode::Create : LauncherMode::Join;
+        close();
+    } catch (const std::exception&) {
+        characterScreen->showError("Connection to the server lost");
+    }
+}
+
 MainWindow::~MainWindow() { delete ui; }
+
+void MainWindow::refreshWorlds() {
+    createGameScreen->clearWorlds();
+    try {
+        const WorldList list = network.list_worlds();
+        for (const WorldInfo& world: list.worlds) {
+            createGameScreen->addWorld(QString::fromStdString(world.display_name),
+                                       QString::fromStdString(world.map_id), "");
+        }
+    } catch (const std::exception&) {
+        createGameScreen->showError("Connection to the server lost");
+    }
+}
+
+void MainWindow::refreshSavedGames() {
+    loadGameScreen->clearSavedGames();
+    try {
+        const GameList list = network.list_games();
+        for (const GameInfo& game: list.games) {
+            loadGameScreen->addSavedGame(QString::fromStdString(game.game_name),
+                                         QString::fromStdString(game.owner_name), "",
+                                         game.multiplayer);
+        }
+    } catch (const std::exception&) {
+        loadGameScreen->showError("Connection to the server lost");
+    }
+}
+
+void MainWindow::onGameSelected(const QString& gameName, const QString& characterName) {
+    try {
+        const JoinResponse response = network.join_game(JoinGame{
+                .player_name = characterName.toStdString(), .game_code = gameName.toStdString()});
+        if (response.status != JoinStatus::SUCCESS) {
+            loadGameScreen->showError(statusMessages.value(response.status, "Unknown error"));
+            return;
+        }
+        launcherResult.gameName = gameName.toStdString();
+        launcherResult.characterName = characterName.toStdString();
+        launcherResult.joinResponse = response;
+        launcherResult.mode = LauncherMode::Load;
+        close();
+    } catch (const std::exception&) {
+        loadGameScreen->showError("Connection to the server lost");
+    }
+}

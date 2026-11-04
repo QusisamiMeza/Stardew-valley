@@ -2,6 +2,7 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QMap>
 
 #include "launcherresult.h"
 
@@ -16,16 +17,18 @@ class CreateGameScreen;
 class CharacterScreen;
 class LoadGameScreen;
 class JoinGameScreen;
+class ClientNetwork;
 
 class MainWindow: public QMainWindow {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget* parent = nullptr);
+    explicit MainWindow(ClientNetwork& network, QWidget* parent = nullptr);
     const LauncherResult& result() const { return launcherResult; }
     ~MainWindow();
 
 private:
+    ClientNetwork& network;
     Ui::MainWindow* ui;
     StartScreen* startScreen;
     CreateGameScreen* createGameScreen;
@@ -34,9 +37,14 @@ private:
     JoinGameScreen* joinGameScreen;
     QWidget* characterOrigin = nullptr;
     LauncherResult launcherResult;
+    const QMap<JoinStatus, QString> statusMessages;
 
+    void refreshWorlds();
     void showScreen(QWidget* screen);
     void showCharacterScreen(QWidget* origin);
     void onJoinCodeSubmitted(const QString& code);
+    void onCharacterConfigured(const QString& name, int hat, int hair, int shirt, int pants);
+    void refreshSavedGames();
+    void onGameSelected(const QString& gameName, const QString& characterName);
 };
 #endif  // MAINWINDOW_H
