@@ -13,11 +13,15 @@ static constexpr qreal GRID_LINES_Z = 10;
 static constexpr qreal EMPTY_MAP_Z = 0;
 static constexpr qreal BACKGROUND_Z = 1;
 static constexpr qreal FOREGROUND_Z = 2;
+static constexpr qreal PORTAL_Z = 2.5;
 static constexpr qreal AREA_PREVIEW_Z = 3;
+
+static const QColor PORTAL_COLOR(150, 60, 200, 110);
 
 MapScene::MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent)
     : QGraphicsScene(parent), map_tileSize(tileSize), map_rows(rows), map_cols(cols),
-      ground_items(std::size_t(rows) * cols, nullptr), object_items(std::size_t(rows) * cols, nullptr) {
+      ground_items(std::size_t(rows) * cols, nullptr), object_items(std::size_t(rows) * cols, nullptr),
+      portal_items(std::size_t(rows) * cols, nullptr) {
     setSceneRect(0, 0, cols * tileSize, rows * tileSize);
     setBackgroundBrush(QColor(40, 40, 40));
     create_grid_map();
@@ -58,23 +62,28 @@ void MapScene::resize(uint16_t rows, uint16_t cols) {
 
     std::vector<QGraphicsPixmapItem *> new_ground(std::size_t(rows) * cols, nullptr);
     std::vector<QGraphicsPixmapItem *> new_object(std::size_t(rows) * cols, nullptr);
-    
+    std::vector<QGraphicsRectItem *> new_portal(std::size_t(rows) * cols, nullptr);
+
     for (int row = 0; row < map_rows; ++row) {
         for (int col = 0; col < map_cols; ++col) {
             QGraphicsPixmapItem *ground = item_at(row, col, LayerType::BACKGROUND);
             QGraphicsPixmapItem *object = item_at(row, col, LayerType::FOREGROUND);
+            QGraphicsRectItem *portal = portal_items[row * map_cols + col];
             if (row < rows && col < cols) {
                 new_ground[row * cols + col] = ground;
                 new_object[row * cols + col] = object;
+                new_portal[row * cols + col] = portal;
             } else {
                 delete ground;
                 delete object;
+                delete portal;
             }
         }
     }
-    
+
     ground_items = std::move(new_ground);
     object_items = std::move(new_object);
+    portal_items = std::move(new_portal);
 
     map_rows = rows;
     map_cols = cols;
@@ -113,6 +122,29 @@ void MapScene::clear_tiles() {
             delete item;
             item = nullptr;
         }
+    }
+}
+
+void MapScene::set_portal(int row, int col, const QString &tooltip) {
+    clear_portal(row, col);
+
+    QGraphicsRectItem *item = addRect(col * map_tileSize, row * map_tileSize, map_tileSize, map_tileSize,
+                                      QPen(PORTAL_COLOR.darker(), 0), PORTAL_COLOR);
+    item->setZValue(PORTAL_Z);
+    item->setToolTip(tooltip);
+    portal_items[row * map_cols + col] = item;
+}
+
+void MapScene::clear_portal(int row, int col) {
+    QGraphicsRectItem *&item = portal_items[row * map_cols + col];
+    delete item;
+    item = nullptr;
+}
+
+void MapScene::clear_portals() {
+    for (QGraphicsRectItem *&item : portal_items) {
+        delete item;
+        item = nullptr;
     }
 }
 

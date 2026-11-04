@@ -12,6 +12,7 @@
 #include "model/assets_info.h"
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
+#include "tools/portal_creator.h"
 
 class QButtonGroup;
 class QCloseEvent;
@@ -22,7 +23,7 @@ class QToolButton;
 class MapScene;
 class AssetsSet;
 
-class MapEditor : public QMainWindow, public MapPainter
+class MapEditor : public QMainWindow, public MapPainter, public PortalCreator
 {
     Q_OBJECT
 
@@ -60,9 +61,14 @@ private:
     PaintTool *active_tool = nullptr;
 
     Zone &current_zone();
+    const Zone &current_zone() const;
     void create_zones();
     void select_zone(uint16_t zone_id);
     void draw_current_zone();
+    void draw_portals();
+    const EntitySpawn *portal_at(const Zone &zone, int row, int col) const;
+    void replace_zone_entities(const std::vector<EntitySpawn> &entities);
+    void remove_portal(int row, int col);
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
 
     bool confirm_invalid_save(const std::vector<std::string> &errors);
@@ -72,12 +78,25 @@ private:
     QWidget *create_mode_toolbar();
     QToolButton *add_tool(QHBoxLayout *layout, QButtonGroup *group, const QString &name,
                           std::unique_ptr<PaintTool> tool);
+    int tool_index(const PaintTool *tool) const;
     void connect_scene_to_tools();
 
     // MapPainter
     void paint_cell(int row, int col) override;
     void erase_cell(int row, int col) override;
     void clear_cell(int row, int col) override;
+
+    // PortalCreator
+    uint16_t selected_zone_id() const override;
+    std::optional<uint16_t> ask_destination_zone() override;
+    void show_zone(uint16_t zone_id) override;
+    bool is_walkable(int row, int col) const override;
+    bool has_portal(int row, int col) const override;
+    void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col) override;
+    void end_portal_creation() override;
+    bool confirm_cancel_portal() override;
+    void show_message(const QString &title, const QString &text) override;
+    void show_warning(const QString &title, const QString &text) override;
 };
 
 #endif // MAP_EDITOR_H

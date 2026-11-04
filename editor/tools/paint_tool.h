@@ -9,6 +9,9 @@ public:
     virtual void move(int row, int col, Qt::MouseButtons buttons) = 0;
     virtual void release(Qt::MouseButton button) = 0;
 
+    virtual void activate() {}
+    virtual bool deactivate() { return true; }
+
     virtual ~PaintTool() = default;
 };
 

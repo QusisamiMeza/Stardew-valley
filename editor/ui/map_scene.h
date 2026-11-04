@@ -23,6 +23,10 @@ public:
     void clear_tile(int row, int col, LayerType layer);
     void clear_tiles();
 
+    void set_portal(int row, int col, const QString &tooltip);
+    void clear_portal(int row, int col);
+    void clear_portals();
+
     void resize(uint16_t rows, uint16_t cols);
 
     void show_area_preview(int row1, int col1, int row2, int col2, const QColor &color);
@@ -45,8 +49,10 @@ private:
 
     QGraphicsRectItem *area_preview = nullptr;
 
+    // TODO? Template Class??
     std::vector<QGraphicsPixmapItem *> ground_items;
     std::vector<QGraphicsPixmapItem *> object_items;
+    std::vector<QGraphicsRectItem *> portal_items;
     std::vector<QGraphicsItem *> grid_items;
 
     void create_grid_map();

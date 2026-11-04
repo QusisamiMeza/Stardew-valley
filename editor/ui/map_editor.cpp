@@ -5,11 +5,14 @@
 #include "tools/brush_tool.h"
 #include "tools/bucket_tool.h"
 #include "tools/eraser_tool.h"
+#include "tools/portal_tool.h"
 #include "map/map_validator.h"
 #include "map/map_writer.h"
 
 #include <algorithm>
+#include <cmath>
 
+#include <QAbstractButton>
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QComboBox>
@@ -17,6 +20,7 @@
 #include <QFileDialog>
 #include <QGraphicsView>
 #include <QHBoxLayout>
+#include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
 #include <QPushButton>
@@ -25,13 +29,13 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-#define MAX_MAP_SIZE 255
-#define MAP_TILE_SIZE 24
-#define MAP_HEIGHT 48
-#define MAP_WIDTH 48
+static constexpr uint16_t MAX_MAP_SIZE = 4096;
+static constexpr uint8_t MAP_TILE_SIZE = 24;
+static constexpr uint16_t MAP_HEIGHT = 48;
+static constexpr uint16_t MAP_WIDTH = 48;
 
-#define DEFAULT_GROUND_INDEX 0
-#define DUNGEON_LEVELS 10
+static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
+static constexpr uint8_t DUNGEON_LEVELS = 10;
 
 static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
 static const QString MAP_FILE_FILTER = "Mapas (*.toml)";
@@ -125,8 +129,25 @@ QWidget *MapEditor::create_top_toolbar() {
         select_zone(uint16_t(zone_combo->itemData(index).toUInt()));
     });
 
-    toolbar->addWidget(save_button);
+    tools.push_back(std::make_unique<PortalTool>(*this));
+    PaintTool *portal = tools.back().get();
+
+    auto *portal_button = new QPushButton("Crear Portal", toolbar);
+    connect(portal_button, &QPushButton::clicked, this, [this, portal]() {
+        if (active_tool == portal || !active_tool->deactivate()) {
+            return;
+        }
+        active_tool = portal;
+        active_tool->activate();
+    });
+
+    // Ocupa el espacio libre para dejar el botón de guardar en la otra punta
+    auto *spacer = new QWidget(toolbar);
+    spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+
+    toolbar->addWidget(new QLabel("Zona: ", toolbar));
     toolbar->addWidget(zone_combo);
+    toolbar->addWidget(portal_button);
     toolbar->addSeparator();
     toolbar->addWidget(new QLabel("Ancho: ", toolbar));
     toolbar->addWidget(width_spin);
@@ -135,6 +156,8 @@ QWidget *MapEditor::create_top_toolbar() {
     toolbar->addWidget(height_spin);
     toolbar->addSeparator();
     toolbar->addWidget(resize_button);
+    toolbar->addWidget(spacer);
+    toolbar->addWidget(save_button);
     return toolbar;
 }
 
@@ -162,21 +185,39 @@ QWidget *MapEditor::create_mode_toolbar() {
 
 QToolButton *MapEditor::add_tool(QHBoxLayout *layout, QButtonGroup *group, const QString &name,
                                  std::unique_ptr<PaintTool> tool) {
-    PaintTool *tool_ptr = tool.get();
+    const int id = int(tools.size());
     tools.push_back(std::move(tool));
 
     auto *button = new QToolButton(layout->parentWidget());
     button->setText(name);
     button->setCheckable(true);
     button->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-    group->addButton(button);
+    group->addButton(button, id);
     layout->addWidget(button);
 
-    connect(button, &QToolButton::clicked, this, [this, tool_ptr]() {
-        active_tool = tool_ptr;
+    connect(button, &QToolButton::clicked, this, [this, group, id]() {
+        PaintTool *tool = tools[id].get();
+        if (tool == active_tool) {
+            return;
+        }
+        
+        if (active_tool && !active_tool->deactivate()) {
+            if (QAbstractButton *active_button = group->button(tool_index(active_tool))) {
+                active_button->setChecked(true);
+            }
+            return;
+        }
+        active_tool = tool;
+        active_tool->activate();
     });
-    
+
     return button;
+}
+
+int MapEditor::tool_index(const PaintTool *tool) const {
+    const auto it = std::find_if(tools.begin(), tools.end(),
+            [tool](const std::unique_ptr<PaintTool> &candidate) { return candidate.get() == tool; });
+    return int(it - tools.begin());
 }
 
 void MapEditor::create_assets_set() {
@@ -205,6 +246,10 @@ Zone &MapEditor::current_zone() {
     return *map.find_zone(current_zone_id);
 }
 
+const Zone &MapEditor::current_zone() const {
+    return *map.find_zone(current_zone_id);
+}
+
 void MapEditor::select_zone(uint16_t zone_id) {
     current_zone_id = zone_id;
     const Zone &zone = current_zone();
@@ -213,11 +258,11 @@ void MapEditor::select_zone(uint16_t zone_id) {
     height_spin->setValue(zone.height());
 
     map_scene->clear_tiles();
+    map_scene->clear_portals();
     map_scene->resize(zone.height(), zone.width());
     draw_current_zone();
 }
 
-// Dibuja los tiles de la zona actual. El asset_path de cada tile es el id del asset en AssetsSet.
 void MapEditor::draw_current_zone() {
     const Zone &zone = current_zone();
     for (uint16_t y = 0; y < zone.height(); ++y) {
@@ -234,6 +279,55 @@ void MapEditor::draw_current_zone() {
             }
         }
     }
+
+    draw_portals();
+}
+
+void MapEditor::draw_portals() {
+    for (const EntitySpawn &entity : current_zone().entities()) {
+        if (entity.kind != EntityKind::PORTAL) {
+            continue;
+        }
+        const Zone *target = map.find_zone(entity.target_zone);
+        const QString tooltip = QString("→ %1 (%2, %3)")
+                .arg(target ? zone_name(*target) : "zona inexistente")
+                .arg(int(std::floor(entity.target_x)))
+                .arg(int(std::floor(entity.target_y)));
+        map_scene->set_portal(int(std::floor(entity.y)), int(std::floor(entity.x)), tooltip);
+    }
+}
+
+const EntitySpawn *MapEditor::portal_at(const Zone &zone, int row, int col) const {
+    for (const EntitySpawn &entity : zone.entities()) {
+        if (entity.kind == EntityKind::PORTAL && int(std::floor(entity.x)) == col &&
+            int(std::floor(entity.y)) == row) {
+            return &entity;
+        }
+    }
+
+    return nullptr;
+}
+
+// TODO: zone.remove_entity() -> Zone no permite quitar entidades
+void MapEditor::replace_zone_entities(const std::vector<EntitySpawn> &entities) {
+    const Zone &old_zone = current_zone();
+    Zone new_zone(old_zone.id(), old_zone.type(), old_zone.dungeon_level(), old_zone.width(),
+                  old_zone.height());
+
+    for (uint16_t y = 0; y < old_zone.height(); ++y) {
+        for (uint16_t x = 0; x < old_zone.width(); ++x) {
+            for (TileLayer layer : {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
+                new_zone.set_tile(x, y, layer, old_zone.tile_index_at(x, y, layer));
+            }
+        }
+    }
+    for (const EntitySpawn &entity : entities) {
+        new_zone.add_entity(entity);
+    }
+
+    std::vector<Zone> &zones = map.zones();
+    zones.erase(zones.begin() + (&old_zone - zones.data()));
+    map.add_zone(new_zone);
 }
 
 void MapEditor::on_resize_clicked() {
@@ -277,7 +371,7 @@ void MapEditor::on_resize_clicked() {
     zones.erase(zones.begin() + (&old_zone - zones.data()));
     map.add_zone(new_zone);
 
-    map_scene->resize(uint8_t(height), uint8_t(width));
+    map_scene->resize(height, width);
 }
 
 void MapEditor::on_save_clicked() {
@@ -368,6 +462,11 @@ bool MapEditor::is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8
 }
 
 void MapEditor::erase_cell(int row, int col) {
+    if (has_portal(row, col)) {
+        remove_portal(row, col);
+        return;
+    }
+
     Zone &zone = current_zone();
     const uint16_t x = uint16_t(col);
     const uint16_t y = uint16_t(row);
@@ -385,6 +484,8 @@ void MapEditor::erase_cell(int row, int col) {
 }
 
 void MapEditor::clear_cell(int row, int col) {
+    remove_portal(row, col);
+
     Zone &zone = current_zone();
     const uint16_t x = uint16_t(col);
     const uint16_t y = uint16_t(row);
@@ -397,6 +498,93 @@ void MapEditor::clear_cell(int row, int col) {
     }
     zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
     map_scene->clear_tile(row, col, LayerType::BACKGROUND);
+}
+
+uint16_t MapEditor::selected_zone_id() const {
+    return current_zone_id;
+}
+
+std::optional<uint16_t> MapEditor::ask_destination_zone() {
+    QStringList names;
+    std::vector<uint16_t> ids;
+
+    for (const Zone &zone : map.zones()) {
+        if (zone.id() == current_zone_id) {
+            continue;
+        }
+        names << zone_name(zone);
+        ids.push_back(zone.id());
+    }
+
+    bool confirm = false;
+    const QString chosen = QInputDialog::getItem(this, "Zona destino",
+            "Selecciona la zona de destino", names, 0, false, &confirm);
+    if (!confirm) {
+        return std::nullopt;
+    }
+    
+    return ids[names.indexOf(chosen)];
+}
+
+void MapEditor::show_zone(uint16_t zone_id) {
+    auto *combo = findChild<QComboBox *>();
+    combo->setCurrentIndex(combo->findData(zone_id));
+}
+
+bool MapEditor::is_walkable(int row, int col) const {
+    return !current_zone().is_solid_at(uint16_t(col), uint16_t(row));
+}
+
+bool MapEditor::has_portal(int row, int col) const {
+    return portal_at(current_zone(), row, col) != nullptr;
+}
+
+void MapEditor::add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col) {
+    EntitySpawn portal;
+    portal.kind = EntityKind::PORTAL;
+    portal.x = origin_col + 0.5f;
+    portal.y = origin_row + 0.5f;
+    portal.target_zone = current_zone_id;
+    portal.target_x = col + 0.5f;
+    portal.target_y = row + 0.5f;
+    map.find_zone(origin_zone)->add_entity(portal);
+}
+
+void MapEditor::remove_portal(int row, int col) {
+    const EntitySpawn *portal = portal_at(current_zone(), row, col);
+    if (!portal) {
+        return;
+    }
+
+    std::vector<EntitySpawn> entities;
+    for (const EntitySpawn &entity : current_zone().entities()) {
+        if (&entity != portal) {
+            entities.push_back(entity);
+        }
+    }
+
+    replace_zone_entities(entities);
+    map_scene->clear_portal(row, col);
+}
+
+void MapEditor::end_portal_creation() {
+    findChild<QButtonGroup *>()->checkedButton()->click();
+}
+
+bool MapEditor::confirm_cancel_portal() {
+    const QMessageBox::StandardButton response = QMessageBox::question(this,
+            "Creación de Portal en curso", "¿Desea cancelar la creación del portal?",
+            QMessageBox::Yes | QMessageBox::No);
+            
+    return response == QMessageBox::Yes;
+}
+
+void MapEditor::show_message(const QString &title, const QString &text) {
+    QMessageBox::information(this, title, text);
+}
+
+void MapEditor::show_warning(const QString &title, const QString &text) {
+    QMessageBox::warning(this, title, text);
 }
 
 void MapEditor::closeEvent(QCloseEvent *event) {
