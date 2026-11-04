@@ -44,5 +44,7 @@ private:
     void showCharacterScreen(QWidget* origin);
     void onJoinCodeSubmitted(const QString& code);
     void onCharacterConfigured(const QString& name, int hat, int hair, int shirt, int pants);
+    void refreshSavedGames();
+    void onGameSelected(const QString& gameName, const QString& characterName);
 };
 #endif  // MAINWINDOW_H
