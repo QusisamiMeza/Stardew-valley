@@ -27,8 +27,7 @@ int row_for(Direction d) {
 }
 }  // namespace
 
-PlayerSprite::PlayerSprite(SDL2pp::Renderer& renderer):
-        body(renderer, ASSETS_PATH PATH_PLAYER_BASE) {}
+PlayerSprite::PlayerSprite(TextureManager& textures): body(textures.load(PATH_PLAYER_BASE)) {}
 
 
 void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
@@ -62,7 +61,7 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
             st.last_step_tick = now;
         }
     } else {
-        st.step = 0;  // frame idle
+        st.step = 0;
         st.last_step_tick = now;
     }
 }
@@ -74,20 +73,18 @@ SDL2pp::Rect PlayerSprite::source_rect(const AnimState& st) const {
 }
 
 
-void PlayerSprite::draw(SDL2pp::Renderer& renderer, const Camera& camera,
-                        const PlayerSnapshot& player) {
+Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player) {
     AnimState& st = states[player.player_id];
     update_state(st, player);
 
     const int width = FRAME_WIDTH * SPRITE_SCALE;
     const int height = FRAME_HEIGHT * SPRITE_SCALE;
     const SDL2pp::Point feet = camera.world_to_screen(player.pos_x, player.pos_y);
-    const int x = feet.x - width / 2;
-    const int y = feet.y - height;
 
-    const SDL_RendererFlip flip =
-            (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-
-    renderer.Copy(body, source_rect(st), SDL2pp::Rect(x, y, width, height), 0.0, SDL2pp::NullOpt,
-                  flip);
+    Drawable d;
+    d.sort_y = player.pos_y;
+    d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
+    d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+    d.layers.push_back({&body, source_rect(st)});
+    return d;
 }

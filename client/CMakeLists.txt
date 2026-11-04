@@ -41,6 +41,8 @@ add_executable(client
       assets/launcher/resources.qrc
       src/game/map_renderer.cpp
       src/game/camera.cpp
+      src/game/texture_manager.cpp
+      src/game/sprite_catalog.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
