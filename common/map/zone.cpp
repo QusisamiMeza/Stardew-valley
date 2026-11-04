@@ -173,17 +173,23 @@ void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entit
 const std::vector<EntitySpawn>& Zone::entities() const { return entity_spawns; }
 
 const EntitySpawn* Zone::find_entity(EntityKind kind) const {
-    auto it = std::find_if(entity_spawns.begin(), entity_spawns.end(),
-                           [kind](const EntitySpawn& entity) { return entity.kind == kind; });
-    return it != entity_spawns.end() ? &*it : nullptr;
+    for (const EntitySpawn& entity : entity_spawns) {
+        if (entity.kind == kind) {
+            return &entity;
+        }
+    }
+
+    return nullptr;
 }
 
 const EntitySpawn* Zone::find_entity_at(EntityKind kind, uint16_t x, uint16_t y) const {
-    auto it = std::find_if(entity_spawns.begin(), entity_spawns.end(),
-                           [this, kind, x, y](const EntitySpawn& entity) {
-                               return entity.kind == kind && is_entity_in_cell(entity, x, y);
-                           });
-    return it != entity_spawns.end() ? &*it : nullptr;
+    for (const EntitySpawn& entity : entity_spawns) {
+        if (entity.kind == kind && is_entity_in_cell(entity, x, y)) {
+            return &entity;
+        }
+    }
+    
+    return nullptr;
 }
 
 bool Zone::remove_entity_at(EntityKind kind, uint16_t x, uint16_t y) {
