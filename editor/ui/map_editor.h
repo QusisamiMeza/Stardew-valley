@@ -60,6 +60,9 @@ private:
     PaintTool *active_tool = nullptr;
 
     Zone &current_zone();
+    void create_zones();
+    void select_zone(uint16_t zone_id);
+    void draw_current_zone();
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
 
     bool confirm_invalid_save(const std::vector<std::string> &errors);

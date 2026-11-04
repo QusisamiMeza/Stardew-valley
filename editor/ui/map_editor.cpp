@@ -12,6 +12,7 @@
 
 #include <QButtonGroup>
 #include <QCloseEvent>
+#include <QComboBox>
 #include <QDockWidget>
 #include <QFileDialog>
 #include <QGraphicsView>
@@ -26,16 +27,30 @@
 
 #define MAX_MAP_SIZE 255
 #define MAP_TILE_SIZE 24
-#define MAP_HEIGHT 24
-#define MAP_WIDTH 24
+#define MAP_HEIGHT 48
+#define MAP_WIDTH 48
 
 #define DEFAULT_GROUND_INDEX 0
+#define DUNGEON_LEVELS 10
 
 static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
 static const QString MAP_FILE_FILTER = "Mapas (*.toml)";
 
 static TileLayer to_tile_layer(LayerType layer) {
     return layer == LayerType::BACKGROUND ? TileLayer::BACKGROUND : TileLayer::FOREGROUND;
+}
+
+static LayerType to_layer_type(TileLayer layer) {
+    return layer == TileLayer::BACKGROUND ? LayerType::BACKGROUND : LayerType::FOREGROUND;
+}
+
+static QString zone_name(const Zone &zone) {
+    switch (zone.type()) {
+        case ZoneType::FARM:    return "Granja";
+        case ZoneType::TOWN:    return "Pueblo";
+        case ZoneType::DUNGEON: return QString("Mazmorra %1").arg(zone.dungeon_level());
+    }
+    return "Zona";
 }
 
 static uint8_t footprint_of(int pixels) {
@@ -47,7 +62,7 @@ MapEditor::MapEditor(QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
 
-    map.add_zone(Zone(current_zone_id, ZoneType::FARM, 0, MAP_WIDTH, MAP_HEIGHT));
+    create_zones();
 
     map_scene = new MapScene(MAP_TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, this);
 
@@ -65,6 +80,15 @@ MapEditor::MapEditor(QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
     connect_scene_to_tools();
 
     connect(assetsSet, &AssetsSet::asset_selected, this, &MapEditor::on_asset_selected);
+}
+
+void MapEditor::create_zones() {
+    uint16_t id = 0;
+    map.add_zone(Zone(id++, ZoneType::FARM, 0, MAP_WIDTH, MAP_HEIGHT));
+    map.add_zone(Zone(id++, ZoneType::TOWN, 0, MAP_WIDTH, MAP_HEIGHT));
+    for (uint8_t level = 1; level <= DUNGEON_LEVELS; ++level) {
+        map.add_zone(Zone(id++, ZoneType::DUNGEON, level, MAP_WIDTH, MAP_HEIGHT));
+    }
 }
 
 void MapEditor::connect_scene_to_tools() {
@@ -93,7 +117,16 @@ QWidget *MapEditor::create_top_toolbar() {
     auto *save_button = new QPushButton("Guardar Mapa", toolbar);
     connect(save_button, &QPushButton::clicked, this, &MapEditor::on_save_clicked);
 
+    auto *zone_combo = new QComboBox(toolbar);
+    for (const Zone &zone : map.zones()) {
+        zone_combo->addItem(zone_name(zone), zone.id());
+    }
+    connect(zone_combo, &QComboBox::currentIndexChanged, this, [this, zone_combo](int index) {
+        select_zone(uint16_t(zone_combo->itemData(index).toUInt()));
+    });
+
     toolbar->addWidget(save_button);
+    toolbar->addWidget(zone_combo);
     toolbar->addSeparator();
     toolbar->addWidget(new QLabel("Ancho: ", toolbar));
     toolbar->addWidget(width_spin);
@@ -170,6 +203,37 @@ void MapEditor::on_asset_selected(const QString &id, const QPixmap &pixmap, cons
 
 Zone &MapEditor::current_zone() {
     return *map.find_zone(current_zone_id);
+}
+
+void MapEditor::select_zone(uint16_t zone_id) {
+    current_zone_id = zone_id;
+    const Zone &zone = current_zone();
+
+    width_spin->setValue(zone.width());
+    height_spin->setValue(zone.height());
+
+    map_scene->clear_tiles();
+    map_scene->resize(zone.height(), zone.width());
+    draw_current_zone();
+}
+
+// Dibuja los tiles de la zona actual. El asset_path de cada tile es el id del asset en AssetsSet.
+void MapEditor::draw_current_zone() {
+    const Zone &zone = current_zone();
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            for (TileLayer layer : {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
+                if (!zone.has_tile_at(x, y, layer)) {
+                    continue;
+                }
+                const Tile &tile = zone.tile_at(x, y, layer);
+                const auto asset = assetsSet->find_asset(QString::fromStdString(tile.asset_path));
+                if (asset) {
+                    map_scene->set_tile(y, x, to_layer_type(layer), asset->pixmap);
+                }
+            }
+        }
+    }
 }
 
 void MapEditor::on_resize_clicked() {

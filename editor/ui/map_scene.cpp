@@ -15,9 +15,9 @@ static constexpr qreal BACKGROUND_Z = 1;
 static constexpr qreal FOREGROUND_Z = 2;
 static constexpr qreal AREA_PREVIEW_Z = 3;
 
-MapScene::MapScene(uint8_t tileSize, uint8_t rows, uint8_t cols, QObject *parent)
+MapScene::MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent)
     : QGraphicsScene(parent), map_tileSize(tileSize), map_rows(rows), map_cols(cols),
-      ground_items(rows * cols, nullptr), object_items(rows * cols, nullptr) {
+      ground_items(std::size_t(rows) * cols, nullptr), object_items(std::size_t(rows) * cols, nullptr) {
     setSceneRect(0, 0, cols * tileSize, rows * tileSize);
     setBackgroundBrush(QColor(40, 40, 40));
     create_grid_map();
@@ -53,11 +53,11 @@ void MapScene::clear_grid_map() {
     grid_items.clear();
 }
 
-void MapScene::resize(uint8_t rows, uint8_t cols) {
+void MapScene::resize(uint16_t rows, uint16_t cols) {
     hide_area_preview();
 
-    std::vector<QGraphicsPixmapItem *> new_ground(rows * cols, nullptr);
-    std::vector<QGraphicsPixmapItem *> new_object(rows * cols, nullptr);
+    std::vector<QGraphicsPixmapItem *> new_ground(std::size_t(rows) * cols, nullptr);
+    std::vector<QGraphicsPixmapItem *> new_object(std::size_t(rows) * cols, nullptr);
     
     for (int row = 0; row < map_rows; ++row) {
         for (int col = 0; col < map_cols; ++col) {
