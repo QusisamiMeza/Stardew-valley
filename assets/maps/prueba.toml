@@ -1,0 +1,485 @@
+# Mapa de PRUEBA para desarrollar el cliente (camara, tiles, objetos).
+# Mismo formato que default.toml. Diferencias: la granja es grande (para que
+# la camara tenga que moverse) y NO tiene portales, asi el jugador no se
+# teletransporta. Para usarlo el cliente tiene que pedir map_name = "prueba".
+# El validador igual exige pueblo con NPC y los 10 niveles de mazmorra, por
+# eso estan al final, minimos y sin conexiones.
+name = "Mapa de prueba"
+
+# ---------------------------------------------------------------------------
+# Paleta de tiles (identica a default.toml).
+# ---------------------------------------------------------------------------
+[[palette]]
+char = '.'
+id = "grass"
+layer = "ground"
+solid = false
+asset_path = "sprites/tiles/grass.png"
+
+[[palette]]
+char = ','
+id = "dirt"
+layer = "ground"
+solid = false
+asset_path = "sprites/tiles/dirt.png"
+
+[[palette]]
+char = '-'
+id = "path"
+layer = "ground"
+solid = false
+asset_path = "sprites/tiles/path.png"
+
+[[palette]]
+char = 's'
+id = "sand"
+layer = "ground"
+solid = false
+asset_path = "sprites/tiles/sand.png"
+
+[[palette]]
+char = '~'
+id = "water"
+layer = "ground"
+solid = true
+asset_path = "sprites/tiles/water.png"
+
+[[palette]]
+char = '='
+id = "floor"
+layer = "ground"
+solid = false
+asset_path = "sprites/tiles/floor.png"
+
+[[palette]]
+char = '#'
+id = "wall"
+layer = "object"
+solid = true
+asset_path = "sprites/tiles/wall.png"
+
+[[palette]]
+char = '*'
+id = "rock"
+layer = "object"
+solid = true
+asset_path = "sprites/tiles/rock.png"
+
+[[palette]]
+char = 'T'
+id = "tree"
+layer = "object"
+solid = true
+asset_path = "sprites/tiles/tree.png"
+
+[[palette]]
+char = 'F'
+id = "fence"
+layer = "object"
+solid = true
+asset_path = "sprites/tiles/fence.png"
+
+# ---------------------------------------------------------------------------
+# Granja grande (40x30). Sin portales.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 0
+type = "farm"
+width = 40
+height = 30
+ground = [
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................",
+  "......~~~~~~............................",
+  "......~~~~~~............................",
+  "......~~~~~~............................",
+  "......~~~~~~............................",
+  "....................-...................",
+  "....................-...................",
+  "....................-.......ssssss......",
+  "....................-.......ssssss......",
+  "....................-.......ssssss......",
+  "....................-.......ssssss......",
+  "....................-...................",
+  "....................-...................",
+  "....................-...................",
+  "....................-...................",
+  "....................-...................",
+  "....................-...................",
+  "...----------------------------------...",
+  "........................................",
+  "............................,,,,,,,.....",
+  "............................,,,,,,,.....",
+  "............................,,,,,,,.....",
+  "............................,,,,,,,.....",
+  "............................,,,,,,,.....",
+  "........................................",
+  "........................................",
+  "........................................",
+]
+objects = [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "T                                      T",
+  "T                                      T",
+  "T  T                                   T",
+  "T                                      T",
+  "T                             *        T",
+  "T             *                        T",
+  "T                                      T",
+  "T                         T            T",
+  "T                                      T",
+  "T              T                    *  T",
+  "T                                      T",
+  "T    *                                 T",
+  "T                                      T",
+  "T                                      T",
+  "T       *                              T",
+  "T                                      T",
+  "T                                *     T",
+  "T           T                          T",
+  "T                                      T",
+  "T                                      T",
+  "T                                      T",
+  "T                     T                T",
+  "T                                      T",
+  "T         *                            T",
+  "T                       *          T   T",
+  "T   T                                  T",
+  "T                                      T",
+  "T                                      T",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+]
+
+[[zones.entities]]
+kind = "bed"
+x = 18.5
+y = 15.5
+
+[[zones.entities]]
+kind = "spawn"
+x = 20.5
+y = 15.5
+
+# Pueblo minimo con un NPC (el validador lo exige).
+[[zones]]
+id = 1
+type = "town"
+width = 12
+height = 12
+ground = [
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+  "............",
+]
+objects = [
+  "############",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "#          #",
+  "############",
+]
+
+[[zones.entities]]
+kind = "npc"
+label = "pierre"
+x = 3.5
+y = 7.5
+asset_path = "sprites/npcs/pierre.png"
+
+# Nivel 1 (relleno para el validador)
+[[zones]]
+id = 2
+type = "dungeon"
+level = 1
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 2 (relleno para el validador)
+[[zones]]
+id = 3
+type = "dungeon"
+level = 2
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 3 (relleno para el validador)
+[[zones]]
+id = 4
+type = "dungeon"
+level = 3
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 4 (relleno para el validador)
+[[zones]]
+id = 5
+type = "dungeon"
+level = 4
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 5 (relleno para el validador)
+[[zones]]
+id = 6
+type = "dungeon"
+level = 5
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 6 (relleno para el validador)
+[[zones]]
+id = 7
+type = "dungeon"
+level = 6
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 7 (relleno para el validador)
+[[zones]]
+id = 8
+type = "dungeon"
+level = 7
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 8 (relleno para el validador)
+[[zones]]
+id = 9
+type = "dungeon"
+level = 8
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 9 (relleno para el validador)
+[[zones]]
+id = 10
+type = "dungeon"
+level = 9
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]
+
+# Nivel 10 (relleno para el validador)
+[[zones]]
+id = 11
+type = "dungeon"
+level = 10
+width = 8
+height = 8
+ground = [
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+  "........",
+]
+objects = [
+  "########",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "#      #",
+  "########",
+]

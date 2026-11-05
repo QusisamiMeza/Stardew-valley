@@ -2,14 +2,18 @@
 #define GAME_RENDERER_H
 
 #include <cstdint>
+#include <optional>
 
 #include <SDL2pp/SDL2pp.hh>
 
 #include "map/map.h"
 #include "messages/world_snapshot.h"
 
+#include "camera.h"
+#include "drawable.h"
 #include "map_renderer.h"
 #include "player_sprite.h"
+#include "texture_manager.h"
 
 class GameRenderer {
 public:
@@ -19,11 +23,15 @@ public:
 
 private:
     SDL2pp::Renderer& renderer;
+    TextureManager textures;
     PlayerSprite player_sprite;
+    SpriteCatalog sprites;
     MapRenderer map_renderer;
     uint32_t local_player_id;
+    Camera camera;
+    const Map& map;
 
-    uint16_t local_zone(const WorldSnapshot& snapshot) const;
+    std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };
 
 #endif

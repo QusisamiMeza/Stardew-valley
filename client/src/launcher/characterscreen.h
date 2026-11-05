@@ -16,7 +16,7 @@ public:
     ~CharacterScreen();
     void showError(const QString& message);
 
-signals:
+Q_SIGNALS:
     void backRequested();
     void characterConfigured(const QString& name, int hat, int hair, int shirt, int pants);
 

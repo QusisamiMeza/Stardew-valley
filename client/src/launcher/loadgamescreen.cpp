@@ -68,5 +68,7 @@ void LoadGameScreen::onPlayClicked() {
         return;
     }
     // cppcheck-suppress shadowFunction
-    emit gameSelected(game->text());
+    Q_EMIT gameSelected(game->text(), game->data(CharacterNameRole).toString());
 }
+
+void LoadGameScreen::clearSavedGames() { ui->saveGameList->clear(); }
