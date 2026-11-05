@@ -1,12 +1,14 @@
 #include "server.h"
 
 #include <iostream>
+#include <utility>
 
 ServerApp::ServerApp(const char* servname, const std::string& maps_dir,
-                     const std::string& saves_dir):
+                     const std::string& saves_dir, GameConfig game_config):
         maps(maps_dir),
         saves(std::make_shared<SaveRepository>(saves_dir)),
-        monitor(maps, saves),
+        config(std::move(game_config)),
+        monitor(maps, saves, config),
         acceptor(servname, monitor) {}
 
 void ServerApp::start() {

@@ -10,11 +10,13 @@ constexpr float HALFWIDTH = 0.3f;
 constexpr float DEPTH = 0.3f;
 
 Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
-               Position start):
+               Position start, const PlayerConfig& config):
         id(id),
         player_name(std::move(name)),
         appearance(appearance),
-        body(start, Hitbox(HALFWIDTH, DEPTH), zone_id) {}
+        body(start, Hitbox(HALFWIDTH, DEPTH), zone_id),
+        vitals(config.life, config.life, config.energy, config.energy),
+        speed(config.speed) {}
 
 float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
@@ -98,6 +100,8 @@ const Body& Player::get_body() const { return body; }
 void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
 
 void Player::set_energy(uint16_t amount) { vitals.set_energy(amount); }
+
+void Player::restore_half() { vitals.restore_half(); }
 
 void Player::add_gold(uint32_t amount) { gold += amount; }
 

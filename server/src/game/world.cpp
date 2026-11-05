@@ -6,11 +6,13 @@
 #include <utility>
 #include <vector>
 
-#include "config/game_config.h"
-
 const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 
-World::World(Map world_map): world_map(std::move(world_map)), players() {}
+World::World(Map world_map, GameConfig game_config):
+        world_map(std::move(world_map)),
+        config(std::move(game_config)),
+        clock(config.day_speed),
+        players() {}
 
 bool World::add_restored_player(uint32_t id, const PlayerSave& save) {
     if (players.count(id) != 0 || has_player_name(save.name)) {
@@ -28,7 +30,7 @@ bool World::add_restored_player(uint32_t id, const PlayerSave& save) {
         target_pos = spawn_point_in(*target_zone);
     }
 
-    Player player(id, save.name, save.appearance, target_zone->id(), target_pos);
+    Player player(id, save.name, save.appearance, target_zone->id(), target_pos, config.player);
     player.restore_from_save(save);
 
     if (save.zone_id != target_zone->id()) {
@@ -76,7 +78,7 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
 
     const uint16_t spawn_zone_id = spawn_zone->id();
     const Position spawn = spawn_point_in(*spawn_zone);
-    Player new_player = Player(id, name, appearance, spawn_zone_id, spawn);
+    Player new_player = Player(id, name, appearance, spawn_zone_id, spawn, config.player);
     new_player.set_token_hash(std::move(token_hash));
     // añadir sus herramientas por default;
     for (ItemType tool: STARTING_TOOLS) {
@@ -179,7 +181,12 @@ void World::apply_action(uint32_t id, const Action& action) {
     }
 }
 
-void World::update(float delta_seconds) {
+bool World::update(float delta_seconds) {
+    // El reloj se detiene solo al llegar a las 2:00. Terminar el dia no es
+    // decision del World: el enunciado pide el Ok de todos los jugadores
+    // conectados, asi que esto solo avisa y el game loop resuelve.
+    const bool day_ended = clock.advance(delta_seconds);
+
     for (auto& [id, current_player]: players) {
         const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
@@ -188,6 +195,29 @@ void World::update(float delta_seconds) {
         move_player(*zone, current_player, current_player.next_position(delta_seconds));
         check_portal(current_player);
     }
+
+    return day_ended;
+}
+
+uint16_t World::game_time_minutes() const { return clock.minute_of_day(); }
+
+uint8_t World::current_day() const { return clock.day(); }
+
+bool World::is_day_ending() const { return clock.is_day_over(); }
+
+void World::advance_day() {
+    clock.start_new_day();
+
+    // El enunciado distingue dos despertares: a tope el que llego a su cama
+    // antes de las 2:00, a la mitad el que no llego o cayo inconsciente.
+    // Todavia no hay cabaña ni cama, asi que por ahora todos caen en el
+    // segundo caso.
+    for (auto& player: players) {
+        player.second.restore_half();
+    }
+
+    // TODO: aca van a colgar el crecimiento de los cultivos y el reseteo del
+    // riego diario, y el restore_full de los que si durmieron en su cama.
 }
 
 const Zone* World::zone_of(const Player& player_ref) const {
@@ -351,7 +381,7 @@ void World::till_tile(Player& player_ref, const Zone& zone, TilePos tile) {
 
     farm.till(tile);
     // La energia se cobra al final y solo si la accion se hizo.
-    player_ref.spend_energy(TOOL_ENERGY_COST);
+    player_ref.spend_energy(config.player.tool_energy_cost);
 }
 
 void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
@@ -371,7 +401,7 @@ void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
     }
 
     farm.water(tile);
-    player_ref.spend_energy(TOOL_ENERGY_COST);
+    player_ref.spend_energy(config.player.tool_energy_cost);
 }
 
 

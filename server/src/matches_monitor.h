@@ -15,6 +15,7 @@
 #include "client_handler/incoming_command.h"
 #include "game/match.h"
 
+#include "game_config.h"
 #include "map_registry.h"
 
 // Nombre del mapa por defecto.
@@ -29,7 +30,8 @@ public:
     // Inicializa el monitor con el registro de mapas. Lanza std::runtime_error si falta el mapa por
     // defecto.
     explicit MatchesMonitor(const MapRegistry& maps,
-                            std::shared_ptr<SaveRepository> saves = nullptr);
+                            std::shared_ptr<SaveRepository> saves = nullptr,
+                            GameConfig game_config = {});
 
     // Registra un nuevo cliente en la sala de espera.
     void accept_client(Socket socket, uint32_t client_id);
@@ -50,6 +52,7 @@ private:
     const MapRegistry& maps;
     Queue<IncomingCommand> lobby_queue;
     std::shared_ptr<SaveRepository> saves;
+    GameConfig config;
 
     mutable std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;

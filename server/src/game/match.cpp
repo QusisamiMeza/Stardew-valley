@@ -6,22 +6,21 @@
 #include "../../../common/protocol/protocol_enums.h"
 #include "persistence/token_hash.h"
 
-#include "game_limits.h"
-
 Match::Match(Map initial_map, std::string code, std::string map_id,
              std::shared_ptr<SaveRepository> saves, GameSave initial_save,
-             std::string owner_token_hash):
+             std::string owner_token_hash, GameConfig game_config):
         game_code(std::move(code)),
         map_id(std::move(map_id)),
         game_info{game_code, initial_save.owner_name, initial_save.owner_appearance,
                   initial_save.multiplayer},
+        config(std::move(game_config)),
+        input_queue(),
+        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
+                  initial_save, config),
         owner_name_val(initial_save.owner_name),
         owner_hash(std::move(owner_token_hash)),
         multiplayer_mode(initial_save.multiplayer),
-        known_token_hashes(),
-        input_queue(),
-        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
-                  initial_save) {
+        known_token_hashes() {
     if (!owner_hash.empty()) {
         known_token_hashes.insert(owner_hash);
     }
@@ -89,7 +88,7 @@ JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler,
                                   const std::string& player_name) {
     std::lock_guard<std::mutex> lock(clients_mtx);
 
-    if (playing_clients.size() >= MAX_PLAYERS_PER_MATCH) {
+    if (playing_clients.size() >= config.max_players) {
         return JoinStatus::GAME_FULL;
     }
 
@@ -115,7 +114,7 @@ const std::string& Match::get_map_name() const { return map_id; }
 
 bool Match::is_full() const {
     std::lock_guard<std::mutex> lock(clients_mtx);
-    return playing_clients.size() >= MAX_PLAYERS_PER_MATCH;
+    return playing_clients.size() >= config.max_players;
 }
 
 bool Match::has_player_name(const std::string& name) const {
