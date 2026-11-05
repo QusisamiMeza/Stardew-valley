@@ -17,6 +17,9 @@
 
 #include "../server/src/client_handler/client_handler.h"
 #include "../server/src/client_handler/incoming_command.h"
+#include "../server/src/game/clients_monitor.h"
+#include "../server/src/game/game_limits.h"
+#include "../server/src/persistence/token_hash.h"
 
 #include "client_protocol.h"
 #include "server.h"
@@ -418,7 +421,7 @@ TEST_F(ServerFlowTest, DisconnectedClientIsReaped) {
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
-    ASSERT_EQ(match.try_join_client(handler, "bruno"), JoinStatus::SUCCESS);
+    ASSERT_EQ(match.try_join_client(handler, "bruno", ""), JoinStatus::SUCCESS);
     ASSERT_EQ(match.client_count(), 1u);
 
     client_side.close();  // el cliente se va
@@ -447,7 +450,7 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
-    ASSERT_EQ(match.try_join_client(handler, "bruno"), JoinStatus::SUCCESS);
+    ASSERT_EQ(match.try_join_client(handler, "bruno", ""), JoinStatus::SUCCESS);
     ASSERT_EQ(match.client_count(), 1u);
 
     const uint8_t unknown_opcode = 0xFF;
@@ -461,6 +464,185 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
 
     match.stop();
     match.join();
+}
+
+// ============================================================
+// CLIENTS MONITOR (reservas de join por partida)
+// ============================================================
+
+TEST_F(ServerFlowTest, ClientsMonitorPendingJoinReservesName) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.multiplayer = true;
+
+    ClientsMonitor monitor(match_queue, save, "");
+
+    auto [server_a, client_a] = make_socket_pair("48100");
+    auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
+    ASSERT_EQ(monitor.try_join(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_TRUE(monitor.has_player_name("alice"));
+
+    auto [server_b, client_b] = make_socket_pair("48101");
+    auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
+    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A),
+              JoinStatus::PLAYER_NAME_TAKEN);
+
+    client_a.close();
+    client_b.close();
+}
+
+TEST_F(ServerFlowTest, ClientsMonitorFailedJoinReleasesReservation) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.multiplayer = true;
+
+    ClientsMonitor monitor(match_queue, save, "");
+
+    auto [server_a, client_a] = make_socket_pair("48102");
+    auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
+    ASSERT_EQ(monitor.try_join(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+
+    monitor.respond_join(1, JoinStatus::GAME_FULL, "", "", ServerMessage{});
+
+    auto [server_b, client_b] = make_socket_pair("48103");
+    auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
+    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+
+    client_a.close();
+    client_b.close();
+}
+
+TEST_F(ServerFlowTest, ClientsMonitorSuccessfulJoinConfirmsReservation) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.multiplayer = true;
+
+    ClientsMonitor monitor(match_queue, save, "");
+
+    auto [server_a, client_a] = make_socket_pair("48104");
+    auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
+    ASSERT_EQ(monitor.try_join(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+
+    monitor.respond_join(1, JoinStatus::SUCCESS, "alice", FLOW_TEST_TOKEN_A, ServerMessage{});
+
+    EXPECT_TRUE(monitor.has_player_name("alice"));
+    EXPECT_EQ(monitor.client_count(), 1u);
+
+    auto [server_b, client_b] = make_socket_pair("48105");
+    auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
+    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A),
+              JoinStatus::PLAYER_NAME_TAKEN);
+    EXPECT_EQ(monitor.try_join(handler_b, "bob", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+
+    client_a.close();
+    client_b.close();
+}
+
+TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.multiplayer = true;
+
+    ClientsMonitor monitor(match_queue, save, "");
+
+    for (std::size_t i = 0; i < MAX_PLAYERS_PER_MATCH; ++i) {
+        const std::string port = std::to_string(48110 + static_cast<int>(i));
+        auto [server_side, client_side] = make_socket_pair(port.c_str());
+        auto handler = std::make_unique<ClientHandler>(std::move(server_side),
+                                                       static_cast<uint32_t>(i + 1), handler_queue);
+        ASSERT_EQ(monitor.try_join(handler, "player" + std::to_string(i), FLOW_TEST_TOKEN_A),
+                  JoinStatus::SUCCESS);
+        client_side.close();
+    }
+
+    const std::string port = std::to_string(48110 + static_cast<int>(MAX_PLAYERS_PER_MATCH));
+    auto [server_side, client_side] = make_socket_pair(port.c_str());
+    auto overflow = std::make_unique<ClientHandler>(
+            std::move(server_side), static_cast<uint32_t>(MAX_PLAYERS_PER_MATCH + 1),
+            handler_queue);
+    EXPECT_EQ(monitor.try_join(overflow, "overflow", FLOW_TEST_TOKEN_A), JoinStatus::GAME_FULL);
+    client_side.close();
+}
+
+TEST_F(ServerFlowTest, ClientsMonitorSingleplayerOnlyAllowsOwner) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.owner_name = "alice";
+    save.multiplayer = false;
+
+    const std::string owner_token = compute_token_hash(FLOW_TEST_TOKEN_A);
+    const std::string other_token = compute_token_hash(FLOW_TEST_TOKEN_B);
+    ClientsMonitor monitor(match_queue, save, owner_token);
+
+    auto [server_side, client_side] = make_socket_pair("48120");
+    auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
+    EXPECT_EQ(monitor.try_join(handler, "bob", other_token), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.try_join(handler, "alice", other_token), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.try_join(handler, "alice", owner_token), JoinStatus::SUCCESS);
+    client_side.close();
+}
+
+TEST_F(ServerFlowTest, ClientsMonitorMultiplayerRejectsImpersonation) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.owner_name = "alice";
+    save.multiplayer = true;
+
+    PlayerSave owner;
+    owner.name = "alice";
+    owner.token_hash = compute_token_hash(FLOW_TEST_TOKEN_A);
+    save.players.push_back(owner);
+
+    ClientsMonitor monitor(match_queue, save, owner.token_hash);
+
+    auto [server_side, client_side] = make_socket_pair("48121");
+    auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
+    EXPECT_EQ(monitor.try_join(handler, "alice", compute_token_hash(FLOW_TEST_TOKEN_B)),
+              JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.try_join(handler, "bob", compute_token_hash(FLOW_TEST_TOKEN_B)),
+              JoinStatus::SUCCESS);
+    client_side.close();
+}
+
+TEST_F(ServerFlowTest, ClientsMonitorReapReleasesPendingReservation) {
+    Queue<IncomingCommand> match_queue;
+    Queue<IncomingCommand> handler_queue;
+    GameSave save;
+    save.multiplayer = true;
+
+    ClientsMonitor monitor(match_queue, save, "");
+
+    auto [server_side, client_side] = make_socket_pair("48122");
+    auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
+    handler->start();
+    ASSERT_EQ(monitor.try_join(handler, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+
+    client_side.close();
+
+    std::vector<std::unique_ptr<ClientHandler>> dead;
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+    while (dead.empty() && std::chrono::steady_clock::now() < deadline) {
+        dead = monitor.reap_dead();
+        if (dead.empty()) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(10));
+        }
+    }
+    ASSERT_FALSE(dead.empty());
+    for (auto& reaped: dead) {
+        reaped->stop();
+        reaped->join();
+    }
+
+    auto [server_b, client_b] = make_socket_pair("48123");
+    auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
+    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    client_b.close();
 }
 
 // ============================================================
@@ -960,6 +1142,46 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     EXPECT_EQ(res_alice.status, JoinStatus::NOT_AUTHORIZED);
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// Un join no autorizado a una partida guardada no debe dejar un Match zombi
+// corriendo en memoria.
+TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
+    const char* port = "48040";
+
+    MapRegistry maps(TEST_MAPS_DIR);
+    const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
+    ASSERT_NE(initial_map, nullptr);
+
+    MatchesMonitor monitor(std::make_shared<SaveRepository>(""));
+
+    Queue<IncomingCommand> test_queue;
+    auto [server_side, client_side] = make_socket_pair(port);
+    monitor.add_lobby_client(
+            1, std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue));
+
+    GameSave saved;
+    saved.game_name = "guardada-single";
+    saved.map_id = DEFAULT_MAP_NAME;
+    saved.owner_name = "alice";
+    saved.multiplayer = false;
+    PlayerSave owner;
+    owner.name = "alice";
+    owner.token_hash = compute_token_hash(FLOW_TEST_TOKEN_A);
+    saved.players.push_back(owner);
+
+    const std::string intruder_token = FLOW_TEST_TOKEN_B;
+    const JoinGame payload{
+            .player_name = "bob", .game_code = saved.game_name, .token = intruder_token};
+
+    const JoinStatus status = monitor.join_loaded(1, payload, saved, *initial_map,
+                                                  compute_token_hash(intruder_token));
+    EXPECT_EQ(status, JoinStatus::NOT_AUTHORIZED);
+    EXPECT_FALSE(monitor.has_match(saved.game_name));
+
+    client_side.close();
+    monitor.stop_all();
+    monitor.join_all();
 }
 
 // Token B no puede usurpar el personaje de Token A ingresando su nombre.
