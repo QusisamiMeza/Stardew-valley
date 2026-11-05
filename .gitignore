@@ -70,4 +70,8 @@ vcpkg_installed/
 Testing/
 .cache/
 
+# partidas guardadas en tiempo de ejecucion
+saves/
+saves.bak.*/
+
 # Para CMake, GTest, etc.

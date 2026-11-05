@@ -87,6 +87,12 @@ private:
     // Crea una partida y transfiere al cliente iniciador (requiere mtx tomado).
     void create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map);
 
+    // Obtiene una partida activa o la carga desde el almacenamiento (requiere mtx tomado).
+    Match* get_or_load_match_locked(const std::string& game_code);
+
+    // Transfiere el handler del lobby al match (requiere mtx tomado).
+    void transfer_client_to_match_locked(uint32_t client_id, Match& match, const JoinGame& payload);
+
     // Envía la respuesta del intento de unión al cliente (requiere mtx tomado).
     void send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code,
                                    const std::string& map_name);

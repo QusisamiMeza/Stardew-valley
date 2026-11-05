@@ -45,6 +45,8 @@ public:
     // Espera la finalización del hilo de la partida.
     void join();
 
+    JoinStatus can_join(const std::string& player_name, const std::string& token_hash) const;
+
     // Agrega un cliente a la partida.
     JoinStatus try_join_client(std::unique_ptr<ClientHandler>& handler,
                                const std::string& player_name);
@@ -86,6 +88,7 @@ private:
     std::string owner_hash;
     bool multiplayer_mode;
     std::set<std::string> known_token_hashes;
+    std::map<std::string, std::string> known_player_tokens;
     std::set<uint32_t> playing_clients;
     std::set<std::string> joined_names;
     std::map<uint32_t, std::string> name_by_client;

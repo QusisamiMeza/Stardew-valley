@@ -15,19 +15,28 @@ Match::Match(Map initial_map, std::string code, std::string map_id,
         map_id(std::move(map_id)),
         game_info{game_code, initial_save.owner_name, initial_save.owner_appearance,
                   initial_save.multiplayer},
+        input_queue(),
+        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
+                  initial_save),
         owner_name_val(initial_save.owner_name),
         owner_hash(std::move(owner_token_hash)),
         multiplayer_mode(initial_save.multiplayer),
         known_token_hashes(),
-        input_queue(),
-        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
-                  initial_save) {
+        known_player_tokens() {
+    game_info.game_name = game_code;
+
     if (!owner_hash.empty()) {
         known_token_hashes.insert(owner_hash);
+        if (!owner_name_val.empty()) {
+            known_player_tokens[owner_name_val] = owner_hash;
+        }
     }
     for (const auto& p: initial_save.players) {
         if (!p.token_hash.empty()) {
             known_token_hashes.insert(p.token_hash);
+            if (!p.name.empty()) {
+                known_player_tokens[p.name] = p.token_hash;
+            }
             if (p.name == owner_name_val && owner_hash.empty()) {
                 owner_hash = p.token_hash;
             }
@@ -37,7 +46,13 @@ Match::Match(Map initial_map, std::string code, std::string map_id,
 
 GameInfo Match::get_game_info() const {
     std::lock_guard<std::mutex> lock(clients_mtx);
-    return game_info;
+    // game_info y game_code se mantienen sincronizados desde el constructor,
+    // pero se refuerza aca para que nunca se liste una partida sin nombre.
+    GameInfo info = game_info;
+    info.game_name = game_code;
+    info.owner_name = owner_name_val;
+    info.multiplayer = multiplayer_mode;
+    return info;
 }
 
 bool Match::is_multiplayer() const {
@@ -85,6 +100,25 @@ void Match::join() {
     }
 }
 
+JoinStatus Match::can_join(const std::string& player_name, const std::string& token_hash) const {
+    std::lock_guard<std::mutex> lock(clients_mtx);
+
+    if (joined_names.count(player_name) != 0) {
+        return JoinStatus::PLAYER_NAME_TAKEN;
+    }
+
+    auto saved = known_player_tokens.find(player_name);
+    if (saved != known_player_tokens.end() && saved->second != token_hash) {
+        return JoinStatus::NOT_AUTHORIZED;
+    }
+
+    if (playing_clients.size() >= MAX_PLAYERS_PER_MATCH) {
+        return JoinStatus::GAME_FULL;
+    }
+
+    return JoinStatus::SUCCESS;
+}
+
 JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler,
                                   const std::string& player_name) {
     std::lock_guard<std::mutex> lock(clients_mtx);
@@ -94,7 +128,7 @@ JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler,
     }
 
     if (joined_names.count(player_name) != 0) {
-        return JoinStatus::INVALID_NAME;
+        return JoinStatus::PLAYER_NAME_TAKEN;
     }
 
     const uint32_t client_id = handler->id();
@@ -179,6 +213,7 @@ void Match::respond_join(uint32_t client_id, JoinStatus status, const std::strin
         name_by_client[client_id] = player_name;
         if (!token_hash.empty()) {
             known_token_hashes.insert(token_hash);
+            known_player_tokens[player_name] = token_hash;
             if (owner_hash.empty() && player_name == owner_name_val) {
                 owner_hash = token_hash;
             }

@@ -16,6 +16,7 @@ add_executable(run_tests
     farm_test.cpp
     cheat_test.cpp
     persistence_test.cpp
+    save_repository_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE

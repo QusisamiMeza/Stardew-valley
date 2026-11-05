@@ -74,6 +74,11 @@ private:
 
     GameSave build_save() const;
 
+    JoinStatus validate_join(const std::string& player_name, const std::string& token_hash) const;
+
+    bool spawn_player(uint32_t client_id, const std::string& player_name,
+                      const PlayerAppearance& appearance, const std::string& token_hash);
+
     // Valida e intenta incorporar un nuevo jugador al mundo.
     void try_join(uint32_t client_id, const std::string& player_name,
                   const PlayerAppearance& appearance, const std::string& token);

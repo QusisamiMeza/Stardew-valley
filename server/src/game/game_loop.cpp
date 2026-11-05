@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <thread>
@@ -81,7 +82,16 @@ void GameLoop::run() {
 
         try {
             while (input_queue.try_pop(command)) {
-                apply(command);
+                try {
+                    apply(command);
+                } catch (const std::exception& err) {
+                    std::cerr << "GameLoop " << match_code
+                              << ": error procesando el comando del cliente " << command.client_id
+                              << ": " << err.what() << "\n";
+                } catch (...) {
+                    std::cerr << "GameLoop " << match_code
+                              << ": error desconocido procesando un comando\n";
+                }
             }
         } catch (const ClosedQueue&) {
             break;
@@ -144,6 +154,8 @@ void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {
 
 void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
     if (payload.game_code != match_code) {
+        std::cerr << "GameLoop: join rechazado para cliente " << client_id << ": pidio '"
+                  << payload.game_code << "' pero la partida es '" << match_code << "'\n";
         delegate.respond_join(client_id, JoinStatus::GAME_NOT_FOUND, "");
         return;
     }
@@ -153,51 +165,59 @@ void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
 
 void GameLoop::apply_payload(uint32_t, const EndDayOk&) { persist_state(); }
 
-void GameLoop::apply_payload(uint32_t, const ListWorlds&) {}
-void GameLoop::apply_payload(uint32_t, const ListGames&) {}
+void GameLoop::apply_payload(uint32_t client_id, const ListWorlds&) {
+    std::cerr << "GameLoop " << match_code << ": ListWorlds del cliente " << client_id
+              << " ignorado (esta dentro de una partida)\n";
+}
+
+void GameLoop::apply_payload(uint32_t client_id, const ListGames&) {
+    std::cerr << "GameLoop " << match_code << ": ListGames del cliente " << client_id
+              << " ignorado (esta dentro de una partida)\n";
+}
+
+JoinStatus GameLoop::validate_join(const std::string& player_name,
+                                   const std::string& token_hash) const {
+    if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
+        return JoinStatus::INVALID_NAME;
+    }
+    if (world.player_count() >= MAX_PLAYERS_PER_MATCH) {
+        return JoinStatus::GAME_FULL;
+    }
+    if (world.has_player_name(player_name)) {
+        return JoinStatus::PLAYER_NAME_TAKEN;
+    }
+    auto it = pending_players.find(player_name);
+    if (it != pending_players.end() && it->second.token_hash != token_hash) {
+        return JoinStatus::NOT_AUTHORIZED;
+    }
+    return JoinStatus::SUCCESS;
+}
+
+bool GameLoop::spawn_player(uint32_t client_id, const std::string& player_name,
+                            const PlayerAppearance& appearance, const std::string& token_hash) {
+    auto it = pending_players.find(player_name);
+    if (it == pending_players.end()) {
+        return world.add_player(client_id, player_name, appearance, token_hash);
+    }
+
+    if (!world.add_restored_player(client_id, it->second)) {
+        return false;
+    }
+    pending_players.erase(it);
+    return true;
+}
 
 void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
                         const PlayerAppearance& appearance, const std::string& token) {
-    if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
-        delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
+    const std::string token_hash = compute_token_hash(token);
+
+    const JoinStatus status = validate_join(player_name, token_hash);
+    if (status != JoinStatus::SUCCESS) {
+        delegate.respond_join(client_id, status, "");
         return;
     }
 
-    if (world.has_player(client_id)) {
-        delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name,
-                              compute_token_hash(token));
-        send_inventory_to(client_id);
-        return;
-    }
-
-    if (world.player_count() >= MAX_PLAYERS_PER_MATCH) {
-        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
-        return;
-    }
-
-    if (world.has_player_name(player_name)) {
-        delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
-        return;
-    }
-
-    std::string token_hash = compute_token_hash(token);
-    bool added = false;
-    auto it_pending = pending_players.find(player_name);
-
-    if (it_pending != pending_players.end()) {
-        if (it_pending->second.token_hash != token_hash) {
-            delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
-            return;
-        }
-        added = world.add_restored_player(client_id, it_pending->second);
-        if (added) {
-            pending_players.erase(it_pending);
-        }
-    } else {
-        added = world.add_player(client_id, player_name, appearance, token_hash);
-    }
-
-    if (!added) {
+    if (!spawn_player(client_id, player_name, appearance, token_hash)) {
         delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
         return;
     }
