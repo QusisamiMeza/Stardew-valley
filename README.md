@@ -37,7 +37,7 @@ levanta si el directorio esta mal o falta el mapa por defecto. Si se omite el
 directorio de saves se usa `saves` (relativo al cwd); pasar `""` desactiva la
 persistencia.
 
-### Handshake y lobby multipartida
+### Lobby multipartida
 
 Al conectar, el cliente queda en el lobby (todavia no recibe snapshots) hasta
 mandar uno de estos comandos:
