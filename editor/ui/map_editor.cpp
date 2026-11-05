@@ -447,9 +447,9 @@ void MapEditor::paint_cell(int row, int col) {
     def.asset_path = def.id;
 
     if (def.layer == TileLayer::FOREGROUND) {
-        // La huella es la parte que colisiona: todo el sprite o solo la fila de la base
-        def.footprint_w = footprint_of(selected_asset->pixmap.width());
-        def.footprint_h = info.collision == Collision::BASE ? 1 : footprint_of(selected_asset->pixmap.height());
+        const bool cell = info.collision == Collision::CELL;
+        def.footprint_w = cell ? 1 : footprint_of(selected_asset->pixmap.width());
+        def.footprint_h = info.collision == Collision::FULL ? footprint_of(selected_asset->pixmap.height()) : 1;
 
         row -= def.footprint_h - 1;
         col -= (def.footprint_w - 1) / 2;

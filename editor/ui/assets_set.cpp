@@ -17,14 +17,12 @@ static constexpr int INFO_ROLE = Qt::UserRole + 2;
 AssetsSet::AssetsSet(const QString &assets_path, int map_tile_size, QWidget *parent):
         QTabWidget(parent), assets_path(assets_path),
         icon_scale(qreal(map_tile_size) / SOURCE_TILE_SIZE) {
-    load_full_collision();
+    load_collisions();
     load_assets();
 }
 
-// Lee config/full_collision.toml: ids de los objetos que colisionan con todo el sprite aunque
-// su carpeta tenga colisión de base. Si el archivo no existe, no hay excepciones.
-void AssetsSet::load_full_collision() {
-    const QString path = QDir(assets_path).filePath("config/full_collision.toml");
+void AssetsSet::load_collisions() {
+    const QString path = QDir(assets_path).filePath("config/collision.toml");
     if (!QFileInfo::exists(path)) {
         return;
     }
@@ -37,13 +35,19 @@ void AssetsSet::load_full_collision() {
         return;
     }
 
-    const toml::array *ids = table["full_collision"].as_array();
-    if (!ids) {
-        return;
-    }
-    for (const toml::node &id : *ids) {
-        if (const auto text = id.value<std::string>()) {
-            full_collision_ids.insert(QString::fromStdString(*text));
+    const QList<QPair<std::string, Collision>> lists = {
+        {"base_collision", Collision::BASE},
+        {"full_collision", Collision::FULL},
+    };
+    for (const auto &[key, collision] : lists) {
+        const toml::array *ids = table[key].as_array();
+        if (!ids) {
+            continue;
+        }
+        for (const toml::node &id : *ids) {
+            if (const auto text = id.value<std::string>()) {
+                collision_by_id.insert(QString::fromStdString(*text), collision);
+            }
         }
     }
 }
@@ -75,12 +79,11 @@ void AssetsSet::load_assets() {
 
             const QString id = category + "/" + file.completeBaseName();
             if (file.completeBaseName().endsWith("_set")) {
-                // Los recortes de los sets usan siempre la colisión de su carpeta
                 add_asset_set(list, id, pixmap, info, load_sprites(file, pixmap.size()));
             } else {
                 AssetInfo asset_info = info;
-                if (asset_info.collision == Collision::BASE && full_collision_ids.contains(id)) {
-                    asset_info.collision = Collision::FULL;
+                if (asset_info.collision != Collision::NONE && collision_by_id.contains(id)) {
+                    asset_info.collision = collision_by_id.value(id);
                 }
                 add_asset(list, id, pixmap, asset_info);
             }

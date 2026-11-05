@@ -14,9 +14,9 @@ enum class LayerType {
     FOREGROUND
 };
 
-// Qué parte del asset colisiona: nada, la fila de la base (ancho del sprite × 1) o todo el sprite
 enum class Collision {
     NONE,
+    CELL,
     BASE,
     FULL
 };

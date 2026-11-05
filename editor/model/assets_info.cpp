@@ -6,12 +6,12 @@
 static const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
     {"ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
     {"farm/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-    {"farm/objects", {AssetType::OBJECT, Collision::BASE, LayerType::FOREGROUND}},
+    {"farm/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
     {"farm/house", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
     {"town/buildings", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
     {"town/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-    {"town/objects", {AssetType::OBJECT, Collision::BASE, LayerType::FOREGROUND}},
-    {"town/NPCs", {AssetType::ENTITY, Collision::FULL, LayerType::FOREGROUND}},
+    {"town/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
+    {"town/NPCs", {AssetType::ENTITY, Collision::CELL, LayerType::FOREGROUND}},
 };
 
 AssetInfo get_asset_info(const QString &asset_type) {
