@@ -147,14 +147,74 @@ Position Player::next_position(float delta_seconds) const {
 
 void Player::set_position(Position new_pos) { body.pos = new_pos; }
 
-bool Player::add_item(ItemType type, uint8_t quantity) {
-    auto it = std::find_if(slots.begin(), slots.end(),
-                           [](const InventorySlot& slot) { return slot.type == ItemType::NONE; });
-    if (it != slots.end()) {
-        *it = InventorySlot{type, quantity, 0};
-        return true;
+namespace {
+
+// Pasa del sobrante a la pila lo que quepa hasta MAX_UNITS.
+void fill_slot(InventorySlot& slot, uint8_t& left) {
+    if (slot.quantity >= MAX_UNITS) {
+        return;
     }
-    return false;
+    const uint8_t room = static_cast<uint8_t>(MAX_UNITS - slot.quantity);
+    const uint8_t moved = std::min(room, left);
+    slot.quantity = static_cast<uint8_t>(slot.quantity + moved);
+    left = static_cast<uint8_t>(left - moved);
+}
+
+// Las herramientas no se gastan. El enunciado no describe ninguna forma de
+// conseguir una (Pierre vende semillas, Robin muebles), asi que perder el pico
+// seria irreversible. Sale de STARTING_TOOLS para no repetir la lista.
+bool is_tool(ItemType type) {
+    return std::find(STARTING_TOOLS.begin(), STARTING_TOOLS.end(), type) != STARTING_TOOLS.end();
+}
+
+}  // namespace
+
+uint8_t Player::add_item(ItemType type, uint8_t quantity, uint8_t quality) {
+    if (type == ItemType::NONE || quantity == 0) {
+        return 0;
+    }
+
+    uint8_t left = quantity;
+
+    // El enunciado apila por tipo Y calidad: dos frutillas de calidad distinta
+    // ocupan dos slots. Y primero se completan las pilas empezadas, porque si
+    // no el inventario se fragmenta y se llena antes de los 9 tipos distintos.
+    for (InventorySlot& slot: slots) {
+        if (left == 0) {
+            break;
+        }
+        if (slot.type == type && slot.quality == quality) {
+            fill_slot(slot, left);
+        }
+    }
+
+    // Lo que sobro abre slots nuevos, y puede necesitar mas de uno.
+    for (InventorySlot& slot: slots) {
+        if (left == 0) {
+            break;
+        }
+        if (slot.type == ItemType::NONE) {
+            slot.type = type;
+            slot.quality = quality;
+            slot.quantity = 0;
+            fill_slot(slot, left);
+        }
+    }
+
+    return left;
+}
+
+bool Player::consume_equipped() {
+    InventorySlot& slot = slots[equipped_slot];
+    if (slot.type == ItemType::NONE || slot.quantity == 0 || is_tool(slot.type)) {
+        return false;
+    }
+
+    --slot.quantity;
+    if (slot.quantity == 0) {
+        slot = InventorySlot{};
+    }
+    return true;
 }
 
 ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
