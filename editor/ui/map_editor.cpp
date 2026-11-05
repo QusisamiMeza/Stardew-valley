@@ -6,6 +6,7 @@
 #include "tools/bucket_tool.h"
 #include "tools/eraser_tool.h"
 #include "tools/portal_tool.h"
+#include "map/map_parser.h"
 #include "map/map_validator.h"
 #include "map/map_writer.h"
 
@@ -18,11 +19,14 @@
 #include <QComboBox>
 #include <QDockWidget>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QGraphicsView>
 #include <QHBoxLayout>
+#include <QImage>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QToolBar>
@@ -36,6 +40,7 @@ static constexpr uint16_t MAP_WIDTH = 48;
 
 static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
 static constexpr uint8_t DUNGEON_LEVELS = 10;
+static constexpr uint8_t ZONE_IMAGE_TILE_SIZE = 16;
 
 static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
 static const QString MAP_FILE_FILTER = "Mapas (*.toml)";
@@ -62,13 +67,14 @@ static uint8_t footprint_of(int pixels) {
     return uint8_t(std::clamp(cells, 1, int(MAX_FOOTPRINT)));
 }
 
-MapEditor::MapEditor(QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
+MapEditor::MapEditor(const QString &map_path, QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
 
-    create_zones();
+    load_map(map_path);
 
-    map_scene = new MapScene(MAP_TILE_SIZE, MAP_HEIGHT, MAP_WIDTH, this);
+    const Zone &zone = current_zone();
+    map_scene = new MapScene(MAP_TILE_SIZE, zone.height(), zone.width(), this);
 
     auto *central = new QWidget(this);
     auto *layout = new QVBoxLayout(central);
@@ -84,6 +90,24 @@ MapEditor::MapEditor(QWidget *parent): QMainWindow(parent), map("Nuevo mapa") {
     connect_scene_to_tools();
 
     connect(assetsSet, &AssetsSet::asset_selected, this, &MapEditor::on_asset_selected);
+
+    draw_current_zone();
+}
+
+void MapEditor::load_map(const QString &map_path) {
+    if (map_path.isEmpty()) {
+        create_zones();
+        return;
+    }
+
+    try {
+        map = MapParser().load(map_path.toStdString());
+    } catch (const MapParseError &error) {
+        QMessageBox::critical(this, "Editar mapa",
+                              QString("No se pudo cargar el mapa:\n%1\n\nSe va a crear un mapa nuevo.")
+                                      .arg(error.what()));
+        create_zones();
+    }
 }
 
 void MapEditor::create_zones() {
@@ -264,7 +288,11 @@ void MapEditor::select_zone(uint16_t zone_id) {
 }
 
 void MapEditor::draw_current_zone() {
-    const Zone &zone = current_zone();
+    draw_zone(*map_scene, current_zone());
+    draw_portals();
+}
+
+void MapEditor::draw_zone(MapScene &scene, const Zone &zone) const {
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
             for (TileLayer layer : {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
@@ -274,13 +302,32 @@ void MapEditor::draw_current_zone() {
                 const Tile &tile = zone.tile_at(x, y, layer);
                 const auto asset = assetsSet->find_asset(QString::fromStdString(tile.asset_path));
                 if (asset) {
-                    map_scene->set_tile(y, x, to_layer_type(layer), asset->pixmap);
+                    scene.set_tile(y, x, to_layer_type(layer), asset->pixmap);
                 }
             }
         }
     }
+}
 
-    draw_portals();
+// Guarda un PNG por zona junto al mapa: <mapa>_<zona>.png (ej. prueba_mazmorra_1.png).
+void MapEditor::save_zone_images(const QString &map_path) const {
+    const QFileInfo map_file(map_path);
+
+    for (const Zone &zone : map.zones()) {
+        MapScene scene(ZONE_IMAGE_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
+        draw_zone(scene, zone);
+
+        QImage image(scene.sceneRect().size().toSize(), QImage::Format_ARGB32);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        scene.render(&painter);
+        painter.end();
+
+        const QString suffix = zone_name(zone).toLower().replace(' ', '_');
+        const QString image_path = map_file.dir().filePath(
+                map_file.completeBaseName() + "_" + suffix + ".png");
+        image.save(image_path);
+    }
 }
 
 void MapEditor::draw_portals() {
@@ -295,39 +342,6 @@ void MapEditor::draw_portals() {
                 .arg(int(std::floor(entity.target_y)));
         map_scene->set_portal(int(std::floor(entity.y)), int(std::floor(entity.x)), tooltip);
     }
-}
-
-const EntitySpawn *MapEditor::portal_at(const Zone &zone, int row, int col) const {
-    for (const EntitySpawn &entity : zone.entities()) {
-        if (entity.kind == EntityKind::PORTAL && int(std::floor(entity.x)) == col &&
-            int(std::floor(entity.y)) == row) {
-            return &entity;
-        }
-    }
-
-    return nullptr;
-}
-
-// TODO: zone.remove_entity() -> Zone no permite quitar entidades
-void MapEditor::replace_zone_entities(const std::vector<EntitySpawn> &entities) {
-    const Zone &old_zone = current_zone();
-    Zone new_zone(old_zone.id(), old_zone.type(), old_zone.dungeon_level(), old_zone.width(),
-                  old_zone.height());
-
-    for (uint16_t y = 0; y < old_zone.height(); ++y) {
-        for (uint16_t x = 0; x < old_zone.width(); ++x) {
-            for (TileLayer layer : {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
-                new_zone.set_tile(x, y, layer, old_zone.tile_index_at(x, y, layer));
-            }
-        }
-    }
-    for (const EntitySpawn &entity : entities) {
-        new_zone.add_entity(entity);
-    }
-
-    std::vector<Zone> &zones = map.zones();
-    zones.erase(zones.begin() + (&old_zone - zones.data()));
-    map.add_zone(new_zone);
 }
 
 void MapEditor::on_resize_clicked() {
@@ -391,11 +405,14 @@ void MapEditor::on_save_clicked() {
 
     try {
         MapWriter().write(map, path.toStdString());
-        QMessageBox::information(this, "Éxito", "¡Mapa guardado correctamente!");
     } catch (const MapWriteError &error) {
         QMessageBox::critical(this, "Guardar mapa",
                               QString("No se pudo guardar el mapa:\n%1").arg(error.what()));
+        return;
     }
+
+    save_zone_images(path);
+    QMessageBox::information(this, "Éxito", "¡Mapa guardado correctamente!");
 }
 
 // TODO: borrar esto y usar un QMessageBox con detalles, como en el validador de mapas
@@ -536,7 +553,7 @@ bool MapEditor::is_walkable(int row, int col) const {
 }
 
 bool MapEditor::has_portal(int row, int col) const {
-    return portal_at(current_zone(), row, col) != nullptr;
+    return current_zone().find_entity_at(EntityKind::PORTAL, uint16_t(col), uint16_t(row)) != nullptr;
 }
 
 void MapEditor::add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col) {
@@ -551,20 +568,9 @@ void MapEditor::add_portal(uint16_t origin_zone, int origin_row, int origin_col,
 }
 
 void MapEditor::remove_portal(int row, int col) {
-    const EntitySpawn *portal = portal_at(current_zone(), row, col);
-    if (!portal) {
-        return;
+    if (current_zone().remove_entity_at(EntityKind::PORTAL, uint16_t(col), uint16_t(row))) {
+        map_scene->clear_portal(row, col);
     }
-
-    std::vector<EntitySpawn> entities;
-    for (const EntitySpawn &entity : current_zone().entities()) {
-        if (&entity != portal) {
-            entities.push_back(entity);
-        }
-    }
-
-    replace_zone_entities(entities);
-    map_scene->clear_portal(row, col);
 }
 
 void MapEditor::end_portal_creation() {

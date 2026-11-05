@@ -28,7 +28,7 @@ class MapEditor : public QMainWindow, public MapPainter, public PortalCreator
     Q_OBJECT
 
 public:
-    explicit MapEditor(QWidget *parent = nullptr);
+    explicit MapEditor(const QString &map_path, QWidget *parent = nullptr);
 
 signals:
     void closed();
@@ -63,11 +63,12 @@ private:
     Zone &current_zone();
     const Zone &current_zone() const;
     void create_zones();
+    void load_map(const QString &map_path);
     void select_zone(uint16_t zone_id);
     void draw_current_zone();
+    void draw_zone(MapScene &scene, const Zone &zone) const;
+    void save_zone_images(const QString &map_path) const;
     void draw_portals();
-    const EntitySpawn *portal_at(const Zone &zone, int row, int col) const;
-    void replace_zone_entities(const std::vector<EntitySpawn> &entities);
     void remove_portal(int row, int col);
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
 

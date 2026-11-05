@@ -22,11 +22,12 @@ public:
 private slots:
     void on_btnSalir_clicked();
     void on_btnCrearMapa_clicked();
+    void on_btnEditarMapa_clicked();
 
 private:
     Ui::EditorMenu *ui;
     std::unique_ptr<MapEditor> windowEditor;
 
-    void start_map_editor();
+    void start_map_editor(const QString &map_path);
 };
 #endif // EDITORMENU_H

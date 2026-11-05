@@ -17,7 +17,10 @@ class MapScene : public QGraphicsScene
     Q_OBJECT
 
 public:
-    MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent = nullptr);
+    // Sin grilla (with_grid = false) no se dibujan las líneas, el fondo blanco ni el fondo gris:
+    // sirve para exportar el mapa como imagen
+    MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent = nullptr,
+             bool with_grid = true);
 
     void set_tile(int row, int col, LayerType layer, const QPixmap &pixmap);
     void clear_tile(int row, int col, LayerType layer);
@@ -46,6 +49,7 @@ private:
     uint8_t map_tileSize;
     uint16_t map_rows;
     uint16_t map_cols;
+    bool with_grid;
 
     QGraphicsRectItem *area_preview = nullptr;
 

@@ -18,16 +18,23 @@ static constexpr qreal AREA_PREVIEW_Z = 3;
 
 static const QColor PORTAL_COLOR(150, 60, 200, 110);
 
-MapScene::MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent)
+MapScene::MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent, bool with_grid)
     : QGraphicsScene(parent), map_tileSize(tileSize), map_rows(rows), map_cols(cols),
+      with_grid(with_grid),
       ground_items(std::size_t(rows) * cols, nullptr), object_items(std::size_t(rows) * cols, nullptr),
       portal_items(std::size_t(rows) * cols, nullptr) {
     setSceneRect(0, 0, cols * tileSize, rows * tileSize);
-    setBackgroundBrush(QColor(40, 40, 40));
+    if (with_grid) {
+        setBackgroundBrush(QColor(40, 40, 40));
+    }
     create_grid_map();
 }
 
 void MapScene::create_grid_map() {
+    if (!with_grid) {
+        return;
+    }
+
     const int width = map_cols * map_tileSize;
     const int height = map_rows * map_tileSize;
 

@@ -5,6 +5,7 @@
 #include <QPixmap>
 #include <QPalette>
 #include <QBrush>
+#include <QFileDialog>
 
 EditorMenu::EditorMenu(QWidget *parent): QDialog(parent), ui(new Ui::EditorMenu) {
     ui->setupUi(this);
@@ -37,11 +38,22 @@ void EditorMenu::on_btnSalir_clicked() {
 }
 
 void EditorMenu::on_btnCrearMapa_clicked() {
-   start_map_editor();
+   start_map_editor("");
 }
 
-void EditorMenu::start_map_editor() {
-    windowEditor = std::make_unique<MapEditor>();
+void EditorMenu::on_btnEditarMapa_clicked() {
+    QString map_path = QFileDialog::getOpenFileName(
+        this, "Seleccionar Mapa para Editar", "", "Archivos de Mapa (*.toml);;Todos los archivos (*.*)");
+
+    if (map_path.isEmpty()) {
+        return;
+    }
+
+   start_map_editor(map_path);
+}
+
+void EditorMenu::start_map_editor(const QString &map_path) {
+    windowEditor = std::make_unique<MapEditor>(map_path);
     
     windowEditor->show();
     windowEditor->raise();
