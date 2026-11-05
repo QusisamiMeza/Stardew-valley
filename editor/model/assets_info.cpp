@@ -4,9 +4,14 @@
 #include <QPair>
 
 static const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
-    {"farm/ground",  {AssetType::GROUND, false, LayerType::BACKGROUND}},
-    {"farm/objects", {AssetType::OBJECT, true, LayerType::FOREGROUND}},
-    {"farm/house",   {AssetType::OBJECT, true, LayerType::FOREGROUND}},
+    {"ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
+    {"farm/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
+    {"farm/objects", {AssetType::OBJECT, Collision::BASE, LayerType::FOREGROUND}},
+    {"farm/house", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
+    {"town/buildings", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
+    {"town/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
+    {"town/objects", {AssetType::OBJECT, Collision::BASE, LayerType::FOREGROUND}},
+    {"town/NPCs", {AssetType::ENTITY, Collision::FULL, LayerType::FOREGROUND}},
 };
 
 AssetInfo get_asset_info(const QString &asset_type) {
@@ -15,6 +20,6 @@ AssetInfo get_asset_info(const QString &asset_type) {
             return info;
         }
     }
-    
-    return {AssetType::GROUND, false, LayerType::BACKGROUND};
+
+    return {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND};
 }

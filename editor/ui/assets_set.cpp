@@ -17,7 +17,35 @@ static constexpr int INFO_ROLE = Qt::UserRole + 2;
 AssetsSet::AssetsSet(const QString &assets_path, int map_tile_size, QWidget *parent):
         QTabWidget(parent), assets_path(assets_path),
         icon_scale(qreal(map_tile_size) / SOURCE_TILE_SIZE) {
+    load_full_collision();
     load_assets();
+}
+
+// Lee config/full_collision.toml: ids de los objetos que colisionan con todo el sprite aunque
+// su carpeta tenga colisión de base. Si el archivo no existe, no hay excepciones.
+void AssetsSet::load_full_collision() {
+    const QString path = QDir(assets_path).filePath("config/full_collision.toml");
+    if (!QFileInfo::exists(path)) {
+        return;
+    }
+
+    toml::table table;
+    try {
+        table = toml::parse_file(path.toStdString());
+    } catch (const toml::parse_error &error) {
+        qWarning() << "No se pudo leer" << path << ":" << QString::fromStdString(std::string(error.description()));
+        return;
+    }
+
+    const toml::array *ids = table["full_collision"].as_array();
+    if (!ids) {
+        return;
+    }
+    for (const toml::node &id : *ids) {
+        if (const auto text = id.value<std::string>()) {
+            full_collision_ids.insert(QString::fromStdString(*text));
+        }
+    }
 }
 
 void AssetsSet::load_assets() {
@@ -47,9 +75,14 @@ void AssetsSet::load_assets() {
 
             const QString id = category + "/" + file.completeBaseName();
             if (file.completeBaseName().endsWith("_set")) {
+                // Los recortes de los sets usan siempre la colisión de su carpeta
                 add_asset_set(list, id, pixmap, info, load_sprites(file, pixmap.size()));
             } else {
-                add_asset(list, id, pixmap, info);
+                AssetInfo asset_info = info;
+                if (asset_info.collision == Collision::BASE && full_collision_ids.contains(id)) {
+                    asset_info.collision = Collision::FULL;
+                }
+                add_asset(list, id, pixmap, asset_info);
             }
         }
     }

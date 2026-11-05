@@ -8,6 +8,7 @@
 #include <QList>
 #include <QListWidget>
 #include <QRect>
+#include <QSet>
 #include <QTabWidget>
 
 #include "model/assets_info.h"
@@ -43,7 +44,9 @@ private:
     QString assets_path;
     qreal icon_scale;
     QHash<QString, Asset> assets_by_id;
+    QSet<QString> full_collision_ids;
 
+    void load_full_collision();
     void load_assets();
     QListWidget *create_tab(const QString &category);
     void add_asset(QListWidget *list, const QString &id, const QPixmap &asset, const AssetInfo &info);

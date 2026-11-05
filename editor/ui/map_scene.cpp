@@ -105,14 +105,19 @@ QGraphicsPixmapItem *&MapScene::item_at(int row, int col, LayerType layer) {
     return items[row * map_cols + col];
 }
 
-void MapScene::set_tile(int row, int col, LayerType layer, const QPixmap &pixmap) {
+void MapScene::set_tile(int row, int col, LayerType layer, const QPixmap &pixmap,
+                        uint8_t footprint_w, uint8_t footprint_h) {
     clear_tile(row, col, layer);
 
     const qreal scale = qreal(map_tileSize) / SOURCE_TILE_SIZE;
     const QPixmap scaled = pixmap.scaled(pixmap.size() * scale, Qt::IgnoreAspectRatio, Qt::FastTransformation);
-    
+
+    const int base_y = (row + footprint_h) * map_tileSize;
+    const int center_x = col * map_tileSize + footprint_w * map_tileSize / 2;
+
     QGraphicsPixmapItem *item = addPixmap(scaled);
-    item->setPos(col * map_tileSize, row * map_tileSize);
+    item->setPos(center_x - scaled.width() / 2, base_y - scaled.height());
+
     item->setZValue(layer == LayerType::BACKGROUND ? BACKGROUND_Z : FOREGROUND_Z);
     item_at(row, col, layer) = item;
 }

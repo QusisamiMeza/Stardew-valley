@@ -14,9 +14,16 @@ enum class LayerType {
     FOREGROUND
 };
 
+// Qué parte del asset colisiona: nada, la fila de la base (ancho del sprite × 1) o todo el sprite
+enum class Collision {
+    NONE,
+    BASE,
+    FULL
+};
+
 struct AssetInfo {
     AssetType type;
-    bool collidable = false;
+    Collision collision = Collision::NONE;
     LayerType layer = LayerType::FOREGROUND;
 };
 

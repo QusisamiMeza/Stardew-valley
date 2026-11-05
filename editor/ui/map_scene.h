@@ -22,7 +22,9 @@ public:
     MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject *parent = nullptr,
              bool with_grid = true);
 
-    void set_tile(int row, int col, LayerType layer, const QPixmap &pixmap);
+    // (row, col) es el ancla: la esquina superior izquierda de la huella del objeto
+    void set_tile(int row, int col, LayerType layer, const QPixmap &pixmap,
+                  uint8_t footprint_w = 1, uint8_t footprint_h = 1);
     void clear_tile(int row, int col, LayerType layer);
     void clear_tiles();
 

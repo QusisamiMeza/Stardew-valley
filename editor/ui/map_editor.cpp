@@ -302,7 +302,8 @@ void MapEditor::draw_zone(MapScene &scene, const Zone &zone) const {
                 const Tile &tile = zone.tile_at(x, y, layer);
                 const auto asset = assetsSet->find_asset(QString::fromStdString(tile.asset_path));
                 if (asset) {
-                    scene.set_tile(y, x, to_layer_type(layer), asset->pixmap);
+                    scene.set_tile(y, x, to_layer_type(layer), asset->pixmap, tile.footprint_w,
+                                   tile.footprint_h);
                 }
             }
         }
@@ -335,6 +336,7 @@ void MapEditor::draw_portals() {
         if (entity.kind != EntityKind::PORTAL) {
             continue;
         }
+        
         const Zone *target = map.find_zone(entity.target_zone);
         const QString tooltip = QString("→ %1 (%2, %3)")
                 .arg(target ? zone_name(*target) : "zona inexistente")
@@ -441,13 +443,17 @@ void MapEditor::paint_cell(int row, int col) {
     Tile def;
     def.id = selected_asset->id.toStdString();
     def.layer = to_tile_layer(info.layer);
-    def.is_solid = info.collidable;
+    def.is_solid = info.collision != Collision::NONE;
     def.asset_path = def.id;
 
     if (def.layer == TileLayer::FOREGROUND) {
+        // La huella es la parte que colisiona: todo el sprite o solo la fila de la base
         def.footprint_w = footprint_of(selected_asset->pixmap.width());
-        def.footprint_h = footprint_of(selected_asset->pixmap.height());
+        def.footprint_h = info.collision == Collision::BASE ? 1 : footprint_of(selected_asset->pixmap.height());
+
         row -= def.footprint_h - 1;
+        col -= (def.footprint_w - 1) / 2;
+        
         if (!is_object_in_bounds(row, col, def.footprint_w, def.footprint_h)) {
             return;
         }
@@ -455,12 +461,12 @@ void MapEditor::paint_cell(int row, int col) {
 
     const uint16_t index = map.add_tile(def);
     current_zone().set_tile(uint16_t(col), uint16_t(row), def.layer, index);
-    map_scene->set_tile(row, col, info.layer, selected_asset->pixmap);
+    map_scene->set_tile(row, col, info.layer, selected_asset->pixmap, def.footprint_w, def.footprint_h);
 }
 
 bool MapEditor::is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h) {
     Zone &zone = current_zone();
-    if (row < 0 || col + footprint_w > zone.width() || row + footprint_h > zone.height()) {
+    if (row < 0 || col < 0 || col + footprint_w > zone.width() || row + footprint_h > zone.height()) {
         return false;
     }
 
