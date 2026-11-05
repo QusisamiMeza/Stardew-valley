@@ -66,7 +66,7 @@ private:
     void load_map(const QString &map_path);
     void select_zone(uint16_t zone_id);
     void draw_current_zone();
-    void draw_zone(MapScene &scene, const Zone &zone) const;
+    void draw_zone(MapScene &scene, const Zone &zone, bool with_entities = true) const;
     void save_zone_images(const QString &map_path) const;
     void draw_portals();
     void remove_portal(int row, int col);

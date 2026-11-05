@@ -292,7 +292,8 @@ void MapEditor::draw_current_zone() {
     draw_portals();
 }
 
-void MapEditor::draw_zone(MapScene &scene, const Zone &zone) const {
+// Con with_entities = false se omiten los assets de entidades (NPCs, cama), como en la imagen del mapa
+void MapEditor::draw_zone(MapScene &scene, const Zone &zone, bool with_entities) const {
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
             for (TileLayer layer : {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
@@ -301,7 +302,7 @@ void MapEditor::draw_zone(MapScene &scene, const Zone &zone) const {
                 }
                 const Tile &tile = zone.tile_at(x, y, layer);
                 const auto asset = assetsSet->find_asset(QString::fromStdString(tile.asset_path));
-                if (asset) {
+                if (asset && (with_entities || asset->info.type != AssetType::ENTITY)) {
                     scene.set_tile(y, x, to_layer_type(layer), asset->pixmap, tile.footprint_w,
                                    tile.footprint_h);
                 }
@@ -315,8 +316,9 @@ void MapEditor::save_zone_images(const QString &map_path) const {
     const QFileInfo map_file(map_path);
 
     for (const Zone &zone : map.zones()) {
+        // Solo el mapa: sin entidades (los portales tampoco se dibujan, draw_zone no los incluye)
         MapScene scene(ZONE_IMAGE_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
-        draw_zone(scene, zone);
+        draw_zone(scene, zone, false);
 
         QImage image(scene.sceneRect().size().toSize(), QImage::Format_ARGB32);
         image.fill(Qt::transparent);
