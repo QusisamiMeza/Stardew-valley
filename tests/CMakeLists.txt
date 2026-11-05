@@ -15,6 +15,7 @@ add_executable(run_tests
     world_test.cpp
     farm_test.cpp
     cheat_test.cpp
+    player_test.cpp
     clock_test.cpp
     persistence_test.cpp
     save_repository_test.cpp
