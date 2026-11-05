@@ -2,13 +2,31 @@
 # defecto de las carpetas de objetos). Se identifican por su id: la ruta relativa a assets sin
 # la extensión .png. Los recortes de los *_set no se pueden listar acá: usan la colisión de su carpeta.
 
-# Colisionan con toda la base: el ancho del sprite × 1 fila
+# Colisionan con toda la base: el ancho del sprite
 base_collision = [
+    "town/objects/bench",
+    "town/objects/fence_1",
+    "town/objects/fence_2",
+    "town/objects/fence_3",
+    "town/objects/fence_4",
+    "town/objects/fence_5",
+    "town/objects/fence_6",
+    "town/objects/fence_7",
+    "town/objects/fence_8",
+    "town/objects/joja_sign",
+    "town/objects/small_bench",
+    "town/objects/statue",
+    "town/objects/tickets_sign",
+    "town/objects/tree",
 ]
 
 # Colisionan con todo el sprite
 full_collision = [
+    "farm/objects/spr_deco_well"
     "town/objects/green_car",
     "town/objects/joja_car",
     "town/objects/violet_car",
+    "town/objects/fountain",
+    "town/objects/left_bench",
+    "town/objects/right_bench",
 ]

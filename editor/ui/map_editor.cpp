@@ -292,7 +292,6 @@ void MapEditor::draw_current_zone() {
     draw_portals();
 }
 
-// Con with_entities = false se omiten los assets de entidades (NPCs, cama), como en la imagen del mapa
 void MapEditor::draw_zone(MapScene &scene, const Zone &zone, bool with_entities) const {
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
@@ -316,7 +315,6 @@ void MapEditor::save_zone_images(const QString &map_path) const {
     const QFileInfo map_file(map_path);
 
     for (const Zone &zone : map.zones()) {
-        // Solo el mapa: sin entidades (los portales tampoco se dibujan, draw_zone no los incluye)
         MapScene scene(ZONE_IMAGE_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
         draw_zone(scene, zone, false);
 
