@@ -3,12 +3,23 @@
 #include <algorithm>
 #include <vector>
 
+#include "../constants.h"
+
 namespace {
 void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
     for (const Layer& layer: d.layers) {
-        renderer.Copy(*layer.texture, layer.src, d.dst, 0.0, SDL2pp::NullOpt, d.flip);
+        const int w = layer.src.w * SPRITE_SCALE;
+        const int h = layer.src.h * SPRITE_SCALE;
+        int x = layer.offset.x * SPRITE_SCALE;
+        const int y = layer.offset.y * SPRITE_SCALE;
+        if (d.flip == SDL_FLIP_HORIZONTAL) {
+            x = d.dst.w - x - w;
+        }
+        const SDL2pp::Rect dst(d.dst.x + x, d.dst.y + y, w, h);
+        renderer.Copy(*layer.texture, layer.src, dst, 0.0, SDL2pp::NullOpt, d.flip);
     }
 }
+
 }  // namespace
 
 GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):

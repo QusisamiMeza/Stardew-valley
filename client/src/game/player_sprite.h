@@ -23,12 +23,14 @@ private:
         int step = 0;
     };
 
-    SDL2pp::Texture& body;
+    SDL2pp::Texture& base;  // cuerpo y brazos
+    SDL2pp::Texture& pants;
+    SDL2pp::Texture& shirts;
+    SDL2pp::Texture& hairs;
+    SDL2pp::Texture& hats;
     std::unordered_map<uint32_t, AnimState> states;  // por player_id
 
     void update_state(AnimState& st, const PlayerSnapshot& player);
-    SDL2pp::Rect source_rect(const AnimState& st) const;
-
 
 public:
     explicit PlayerSprite(TextureManager& textures);
