@@ -131,6 +131,10 @@ private:
     // Convierte una coordenada de posición en el índice de celda correspondiente.
     uint16_t tile_coord(float value) const;
 
+    // Planta la semilla equipada en la celda. Valida todo antes de cobrar la
+    // energia y de consumir la semilla: una accion que no se hace no cuesta.
+    void plant_seed(Player& player_ref, const Zone& zone, TilePos tile, CropType crop);
+
     // Guarda en tile la celda que tienen enfrente un jugador. Útil para regar
     // picar y etc.
     bool target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) const;
