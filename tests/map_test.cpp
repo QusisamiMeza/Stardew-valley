@@ -183,6 +183,41 @@ TEST_F(MapTest, FindEntityReturnsFirstOfKind) {
     EXPECT_EQ(zone.find_entity(EntityKind::NPC), nullptr);
 }
 
+// La celda de una entidad es su posicion truncada (floor), como la usa el server.
+TEST_F(MapTest, FindEntityAtUsesTheEntityCell) {
+    Zone zone(0, ZoneType::FARM, 0, 4, 4);
+    zone.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 1.5f, 1, 1.5f, 1.5f, "", ""});
+    zone.add_entity(EntitySpawn{EntityKind::BED, 2.5f, 1.5f, 0, 0.0f, 0.0f, "", ""});
+
+    const EntitySpawn* portal = zone.find_entity_at(EntityKind::PORTAL, 2, 1);
+    ASSERT_NE(portal, nullptr);
+    EXPECT_EQ(portal->kind, EntityKind::PORTAL);
+
+    const EntitySpawn* bed = zone.find_entity_at(EntityKind::BED, 2, 1);
+    ASSERT_NE(bed, nullptr);
+    EXPECT_EQ(bed->kind, EntityKind::BED);
+
+    EXPECT_EQ(zone.find_entity_at(EntityKind::PORTAL, 1, 2), nullptr);
+    EXPECT_EQ(zone.find_entity_at(EntityKind::NPC, 2, 1), nullptr);
+}
+
+TEST_F(MapTest, RemoveEntityAtRemovesOnlyThatEntity) {
+    Zone zone(0, ZoneType::FARM, 0, 4, 4);
+    zone.add_entity(EntitySpawn{EntityKind::BED, 0.5f, 0.5f, 0, 0.0f, 0.0f, "", ""});
+    zone.add_entity(EntitySpawn{EntityKind::PORTAL, 1.5f, 1.5f, 1, 1.5f, 1.5f, "", ""});
+    zone.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, 2.5f, 2.5f, 0, 0.0f, 0.0f, "", ""});
+
+    EXPECT_TRUE(zone.remove_entity_at(EntityKind::PORTAL, 1, 1));
+
+    ASSERT_EQ(zone.entities().size(), 2u);
+    EXPECT_EQ(zone.entities()[0].kind, EntityKind::BED);
+    EXPECT_EQ(zone.entities()[1].kind, EntityKind::SPAWN_POINT);
+
+    EXPECT_FALSE(zone.remove_entity_at(EntityKind::PORTAL, 1, 1));
+    EXPECT_FALSE(zone.remove_entity_at(EntityKind::BED, 2, 2));
+    EXPECT_EQ(zone.entities().size(), 2u);
+}
+
 // Agregar un tile a la paleta no cambia el indice de los que ya estaban, asi
 // que la grilla de las zonas sigue valida.
 TEST_F(MapTest, AddingTileKeepsTheIndices) {
