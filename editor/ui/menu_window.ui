@@ -48,158 +48,149 @@
     <item>
      <widget class="QWidget" name="widget_2" native="true">
       <layout class="QHBoxLayout" name="horizontalLayout">
-       <item>
-        <spacer name="horizontalSpacer">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Fixed</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>470</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
-       <item>
-        <widget class="QWidget" name="widget" native="true">
-         <layout class="QVBoxLayout" name="verticalLayout">
-          <item>
-           <widget class="QPushButton" name="btnCrearMapa">
-            <property name="font">
-             <font>
-              <pointsize>-1</pointsize>
-              <bold>true</bold>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #e69d24, stop:0.5 #c87a16, stop:1 #9e5308);
-    color: #fff3d1;
-    border: 3px solid #5a2e0a;
-    border-radius: 8px;
-    font-weight: bold;
-    font-size: 15px;
-    padding: 6px 12px;
+       <property name="spacing">
+        <number>30</number>
+       </property>
+        <item>
+         <spacer name="horizontalSpacer">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnCrearMapa">
+          <property name="minimumSize">
+           <size>
+            <width>240</width>
+            <height>125</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>240</width>
+            <height>125</height>
+           </size>
+          </property>
+          <property name="cursor">
+           <cursorShape>PointingHandCursor</cursorShape>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton {
+    border: none;
+    background: transparent;
+    border-image: url(:/img/img/create_map_normal.png) 0 0 0 0 stretch stretch;
 }
 
 QPushButton:hover {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #f1ad38, stop:0.5 #d98b20, stop:1 #b3610e);
-    color: #ffffff;
-    border-color: #3d1e05;
+    border-image: url(:/img/img/create_map_hover.png) 0 0 0 0 stretch stretch;
 }
 
 QPushButton:pressed {
-    background-color: #8c4704;
-    padding-top: 8px;
-    padding-left: 14px;
+    border-image: url(:/img/img/create_map_hover.png) 0 0 0 0 stretch stretch;
+    margin-top: 3px;
 }</string>
-            </property>
-            <property name="text">
-             <string>Crear Mapa</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnEditarMapa">
-            <property name="font">
-             <font>
-              <pointsize>-1</pointsize>
-              <bold>true</bold>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #e69d24, stop:0.5 #c87a16, stop:1 #9e5308);
-    color: #fff3d1;
-    border: 3px solid #5a2e0a;
-    border-radius: 8px;
-    font-weight: bold;
-    font-size: 15px;
-    padding: 6px 12px;
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnEditarMapa">
+          <property name="minimumSize">
+           <size>
+            <width>240</width>
+            <height>125</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>240</width>
+            <height>125</height>
+           </size>
+          </property>
+          <property name="cursor">
+           <cursorShape>PointingHandCursor</cursorShape>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton {
+    border: none;
+    background: transparent;
+    border-image: url(:/img/img/edit_map_normal.png) 0 0 0 0 stretch stretch;
 }
 
 QPushButton:hover {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #f1ad38, stop:0.5 #d98b20, stop:1 #b3610e);
-    color: #ffffff;
-    border-color: #3d1e05;
+    border-image: url(:/img/img/edit_map_hover.png) 0 0 0 0 stretch stretch;
 }
 
 QPushButton:pressed {
-    background-color: #8c4704;
-    padding-top: 8px;
-    padding-left: 14px;
+    border-image: url(:/img/img/edit_map_hover.png) 0 0 0 0 stretch stretch;
+    margin-top: 3px;
 }</string>
-            </property>
-            <property name="text">
-             <string>Editar Mapa</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QPushButton" name="btnSalir">
-            <property name="font">
-             <font>
-              <pointsize>-1</pointsize>
-              <bold>true</bold>
-             </font>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">QPushButton {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #a83232, stop:0.5 #842020, stop:1 #5e1111);
-    color: #ffebed;
-    border: 3px solid #3d0a0a;
-    border-radius: 8px;
-    font-weight: bold;
-    font-size: 15px;
-    padding: 6px 12px;
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="btnSalir">
+          <property name="minimumSize">
+           <size>
+            <width>240</width>
+            <height>125</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>240</width>
+            <height>125</height>
+           </size>
+          </property>
+          <property name="cursor">
+           <cursorShape>PointingHandCursor</cursorShape>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton {
+    border: none;
+    background: transparent;
+    border-image: url(:/img/img/exit_normal.png) 0 0 0 0 stretch stretch;
 }
 
 QPushButton:hover {
-    background-color: qlineargradient(x1:0, y1:0, x2:0, y2:1,
-                                      stop:0 #bc3b3b, stop:0.5 #982727, stop:1 #6f1616);
-    color: #ffffff;
-    border-color: #260505;
+    border-image: url(:/img/img/exit_hover.png) 0 0 0 0 stretch stretch;
 }
 
 QPushButton:pressed {
-    background-color: #4f0e0e;
-    padding-top: 8px;
-    padding-left: 14px;
+    border-image: url(:/img/img/exit_hover.png) 0 0 0 0 stretch stretch;
+    margin-top: 3px;
 }</string>
-            </property>
-            <property name="text">
-             <string>Salir</string>
-            </property>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <spacer name="horizontalSpacer_2">
-         <property name="orientation">
-          <enum>Qt::Horizontal</enum>
-         </property>
-         <property name="sizeType">
-          <enum>QSizePolicy::Fixed</enum>
-         </property>
-         <property name="sizeHint" stdset="0">
-          <size>
-           <width>470</width>
-           <height>20</height>
-          </size>
-         </property>
-        </spacer>
-       </item>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <spacer name="horizontalSpacer_2">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+           <size>
+            <width>40</width>
+            <height>20</height>
+           </size>
+          </property>
+         </spacer>
+        </item>
       </layout>
      </widget>
     </item>
