@@ -240,7 +240,7 @@ TEST_F(WorldTest, HoeTillsTheTileInFront) {
     EXPECT_EQ(tiles[0].growth_stage, 0u);
 }
 
-// Arar cansa. Con 10 de energia y 2 por golpe queda en 80%.
+// Arar cansa. Con 100 de energia y 2 por golpe queda en 98%.
 TEST_F(WorldTest, TillingSpendsEnergy) {
     World world = make_world();
     equip(world, 1, 2);
@@ -248,7 +248,7 @@ TEST_F(WorldTest, TillingSpendsEnergy) {
 
     use_tool(world, 1);
 
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
 }
 
 // La segunda pasada sobre el mismo surco no duplica la celda ni vuelve a cobrar.
@@ -260,7 +260,7 @@ TEST_F(WorldTest, TillingTheSameTileTwiceIsFree) {
     use_tool(world, 1);
 
     EXPECT_EQ(tiles_of(world).size(), 1u);
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
 }
 
 // Contra el borde de arboles de la granja: la celda de enfrente es solida, no
@@ -318,7 +318,7 @@ TEST_F(WorldTest, WateringCanWetsTilledSoil) {
     World world = make_world();
     equip(world, 1, 2);
     use_tool(world, 1);  // ara la (8, 9)
-    ASSERT_EQ(world.player(1)->to_snapshot().energy_percent, 80u);
+    ASSERT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
 
     equip(world, 1, 1);
     use_tool(world, 1);
@@ -327,7 +327,7 @@ TEST_F(WorldTest, WateringCanWetsTilledSoil) {
     ASSERT_EQ(tiles.size(), 1u);
     EXPECT_TRUE(tiles[0].is_tilled);
     EXPECT_TRUE(tiles[0].is_watered);
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 60u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
 // Regar el pasto no existe: sin arar antes, no pasa nada y no se cobra.
@@ -352,7 +352,7 @@ TEST_F(WorldTest, WateringTwiceIsFree) {
     use_tool(world, 1);
 
     EXPECT_TRUE(tiles_of(world)[0].is_watered);
-    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 60u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
 // La clave de la Farm es solo (x, y), SIN zona. Este test ara la misma celda
@@ -389,6 +389,60 @@ TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
 }
 
+// El mundo arranca el dia 1 a las 6:00.
+TEST_F(WorldTest, StartsAtDayOneAtSixAm) {
+    World world = make_world();
+
+    EXPECT_EQ(world.current_day(), 1u);
+    EXPECT_EQ(world.game_time_minutes(), 6u * 60u);
+    EXPECT_FALSE(world.is_day_ending());
+}
+
+// update() avisa del fin del dia una sola vez, en el tick que cruza las 2:00.
+TEST_F(WorldTest, UpdateSignalsTheEndOfTheDayOnce) {
+    World world = make_world();
+
+    // De a un dia entero por delta: el primero cruza las 2:00.
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_TRUE(world.is_day_ending());
+    EXPECT_EQ(world.game_time_minutes(), 2u * 60u);
+
+    // Ya aviso: no vuelve a avisar ni mueve el reloj.
+    EXPECT_FALSE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_EQ(world.current_day(), 1u);
+}
+
+// advance_day deja el reloj listo para el dia siguiente.
+TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
+    World world = make_world();
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+
+    world.advance_day();
+
+    EXPECT_EQ(world.current_day(), 2u);
+    EXPECT_EQ(world.game_time_minutes(), 6u * 60u);
+    EXPECT_FALSE(world.is_day_ending());
+
+    // Y vuelve a contar: el dia 2 tambien llega a su fin.
+    EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+}
+
+// Sin cabaña ni cama, todos despiertan como el que no durmio en la suya: con la
+// mitad de la vida y de la energia.
+TEST_F(WorldTest, AdvanceDayWakesPlayersUpAtHalf) {
+    World world = make_world();
+    world.set_player_health(1, 0);
+    world.set_player_energy(1, 0);
+    ASSERT_TRUE(world.player(1)->is_unconscious());
+
+    world.advance_day();
+
+    EXPECT_EQ(world.player(1)->to_snapshot().health_percent, 50u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 50u);
+    // Y vuelve a poder actuar: su dia nuevo empezo.
+    EXPECT_FALSE(world.player(1)->is_unconscious());
+}
+
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
     World world(load_default_map());
     PlayerAppearance appearance{
@@ -403,4 +457,100 @@ TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
     ASSERT_NE(player, nullptr);
     expect_appearance_eq(player->get_appearance(), appearance);
     expect_appearance_eq(player->to_snapshot().appearance, appearance);
+}
+
+// --- Plantar ---
+
+// Las semillas entran despues de las herramientas: slot 4 es la frutilla, que
+// es la primera de all_crops().
+constexpr uint8_t STRAWBERRY_SEED_SLOT = 4;
+
+// Cuantas unidades hay en ese slot del inventario del jugador.
+static uint8_t quantity_in_slot(const World& world, uint32_t id, uint8_t slot) {
+    return world.player(id)->to_inventory().slots[slot].quantity;
+}
+
+// Sobre tierra arada la semilla se planta, se consume y cansa.
+TEST_F(WorldTest, SeedPlantsOnTilledSoil) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+    ASSERT_EQ(tiles_of(world).size(), 1u);
+    const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+    ASSERT_GT(seeds_before, 0u);
+
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].crop_type, CropType::STRAWBERRY);
+    EXPECT_EQ(tiles[0].growth_stage, 0u);
+    // Se gasto una sola semilla.
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before - 1);
+    // Arar y plantar cansan: 2 de energia cada uno sobre 100.
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
+}
+
+// Suelo no tratado no puede ser cultivado (enunciado): no se planta, no se
+// gasta la semilla y no cansa.
+TEST_F(WorldTest, SeedDoesNothingOnUntilledGround) {
+    World world = make_world();
+    const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// Una semilla no reemplaza lo que ya esta creciendo, ni se gasta en el intento.
+TEST_F(WorldTest, SeedDoesNotReplaceAnExistingCrop) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+    const uint8_t seeds_after_planting = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+
+    // Segundo intento sobre la misma celda.
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].crop_type, CropType::STRAWBERRY);
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_after_planting);
+}
+
+// Fuera de la granja no se planta, aunque la celda de otra zona tenga el mismo
+// (x, y) que una celda arada: la clave de la Farm no lleva zone_id.
+TEST_F(WorldTest, SeedDoesNothingOutsideTheFarm) {
+    World world = make_world();
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    walk(world, 1, 0.0f, 1.0f, 4.0f);
+    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+    const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// Cada semilla planta su propio cultivo: el switch no las confunde.
+TEST_F(WorldTest, EachSeedPlantsItsOwnCrop) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+
+    // Slot 5 es la segunda de all_crops(): la cebolla de verdeo.
+    equip(world, 1, 5);
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].crop_type, CropType::GREEN_ONION);
 }

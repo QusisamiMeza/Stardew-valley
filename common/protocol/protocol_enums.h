@@ -35,8 +35,10 @@ enum class JoinStatus : uint8_t {
     SUCCESS = 0x00,
     GAME_NOT_FOUND = 0x01,
     GAME_FULL = 0x02,
-    INVALID_NAME = 0x03,
-    NOT_AUTHORIZED = 0x04
+    INVALID_NAME = 0x03,         // nombre vacio, solo espacios o demasiado largo
+    NOT_AUTHORIZED = 0x04,       // token/identidad no habilitada para esa partida
+    GAME_ALREADY_EXISTS = 0x05,  // ya hay una partida activa o guardada con ese codigo
+    PLAYER_NAME_TAKEN = 0x06     // ese nombre de jugador ya esta en uso en la partida
 };
 
 
@@ -55,6 +57,7 @@ enum class EnemyState : uint8_t {
     RAGE = 0x01   // p.ej. el vampiro cuando muere su vampirita
 };
 
+// Quizás como ya está semilla en ItemType, se podría sacar.
 enum class CropType : uint8_t {
     NONE = 0x00,
     STRAWBERRY = 0x01,
@@ -87,7 +90,19 @@ enum class ItemType : uint8_t {
     SILVER = 0x07,
     GOLD = 0x08,
     MILK = 0x09,
-    EGG = 0x0A
+    EGG = 0x0A,
+
+    // Semillas
+    STRAWBERRY_SEED = 0x0B,
+    POTATO_SEED = 0x0C,
+    GREEN_ONION_SEED = 0x0D,
+    PUMPKIN_SEED = 0x0E,
+
+    // La fruta ya cosechada
+    STRAWBERRY = 0x0F,
+    POTATO = 0x10,
+    GREEN_ONION = 0x11,
+    PUMPKIN = 0x12
 };
 
 enum class ActionType : uint8_t {

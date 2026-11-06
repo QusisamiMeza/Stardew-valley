@@ -40,6 +40,14 @@ public:
     // Riega todos los cultivos plantados (cheat)
     void water_all();
 
+    // Lo que esta creciendo en la celda, o CropType::NONE si no hay nada (o si
+    // la celda no esta arada).
+    CropType crop_at(TilePos tile) const;
+
+    // Planta en la celda. No hace nada si la celda no esta arada o si ya tiene
+    // algo creciendo: una semilla no reemplaza al cultivo de otro.
+    void plant(TilePos tile, CropType crop);
+
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;
 

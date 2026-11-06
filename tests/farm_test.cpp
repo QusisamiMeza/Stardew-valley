@@ -1,8 +1,12 @@
 #include "game/farm/farm.h"
 
+#include <array>
+#include <cstddef>
 #include <vector>
 
 #include <gtest/gtest.h>
+
+#include "game/farm/crop.h"
 
 // Una celda que nadie toco no esta en la Farm, y por lo tanto no esta arada.
 TEST(FarmTest, VirginTileIsNotTilled) {
@@ -92,4 +96,276 @@ TEST(FarmTest, SoilIsIteratedInTileOrder) {
     EXPECT_EQ(seen[0], (TilePos{2, 3}));
     EXPECT_EQ(seen[1], (TilePos{2, 7}));
     EXPECT_EQ(seen[2], (TilePos{9, 1}));
+}
+
+// --- Tabla de cultivos ---
+
+// Los numeros son los del enunciado: si alguien los cambia, se entera aca.
+TEST(CropTableTest, MatchesTheEnunciado) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    EXPECT_EQ(strawberry->waterings_per_day, 2u);
+    EXPECT_EQ(strawberry->days_to_harvest, 4u);
+    EXPECT_EQ(strawberry->base_price, 25u);
+    // La unica que vuelve a dar sin replantar.
+    EXPECT_EQ(strawberry->regrow_days, 2u);
+
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+    EXPECT_EQ(green_onion->waterings_per_day, 3u);
+    EXPECT_EQ(green_onion->days_to_harvest, 2u);
+    EXPECT_EQ(green_onion->base_price, 12u);
+
+    const CropData* potato = crop_data(CropType::POTATO);
+    ASSERT_NE(potato, nullptr);
+    EXPECT_EQ(potato->waterings_per_day, 2u);
+    EXPECT_EQ(potato->days_to_harvest, 3u);
+    EXPECT_EQ(potato->base_price, 18u);
+    // La unica que tolera saltear un riego.
+    EXPECT_TRUE(potato->tolerates_skipped_watering);
+
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(pumpkin, nullptr);
+    EXPECT_EQ(pumpkin->waterings_per_day, 1u);
+    EXPECT_EQ(pumpkin->days_to_harvest, 7u);
+    EXPECT_EQ(pumpkin->base_price, 50u);
+}
+
+// Tierra sin plantar no es un cultivo.
+TEST(CropTableTest, NoneIsNotACrop) { EXPECT_EQ(crop_data(CropType::NONE), nullptr); }
+
+// Cada semilla planta su cultivo y ningun cultivo queda sin semilla.
+TEST(CropTableTest, EverySeedPlantsItsCrop) {
+    ASSERT_EQ(all_crops().size(), CROP_COUNT);
+
+    for (const CropData& crop: all_crops()) {
+        EXPECT_EQ(crop_from_seed(crop.seed), crop.type);
+        EXPECT_NE(crop.seed, ItemType::NONE);
+        EXPECT_NE(crop.product, ItemType::NONE);
+        // La semilla y el producto son items distintos: uno se consume al
+        // plantar y el otro aparece al cosechar.
+        EXPECT_NE(crop.seed, crop.product);
+    }
+}
+
+// Una herramienta o un mineral no plantan nada.
+TEST(CropTableTest, NonSeedItemsPlantNothing) {
+    EXPECT_EQ(crop_from_seed(ItemType::NONE), CropType::NONE);
+    EXPECT_EQ(crop_from_seed(ItemType::HOE), CropType::NONE);
+    EXPECT_EQ(crop_from_seed(ItemType::COAL), CropType::NONE);
+    // El fruto cosechado tampoco: no se replanta una frutilla.
+    EXPECT_EQ(crop_from_seed(ItemType::STRAWBERRY), CropType::NONE);
+}
+
+// La tabla esta en el mismo orden que CropType, que es lo que dice el comentario
+// de crop.cpp: asi se puede leer una al lado de la otra sin sorpresas.
+TEST(CropTableTest, IsOrderedLikeTheCropTypeEnum) {
+    ASSERT_EQ(all_crops().size(), CROP_COUNT);
+
+    for (std::size_t i = 0; i < CROP_COUNT; ++i) {
+        EXPECT_EQ(all_crops()[i].type, static_cast<CropType>(i + 1)) << "fila " << i;
+    }
+}
+
+// Los cuatro CropType estan en la tabla y nada mas que esos cuatro: si alguien
+// suma un cultivo al enum y se olvida de la tabla, se entera aca.
+TEST(CropTableTest, EveryCropTypeIsInTheTable) {
+    for (std::size_t i = 1; i <= CROP_COUNT; ++i) {
+        EXPECT_NE(crop_data(static_cast<CropType>(i)), nullptr) << "CropType " << i;
+    }
+
+    EXPECT_EQ(crop_data(static_cast<CropType>(CROP_COUNT + 1)), nullptr);
+    EXPECT_EQ(crop_data(static_cast<CropType>(0xFF)), nullptr);
+}
+
+// crop_data devuelve un puntero a la tabla misma, no a una copia temporal: el
+// que lo guarda no se queda con basura.
+TEST(CropTableTest, CropDataPointsIntoTheTable) {
+    const CropData* table = all_crops().data();
+
+    for (std::size_t i = 0; i < CROP_COUNT; ++i) {
+        EXPECT_EQ(crop_data(table[i].type), &table[i]) << "fila " << i;
+    }
+
+    // Y la tabla es siempre la misma: dos llamadas no devuelven dos arrays.
+    EXPECT_EQ(all_crops().data(), table);
+}
+
+// Ni dos filas con el mismo cultivo, ni dos cultivos compartiendo semilla o
+// producto: las busquedas lineales devuelven la primera, asi que un duplicado
+// dejaria una fila muerta.
+TEST(CropTableTest, TypesSeedsAndProductsAreUnique) {
+    const std::array<CropData, CROP_COUNT>& crops = all_crops();
+
+    for (std::size_t i = 0; i < CROP_COUNT; ++i) {
+        for (std::size_t j = i + 1; j < CROP_COUNT; ++j) {
+            EXPECT_NE(crops[i].type, crops[j].type) << "filas " << i << " y " << j;
+            EXPECT_NE(crops[i].seed, crops[j].seed) << "filas " << i << " y " << j;
+            EXPECT_NE(crops[i].product, crops[j].product) << "filas " << i << " y " << j;
+            // Tampoco la semilla de uno puede ser el producto de otro.
+            EXPECT_NE(crops[i].seed, crops[j].product) << "filas " << i << " y " << j;
+            EXPECT_NE(crops[i].product, crops[j].seed) << "filas " << i << " y " << j;
+        }
+    }
+}
+
+// Numeros usables: un cultivo que pide cero riegos o esta listo en cero dias no
+// es un cultivo, y uno que vale cero monedas no se puede vender.
+TEST(CropTableTest, TheNumbersAreUsable) {
+    for (const CropData& crop: all_crops()) {
+        const int type = static_cast<int>(crop.type);
+        EXPECT_GE(crop.waterings_per_day, 1u) << "cultivo " << type;
+        EXPECT_GE(crop.days_to_harvest, 1u) << "cultivo " << type;
+        EXPECT_GT(crop.base_price, 0u) << "cultivo " << type;
+        // Ninguna herramienta puede ser semilla ni producto: las herramientas no
+        // se sacan del inventario.
+        EXPECT_NE(crop.seed, ItemType::HOE) << "cultivo " << type;
+        EXPECT_NE(crop.seed, ItemType::WATERING_CAN) << "cultivo " << type;
+        EXPECT_NE(crop.product, ItemType::PICKAXE) << "cultivo " << type;
+        EXPECT_NE(crop.product, ItemType::SWORD) << "cultivo " << type;
+    }
+}
+
+// Solo la frutilla rinde sin replantar; en las otras tres la celda queda vacia.
+TEST(CropTableTest, OnlyTheStrawberryRegrows) {
+    for (const CropData& crop: all_crops()) {
+        if (crop.type == CropType::STRAWBERRY) {
+            EXPECT_GT(crop.regrow_days, 0u);
+        } else {
+            EXPECT_EQ(crop.regrow_days, 0u) << "cultivo " << static_cast<int>(crop.type);
+        }
+    }
+}
+
+// Y solo la papa tolera saltearse un riego.
+TEST(CropTableTest, OnlyThePotatoToleratesSkippedWatering) {
+    for (const CropData& crop: all_crops()) {
+        EXPECT_EQ(crop.tolerates_skipped_watering, crop.type == CropType::POTATO)
+                << "cultivo " << static_cast<int>(crop.type);
+    }
+}
+
+// Barrido de todo el ItemType: plantan las cuatro semillas y nada mas. Asi, si
+// alguien agrega un item con un valor repetido (el compilador no lo impide),
+// no se vuelve plantable de rebote.
+TEST(CropTableTest, OnlyTheFourSeedsPlantSomething) {
+    int plantables = 0;
+
+    for (int raw = 0; raw <= 0xFF; ++raw) {
+        const ItemType item = static_cast<ItemType>(raw);
+        const CropType planted = crop_from_seed(item);
+        if (planted == CropType::NONE) {
+            continue;
+        }
+
+        ++plantables;
+        // Lo que planta tiene que estar en la tabla y pedir justo esa semilla.
+        const CropData* data = crop_data(planted);
+        ASSERT_NE(data, nullptr) << "item " << raw;
+        EXPECT_EQ(data->seed, item) << "item " << raw;
+    }
+
+    EXPECT_EQ(plantables, static_cast<int>(CROP_COUNT));
+}
+
+// --- Reglas de cada cultivo ---
+
+// El agua del dia alcanza cuando se cumplio la cuota de la planta.
+TEST(CropRulesTest, WateringIsEnoughWhenTheDayQuotaIsMet) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+
+    // Pide 3 y no perdona ninguno.
+    EXPECT_FALSE(green_onion->was_watered_enough(0));
+    EXPECT_FALSE(green_onion->was_watered_enough(2));
+    EXPECT_TRUE(green_onion->was_watered_enough(3));
+    // Regar de mas no rompe nada.
+    EXPECT_TRUE(green_onion->was_watered_enough(5));
+}
+
+// La papa es la unica que crece habiendo salteado un riego.
+TEST(CropRulesTest, ThePotatoForgivesOneWatering) {
+    const CropData* potato = crop_data(CropType::POTATO);
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(potato, nullptr);
+    ASSERT_NE(strawberry, nullptr);
+
+    // Las dos piden 2 riegos por dia.
+    ASSERT_EQ(potato->waterings_per_day, strawberry->waterings_per_day);
+
+    EXPECT_TRUE(potato->was_watered_enough(1));
+    EXPECT_FALSE(strawberry->was_watered_enough(1));
+
+    // Ni la papa crece sin una gota de agua.
+    EXPECT_FALSE(potato->was_watered_enough(0));
+}
+
+TEST(CropRulesTest, IsReadyAfterItsDays) {
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(pumpkin, nullptr);
+
+    EXPECT_FALSE(pumpkin->is_ready(0));
+    EXPECT_FALSE(pumpkin->is_ready(6));
+    EXPECT_TRUE(pumpkin->is_ready(7));
+    // Una planta lista no deja de estarlo si nadie la cosecha.
+    EXPECT_TRUE(pumpkin->is_ready(30));
+}
+
+// La fase no baja nunca y termina en la ultima, tarde o temprano el cultivo.
+TEST(CropRulesTest, GrowthStageRisesUntilTheLastOne) {
+    for (const CropData& crop: all_crops()) {
+        EXPECT_EQ(crop.growth_stage(0), 0u);
+
+        uint8_t previous = 0;
+        for (uint8_t day = 0; day <= crop.days_to_harvest; ++day) {
+            const uint8_t stage = crop.growth_stage(day);
+            EXPECT_GE(stage, previous);
+            EXPECT_LT(stage, GROWTH_STAGES);
+            previous = stage;
+        }
+
+        // Lista para cosechar es la ultima fase, sin importar los dias que tarde.
+        EXPECT_EQ(crop.growth_stage(crop.days_to_harvest), GROWTH_STAGES - 1);
+    }
+}
+
+// Las ventanas reparten el dia en partes iguales.
+TEST(CropRulesTest, WateringWindowsSplitTheDay) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(strawberry, nullptr);
+    ASSERT_NE(pumpkin, nullptr);
+
+    // Dos riegos: el corte esta a la mitad del dia.
+    EXPECT_EQ(strawberry->watering_window(0), 0u);
+    EXPECT_EQ(strawberry->watering_window(DAY_LENGTH_MINUTES / 2 - 1), 0u);
+    EXPECT_EQ(strawberry->watering_window(DAY_LENGTH_MINUTES / 2), 1u);
+    // Las 2:00 justas siguen siendo la ultima ventana, no una nueva.
+    EXPECT_EQ(strawberry->watering_window(DAY_LENGTH_MINUTES), 1u);
+
+    // Un solo riego: el dia entero es una ventana.
+    EXPECT_EQ(pumpkin->watering_window(0), 0u);
+    EXPECT_EQ(pumpkin->watering_window(DAY_LENGTH_MINUTES), 0u);
+}
+
+// Pide agua hasta que recibe el riego de la ventana en la que esta.
+TEST(CropRulesTest, NeedsWaterUntilTheWindowIsServed) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+
+    const uint16_t morning = 0;
+    const uint16_t afternoon = DAY_LENGTH_MINUTES / 2;
+
+    // Arranca el dia pidiendo agua.
+    EXPECT_TRUE(strawberry->needs_water_at(morning, 0));
+    // Regada una vez, se aguanta hasta la ventana siguiente.
+    EXPECT_FALSE(strawberry->needs_water_at(morning, 1));
+    EXPECT_TRUE(strawberry->needs_water_at(afternoon, 1));
+    // Cumplida la cuota del dia no vuelve a pedir.
+    EXPECT_FALSE(strawberry->needs_water_at(afternoon, 2));
+    EXPECT_FALSE(strawberry->needs_water_at(DAY_LENGTH_MINUTES, 2));
+
+    // Regar las dos veces temprano deja las dos ventanas servidas: no adelanta
+    // el crecimiento, pero tampoco obliga a volver con la regadera.
+    EXPECT_TRUE(strawberry->was_watered_enough(2));
 }

@@ -8,6 +8,7 @@
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages.h"
+#include "../game_config.h"
 #include "persistence/game_save.h"
 #include "utils/body.h"
 #include "utils/position.h"
@@ -15,10 +16,16 @@
 
 constexpr std::size_t INVENTORY_SIZE = 9;
 constexpr int MAX_UNITS = 50;
+
+// Herramientas con las que arranca todo jugador. No es un parametro numerico:
+// no sale del GameConfig.
+constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType::WATERING_CAN,
+                                                    ItemType::HOE, ItemType::SWORD};
+
 class Player {
 public:
     Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
-           Position start);
+           Position start, const PlayerConfig& config = {});
 
     PlayerSave to_save() const;
     void restore_from_save(const PlayerSave& save);
@@ -36,6 +43,10 @@ public:
     void set_health(uint16_t amount);
 
     void set_energy(uint16_t amount);
+
+    // Deja vida y energia en la mitad del maximo. Es como despierta el
+    // que no durmio en su cama (enunciado).
+    void restore_half();
 
     void add_gold(uint32_t amount);
     void remove_gold(uint32_t amount);
@@ -60,8 +71,16 @@ public:
 
     void set_position(Position new_pos);
 
-    // Intenta añadir un objeto al inventario. Devuelve true si pudo, false sino.
-    bool add_item(ItemType type, uint8_t quantity);
+    // Agrega objetos al inventario: primero completa las pilas que ya tienen ese
+    // tipo y esa calidad, y despues abre slots vacios. Devuelve lo que NO entro
+    // (0 si entro todo), asi el que llama decide si lo descarta, rechaza la
+    // operacion entera o lo tira al piso.
+    uint8_t add_item(ItemType type, uint8_t quantity, uint8_t quality = 0);
+
+    // Gasta una unidad del slot equipado y lo vacia si era la ultima. False si
+    // no habia nada que gastar, o si lo equipado es una herramienta: no hay
+    // forma de conseguir otra, asi que gastarla seria irreversible.
+    bool consume_equipped();
 
     // Cambia el slot equipado. El indice lo manda el cliente, asi que uno
     // fuera del inventario se ignora en vez de romper nada.
@@ -107,7 +126,8 @@ private:
     uint8_t equipped_slot = 0;
     // Hacia donde se mueve AHORA. (0, 0) significa quieto.
     Position move_dir = Position(0.0f, 0.0f);
-    float speed = 3.5f;  // tiles por segundo
+    // Tiles por segundo. Sale del GameConfig.
+    float speed;
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;

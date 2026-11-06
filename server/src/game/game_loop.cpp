@@ -2,6 +2,7 @@
 
 #include <chrono>
 #include <cstddef>
+#include <iostream>
 #include <map>
 #include <memory>
 #include <thread>
@@ -11,25 +12,25 @@
 
 #include "game/social/chat_manager.h"
 #include "persistence/save_repository.h"
-#include "persistence/token_hash.h"
 
 #include "game_limits.h"
 
 constexpr auto TICK = std::chrono::milliseconds(62);
 
-GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
+GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
-                   GameSave initial_save):
+                   GameSave initial_save, GameConfig game_config):
+        saves(std::move(saves)),
+        metadata(std::move(initial_save)),
+        pending_players(),
+        config(std::move(game_config)),
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
         current_tick(0),
-        world(std::move(world_map)),
+        world(std::move(world_map), config),
         chat_manager(world, delegate),
-        cheat_manager(world),
-        saves(std::move(saves)),
-        metadata(std::move(initial_save)),
-        pending_players() {
+        cheat_manager(world) {
 
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
@@ -77,23 +78,34 @@ void GameLoop::run() {
 
     while (should_keep_running()) {
         delegate.on_tick();
-        IncomingCommand command;
+        GameCommand command;
 
         try {
             while (input_queue.try_pop(command)) {
-                apply(command);
+                try {
+                    apply(command);
+                } catch (const std::exception& err) {
+                    std::cerr << "GameLoop " << match_code
+                              << ": error procesando el comando del cliente " << command.client_id
+                              << ": " << err.what() << "\n";
+                } catch (...) {
+                    std::cerr << "GameLoop " << match_code
+                              << ": error desconocido procesando un comando\n";
+                }
             }
         } catch (const ClosedQueue&) {
             break;
         }
 
-        world.update(delta_seconds);
+        if (world.update(delta_seconds)) {
+            world.advance_day();
+        }
 
         WorldSnapshot snapshot;
         snapshot.current_tick = ++current_tick;
-        snapshot.game_time_minutes = 0;
-        snapshot.current_day = 1;
-        snapshot.is_day_ending = false;
+        snapshot.game_time_minutes = world.game_time_minutes();
+        snapshot.current_day = world.current_day();
+        snapshot.is_day_ending = world.is_day_ending();
         world.fill_snapshot(snapshot);
 
         delegate.broadcast(snapshot);
@@ -108,7 +120,7 @@ void GameLoop::run() {
     persist_state();
 }
 
-void GameLoop::apply(const IncomingCommand& command) {
+void GameLoop::apply(const GameCommand& command) {
     std::visit([this, &command](const auto& payload) { apply_payload(command.client_id, payload); },
                command.payload);
 }
@@ -138,66 +150,53 @@ void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
     chat_manager.handle(client_id, payload);
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {
-    try_join(client_id, payload.player_name, payload.appearance, payload.token);
-}
-
-void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
-    if (payload.game_code != match_code) {
-        delegate.respond_join(client_id, JoinStatus::GAME_NOT_FOUND, "");
-        return;
-    }
-
-    try_join(client_id, payload.player_name, payload.appearance, payload.token);
+void GameLoop::apply_payload(uint32_t client_id, const PlayerJoinRequest& payload) {
+    try_join(client_id, payload.player_name, payload.appearance, payload.token_hash);
 }
 
 void GameLoop::apply_payload(uint32_t, const EndDayOk&) { persist_state(); }
 
-void GameLoop::apply_payload(uint32_t, const ListWorlds&) {}
-void GameLoop::apply_payload(uint32_t, const ListGames&) {}
+JoinStatus GameLoop::validate_join(const std::string& player_name,
+                                   const std::string& token_hash) const {
+    if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
+        return JoinStatus::INVALID_NAME;
+    }
+    if (world.player_count() >= config.max_players) {
+        return JoinStatus::GAME_FULL;
+    }
+    if (world.has_player_name(player_name)) {
+        return JoinStatus::PLAYER_NAME_TAKEN;
+    }
+    auto it = pending_players.find(player_name);
+    if (it != pending_players.end() && it->second.token_hash != token_hash) {
+        return JoinStatus::NOT_AUTHORIZED;
+    }
+    return JoinStatus::SUCCESS;
+}
+
+bool GameLoop::spawn_player(uint32_t client_id, const std::string& player_name,
+                            const PlayerAppearance& appearance, const std::string& token_hash) {
+    auto it = pending_players.find(player_name);
+    if (it == pending_players.end()) {
+        return world.add_player(client_id, player_name, appearance, token_hash);
+    }
+
+    if (!world.add_restored_player(client_id, it->second)) {
+        return false;
+    }
+    pending_players.erase(it);
+    return true;
+}
 
 void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
-                        const PlayerAppearance& appearance, const std::string& token) {
-    if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
-        delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
+                        const PlayerAppearance& appearance, const std::string& token_hash) {
+    const JoinStatus status = validate_join(player_name, token_hash);
+    if (status != JoinStatus::SUCCESS) {
+        delegate.respond_join(client_id, status, "");
         return;
     }
 
-    if (world.has_player(client_id)) {
-        delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name,
-                              compute_token_hash(token));
-        send_inventory_to(client_id);
-        return;
-    }
-
-    if (world.player_count() >= MAX_PLAYERS_PER_MATCH) {
-        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
-        return;
-    }
-
-    if (world.has_player_name(player_name)) {
-        delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
-        return;
-    }
-
-    std::string token_hash = compute_token_hash(token);
-    bool added = false;
-    auto it_pending = pending_players.find(player_name);
-
-    if (it_pending != pending_players.end()) {
-        if (it_pending->second.token_hash != token_hash) {
-            delegate.respond_join(client_id, JoinStatus::INVALID_NAME, "");
-            return;
-        }
-        added = world.add_restored_player(client_id, it_pending->second);
-        if (added) {
-            pending_players.erase(it_pending);
-        }
-    } else {
-        added = world.add_player(client_id, player_name, appearance, token_hash);
-    }
-
-    if (!added) {
+    if (!spawn_player(client_id, player_name, appearance, token_hash)) {
         delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
         return;
     }

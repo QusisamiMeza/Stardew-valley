@@ -2,7 +2,7 @@ BUILD_DIR := build
 PORT      := 8080
 HOST      := localhost
 
-.PHONY: all configure build editor client server run-editor run-client run-server clean
+.PHONY: all configure build editor client server run-editor run-client run-server test clean
 
 all: build
 
@@ -29,6 +29,9 @@ run-server: server
 
 run-client: client
 	./$(BUILD_DIR)/client/client $(HOST) $(PORT)
+
+test: build
+	ctest --test-dir $(BUILD_DIR) --output-on-failure
 
 clean:
 	rm -rf $(BUILD_DIR)

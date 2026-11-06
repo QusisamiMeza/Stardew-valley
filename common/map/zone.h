@@ -97,6 +97,13 @@ public:
     // Retorna la primera entidad del tipo solicitado, o nullptr si no se encuentra en la zona.
     const EntitySpawn* find_entity(EntityKind kind) const;
 
+    // Retorna la entidad del tipo solicitado cuya posicion cae en la celda (x, y), o nullptr.
+    const EntitySpawn* find_entity_at(EntityKind kind, uint16_t x, uint16_t y) const;
+
+    // Quita la entidad del tipo solicitado cuya posicion cae en la celda (x, y).
+    // Retorna false si no habia ninguna.
+    bool remove_entity_at(EntityKind kind, uint16_t x, uint16_t y);
+
     bool in_bounds(uint16_t x, uint16_t y) const;
 
 private:
@@ -117,6 +124,8 @@ private:
     std::vector<AnchorOffset> anchor_offsets;
     std::vector<EntitySpawn> entity_spawns;
     std::size_t index_at(uint16_t x, uint16_t y) const;
+    // Una entidad esta en la celda (x, y) si su posicion, truncada con floor, coincide.
+    bool is_entity_in_cell(const EntitySpawn& entity, uint16_t x, uint16_t y) const;
 
     // Determina si la huella del objeto con ancla en (x, y) cabe en la zona.
     bool footprint_in_bounds(uint16_t x, uint16_t y, const Tile& object) const;
