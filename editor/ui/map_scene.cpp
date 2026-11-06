@@ -13,8 +13,8 @@ static constexpr qreal GRID_LINES_Z = 10;
 static constexpr qreal EMPTY_MAP_Z = 0;
 static constexpr qreal BACKGROUND_Z = 1;
 static constexpr qreal FOREGROUND_Z = 2;
-static constexpr qreal PORTAL_Z = 2.5;
-static constexpr qreal AREA_PREVIEW_Z = 3;
+static constexpr qreal PORTAL_Z = 3;
+static constexpr qreal AREA_PREVIEW_Z = 5;
 
 static const QColor EMPTY_MAP_COLOR(210, 210, 210);
 static const QColor PORTAL_COLOR(150, 60, 200, 110);
