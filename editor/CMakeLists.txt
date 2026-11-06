@@ -26,6 +26,9 @@ set(PROJECT_SOURCES
     tools/bucket_tool.h
     tools/eraser_tool.cpp
     tools/eraser_tool.h
+    tools/entity_placer.h
+    tools/entity_tool.cpp
+    tools/entity_tool.h
     tools/portal_creator.h
     tools/portal_tool.cpp
     tools/portal_tool.h

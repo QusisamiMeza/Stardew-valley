@@ -77,13 +77,17 @@ void AssetsSet::load_assets() {
                 continue;
             }
 
-            const QString id = category + "/" + file.completeBaseName();
+            // El id del asset es la ruta del PNG relativa a assets: es lo que se guarda en el mapa
+            const QString id = category + "/" + file.fileName();
             if (file.completeBaseName().endsWith("_set")) {
                 add_asset_set(list, id, pixmap, info, load_sprites(file, pixmap.size()));
             } else {
                 AssetInfo asset_info = info;
                 if (asset_info.collision != Collision::NONE && collision_by_id.contains(id)) {
                     asset_info.collision = collision_by_id.value(id);
+                }
+                if (asset_info.entity && asset_info.entity->kind == EntityKind::NPC) {
+                    asset_info.entity->label = npc_label(id);
                 }
                 add_asset(list, id, pixmap, asset_info);
             }

@@ -4,6 +4,7 @@
 #include "ui/assets_set.h"
 #include "tools/brush_tool.h"
 #include "tools/bucket_tool.h"
+#include "tools/entity_tool.h"
 #include "tools/eraser_tool.h"
 #include "tools/portal_tool.h"
 #include "map/map_parser.h"
@@ -196,15 +197,34 @@ QWidget *MapEditor::create_mode_toolbar() {
     add_tool(layout, group, "Balde", std::make_unique<BucketTool>(*map_scene, *this));
     QToolButton *eraser = add_tool(layout, group, "Goma", std::make_unique<EraserTool>(*map_scene, *this));
 
-    // Elegir un asset con la goma activa pasa al pincel
-    connect(assetsSet, &AssetsSet::asset_selected, this, [brush, eraser]() {
-        if (eraser->isChecked()) {
-            brush->click();
-        }
+    tools.push_back(std::make_unique<EntityTool>(*this));
+    PaintTool *entity_tool = tools.back().get();
+
+    connect(assetsSet, &AssetsSet::asset_selected, this,
+            [this, brush, eraser, group, entity_tool](const QString &, const QPixmap &, const AssetInfo &info) {
+        switch_tool_for_asset(info, brush, eraser, group, entity_tool);
     });
 
     brush->click();
     return toolbar;
+}
+
+void MapEditor::switch_tool_for_asset(const AssetInfo &info, QToolButton *brush, QToolButton *eraser,
+                                      QButtonGroup *group, PaintTool *entity_tool) {
+    if (info.type == AssetType::ENTITY) {
+        if (active_tool != entity_tool && active_tool->deactivate()) {
+            active_tool = entity_tool;
+            active_tool->activate();
+        }
+        return;
+    }
+
+    if (active_tool == entity_tool) {
+        group->checkedButton()->click();
+    }
+    if (eraser->isChecked()) {
+        brush->click();
+    }
 }
 
 QToolButton *MapEditor::add_tool(QHBoxLayout *layout, QButtonGroup *group, const QString &name,
@@ -220,22 +240,26 @@ QToolButton *MapEditor::add_tool(QHBoxLayout *layout, QButtonGroup *group, const
     layout->addWidget(button);
 
     connect(button, &QToolButton::clicked, this, [this, group, id]() {
-        PaintTool *tool = tools[id].get();
-        if (tool == active_tool) {
-            return;
-        }
-        
-        if (active_tool && !active_tool->deactivate()) {
-            if (QAbstractButton *active_button = group->button(tool_index(active_tool))) {
-                active_button->setChecked(true);
-            }
-            return;
-        }
-        active_tool = tool;
-        active_tool->activate();
+        select_tool(group, id);
     });
 
     return button;
+}
+
+void MapEditor::select_tool(QButtonGroup *group, int id) {
+    PaintTool *tool = tools[id].get();
+    if (tool == active_tool) {
+        return;
+    }
+
+    if (active_tool && !active_tool->deactivate()) {
+        if (QAbstractButton *active_button = group->button(tool_index(active_tool))) {
+            active_button->setChecked(true);
+        }
+        return;
+    }
+    active_tool = tool;
+    active_tool->activate();
 }
 
 int MapEditor::tool_index(const PaintTool *tool) const {
@@ -283,6 +307,7 @@ void MapEditor::select_zone(uint16_t zone_id) {
 
     map_scene->clear_tiles();
     map_scene->clear_portals();
+    map_scene->clear_entities();
     map_scene->resize(zone.height(), zone.width());
     draw_current_zone();
 }
@@ -290,9 +315,10 @@ void MapEditor::select_zone(uint16_t zone_id) {
 void MapEditor::draw_current_zone() {
     draw_zone(*map_scene, current_zone());
     draw_portals();
+    draw_entities();
 }
 
-void MapEditor::draw_zone(MapScene &scene, const Zone &zone, bool with_entities) const {
+void MapEditor::draw_zone(MapScene &scene, const Zone &zone) const {
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
             for (TileLayer layer : {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
@@ -301,7 +327,7 @@ void MapEditor::draw_zone(MapScene &scene, const Zone &zone, bool with_entities)
                 }
                 const Tile &tile = zone.tile_at(x, y, layer);
                 const auto asset = assetsSet->find_asset(QString::fromStdString(tile.asset_path));
-                if (asset && (with_entities || asset->info.type != AssetType::ENTITY)) {
+                if (asset) {
                     scene.set_tile(y, x, to_layer_type(layer), asset->pixmap, tile.footprint_w,
                                    tile.footprint_h);
                 }
@@ -316,7 +342,7 @@ void MapEditor::save_zone_images(const QString &map_path) const {
 
     for (const Zone &zone : map.zones()) {
         MapScene scene(ZONE_IMAGE_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
-        draw_zone(scene, zone, false);
+        draw_zone(scene, zone);
 
         QImage image(scene.sceneRect().size().toSize(), QImage::Format_ARGB32);
         image.fill(Qt::transparent);
@@ -344,6 +370,56 @@ void MapEditor::draw_portals() {
                 .arg(int(std::floor(entity.target_y)));
         map_scene->set_portal(int(std::floor(entity.y)), int(std::floor(entity.x)), tooltip);
     }
+}
+
+void MapEditor::draw_entities() {
+    for (const EntitySpawn &entity : current_zone().entities()) {
+        if (entity.kind == EntityKind::PORTAL) {
+            continue;
+        }
+
+        const auto asset = assetsSet->find_asset(QString::fromStdString(entity.asset_path));
+        if (asset) {
+            map_scene->set_entity(int(std::floor(entity.y)), int(std::floor(entity.x)), asset->pixmap,
+                                  QString::fromStdString(entity.label));
+        }
+    }
+}
+
+const EntitySpawn *MapEditor::entity_at(int row, int col) const {
+    for (const EntitySpawn &entity : current_zone().entities()) {
+        if (entity.kind != EntityKind::PORTAL && int(std::floor(entity.x)) == col &&
+            int(std::floor(entity.y)) == row) {
+            return &entity;
+        }
+    }
+    return nullptr;
+}
+
+void MapEditor::place_entity(int row, int col) {
+    if (!selected_asset || !selected_asset->info.entity) {
+        return;
+    }
+
+    EntitySpawn entity;
+    entity.kind = selected_asset->info.entity->kind;
+    entity.x = col + 0.5f;
+    entity.y = row + 0.5f;
+    entity.asset_path = selected_asset->id.toStdString();
+    entity.label = selected_asset->info.entity->label.toStdString();
+
+    current_zone().add_entity(entity);
+    map_scene->set_entity(row, col, selected_asset->pixmap, selected_asset->info.entity->label);
+}
+
+void MapEditor::remove_entity(int row, int col) {
+    const EntitySpawn *entity = entity_at(row, col);
+    if (!entity) {
+        return;
+    }
+
+    current_zone().remove_entity_at(entity->kind, uint16_t(col), uint16_t(row));
+    map_scene->clear_entity(row, col);
 }
 
 void MapEditor::on_resize_clicked() {
@@ -489,6 +565,10 @@ void MapEditor::erase_cell(int row, int col) {
         remove_portal(row, col);
         return;
     }
+    if (entity_at(row, col)) {
+        remove_entity(row, col);
+        return;
+    }
 
     Zone &zone = current_zone();
     const uint16_t x = uint16_t(col);
@@ -508,6 +588,7 @@ void MapEditor::erase_cell(int row, int col) {
 
 void MapEditor::clear_cell(int row, int col) {
     remove_portal(row, col);
+    remove_entity(row, col);
 
     Zone &zone = current_zone();
     const uint16_t x = uint16_t(col);

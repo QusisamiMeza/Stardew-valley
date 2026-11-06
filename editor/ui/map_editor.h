@@ -12,6 +12,7 @@
 #include "model/assets_info.h"
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
+#include "tools/entity_placer.h"
 #include "tools/portal_creator.h"
 
 class QButtonGroup;
@@ -23,7 +24,7 @@ class QToolButton;
 class MapScene;
 class AssetsSet;
 
-class MapEditor : public QMainWindow, public MapPainter, public PortalCreator
+class MapEditor : public QMainWindow, public MapPainter, public PortalCreator, public EntityPlacer
 {
     Q_OBJECT
 
@@ -66,9 +67,11 @@ private:
     void load_map(const QString &map_path);
     void select_zone(uint16_t zone_id);
     void draw_current_zone();
-    void draw_zone(MapScene &scene, const Zone &zone, bool with_entities = true) const;
+    void draw_zone(MapScene &scene, const Zone &zone) const;
     void save_zone_images(const QString &map_path) const;
     void draw_portals();
+    void draw_entities();
+    const EntitySpawn *entity_at(int row, int col) const;
     void remove_portal(int row, int col);
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
 
@@ -77,8 +80,11 @@ private:
     void create_assets_set();
     QWidget *create_top_toolbar();
     QWidget *create_mode_toolbar();
+    void switch_tool_for_asset(const AssetInfo &info, QToolButton *brush, QToolButton *eraser,
+                               QButtonGroup *group, PaintTool *entity_tool);
     QToolButton *add_tool(QHBoxLayout *layout, QButtonGroup *group, const QString &name,
                           std::unique_ptr<PaintTool> tool);
+    void select_tool(QButtonGroup *group, int id);
     int tool_index(const PaintTool *tool) const;
     void connect_scene_to_tools();
 
@@ -98,6 +104,10 @@ private:
     bool confirm_cancel_portal() override;
     void show_message(const QString &title, const QString &text) override;
     void show_warning(const QString &title, const QString &text) override;
+
+    // EntityPlacer
+    void place_entity(int row, int col) override;
+    void remove_entity(int row, int col) override;
 };
 
 #endif // MAP_EDITOR_H

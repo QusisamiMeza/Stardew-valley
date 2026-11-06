@@ -32,6 +32,10 @@ public:
     void clear_portal(int row, int col);
     void clear_portals();
 
+    void set_entity(int row, int col, const QPixmap &pixmap, const QString &tooltip);
+    void clear_entity(int row, int col);
+    void clear_entities();
+
     void resize(uint16_t rows, uint16_t cols);
 
     void show_area_preview(int row1, int col1, int row2, int col2, const QColor &color);
@@ -59,11 +63,14 @@ private:
     std::vector<QGraphicsPixmapItem *> ground_items;
     std::vector<QGraphicsPixmapItem *> object_items;
     std::vector<QGraphicsRectItem *> portal_items;
+    std::vector<QGraphicsPixmapItem *> entity_items;
     std::vector<QGraphicsItem *> grid_items;
 
     void create_grid_map();
     void clear_grid_map();
     QGraphicsPixmapItem *&item_at(int row, int col, LayerType layer);
+    QGraphicsPixmapItem *add_asset_item(int row, int col, const QPixmap &pixmap, uint8_t footprint_w,
+                                        uint8_t footprint_h);
     bool cell_at(const QPointF &pos, int &row, int &col) const;
 };
 
