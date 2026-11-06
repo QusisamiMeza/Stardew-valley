@@ -140,7 +140,7 @@ solid = true
 [[palette]]
 asset_path = 'farm/house/cabin01.png'
 char = 'as'
-footprint_h = 7
+footprint_h = 5
 footprint_w = 5
 id = 'farm/house/cabin01.png'
 layer = 'object'
@@ -529,40 +529,191 @@ id = 'farm/ground/grass_set.png:14'
 layer = 'ground'
 solid = false
 
+[[palette]]
+asset_path = 'ground/ground1.png'
+char = 'a('
+id = 'ground/ground1.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/house/cabin02.png'
+char = 'a)'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/house/cabin02.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'ground/ground26.png'
+char = 'a@'
+id = 'ground/ground26.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground3.png'
+char = 'a%'
+id = 'ground/ground3.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground22.png'
+char = 'a&'
+id = 'ground/ground22.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/house/cabin16.png'
+char = 'a?'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/house/cabin16.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'ground/ground11.png'
+char = 'ba'
+id = 'ground/ground11.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground10.png'
+char = 'bb'
+id = 'ground/ground10.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground2.png'
+char = 'bc'
+id = 'ground/ground2.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground15.png'
+char = 'bd'
+id = 'ground/ground15.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground13.png'
+char = 'be'
+id = 'ground/ground13.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground7.png'
+char = 'bf'
+id = 'ground/ground7.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground14.png'
+char = 'bg'
+id = 'ground/ground14.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground9.png'
+char = 'bh'
+id = 'ground/ground9.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground5.png'
+char = 'bi'
+id = 'ground/ground5.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground19.png'
+char = 'bj'
+id = 'ground/ground19.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground12.png'
+char = 'bk'
+id = 'ground/ground12.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground18.png'
+char = 'bl'
+id = 'ground/ground18.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground17.png'
+char = 'bm'
+id = 'ground/ground17.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground4.png'
+char = 'bn'
+id = 'ground/ground4.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/objects/flowers.png'
+char = 'bo'
+id = 'farm/objects/flowers.png'
+layer = 'object'
+solid = true
+
 [[zones]]
 ground = [
-    'adababababababababababababababababababababababababababababababac',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaKaFaFaFaFaFaFaFaLaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaDaGaGaGaGaGaGaGaEaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaDaGaGaGaGaGaGaGaEaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaDaGaGaGaGaGaGaGaEaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaDaGaGaGaGaGaGaGaEaaaaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaDaGaGaGaGaGaGaGaEaaaaa-a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaIaHaHaHaHaHaHaHaJaaaaa-a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a~aaaaaaa-a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a~aaaaaaa-a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a*a^a^a^a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a*a*a*a*a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaa:a!a!a!a!a!a!a!a!a!a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa;a^a^a^a^a^a^a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a*a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a*a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a*a*a*a~aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a*a!a!a!a+aaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'aeaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-a*a*a*a*a~aaaaaaaaaaaaaaaaaf',
-    'ahaiaiaiaiaiaiaiaiaiaiaiaiaiaiaiaia-a*a*a*a*a~aiaiaiaiaiaiaiaiag'
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bhbbbbbbbbbfbfbfbfa(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(bgbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(bgbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bkblblbcbcbcbcbcbcbbbbbbbbbbbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(bcbcbcbcbcbcbcbcbcbcbcbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(bcbcbcbcbcbcbcbcbcbcbcbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(blblblblblblblblblblbnbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a%a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a('
 ]
 height = 32
 id = 0
@@ -570,36 +721,36 @@ level = 0
 objects = [
     'arararararararararararararararararararararararararararararararar',
     'ar                                                            ar',
+    'ar                                        a?                  ar',
+    'ar          ap                                                ar',
     'ar                                                            ar',
-    'ar                        aBawawawawawawawaA  a_              ar',
-    'ar            am          au              az                  ar',
-    'ar                        au              az                  ar',
-    'ar                ap      au              az                  ar',
-    'ar                        au              az                  ar',
-    'ar                        au              au                  ar',
-    'ar                        avawaC      atawax                  ar',
+    'ar    ao                            ak                        ar',
     'ar                                                            ar',
     'ar                                                            ar',
     'ar                                                            ar',
+    'ar            aq                                              ar',
     'ar                                                            ar',
-    'ar                                                            ar',
+    'ar                                                        aq  ar',
+    'ar  aq                                                        ar',
     'ar                                                            ar',
     'ar                                                            ar',
     'ar                                                            ar',
     'ar                                                            ar',
-    'ar                              ao                            ar',
-    'ar                                              aq            ar',
+    'ar              aq                                            ar',
+    'ar                                            aq              ar',
+    'ar      aq                    an                              ar',
     'ar                                                            ar',
     'ar                                                            ar',
     'ar                                                            ar',
+    'ar      al                                                    ar',
+    'ar            aq                                              ar',
+    'ar                                                    am      ar',
+    'ar                            al                              ar',
+    'ar                                                            ar',
+    'ar      aq                                                    ar',
     'ar                                                            ar',
     'ar                                                            ar',
-    'ar                                                            ar',
-    'ar                                                            ar',
-    'ar                                                  an        ar',
-    'ar    am                    aq                                ar',
-    'ar                                                            ar',
-    'ar                                arar    arar                ar'
+    'ar                                      bo        bo          ar'
 ]
 type = 'farm'
 width = 32
@@ -612,7 +763,7 @@ width = 32
     [[zones.entities]]
     asset_path = 'farm/house_interior/bed.png'
     kind = 'bed'
-    x = 29.5
+    x = 27.5
     y = 5.5
 
     [[zones.entities]]
@@ -620,7 +771,7 @@ width = 32
     target_x = 1.5
     target_y = 11.5
     target_zone = 1
-    x = 19.5
+    x = 23.5
     y = 31.5
 
     [[zones.entities]]
@@ -628,43 +779,43 @@ width = 32
     target_x = 1.5
     target_y = 12.5
     target_zone = 1
-    x = 20.5
+    x = 22.5
     y = 31.5
 
 [[zones]]
 ground = [
-    'aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaNaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaNaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaMaNaNaNaNaNaMaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaSaSaSaSaSaSaSaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaSaSaSaSaSaSaSaMaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaSaSaSaSaSaSaSaMaMaMaMaQaMaMaMaMaMaMaMaM',
-    'aNaNaNaMaMaMaMaMaMaMaMaMaSaSaSaSaSaSaSaMaMaMaMaMaMaMaMaMaMaNaNaN',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a@a@a@a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a@',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
-    'aNaNaNaNaNaNaNaNaNaNaNaNaNaSaSaSaSaSaSaNaNaNaNaNaNaNaNaNaNaNaNaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaMaMaMaMaMaMaMaMaM',
-    'aNaNaNaNaNaNaNaNaNaNaNaNaNaSaSaSaSaSaSaNaNaNaNaNaNaNaNaNaNaNaNaN',
+    'a@a@a@a@a@a@a@a@a@a@a@a@a@aSaSaSaSaSaSa@a@a@a@a@a@a@a@a@a@a@a@a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a@a@a@a@a@a(a(a(a(a(a@a@',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
-    'aNaNaNaNaNaNaNaNaNaNaNaNaNaSaSaSaSaSaSaNaNaNaNaNaNaNaNaNaNaNaNaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaWaWaWaWaWaWaWaWaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaSaSaSaSaSaSaSaSaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaSaSaSaSaSaSaSaSaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSa1aSaSaSaSaSaSaSaSaSaSaSaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaSaSaSaSaSaSaSaSaN',
-    'aMaMaMaMaMaMaMaMaMaMaMaMaNaSaSaSaSaSaSaNaMaMaMaSaSaSaSaSaSaSaSaN'
+    'a@a@a@a@a@a@a@a@a@a@a@a@a@aSaSaSaSaSaSa@a@a@a@a@a@a@a@a@a@a@a@a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aWaWaWaWaWaWaWaWa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSa1aSaSaSaSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a@a@a@aSaSaSaSaSaSaSaSa@'
 ]
 height = 32
 id = 1
@@ -685,10 +836,10 @@ objects = [
     '                                                                ',
     '                                                                ',
     '                                                                ',
-    '      aY                                          aZ            ',
+    '                                                  aZ            ',
+    '        aY                                                      ',
     '                                                                ',
-    '                                                                ',
-    '  al                                      ao                    ',
+    '                                          ao                    ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
@@ -747,8 +898,8 @@ width = 32
     asset_path = 'town/NPCs/NPC_Robin.png'
     kind = 'npc'
     label = 'robin'
-    x = 8.5
-    y = 20.5
+    x = 9.5
+    y = 21.5
 
 [[zones]]
 entities = []
