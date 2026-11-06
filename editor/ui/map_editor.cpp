@@ -34,14 +34,16 @@
 #include <QToolButton>
 #include <QVBoxLayout>
 
-static constexpr uint16_t MAX_MAP_SIZE = 4096;
+static constexpr uint16_t MAX_MAP_SIZE = 1024;
 static constexpr uint8_t MAP_TILE_SIZE = 24;
-static constexpr uint16_t MAP_HEIGHT = 48;
-static constexpr uint16_t MAP_WIDTH = 48;
+static constexpr uint16_t MAP_HEIGHT = 32;
+static constexpr uint16_t MAP_WIDTH = 32;
 
 static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
 static constexpr uint8_t DUNGEON_LEVELS = 10;
 static constexpr uint8_t ZONE_IMAGE_TILE_SIZE = 16;
+// Alto máximo (en celdas) de la huella de los objetos FULL; el resto del sprite sobresale hacia arriba
+static constexpr uint8_t MAX_FULL_COLLISION_HEIGHT = 5;
 
 static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
 static const QString MAP_FILE_FILTER = "Mapas (*.toml)";
@@ -118,6 +120,13 @@ void MapEditor::create_zones() {
     for (uint8_t level = 1; level <= DUNGEON_LEVELS; ++level) {
         map.add_zone(Zone(id++, ZoneType::DUNGEON, level, MAP_WIDTH, MAP_HEIGHT));
     }
+
+    // TODO: BORRAR (punto de spawn harcodeado)
+    EntitySpawn spawn;
+    spawn.kind = EntityKind::SPAWN_POINT;
+    spawn.x = 4.5f;
+    spawn.y = 4.5f;
+    map.zones().front().add_entity(spawn);
 }
 
 void MapEditor::connect_scene_to_tools() {
@@ -388,8 +397,9 @@ void MapEditor::draw_entities() {
 
 const EntitySpawn *MapEditor::entity_at(int row, int col) const {
     for (const EntitySpawn &entity : current_zone().entities()) {
-        if (entity.kind != EntityKind::PORTAL && int(std::floor(entity.x)) == col &&
-            int(std::floor(entity.y)) == row) {
+        // TODO: revisar si hay que borrar 
+        if (entity.kind != EntityKind::PORTAL && entity.kind != EntityKind::SPAWN_POINT &&
+            int(std::floor(entity.x)) == col && int(std::floor(entity.y)) == row) {
             return &entity;
         }
     }
@@ -525,7 +535,8 @@ void MapEditor::paint_cell(int row, int col) {
     if (def.layer == TileLayer::FOREGROUND) {
         const bool cell = info.collision == Collision::CELL;
         def.footprint_w = cell ? 1 : footprint_of(selected_asset->pixmap.width());
-        def.footprint_h = info.collision == Collision::FULL ? footprint_of(selected_asset->pixmap.height()) : 1;
+        def.footprint_h = info.collision == Collision::FULL
+                ? std::min(footprint_of(selected_asset->pixmap.height()), MAX_FULL_COLLISION_HEIGHT) : 1;
 
         row -= def.footprint_h - 1;
         col -= (def.footprint_w - 1) / 2;
