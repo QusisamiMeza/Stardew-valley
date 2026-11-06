@@ -6,6 +6,7 @@
 
 #include "camera.h"
 #include "drawable.h"
+#include "sheet.h"
 #include "texture_manager.h"
 
 struct SpriteDef {
@@ -16,6 +17,11 @@ struct SpriteDef {
     int row = 0;
 };
 
+struct SheetDef {
+    std::string path;
+    Sheet::Layout layout;
+};
+
 class SpriteCatalog {
 public:
     explicit SpriteCatalog(TextureManager& textures);
@@ -23,10 +29,12 @@ public:
     Drawable make_static(const std::string& id, float feet_x, float feet_y,
                          const Camera& camera) const;
     Layer frame(const std::string& id) const;
+    Sheet sheet(const std::string& id) const;
 
 private:
     TextureManager& textures;
     std::unordered_map<std::string, SpriteDef> defs;
+    std::unordered_map<std::string, SheetDef> sheets;
 
     const SpriteDef& find(const std::string& id) const;
 };

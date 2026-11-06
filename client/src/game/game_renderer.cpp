@@ -25,8 +25,8 @@ void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
 GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):
         renderer(renderer),
         textures(renderer),
-        player_sprite(textures),
         sprites(textures),
+        player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
         map(map) {}
@@ -42,6 +42,8 @@ std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& sn
 }
 
 void GameRenderer::render(const WorldSnapshot& snapshot) {
+    const uint32_t now = SDL_GetTicks();
+
     renderer.SetDrawColor(0, 0, 0, 255);
     renderer.Clear();
 
@@ -61,7 +63,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot) {
         if (player.zone_id != zone_id) {
             continue;
         }
-        drawables.push_back(player_sprite.make_drawable(camera, player));
+        drawables.push_back(player_sprite.make_drawable(camera, player, now));
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);

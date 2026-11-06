@@ -5,42 +5,14 @@
 #include "../constants.h"
 
 namespace {
-// columna dentro de la fila de la direccion para cada paso de caminata
-constexpr int WALK_CYCLE[] = {0, 1, 0, 2};
-constexpr int WALK_STEPS = sizeof(WALK_CYCLE) / sizeof(WALK_CYCLE[0]);
+
 constexpr float MOVE_EPSILON = 0.001f;
 // cuanto tiempo se sigue "caminando" despues del ultimo cambio de posicion;
 // tiene que ser mayor que el intervalo entre snapshots del server
 constexpr uint32_t MOVE_GRACE_MS = 150;
 
-// fila de la hoja segun direccion (LEFT usa la de RIGHT y se espeja)
-int row_for(Direction d) {
-    switch (d) {
-        case Direction::RIGHT:
-        case Direction::LEFT:
-            return 1;
-        case Direction::UP:
-            return 2;
-        default:
-            return 0;  // DOWN
-    }
-}
-
-int hat_row_for(Direction d) {
-    switch (d) {
-        case Direction::RIGHT:
-        case Direction::LEFT:
-            return 1;  // LEFT usa la de RIGHT y se espeja, como el resto
-        case Direction::UP:
-            return 3;
-        default:
-            return 0;  // DOWN
-    }
-}
-
-// Variante de cuerpo elegida en Qt: fila de abajo de la hoja (y=672).
-constexpr int BODY_Y = 672;
-constexpr int ARMS_X = 96;  // los brazos son otra capa, misma grilla corrida 96 px
+const SDL2pp::Point BODY_ORIGIN(0, 672);   // variante de cuerpo elegida en Qt
+const SDL2pp::Point ARMS_ORIGIN(96, 672);  // los brazos son otra capa, misma grilla
 
 // Offsets de cada capa respecto al cuerpo (los mismos de CharacterScreen)
 const SDL2pp::Point SHIRT_OFFSET(4, 16);
@@ -48,17 +20,19 @@ const SDL2pp::Point HAIR_OFFSET(0, 1);
 const SDL2pp::Point HAT_OFFSET(-2, -4);
 }  // namespace
 
-PlayerSprite::PlayerSprite(TextureManager& textures):
-        base(textures.load("characters/StardewValley_Character_Farmer Base.png")),
-        pants(textures.load("characters/StardewValley_Character_Pants.png")),
-        shirts(textures.load("characters/StardewValley_Character_Shirts.png")),
-        hairs(textures.load("characters/StardewValley_Character_Hairstyles.png")),
-        hats(textures.load("characters/StardewValley_Character_Hats.png")) {}
+PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
+        body(sprites.sheet("player_body")),
+        pants(sprites.sheet("player_pants")),
+        shirts(sprites.sheet("player_shirt")),
+        hairs(sprites.sheet("player_hair")),
+        hats(sprites.sheet("player_hat")),
+        animations{
+                {"idle", Animation({0}, 1000)},
+                {"walk", Animation({0, 1, 0, 2}, WALK_FRAME_MS)},
+        } {}
 
 
-void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
-    const uint32_t now = SDL_GetTicks();
-
+void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
     if (player.direction != Direction::NONE) {
         st.facing = player.direction;
     }
@@ -66,8 +40,8 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
     if (!st.initialized) {
         st.last_x = player.pos_x;
         st.last_y = player.pos_y;
-        st.last_step_tick = now;
         st.initialized = true;
+        st.animator.play("idle", now);
         return;
     }
 
@@ -80,21 +54,13 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
     }
 
     const bool moving = st.last_move_tick != 0 && (now - st.last_move_tick) < MOVE_GRACE_MS;
-
-    if (moving) {
-        if (now - st.last_step_tick >= WALK_FRAME_MS) {
-            st.step = (st.step + 1) % WALK_STEPS;
-            st.last_step_tick = now;
-        }
-    } else {
-        st.step = 0;
-        st.last_step_tick = now;
-    }
+    st.animator.play(moving ? "walk" : "idle", now);
 }
 
-Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player) {
-    AnimState& st = states[player.player_id];
-    update_state(st, player);
+Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player,
+                                     uint32_t now) {
+    AnimState& st = states.try_emplace(player.player_id, animations).first->second;
+    update_state(st, player, now);
 
     const int width = FRAME_WIDTH * SPRITE_SCALE;
     const int height = FRAME_HEIGHT * SPRITE_SCALE;
@@ -106,26 +72,23 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
 
     const PlayerAppearance& a = player.appearance;
-    const int col = WALK_CYCLE[st.step];
-    const int row = row_for(st.facing);  // 0 abajo, 1 lado, 2 arriba
+    const int col = st.animator.frame(now);
+    const Direction dir = st.facing;
 
-    // de abajo hacia arriba: cuerpo, pantalon, camisa, brazos, pelo, sombrero
-    d.layers.push_back({&base, SDL2pp::Rect(col * 16, BODY_Y + row * 32, 16, 32)});
-    d.layers.push_back({&pants, SDL2pp::Rect((a.pants % 10) * 192 + col * 16,
-                                             (a.pants / 10) * 688 + row * 32, 16, 32)});
-    d.layers.push_back({&shirts,
-                        SDL2pp::Rect((a.shirt % 16) * 8, (a.shirt / 16) * 32 + row * 8, 8, 8),
-                        SHIRT_OFFSET});
-    d.layers.push_back({&base, SDL2pp::Rect(ARMS_X + col * 16, BODY_Y + row * 32, 16, 32)});
-    d.layers.push_back({&hairs,
-                        SDL2pp::Rect((a.hair % 16) * 16, (a.hair / 16) * 96 + row * 32, 16, 32),
-                        HAIR_OFFSET});
-    if (a.hat > 0) {  // 0 = sin sombrero; el indice real es hat - 1
+    const int bob = (col == 0) ? 0 : 1;
+
+    d.layers.push_back(body.layer(BODY_ORIGIN, dir, col));
+    d.layers.push_back(
+            pants.layer(SDL2pp::Point((a.pants % 10) * 192, (a.pants / 10) * 688), dir, col));
+    d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
+                                    SDL2pp::Point(SHIRT_OFFSET.x, SHIRT_OFFSET.y + bob)));
+    d.layers.push_back(body.layer(ARMS_ORIGIN, dir, col));
+    d.layers.push_back(hairs.layer(SDL2pp::Point((a.hair % 16) * 16, (a.hair / 16) * 96), dir, 0,
+                                   SDL2pp::Point(HAIR_OFFSET.x, HAIR_OFFSET.y + bob)));
+    if (a.hat > 0) {
         const int hat = a.hat - 1;
-        d.layers.push_back({&hats,
-                            SDL2pp::Rect((hat % 12) * 20,
-                                         (hat / 12) * 80 + hat_row_for(st.facing) * 20, 20, 20),
-                            HAT_OFFSET});
+        d.layers.push_back(hats.layer(SDL2pp::Point((hat % 12) * 20, (hat / 12) * 80), dir, 0,
+                                      SDL2pp::Point(HAT_OFFSET.x, HAT_OFFSET.y + bob)));
     }
     return d;
 }
