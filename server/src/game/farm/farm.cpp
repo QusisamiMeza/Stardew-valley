@@ -58,4 +58,21 @@ void Farm::water_all() {
     }
 }
 
+CropType Farm::crop_at(TilePos tile) const {
+    auto it = tilled_soil.find(tile);
+    if (it == tilled_soil.end()) {
+        return CropType::NONE;
+    }
+    return it->second.crop;
+}
+
+void Farm::plant(TilePos tile, CropType crop) {
+    auto it = tilled_soil.find(tile);
+    if (it == tilled_soil.end() || it->second.crop != CropType::NONE) {
+        return;
+    }
+    it->second.crop = crop;
+    it->second.growth_stage = 0;
+}
+
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }

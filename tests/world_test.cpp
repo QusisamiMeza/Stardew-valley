@@ -458,3 +458,99 @@ TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
     expect_appearance_eq(player->get_appearance(), appearance);
     expect_appearance_eq(player->to_snapshot().appearance, appearance);
 }
+
+// --- Plantar ---
+
+// Las semillas entran despues de las herramientas: slot 4 es la frutilla, que
+// es la primera de all_crops().
+constexpr uint8_t STRAWBERRY_SEED_SLOT = 4;
+
+// Cuantas unidades hay en ese slot del inventario del jugador.
+static uint8_t quantity_in_slot(const World& world, uint32_t id, uint8_t slot) {
+    return world.player(id)->to_inventory().slots[slot].quantity;
+}
+
+// Sobre tierra arada la semilla se planta, se consume y cansa.
+TEST_F(WorldTest, SeedPlantsOnTilledSoil) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+    ASSERT_EQ(tiles_of(world).size(), 1u);
+    const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+    ASSERT_GT(seeds_before, 0u);
+
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].crop_type, CropType::STRAWBERRY);
+    EXPECT_EQ(tiles[0].growth_stage, 0u);
+    // Se gasto una sola semilla.
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before - 1);
+    // Arar y plantar cansan: 2 de energia cada uno sobre 100.
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
+}
+
+// Suelo no tratado no puede ser cultivado (enunciado): no se planta, no se
+// gasta la semilla y no cansa.
+TEST_F(WorldTest, SeedDoesNothingOnUntilledGround) {
+    World world = make_world();
+    const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// Una semilla no reemplaza lo que ya esta creciendo, ni se gasta en el intento.
+TEST_F(WorldTest, SeedDoesNotReplaceAnExistingCrop) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+    const uint8_t seeds_after_planting = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+
+    // Segundo intento sobre la misma celda.
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].crop_type, CropType::STRAWBERRY);
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_after_planting);
+}
+
+// Fuera de la granja no se planta, aunque la celda de otra zona tenga el mismo
+// (x, y) que una celda arada: la clave de la Farm no lleva zone_id.
+TEST_F(WorldTest, SeedDoesNothingOutsideTheFarm) {
+    World world = make_world();
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    walk(world, 1, 0.0f, 1.0f, 4.0f);
+    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+    const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
+
+    use_tool(world, 1);
+
+    EXPECT_TRUE(tiles_of(world).empty());
+    EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+// Cada semilla planta su propio cultivo: el switch no las confunde.
+TEST_F(WorldTest, EachSeedPlantsItsOwnCrop) {
+    World world = make_world();
+    equip(world, 1, 2);
+    use_tool(world, 1);
+
+    // Slot 5 es la segunda de all_crops(): la cebolla de verdeo.
+    equip(world, 1, 5);
+    use_tool(world, 1);
+
+    const std::vector<TileCropSnapshot> tiles = tiles_of(world);
+    ASSERT_EQ(tiles.size(), 1u);
+    EXPECT_EQ(tiles[0].crop_type, CropType::GREEN_ONION);
+}

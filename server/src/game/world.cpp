@@ -6,7 +6,14 @@
 #include <utility>
 #include <vector>
 
+#include "farm/crop.h"
+
 const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
+
+// TEMPORAL: sin el mercado de Pierre no hay forma de conseguir semillas, asi
+// que todos arrancan con unas cuantas de cada tipo para poder probar la
+// plantacion. Esto sale cuando exista la compra.
+constexpr uint8_t STARTING_SEEDS_PER_CROP = 5;
 
 World::World(Map world_map, GameConfig game_config):
         world_map(std::move(world_map)),
@@ -83,6 +90,12 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     // añadir sus herramientas por default;
     for (ItemType tool: STARTING_TOOLS) {
         new_player.add_item(tool, 1);
+    }
+    // Sale de la tabla para que no haya una segunda lista de semillas que se
+    // desincronice. Deja el inventario en 8 de 9 slots: otra razon por la que
+    // es temporal.
+    for (const CropData& crop: all_crops()) {
+        new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
     players.emplace(id, std::move(new_player));
     return true;
@@ -343,6 +356,15 @@ void World::use_tool(Player& player_ref) {
             water_tile(player_ref, *zone, tile);
             break;
 
+        // Las cuatro semillas hacen lo mismo: lo que cambia es que se planta,
+        // y eso lo resuelve la tabla.
+        case ItemType::STRAWBERRY_SEED:
+        case ItemType::POTATO_SEED:
+        case ItemType::GREEN_ONION_SEED:
+        case ItemType::PUMPKIN_SEED:
+            plant_seed(player_ref, *zone, tile, crop_from_seed(player_ref.get_current_tool()));
+            break;
+
         // TODO: placeholders hasta que existan las piedras de la mazmorra y
         // los enemigos. No cobran energia ni tocan el mundo: solo avisan por
         // consola que la accion llego hasta aca.
@@ -382,6 +404,9 @@ void World::till_tile(Player& player_ref, const Zone& zone, TilePos tile) {
     farm.till(tile);
     // La energia se cobra al final y solo si la accion se hizo.
     player_ref.spend_energy(config.player.tool_energy_cost);
+
+    std::cout << "Jugador " << player_ref.get_id() << " ara la celda (" << tile.x << ", " << tile.y
+              << ")\n";
 }
 
 void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
@@ -402,8 +427,49 @@ void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
 
     farm.water(tile);
     player_ref.spend_energy(config.player.tool_energy_cost);
+
+    // Regar tierra arada sin nada plantado es valido, asi que el mensaje
+    // cambia segun si hay algo creciendo ahi.
+    const CropType planted = farm.crop_at(tile);
+    if (planted == CropType::NONE) {
+        std::cout << "Jugador " << player_ref.get_id() << " riega la celda vacia (" << tile.x
+                  << ", " << tile.y << ")\n";
+    } else {
+        std::cout << "Jugador " << player_ref.get_id() << " riega la " << crop_name(planted)
+                  << " de la celda (" << tile.x << ", " << tile.y << ")\n";
+    }
 }
 
+
+void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, CropType crop) {
+    if (zone.type() != ZoneType::FARM) {
+        return;
+    }
+
+    // Sin tierra tratada no se planta: lo dice el enunciado. Y una celda
+    // tratada nunca es solida, asi que no hace falta chequearlo aparte.
+    if (!farm.is_tilled(tile)) {
+        return;
+    }
+
+    // No se planta encima de lo que ya esta creciendo.
+    if (farm.crop_at(tile) != CropType::NONE) {
+        return;
+    }
+
+    // Semilla que no esta en la tabla: no deberia llegar desde el switch, pero
+    // si llega no se gasta nada.
+    if (crop_data(crop) == nullptr) {
+        return;
+    }
+
+    farm.plant(tile, crop);
+    player_ref.consume_equipped();
+    player_ref.spend_energy(config.player.tool_energy_cost);
+
+    std::cout << "Jugador " << player_ref.get_id() << " planta " << crop_name(crop)
+              << " en la celda (" << tile.x << ", " << tile.y << ")\n";
+}
 
 bool World::target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) const {
     const Position player_pos = player_ref.position();

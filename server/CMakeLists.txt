@@ -12,6 +12,7 @@ add_library(server_core STATIC
     src/game/game_clock.cpp
     src/game/game_loop.cpp
     src/game/farm/farm.cpp
+    src/game/farm/crop.cpp
     src/game/match.cpp
     src/game/player.cpp
     src/game/utils/vitality.cpp

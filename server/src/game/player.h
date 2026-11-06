@@ -71,8 +71,16 @@ public:
 
     void set_position(Position new_pos);
 
-    // Intenta añadir un objeto al inventario. Devuelve true si pudo, false sino.
-    bool add_item(ItemType type, uint8_t quantity);
+    // Agrega objetos al inventario: primero completa las pilas que ya tienen ese
+    // tipo y esa calidad, y despues abre slots vacios. Devuelve lo que NO entro
+    // (0 si entro todo), asi el que llama decide si lo descarta, rechaza la
+    // operacion entera o lo tira al piso.
+    uint8_t add_item(ItemType type, uint8_t quantity, uint8_t quality = 0);
+
+    // Gasta una unidad del slot equipado y lo vacia si era la ultima. False si
+    // no habia nada que gastar, o si lo equipado es una herramienta: no hay
+    // forma de conseguir otra, asi que gastarla seria irreversible.
+    bool consume_equipped();
 
     // Cambia el slot equipado. El indice lo manda el cliente, asi que uno
     // fuera del inventario se ignora en vez de romper nada.
