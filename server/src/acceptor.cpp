@@ -4,14 +4,16 @@
 #include <iostream>
 #include <utility>
 
-Acceptor::Acceptor(const char* servname, MatchesMonitor& monitor):
-        listening_socket(servname), monitor(monitor), next_client_id(1) {}
+#include "lobby_manager.h"
+
+Acceptor::Acceptor(const char* servname, LobbyManager& lobby):
+        listening_socket(servname), lobby(lobby), next_client_id(1) {}
 
 void Acceptor::run() {
     while (should_keep_running()) {
         try {
             Socket peer = listening_socket.accept();
-            monitor.accept_client(std::move(peer), next_client_id++);
+            lobby.accept_client(std::move(peer), next_client_id++);
         } catch (const std::exception& err) {
             // accept() falla cuando el socket listener se cierra en stop()
             if (!should_keep_running()) {

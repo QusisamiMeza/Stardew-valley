@@ -1,56 +1,68 @@
 #ifndef MATCHES_MONITOR_H
 #define MATCHES_MONITOR_H
 
-#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <optional>
 #include <string>
 #include <vector>
 
-#include "../../common/queue.h"
-#include "../../common/thread.h"
 #include "client_handler/client_handler.h"
-#include "client_handler/incoming_command.h"
+#include "client_handler/game_command.h"
+#include "client_handler/lobby_command.h"
+#include "client_handler/server_message.h"
 #include "game/match.h"
+#include "persistence/save_repository.h"
 
 #include "game_config.h"
-#include "map_registry.h"
 
-// Nombre del mapa por defecto.
-constexpr const char* DEFAULT_MAP_NAME = "default";
-
-// Longitud máxima del código de partida.
-constexpr std::size_t MAX_MATCH_CODE_LENGTH = 32;
-
-// Monitor central encardo de gestionar partidas activas y clientes en la sala de espera.
-class MatchesMonitor: public Thread {
+class MatchesMonitor {
 public:
-    // Inicializa el monitor con el registro de mapas. Lanza std::runtime_error si falta el mapa por
-    // defecto.
-    explicit MatchesMonitor(const MapRegistry& maps,
-                            std::shared_ptr<SaveRepository> saves = nullptr,
+    explicit MatchesMonitor(std::shared_ptr<SaveRepository> saves = nullptr,
                             GameConfig game_config = {});
 
-    // Registra un nuevo cliente en la sala de espera.
-    void accept_client(Socket socket, uint32_t client_id);
+    // Registra un nuevo cliente en la sala de espera y arranca sus hilos de red.
+    void add_lobby_client(uint32_t client_id, std::unique_ptr<ClientHandler> handler);
 
-    // Detiene el monitor, todas las partidas y clientes conectados.
+    // Envía un mensaje saliente a un cliente en el lobby (si sigue conectado en el lobby).
+    bool send_to_lobby_client(uint32_t client_id, const ServerMessage& message);
+
+    // Remueve y retorna los clientes desconectados de la sala de espera.
+    std::vector<std::unique_ptr<ClientHandler>> reap_dead_lobby_clients();
+
+    // Crea una partida e intenta unir al cliente iniciador
+    JoinStatus create_and_join(uint32_t client_id, const CreateGame& payload, Map initial_map,
+                               const std::string& map_id);
+
+    // Une al cliente a una partida actualmente activa en memoria
+    // Devuelve nullopt si el cliente ya no está en el lobby.
+    std::optional<JoinStatus> join_active(uint32_t client_id, const JoinGame& payload,
+                                          const std::string& token_hash);
+
+    // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente
+    JoinStatus join_loaded(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
+                           const Map& map, const std::string& token_hash);
+
+    // Combina partidas activas en memoria con las guardadas en disco que le fueron pasadas,
+    // filtrando según pertenencia al token_hash.
+    std::vector<GameInfo> list(const std::string& token_hash,
+                               const std::vector<GameSave>& saved) const;
+
+    // Retorna true si hay una partida activa en memoria con dicho código.
+    bool has_match(const std::string& code) const;
+
+    // Detiene todas las partidas y clientes conectados.
     void stop_all();
 
-    // Espera la finalización de todos los hilos activos.
+    // Espera la finalización de todos los hilos de partidas y clientes.
     void join_all();
-
-    // Bucle principal de la redireccion de comandos.
-    virtual void run() override;
 
     MatchesMonitor(const MatchesMonitor&) = delete;
     MatchesMonitor& operator=(const MatchesMonitor&) = delete;
 
 private:
-    const MapRegistry& maps;
-    Queue<IncomingCommand> lobby_queue;
     std::shared_ptr<SaveRepository> saves;
     GameConfig config;
 
@@ -58,44 +70,9 @@ private:
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
     std::map<std::string, std::unique_ptr<Match>> matches;
 
-    // Rutea un comando de la queue según su tipo (requiere mtx tomado).
-    void route_locked(const IncomingCommand& command);
-
-    // Procesa la orden de creación de partida (requiere mtx tomado).
-    void handle_payload(uint32_t client_id, const CreateGame& payload);
-
-    // Procesa la orden de unión a una partida (requiere mtx tomado).
-    void handle_payload(uint32_t client_id, const JoinGame& payload);
-
-    // Procesa la orden de movimiento de un cliente (requiere mtx tomado).
-    void handle_payload(uint32_t client_id, const MoveInput& payload);
-
-    // Un cliente en el lobby todavia no tiene jugador: se descarta.
-    void handle_payload(uint32_t client_id, const Action& payload);
-
-    // Un cliente en el lobby todavia no tiene jugador: se descarta.
-    void handle_payload(uint32_t client_id, const Cheat& payload);
-
-    // Procesa la desconexión de un cliente (requiere mtx tomado).
-    void handle_payload(uint32_t client_id, const PlayerLeft& payload);
-
-    void handle_payload(uint32_t client_id, const ChatMessage& payload);
-
-    void handle_payload(uint32_t client_id, const ListWorlds& payload);
-
-    void handle_payload(uint32_t client_id, const ListGames& payload);
-
-    void handle_payload(uint32_t client_id, const EndDayOk& payload);
-
-    // Crea una partida y transfiere al cliente iniciador (requiere mtx tomado).
-    void create_match_locked(uint32_t client_id, const CreateGame& payload, Map initial_map);
-
-    // Envía la respuesta del intento de unión al cliente (requiere mtx tomado).
-    void send_join_response_locked(uint32_t client_id, JoinStatus status, const std::string& code,
-                                   const std::string& map_name);
-
-    // Remueve y retorna los clientes desconectados de la sala de espera (requiere mtx tomado).
-    std::vector<std::unique_ptr<ClientHandler>> reap_lobby_clients_locked();
+    JoinStatus transfer_client_to_match_locked(uint32_t client_id, Match& match,
+                                               const JoinGame& payload,
+                                               const std::string& token_hash);
 };
 
 #endif  // MATCHES_MONITOR_H

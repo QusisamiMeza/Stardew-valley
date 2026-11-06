@@ -1,0 +1,234 @@
+#include "clients_monitor.h"
+
+#include <utility>
+
+ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
+                               std::string owner_token_hash, GameConfig game_config):
+        input_queue(input_queue),
+        max_players(game_config.max_players),
+        owner_name_val(initial_save.owner_name),
+        owner_hash(std::move(owner_token_hash)),
+        multiplayer_mode(initial_save.multiplayer) {
+    if (!owner_hash.empty()) {
+        known_token_hashes.insert(owner_hash);
+        if (!owner_name_val.empty()) {
+            known_player_tokens[owner_name_val] = owner_hash;
+        }
+    }
+
+    for (const auto& player: initial_save.players) {
+        if (player.token_hash.empty()) {
+            continue;
+        }
+
+        known_token_hashes.insert(player.token_hash);
+        if (!player.name.empty()) {
+            known_player_tokens[player.name] = player.token_hash;
+        }
+        if (player.name == owner_name_val && owner_hash.empty()) {
+            owner_hash = player.token_hash;
+        }
+    }
+}
+
+JoinStatus ClientsMonitor::try_join(std::unique_ptr<ClientHandler>& handler,
+                                    const std::string& player_name, const std::string& token_hash) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (!multiplayer_mode && !owner_name_val.empty() &&
+        (player_name != owner_name_val || token_hash != owner_hash)) {
+        return JoinStatus::NOT_AUTHORIZED;
+    }
+
+    if (joined_names.count(player_name) != 0) {
+        return JoinStatus::PLAYER_NAME_TAKEN;
+    }
+
+    for (const auto& [client_id, pending]: pending_joins) {
+        (void)client_id;
+        if (pending.player_name == player_name) {
+            return JoinStatus::PLAYER_NAME_TAKEN;
+        }
+    }
+
+    auto saved = known_player_tokens.find(player_name);
+    if (saved != known_player_tokens.end() && saved->second != token_hash) {
+        return JoinStatus::NOT_AUTHORIZED;
+    }
+
+    if (playing_clients.size() + pending_joins.size() >= max_players) {
+        return JoinStatus::GAME_FULL;
+    }
+
+    const uint32_t client_id = handler->id();
+    handler->set_target_queue(input_queue);
+    clients.emplace(client_id, std::move(handler));
+    pending_joins.emplace(client_id, PendingJoin{player_name, token_hash});
+    return JoinStatus::SUCCESS;
+}
+
+void ClientsMonitor::respond_join(uint32_t client_id, JoinStatus status,
+                                  const std::string& player_name, const std::string& token_hash,
+                                  const ServerMessage& response) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    pending_joins.erase(client_id);
+
+    auto it = clients.find(client_id);
+    if (it == clients.end()) {
+        return;
+    }
+
+    if (status == JoinStatus::SUCCESS) {
+        confirm_join_locked(client_id, player_name, token_hash);
+    }
+
+    it->second->push_event(response);
+}
+
+void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& player_name,
+                                         const std::string& token_hash) {
+    playing_clients.insert(client_id);
+    joined_names.insert(player_name);
+    name_by_client[client_id] = player_name;
+
+    if (token_hash.empty()) {
+        return;
+    }
+
+    known_token_hashes.insert(token_hash);
+    known_player_tokens[player_name] = token_hash;
+
+    if (!owner_hash.empty() || player_name != owner_name_val) {
+        return;
+    }
+
+    owner_hash = token_hash;
+}
+
+bool ClientsMonitor::send(uint32_t client_id, const ServerMessage& message) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto it = clients.find(client_id);
+    if (it == clients.end()) {
+        return false;
+    }
+
+    it->second->push_event(message);
+    return true;
+}
+
+bool ClientsMonitor::deliver_to_playing(uint32_t client_id, const ServerMessage& message) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    auto it = clients.find(client_id);
+    if (it == clients.end() || playing_clients.count(client_id) == 0) {
+        return false;
+    }
+
+    it->second->push_event(message);
+    return true;
+}
+
+void ClientsMonitor::broadcast_to_playing(const ServerMessage& message) {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    for (const auto& [client_id, client]: clients) {
+        if (playing_clients.count(client_id) == 0) {
+            continue;
+        }
+        client->push_event(message);
+    }
+}
+
+std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    std::vector<std::unique_ptr<ClientHandler>> dead;
+    for (auto it = clients.begin(); it != clients.end();) {
+        if (!it->second->is_disconnected()) {
+            ++it;
+            continue;
+        }
+
+        const uint32_t client_id = it->first;
+        pending_joins.erase(client_id);
+        playing_clients.erase(client_id);
+
+        auto name_it = name_by_client.find(client_id);
+        if (name_it != name_by_client.end()) {
+            joined_names.erase(name_it->second);
+            name_by_client.erase(name_it);
+        }
+
+        dead.push_back(std::move(it->second));
+        it = clients.erase(it);
+    }
+
+    return dead;
+}
+
+void ClientsMonitor::stop_all() {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    for (auto& [client_id, client]: clients) {
+        (void)client_id;
+        client->stop();
+    }
+}
+
+void ClientsMonitor::join_all() {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    for (auto& [client_id, client]: clients) {
+        (void)client_id;
+        client->join();
+    }
+}
+
+std::size_t ClientsMonitor::client_count() const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return clients.size();
+}
+
+bool ClientsMonitor::is_full() const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return playing_clients.size() + pending_joins.size() >= max_players;
+}
+
+bool ClientsMonitor::has_player_name(const std::string& name) const {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    if (joined_names.count(name) != 0) {
+        return true;
+    }
+
+    for (const auto& [client_id, pending]: pending_joins) {
+        (void)client_id;
+        if (pending.player_name == name) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool ClientsMonitor::has_player_token(const std::string& token_hash) const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return known_token_hashes.count(token_hash) != 0;
+}
+
+bool ClientsMonitor::is_multiplayer() const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return multiplayer_mode;
+}
+
+std::string ClientsMonitor::owner_name() const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return owner_name_val;
+}
+
+std::string ClientsMonitor::owner_token_hash() const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return owner_hash;
+}

@@ -8,11 +8,12 @@ ServerApp::ServerApp(const char* servname, const std::string& maps_dir,
         maps(maps_dir),
         saves(std::make_shared<SaveRepository>(saves_dir)),
         config(std::move(game_config)),
-        monitor(maps, saves, config),
-        acceptor(servname, monitor) {}
+        monitor(saves, config),
+        lobby(maps, saves, monitor),
+        acceptor(servname, lobby) {}
 
 void ServerApp::start() {
-    monitor.start();
+    lobby.start();
     acceptor.start();
 }
 
@@ -20,9 +21,8 @@ void ServerApp::stop() { acceptor.stop(); }
 
 void ServerApp::join() {
     acceptor.join();
-
-    // Apagar y unir el lobby y todas las matches una vez que no entran mas
-    // clientes.
+    lobby.stop();
+    lobby.join();
     monitor.stop_all();
     monitor.join_all();
 }

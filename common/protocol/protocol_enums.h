@@ -35,8 +35,10 @@ enum class JoinStatus : uint8_t {
     SUCCESS = 0x00,
     GAME_NOT_FOUND = 0x01,
     GAME_FULL = 0x02,
-    INVALID_NAME = 0x03,
-    NOT_AUTHORIZED = 0x04
+    INVALID_NAME = 0x03,         // nombre vacio, solo espacios o demasiado largo
+    NOT_AUTHORIZED = 0x04,       // token/identidad no habilitada para esa partida
+    GAME_ALREADY_EXISTS = 0x05,  // ya hay una partida activa o guardada con ese codigo
+    PLAYER_NAME_TAKEN = 0x06     // ese nombre de jugador ya esta en uso en la partida
 };
 
 

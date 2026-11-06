@@ -8,6 +8,9 @@
 #include "../../common/map/map.h"
 #include "../../common/protocol/messages.h"
 
+// Nombre del mapa por defecto del servidor.
+constexpr const char* DEFAULT_MAP_NAME = "default";
+
 // Registro de solo lectura con los mapas cargados al iniciar el servidor.
 class MapRegistry {
 public:

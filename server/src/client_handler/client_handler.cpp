@@ -2,13 +2,11 @@
 
 #include <utility>
 
-ClientHandler::ClientHandler(Socket socket, uint32_t client_id,
-                             Queue<IncomingCommand>& input_queue):
+ClientHandler::ClientHandler(Socket socket, uint32_t client_id, Queue<LobbyCommand>& lobby_queue):
         client_id(client_id),
         protocol(std::move(socket)),
         output_queue(),
-        active_queue(&input_queue),
-        receiver(client_id, protocol, active_queue),
+        receiver(client_id, protocol, lobby_queue),
         sender(protocol, output_queue) {}
 
 void ClientHandler::start() {
@@ -47,6 +45,6 @@ void ClientHandler::push_event(const ServerMessage& message) {
     }
 }
 
-void ClientHandler::set_target_queue(Queue<IncomingCommand>& new_queue) {
-    active_queue.store(&new_queue, std::memory_order_release);
+void ClientHandler::set_target_queue(Queue<GameCommand>& new_queue) {
+    receiver.enter_game(new_queue);
 }
