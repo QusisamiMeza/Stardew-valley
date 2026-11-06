@@ -1,5 +1,6 @@
 add_library(server_core STATIC
     src/acceptor.cpp
+    src/lobby_manager.cpp
     src/map_registry.cpp
     src/matches_monitor.cpp
     src/server.cpp
@@ -7,8 +8,11 @@ add_library(server_core STATIC
     src/client_handler/receiver.cpp
     src/client_handler/sender.cpp
     src/game/cheat_manager.cpp
+    src/game/clients_monitor.cpp
+    src/game/game_clock.cpp
     src/game/game_loop.cpp
     src/game/farm/farm.cpp
+    src/game/farm/crop.cpp
     src/game/match.cpp
     src/game/player.cpp
     src/game/utils/vitality.cpp

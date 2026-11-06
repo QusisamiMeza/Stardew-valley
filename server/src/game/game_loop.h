@@ -12,7 +12,8 @@
 #include "../../../common/protocol/protocol_enums.h"
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
-#include "../client_handler/incoming_command.h"
+#include "../client_handler/game_command.h"
+#include "../game_config.h"
 #include "persistence/game_save.h"
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
@@ -26,9 +27,9 @@ class GameLoop: public Thread {
 public:
     // Inicializa el ciclo de juego con la queue de comandos, el mapa base y la interfaz para
     // eventos (GameLoopDelegate).
-    GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
+    GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
              GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
-             GameSave initial_save);
+             GameSave initial_save, GameConfig game_config = {});
 
     // Bucle principal de ejecución del hilo.
     virtual void run() override;
@@ -40,15 +41,13 @@ private:
     std::shared_ptr<SaveRepository> saves;
     GameSave metadata;
     std::map<std::string, PlayerSave> pending_players;
+    GameConfig config;
 
     // Procesa un comando entrante según su tipo.
-    void apply(const IncomingCommand& command);
+    void apply(const GameCommand& command);
 
-    // Aplica el comando de creación de partida.
-    void apply_payload(uint32_t client_id, const CreateGame& payload);
-
-    // Aplica el comando de unión a la partida.
-    void apply_payload(uint32_t client_id, const JoinGame& payload);
+    // Incorpora al mundo un jugador que el lobby ya reservó.
+    void apply_payload(uint32_t client_id, const PlayerJoinRequest& payload);
 
     // Aplica la orden de movimiento recibida de un cliente.
     void apply_payload(uint32_t client_id, const MoveInput& payload);
@@ -64,25 +63,26 @@ private:
 
     void apply_payload(uint32_t client_id, const ChatMessage& payload);
 
-    void apply_payload(uint32_t client_id, const ListWorlds& payload);
-
-    void apply_payload(uint32_t client_id, const ListGames& payload);
-
     void apply_payload(uint32_t client_id, const EndDayOk& payload);
 
     void persist_state();
 
     GameSave build_save() const;
 
+    JoinStatus validate_join(const std::string& player_name, const std::string& token_hash) const;
+
+    bool spawn_player(uint32_t client_id, const std::string& player_name,
+                      const PlayerAppearance& appearance, const std::string& token_hash);
+
     // Valida e intenta incorporar un nuevo jugador al mundo.
     void try_join(uint32_t client_id, const std::string& player_name,
-                  const PlayerAppearance& appearance, const std::string& token);
+                  const PlayerAppearance& appearance, const std::string& token_hash);
 
     // Le manda a un cliente su inventario. Se llama cuando cambia, no por
     // tick: es estado privado que cambia pocas veces por partida.
     void send_inventory_to(uint32_t client_id);
 
-    Queue<IncomingCommand>& input_queue;
+    Queue<GameCommand>& input_queue;
     std::string match_code;
     GameLoopDelegate& delegate;
     uint32_t current_tick;

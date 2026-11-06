@@ -1,0 +1,90 @@
+#ifndef CLIENTS_MONITOR_H
+#define CLIENTS_MONITOR_H
+
+#include <cstddef>
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <set>
+#include <string>
+#include <vector>
+
+#include "../../../common/protocol/protocol_enums.h"
+#include "../../../common/queue.h"
+#include "../client_handler/client_handler.h"
+#include "../client_handler/game_command.h"
+#include "../client_handler/server_message.h"
+#include "../game_config.h"
+#include "../persistence/game_save.h"
+
+// Protege el roster y la identidad de los clientes de una partida.
+class ClientsMonitor {
+public:
+    ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
+                   std::string owner_token_hash, GameConfig game_config = {});
+
+    // Valida e incorpora un cliente a la partida reservando su nombre y lugar.
+    JoinStatus try_join(std::unique_ptr<ClientHandler>& handler, const std::string& player_name,
+                        const std::string& token_hash);
+
+    // Confirma o libera la reserva de join y responde al cliente.
+    void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
+                      const std::string& token_hash, const ServerMessage& response);
+
+    bool send(uint32_t client_id, const ServerMessage& message);
+
+    bool deliver_to_playing(uint32_t client_id, const ServerMessage& message);
+
+    void broadcast_to_playing(const ServerMessage& message);
+
+    std::vector<std::unique_ptr<ClientHandler>> reap_dead();
+
+    void stop_all();
+
+    void join_all();
+
+    std::size_t client_count() const;
+
+    bool is_full() const;
+
+    bool has_player_name(const std::string& name) const;
+
+    bool has_player_token(const std::string& token_hash) const;
+
+    bool is_multiplayer() const;
+
+    std::string owner_name() const;
+
+    std::string owner_token_hash() const;
+
+    ClientsMonitor(const ClientsMonitor&) = delete;
+    ClientsMonitor& operator=(const ClientsMonitor&) = delete;
+
+private:
+    struct PendingJoin {
+        std::string player_name;
+        std::string token_hash;
+    };
+
+    void confirm_join_locked(uint32_t client_id, const std::string& player_name,
+                             const std::string& token_hash);
+
+    Queue<GameCommand>& input_queue;
+
+    mutable std::mutex mtx;
+    std::map<uint32_t, std::unique_ptr<ClientHandler>> clients;
+    std::set<uint32_t> playing_clients;
+    std::set<std::string> joined_names;
+    std::map<uint32_t, std::string> name_by_client;
+    std::set<std::string> known_token_hashes;
+    std::map<std::string, std::string> known_player_tokens;
+    std::map<uint32_t, PendingJoin> pending_joins;
+
+    std::size_t max_players;
+    std::string owner_name_val;
+    std::string owner_hash;
+    bool multiplayer_mode;
+};
+
+#endif  // CLIENTS_MONITOR_H

@@ -66,7 +66,7 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
 // nada: el jugador no entra, sigue en el lobby y puede reintentar con un
 // mapa valido (y un nombre de partida que no este tomado).
 TEST(ServerIntegrationTest, CreateGameWithUnknownMapIsRejected) {
-    const char* port = "47998";
+    const char* port = "48098";
 
     ServerApp server(port, TEST_MAPS_DIR);
     std::thread server_thread([&server]() {

@@ -42,7 +42,6 @@ static constexpr uint16_t MAP_WIDTH = 32;
 static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
 static constexpr uint8_t DUNGEON_LEVELS = 10;
 static constexpr uint8_t ZONE_IMAGE_TILE_SIZE = 16;
-// Alto máximo (en celdas) de la huella de los objetos FULL; el resto del sprite sobresale hacia arriba
 static constexpr uint8_t MAX_FULL_COLLISION_HEIGHT = 5;
 
 static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
