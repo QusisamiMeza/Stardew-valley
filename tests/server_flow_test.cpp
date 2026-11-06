@@ -16,7 +16,8 @@
 #include <unistd.h>
 
 #include "../server/src/client_handler/client_handler.h"
-#include "../server/src/client_handler/incoming_command.h"
+#include "../server/src/client_handler/game_command.h"
+#include "../server/src/client_handler/lobby_command.h"
 #include "../server/src/game/clients_monitor.h"
 #include "../server/src/game/game_limits.h"
 #include "../server/src/persistence/token_hash.h"
@@ -417,7 +418,7 @@ TEST_F(ServerFlowTest, DisconnectedClientIsReaped) {
     Match match(*initial_map, "codigo", DEFAULT_MAP_NAME);
     match.start();
 
-    Queue<IncomingCommand> test_queue;
+    Queue<LobbyCommand> test_queue;
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
@@ -446,7 +447,7 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
     Match match(*initial_map, "codigo", DEFAULT_MAP_NAME);
     match.start();
 
-    Queue<IncomingCommand> test_queue;
+    Queue<LobbyCommand> test_queue;
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
@@ -471,8 +472,8 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
 // ============================================================
 
 TEST_F(ServerFlowTest, ClientsMonitorPendingJoinReservesName) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
 
@@ -493,8 +494,8 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinReservesName) {
 }
 
 TEST_F(ServerFlowTest, ClientsMonitorFailedJoinReleasesReservation) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
 
@@ -515,8 +516,8 @@ TEST_F(ServerFlowTest, ClientsMonitorFailedJoinReleasesReservation) {
 }
 
 TEST_F(ServerFlowTest, ClientsMonitorSuccessfulJoinConfirmsReservation) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
 
@@ -542,8 +543,8 @@ TEST_F(ServerFlowTest, ClientsMonitorSuccessfulJoinConfirmsReservation) {
 }
 
 TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
 
@@ -569,8 +570,8 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
 }
 
 TEST_F(ServerFlowTest, ClientsMonitorSingleplayerOnlyAllowsOwner) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.owner_name = "alice";
     save.multiplayer = false;
@@ -588,8 +589,8 @@ TEST_F(ServerFlowTest, ClientsMonitorSingleplayerOnlyAllowsOwner) {
 }
 
 TEST_F(ServerFlowTest, ClientsMonitorMultiplayerRejectsImpersonation) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.owner_name = "alice";
     save.multiplayer = true;
@@ -611,8 +612,8 @@ TEST_F(ServerFlowTest, ClientsMonitorMultiplayerRejectsImpersonation) {
 }
 
 TEST_F(ServerFlowTest, ClientsMonitorReapReleasesPendingReservation) {
-    Queue<IncomingCommand> match_queue;
-    Queue<IncomingCommand> handler_queue;
+    Queue<GameCommand> match_queue;
+    Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
 
@@ -695,6 +696,40 @@ TEST_F(ServerFlowTest, JoinWithEmptyNameIsRejected) {
     // El rechazo no afecta al que ya estaba: sigue jugando.
     EXPECT_TRUE(read_world_snapshot(*client_a));
     EXPECT_TRUE(read_world_snapshot(*client_b));
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// Un comando de partida enviado desde el lobby se descarta completo: no
+// desincroniza el stream y el cliente puede crear su partida despues.
+TEST_F(ServerFlowTest, GameCommandInLobbyIsDiscardedWithoutDesync) {
+    const char* port = "48124";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client = connect_client(port);
+    client->send_move_input(MoveInput{.dir_x = 1.0f, .dir_y = 0.0f});
+
+    ASSERT_TRUE(create_client(*client, "bruno", "partida-lobby"));
+    EXPECT_TRUE(move_and_read_snapshot(*client));
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// Un comando de lobby enviado desde una partida se descarta completo: no
+// desincroniza el stream y el jugador sigue recibiendo snapshots.
+TEST_F(ServerFlowTest, LobbyCommandInGameIsDiscardedWithoutDesync) {
+    const char* port = "48125";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client = connect_client(port);
+    ASSERT_TRUE(create_client(*client, "bruno", "partida-game"));
+
+    client->send_list_games(FLOW_TEST_TOKEN_A);
+    EXPECT_TRUE(move_and_read_snapshot(*client));
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
@@ -1155,7 +1190,7 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
 
     MatchesMonitor monitor(std::make_shared<SaveRepository>(""));
 
-    Queue<IncomingCommand> test_queue;
+    Queue<LobbyCommand> test_queue;
     auto [server_side, client_side] = make_socket_pair(port);
     monitor.add_lobby_client(
             1, std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue));

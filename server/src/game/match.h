@@ -11,7 +11,7 @@
 #include "../../../common/queue.h"
 #include "../../../common/socket.h"
 #include "../client_handler/client_handler.h"
-#include "../client_handler/incoming_command.h"
+#include "../client_handler/game_command.h"
 #include "../client_handler/server_message.h"
 
 #include "clients_monitor.h"
@@ -46,10 +46,10 @@ public:
                                const std::string& player_name, const std::string& token_hash);
 
     // Enqueue un comando entrante. Lanza ClosedQueue si la partida se está cerrando.
-    void enqueue(const IncomingCommand& command);
+    void enqueue(const GameCommand& command);
 
     // Retorna la queue de comandos de entrada.
-    Queue<IncomingCommand>& get_input_queue();
+    Queue<GameCommand>& get_input_queue();
 
     // Retorna el ID de red del mapa.
     const std::string& get_map_name() const;
@@ -73,7 +73,7 @@ private:
     std::string game_code;
     std::string map_id;
     GameInfo game_info;
-    Queue<IncomingCommand> input_queue;
+    Queue<GameCommand> input_queue;
     ClientsMonitor clients;
     GameLoop game_loop;
 

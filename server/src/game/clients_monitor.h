@@ -13,14 +13,14 @@
 #include "../../../common/protocol/protocol_enums.h"
 #include "../../../common/queue.h"
 #include "../client_handler/client_handler.h"
-#include "../client_handler/incoming_command.h"
+#include "../client_handler/game_command.h"
 #include "../client_handler/server_message.h"
 #include "../persistence/game_save.h"
 
 // Protege el roster y la identidad de los clientes de una partida.
 class ClientsMonitor {
 public:
-    ClientsMonitor(Queue<IncomingCommand>& input_queue, const GameSave& initial_save,
+    ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
                    std::string owner_token_hash);
 
     // Valida e incorpora un cliente a la partida reservando su nombre y lugar.
@@ -66,7 +66,10 @@ private:
         std::string token_hash;
     };
 
-    Queue<IncomingCommand>& input_queue;
+    void confirm_join_locked(uint32_t client_id, const std::string& player_name,
+                             const std::string& token_hash);
+
+    Queue<GameCommand>& input_queue;
 
     mutable std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> clients;

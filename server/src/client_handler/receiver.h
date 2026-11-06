@@ -11,15 +11,18 @@
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
 
-#include "incoming_command.h"
+#include "game_command.h"
+#include "lobby_command.h"
 
 // Hilo encargado de deserializar comandos entrantes desde el socket y encolarlos en la queue
-// destino.
+// destino correspondiente al modo actual del cliente.
 class Receiver: public Thread {
 public:
-    // Inicializa el receptor con el ID de cliente, el protocolo de red y la queue activa.
-    Receiver(uint32_t client_id, ServerProtocol& protocol,
-             std::atomic<Queue<IncomingCommand>*>& active_queue);
+    // Inicializa el receptor con el ID de cliente, el protocolo de red y la queue del lobby.
+    Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<LobbyCommand>& lobby_queue);
+
+    // Cambia el destino de los comandos de partida y activa el modo partida.
+    void enter_game(Queue<GameCommand>& new_game_queue);
 
     // Bucle principal de recepción y procesamiento de comandos.
     virtual void run() override;
@@ -28,14 +31,20 @@ public:
     Receiver& operator=(const Receiver&) = delete;
 
 private:
+    enum class Mode : uint8_t { LOBBY, GAME };
+
     uint32_t client_id;
     ServerProtocol& protocol;
 
-    // Referencia a la queue destino. Puede ser redirigida desde el lobby hacia una partida activa.
-    std::atomic<Queue<IncomingCommand>*>& active_queue;
+    Queue<LobbyCommand>& lobby_queue;
+    std::atomic<Queue<GameCommand>*> game_queue;
+    std::atomic<Mode> mode;
 
-    // Encola un comando procesado en la queue activa actual.
-    void push_command(IncomingCommand&& command);
+    // Encola un comando en la queue del lobby. Se descarta si el cliente ya esta en partida.
+    void push_lobby_command(LobbyCommand&& command);
+
+    // Encola un comando en la queue de la partida. Se descarta si el cliente esta en el lobby.
+    void push_game_command(GameCommand&& command);
 
     std::map<CommandType, std::function<void()>> handlers;
 

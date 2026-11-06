@@ -6,6 +6,7 @@
 #include <iostream>
 #include <stdexcept>
 #include <utility>
+#include <variant>
 #include <vector>
 
 #include "game/game_limits.h"
@@ -37,7 +38,7 @@ void LobbyManager::accept_client(Socket socket, uint32_t client_id) {
 
 void LobbyManager::run() {
     while (should_keep_running()) {
-        IncomingCommand command;
+        LobbyCommand command;
         try {
             command = lobby_queue.pop();
         } catch (const ClosedQueue&) {
@@ -71,22 +72,25 @@ void LobbyManager::stop() {
     Thread::stop();
 }
 
-void LobbyManager::route_command(const IncomingCommand& command) {
-    std::visit(
-            [this, &command](const auto& payload) {
-                using T = std::decay_t<decltype(payload)>;
-                if constexpr (std::is_same_v<T, CreateGame>) {
-                    handle_create_game(command.client_id, payload);
-                } else if constexpr (std::is_same_v<T, JoinGame>) {
-                    handle_join_game(command.client_id, payload);
-                } else if constexpr (std::is_same_v<T, ListWorlds>) {
-                    handle_list_worlds(command.client_id, payload);
-                } else if constexpr (std::is_same_v<T, ListGames>) {
-                    handle_list_games(command.client_id, payload);
-                }
-                // Otros comandos pertenecen a la partida y se descartan en el lobby
-            },
-            command.payload);
+void LobbyManager::route_command(const LobbyCommand& command) {
+    std::visit([this, &command](const auto& payload) { route_payload(command.client_id, payload); },
+               command.payload);
+}
+
+void LobbyManager::route_payload(uint32_t client_id, const CreateGame& payload) {
+    handle_create_game(client_id, payload);
+}
+
+void LobbyManager::route_payload(uint32_t client_id, const JoinGame& payload) {
+    handle_join_game(client_id, payload);
+}
+
+void LobbyManager::route_payload(uint32_t client_id, const ListWorlds& payload) {
+    handle_list_worlds(client_id, payload);
+}
+
+void LobbyManager::route_payload(uint32_t client_id, const ListGames& payload) {
+    handle_list_games(client_id, payload);
 }
 
 void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payload) {

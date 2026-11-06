@@ -4,7 +4,7 @@
 
 #include "game_limits.h"
 
-ClientsMonitor::ClientsMonitor(Queue<IncomingCommand>& input_queue, const GameSave& initial_save,
+ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
                                std::string owner_token_hash):
         input_queue(input_queue),
         owner_name_val(initial_save.owner_name),
@@ -81,19 +81,30 @@ void ClientsMonitor::respond_join(uint32_t client_id, JoinStatus status,
     }
 
     if (status == JoinStatus::SUCCESS) {
-        playing_clients.insert(client_id);
-        joined_names.insert(player_name);
-        name_by_client[client_id] = player_name;
-        if (!token_hash.empty()) {
-            known_token_hashes.insert(token_hash);
-            known_player_tokens[player_name] = token_hash;
-            if (owner_hash.empty() && player_name == owner_name_val) {
-                owner_hash = token_hash;
-            }
-        }
+        confirm_join_locked(client_id, player_name, token_hash);
     }
 
     it->second->push_event(response);
+}
+
+void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& player_name,
+                                         const std::string& token_hash) {
+    playing_clients.insert(client_id);
+    joined_names.insert(player_name);
+    name_by_client[client_id] = player_name;
+
+    if (token_hash.empty()) {
+        return;
+    }
+
+    known_token_hashes.insert(token_hash);
+    known_player_tokens[player_name] = token_hash;
+
+    if (!owner_hash.empty() || player_name != owner_name_val) {
+        return;
+    }
+
+    owner_hash = token_hash;
 }
 
 bool ClientsMonitor::send(uint32_t client_id, const ServerMessage& message) {

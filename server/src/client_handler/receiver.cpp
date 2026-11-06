@@ -20,14 +20,33 @@ bool is_valid_token(const std::string& token) {
 
 }  // namespace
 
-Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol,
-                   std::atomic<Queue<IncomingCommand>*>& active_queue):
-        client_id(client_id), protocol(protocol), active_queue(active_queue) {
+Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<LobbyCommand>& lobby_queue):
+        client_id(client_id),
+        protocol(protocol),
+        lobby_queue(lobby_queue),
+        game_queue(nullptr),
+        mode(Mode::LOBBY) {
     register_handlers();
 }
 
-void Receiver::push_command(IncomingCommand&& command) {
-    Queue<IncomingCommand>* queue = active_queue.load(std::memory_order_acquire);
+void Receiver::enter_game(Queue<GameCommand>& new_game_queue) {
+    game_queue.store(&new_game_queue, std::memory_order_release);
+    mode.store(Mode::GAME, std::memory_order_release);
+}
+
+void Receiver::push_lobby_command(LobbyCommand&& command) {
+    if (mode.load(std::memory_order_acquire) != Mode::LOBBY) {
+        return;
+    }
+    lobby_queue.push(command);
+}
+
+void Receiver::push_game_command(GameCommand&& command) {
+    if (mode.load(std::memory_order_acquire) != Mode::GAME) {
+        return;
+    }
+
+    Queue<GameCommand>* queue = game_queue.load(std::memory_order_acquire);
     if (queue == nullptr) {
         return;
     }
@@ -83,7 +102,7 @@ void Receiver::handle_move_input() {
         return;
     }
 
-    push_command(IncomingCommand{
+    push_game_command(GameCommand{
             client_id,
             move,
     });
@@ -97,7 +116,7 @@ void Receiver::handle_action() {
         return;
     }
 
-    push_command(IncomingCommand{
+    push_game_command(GameCommand{
             client_id,
             action,
     });
@@ -118,7 +137,7 @@ void Receiver::handle_create_game() {
         return;
     }
 
-    push_command(IncomingCommand{
+    push_lobby_command(LobbyCommand{
             client_id,
             payload,
     });
@@ -139,7 +158,7 @@ void Receiver::handle_join_game() {
         return;
     }
 
-    push_command(IncomingCommand{
+    push_lobby_command(LobbyCommand{
             client_id,
             payload,
     });
@@ -152,7 +171,7 @@ void Receiver::handle_chat() {
         return;
     }
 
-    push_command(IncomingCommand{
+    push_game_command(GameCommand{
             client_id,
             payload,
     });
@@ -165,7 +184,7 @@ void Receiver::handle_cheat() {
         return;
     }
 
-    push_command(IncomingCommand{
+    push_game_command(GameCommand{
             client_id,
             cheat,
     });
@@ -174,7 +193,7 @@ void Receiver::handle_cheat() {
 void Receiver::handle_list_worlds() {
     if (protocol.is_connection_closed())
         return;
-    push_command(IncomingCommand{client_id, ListWorlds{}});
+    push_lobby_command(LobbyCommand{client_id, ListWorlds{}});
 }
 
 void Receiver::handle_list_games() {
@@ -188,11 +207,11 @@ void Receiver::handle_list_games() {
         stop();
         return;
     }
-    push_command(IncomingCommand{client_id, std::move(payload)});
+    push_lobby_command(LobbyCommand{client_id, std::move(payload)});
 }
 
 void Receiver::handle_end_day_ok() {
     if (protocol.is_connection_closed())
         return;
-    push_command(IncomingCommand{client_id, EndDayOk{}});
+    push_game_command(GameCommand{client_id, EndDayOk{}});
 }

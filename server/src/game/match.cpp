@@ -61,9 +61,9 @@ JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler,
     return clients.try_join(handler, player_name, token_hash);
 }
 
-void Match::enqueue(const IncomingCommand& command) { input_queue.push(command); }
+void Match::enqueue(const GameCommand& command) { input_queue.push(command); }
 
-Queue<IncomingCommand>& Match::get_input_queue() { return input_queue; }
+Queue<GameCommand>& Match::get_input_queue() { return input_queue; }
 
 const std::string& Match::get_map_name() const { return map_id; }
 
@@ -100,7 +100,7 @@ void Match::respond_join(uint32_t client_id, JoinStatus status, const std::strin
 
 void Match::notify_player_left(uint32_t client_id) {
     try {
-        input_queue.push(IncomingCommand{client_id, PlayerLeft{}});
+        input_queue.push(GameCommand{client_id, PlayerLeft{}});
     } catch (const ClosedQueue&) {
         // ...
     }

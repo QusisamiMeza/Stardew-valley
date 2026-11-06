@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <exception>
-#include <iterator>
 #include <utility>
 
 #include "persistence/token_hash.h"
@@ -78,7 +77,9 @@ JoinStatus MatchesMonitor::create_and_join(uint32_t client_id, const CreateGame&
 
     if (status == JoinStatus::SUCCESS) {
         matches.emplace(payload.game_name, std::move(new_match));
-        match->enqueue(IncomingCommand{client_id, payload});
+        match->enqueue(GameCommand{
+                client_id,
+                PlayerJoinRequest{payload.player_name, payload.appearance, owner_token_hash}});
         match->start();
         return JoinStatus::SUCCESS;
     }
@@ -101,7 +102,8 @@ JoinStatus MatchesMonitor::transfer_client_to_match_locked(uint32_t client_id, M
 
     JoinStatus status = match.try_join_client(handler, payload.player_name, token_hash);
     if (status == JoinStatus::SUCCESS) {
-        match.enqueue(IncomingCommand{client_id, payload});
+        match.enqueue(GameCommand{
+                client_id, PlayerJoinRequest{payload.player_name, payload.appearance, token_hash}});
         return JoinStatus::SUCCESS;
     }
 
@@ -211,11 +213,14 @@ void MatchesMonitor::join_all() {
     std::vector<ClientHandler*> running_lobby_clients;
     {
         std::lock_guard<std::mutex> lock(mtx);
-        std::transform(matches.begin(), matches.end(), std::back_inserter(running_matches),
-                       [](const auto& entry) { return entry.second.get(); });
-        std::transform(lobby_clients.begin(), lobby_clients.end(),
-                       std::back_inserter(running_lobby_clients),
-                       [](const auto& entry) { return entry.second.get(); });
+        for (const auto& entry: matches) {
+            // cppcheck-suppress useStlAlgorithm
+            running_matches.push_back(entry.second.get());
+        }
+        for (const auto& entry: lobby_clients) {
+            // cppcheck-suppress useStlAlgorithm
+            running_lobby_clients.push_back(entry.second.get());
+        }
     }
 
     for (Match* match: running_matches) {

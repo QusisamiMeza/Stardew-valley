@@ -12,13 +12,12 @@
 
 #include "game/social/chat_manager.h"
 #include "persistence/save_repository.h"
-#include "persistence/token_hash.h"
 
 #include "game_limits.h"
 
 constexpr auto TICK = std::chrono::milliseconds(62);
 
-GameLoop::GameLoop(Queue<IncomingCommand>& input_queue, Map world_map, std::string match_code,
+GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
                    GameSave initial_save):
         input_queue(input_queue),
@@ -78,7 +77,7 @@ void GameLoop::run() {
 
     while (should_keep_running()) {
         delegate.on_tick();
-        IncomingCommand command;
+        GameCommand command;
 
         try {
             while (input_queue.try_pop(command)) {
@@ -118,7 +117,7 @@ void GameLoop::run() {
     persist_state();
 }
 
-void GameLoop::apply(const IncomingCommand& command) {
+void GameLoop::apply(const GameCommand& command) {
     std::visit([this, &command](const auto& payload) { apply_payload(command.client_id, payload); },
                command.payload);
 }
@@ -148,32 +147,11 @@ void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
     chat_manager.handle(client_id, payload);
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const CreateGame& payload) {
-    try_join(client_id, payload.player_name, payload.appearance, payload.token);
-}
-
-void GameLoop::apply_payload(uint32_t client_id, const JoinGame& payload) {
-    if (payload.game_code != match_code) {
-        std::cerr << "GameLoop: join rechazado para cliente " << client_id << ": pidio '"
-                  << payload.game_code << "' pero la partida es '" << match_code << "'\n";
-        delegate.respond_join(client_id, JoinStatus::GAME_NOT_FOUND, "");
-        return;
-    }
-
-    try_join(client_id, payload.player_name, payload.appearance, payload.token);
+void GameLoop::apply_payload(uint32_t client_id, const PlayerJoinRequest& payload) {
+    try_join(client_id, payload.player_name, payload.appearance, payload.token_hash);
 }
 
 void GameLoop::apply_payload(uint32_t, const EndDayOk&) { persist_state(); }
-
-void GameLoop::apply_payload(uint32_t client_id, const ListWorlds&) {
-    std::cerr << "GameLoop " << match_code << ": ListWorlds del cliente " << client_id
-              << " ignorado (esta dentro de una partida)\n";
-}
-
-void GameLoop::apply_payload(uint32_t client_id, const ListGames&) {
-    std::cerr << "GameLoop " << match_code << ": ListGames del cliente " << client_id
-              << " ignorado (esta dentro de una partida)\n";
-}
 
 JoinStatus GameLoop::validate_join(const std::string& player_name,
                                    const std::string& token_hash) const {
@@ -208,9 +186,7 @@ bool GameLoop::spawn_player(uint32_t client_id, const std::string& player_name,
 }
 
 void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
-                        const PlayerAppearance& appearance, const std::string& token) {
-    const std::string token_hash = compute_token_hash(token);
-
+                        const PlayerAppearance& appearance, const std::string& token_hash) {
     const JoinStatus status = validate_join(player_name, token_hash);
     if (status != JoinStatus::SUCCESS) {
         delegate.respond_join(client_id, status, "");

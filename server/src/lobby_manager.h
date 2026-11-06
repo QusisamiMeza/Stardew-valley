@@ -8,7 +8,7 @@
 #include "../../common/queue.h"
 #include "../../common/socket.h"
 #include "../../common/thread.h"
-#include "client_handler/incoming_command.h"
+#include "client_handler/lobby_command.h"
 #include "persistence/save_repository.h"
 
 #include "map_registry.h"
@@ -36,9 +36,14 @@ private:
     const MapRegistry& maps;
     std::shared_ptr<SaveRepository> saves;
     MatchesMonitor& monitor;
-    Queue<IncomingCommand> lobby_queue;
+    Queue<LobbyCommand> lobby_queue;
 
-    void route_command(const IncomingCommand& command);
+    void route_command(const LobbyCommand& command);
+
+    void route_payload(uint32_t client_id, const CreateGame& payload);
+    void route_payload(uint32_t client_id, const JoinGame& payload);
+    void route_payload(uint32_t client_id, const ListWorlds& payload);
+    void route_payload(uint32_t client_id, const ListGames& payload);
 
     void handle_create_game(uint32_t client_id, const CreateGame& payload);
     void handle_join_game(uint32_t client_id, const JoinGame& payload);
