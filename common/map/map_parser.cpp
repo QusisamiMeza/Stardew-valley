@@ -153,7 +153,7 @@ TileLayer MapParser::parse_tile_layer(const std::string& name, const std::string
 }
 
 void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palette,
-                              std::map<char, uint16_t>& index_by_glyph,
+                              std::map<std::string, uint16_t>& index_by_glyph,
                               const std::string& context) const {
     const toml::array* entries = root["palette"].as_array();
     if (entries == nullptr) {
@@ -180,15 +180,15 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
 
         const std::string tile_context = context + " tile " + std::to_string(i);
 
-        const std::string glyph_text = require_string(*entry, "char", tile_context);
-        if (glyph_text.size() != 1) {
-            throw MapParseError(tile_context + ": 'char' debe ser un solo caracter");
+        const std::string glyph = require_string(*entry, "char", tile_context);
+        if (glyph.size() != GLYPH_WIDTH) {
+            throw MapParseError(tile_context + ": 'char' debe tener " +
+                                std::to_string(GLYPH_WIDTH) + " caracteres");
         }
 
-        const char glyph = glyph_text[0];
         if (glyph == EMPTY_GLYPH) {
             throw MapParseError(tile_context +
-                                ": 'char' no puede ser un espacio (marca una celda vacia)");
+                                ": 'char' no puede ser solo espacios (marca una celda vacia)");
         }
 
         const std::string id = require_string(*entry, "id", tile_context);
@@ -197,8 +197,7 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
         }
 
         if (index_by_glyph.find(glyph) != index_by_glyph.end()) {
-            throw MapParseError(tile_context + ": el char '" + std::string(1, glyph) +
-                                "' ya lo usa otro tile");
+            throw MapParseError(tile_context + ": el char '" + glyph + "' ya lo usa otro tile");
         }
 
         if (index_by_id.find(id) != index_by_id.end()) {
@@ -227,7 +226,7 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
 }
 
 void MapParser::parse_layer(const toml::table& zone_node, const std::string& key, TileLayer layer,
-                            Zone& zone, const std::map<char, uint16_t>& index_by_glyph,
+                            Zone& zone, const std::map<std::string, uint16_t>& index_by_glyph,
                             const std::string& context) const {
     // La capa de objetos es opcional: si falta, queda toda vacia.
     if (layer == TileLayer::FOREGROUND && zone_node.get(key) == nullptr) {
@@ -252,15 +251,17 @@ void MapParser::parse_layer(const toml::table& zone_node, const std::string& key
                                 "' debe ser un texto");
         }
 
-        if (row->size() != zone.width()) {
+        // Cada celda ocupa GLYPH_WIDTH caracteres de la fila
+        if (row->size() != std::size_t(zone.width()) * GLYPH_WIDTH) {
             throw MapParseError(
                     context + ": la fila " + std::to_string(row_index) + " de '" + key +
-                    "' tiene " + std::to_string(row->size()) +
-                    " chars pero el mapa declaro width = " + std::to_string(zone.width()));
+                    "' tiene " + std::to_string(row->size()) + " chars pero el mapa declaro width = " +
+                    std::to_string(zone.width()) + " (" + std::to_string(GLYPH_WIDTH) +
+                    " chars por celda)");
         }
 
-        for (std::size_t column_index = 0; column_index < row->size(); ++column_index) {
-            const char glyph = (*row)[column_index];
+        for (std::size_t column_index = 0; column_index < zone.width(); ++column_index) {
+            const std::string glyph = row->substr(column_index * GLYPH_WIDTH, GLYPH_WIDTH);
             const std::string position = "en '" + key + "', fila " + std::to_string(row_index) +
                                          ", columna " + std::to_string(column_index);
             const uint16_t x = static_cast<uint16_t>(column_index);
@@ -277,8 +278,8 @@ void MapParser::parse_layer(const toml::table& zone_node, const std::string& key
 
             auto tile = index_by_glyph.find(glyph);
             if (tile == index_by_glyph.end()) {
-                throw MapParseError(context + ": char de tile desconocido '" +
-                                    std::string(1, glyph) + "' " + position);
+                throw MapParseError(context + ": char de tile desconocido '" + glyph + "' " +
+                                    position);
             }
 
             const Tile& def = zone.palette()[tile->second];
@@ -358,7 +359,7 @@ void MapParser::parse_entities(const toml::table& zone_node, Zone& zone,
 
 Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index,
                            const std::vector<Tile>& palette,
-                           const std::map<char, uint16_t>& index_by_glyph) const {
+                           const std::map<std::string, uint16_t>& index_by_glyph) const {
     const std::string context = "zona " + std::to_string(zone_index);
 
     const uint16_t id = checked_id(require_int(zone_node, "id", context), "id", context);
@@ -398,7 +399,7 @@ Map MapParser::load(const std::string& path) {
     const std::string name = optional_string(root, "name");
 
     std::vector<Tile> palette;
-    std::map<char, uint16_t> index_by_glyph;
+    std::map<std::string, uint16_t> index_by_glyph;
     parse_palette(root, palette, index_by_glyph, path);
 
     Map map(name.empty() ? "sin nombre" : name);

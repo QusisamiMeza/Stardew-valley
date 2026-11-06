@@ -57,11 +57,12 @@ private:
     // Sincroniza la referencia de la paleta con las zonas del mapa.
     void sync_zone_palettes();
 
-    // Determina si un símbolo ya está asignado a otra celda o no puede usarse ('\0' o EMPTY_GLYPH).
-    bool glyph_taken(char glyph, int ignore_index) const;
+    // Determina si un símbolo ya está asignado a otra celda o no puede usarse (no mide
+    // GLYPH_WIDTH o es EMPTY_GLYPH).
+    bool glyph_taken(const std::string& glyph, int ignore_index) const;
 
-    // Busca un símbolo libre disponible para asignar.
-    char free_glyph() const;
+    // Busca un símbolo libre disponible para asignar: un par de caracteres de GLYPH_POOL.
+    std::string free_glyph() const;
 };
 
 #endif  // MAP_H

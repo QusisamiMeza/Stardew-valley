@@ -13,7 +13,7 @@ const std::map<std::string, TileLayer> TILE_LAYER_BY_NAME = {
         {"object", TileLayer::FOREGROUND},
 };
 
-Tile default_tile_def() { return Tile{"ground", TileLayer::BACKGROUND, false, "", '.'}; }
+Tile default_tile_def() { return Tile{"ground", TileLayer::BACKGROUND, false, "", ".."}; }
 
 const char* tile_layer_name(TileLayer layer) {
     auto it = TILE_LAYER_NAMES.find(layer);

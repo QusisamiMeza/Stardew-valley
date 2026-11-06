@@ -22,7 +22,7 @@ base_collision = [
 
 # Colisionan con todo el sprite
 full_collision = [
-    "farm/objects/spr_deco_well"
+    "farm/objects/spr_deco_well",
     "town/objects/green_car",
     "town/objects/joja_car",
     "town/objects/violet_car",
