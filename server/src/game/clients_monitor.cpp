@@ -2,11 +2,10 @@
 
 #include <utility>
 
-#include "game_limits.h"
-
 ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
-                               std::string owner_token_hash):
+                               std::string owner_token_hash, GameConfig game_config):
         input_queue(input_queue),
+        max_players(game_config.max_players),
         owner_name_val(initial_save.owner_name),
         owner_hash(std::move(owner_token_hash)),
         multiplayer_mode(initial_save.multiplayer) {
@@ -57,7 +56,7 @@ JoinStatus ClientsMonitor::try_join(std::unique_ptr<ClientHandler>& handler,
         return JoinStatus::NOT_AUTHORIZED;
     }
 
-    if (playing_clients.size() + pending_joins.size() >= MAX_PLAYERS_PER_MATCH) {
+    if (playing_clients.size() + pending_joins.size() >= max_players) {
         return JoinStatus::GAME_FULL;
     }
 
@@ -194,7 +193,7 @@ std::size_t ClientsMonitor::client_count() const {
 
 bool ClientsMonitor::is_full() const {
     std::lock_guard<std::mutex> lock(mtx);
-    return playing_clients.size() + pending_joins.size() >= MAX_PLAYERS_PER_MATCH;
+    return playing_clients.size() + pending_joins.size() >= max_players;
 }
 
 bool ClientsMonitor::has_player_name(const std::string& name) const {

@@ -9,6 +9,7 @@ add_library(server_core STATIC
     src/client_handler/sender.cpp
     src/game/cheat_manager.cpp
     src/game/clients_monitor.cpp
+    src/game/game_clock.cpp
     src/game/game_loop.cpp
     src/game/farm/farm.cpp
     src/game/match.cpp

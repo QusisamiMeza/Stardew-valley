@@ -8,6 +8,8 @@
 #include "messages/player_snapshot.h"
 
 #include "camera.h"
+#include "drawable.h"
+#include "texture_manager.h"
 
 class PlayerSprite {
 private:
@@ -21,7 +23,7 @@ private:
         int step = 0;
     };
 
-    SDL2pp::Texture body;
+    SDL2pp::Texture& body;
     std::unordered_map<uint32_t, AnimState> states;  // por player_id
 
     void update_state(AnimState& st, const PlayerSnapshot& player);
@@ -29,8 +31,8 @@ private:
 
 
 public:
-    explicit PlayerSprite(SDL2pp::Renderer& renderer);
-    void draw(SDL2pp::Renderer& renderer, const Camera& camera, const PlayerSnapshot& player);
+    explicit PlayerSprite(TextureManager& textures);
+    Drawable make_drawable(const Camera& camera, const PlayerSnapshot& player);
 };
 
 #endif

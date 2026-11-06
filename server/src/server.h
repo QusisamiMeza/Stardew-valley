@@ -7,6 +7,7 @@
 #include "persistence/save_repository.h"
 
 #include "acceptor.h"
+#include "game_config.h"
 #include "lobby_manager.h"
 #include "map_registry.h"
 #include "matches_monitor.h"
@@ -16,7 +17,8 @@ class ServerApp {
 public:
     // `maps_dir` es el directorio de archivos .toml que carga el registry.
     // `saves_dir` vacio desactiva la persistencia.
-    ServerApp(const char* servname, const std::string& maps_dir, const std::string& saves_dir = "");
+    ServerApp(const char* servname, const std::string& maps_dir, const std::string& saves_dir = "",
+              GameConfig game_config = {});
 
     int run();
 
@@ -30,6 +32,7 @@ public:
 private:
     MapRegistry maps;
     std::shared_ptr<SaveRepository> saves;
+    GameConfig config;
     MatchesMonitor monitor;
     LobbyManager lobby;
     Acceptor acceptor;

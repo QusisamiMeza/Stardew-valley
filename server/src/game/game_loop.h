@@ -13,6 +13,7 @@
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
 #include "../client_handler/game_command.h"
+#include "../game_config.h"
 #include "persistence/game_save.h"
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
@@ -28,7 +29,7 @@ public:
     // eventos (GameLoopDelegate).
     GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
              GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
-             GameSave initial_save);
+             GameSave initial_save, GameConfig game_config = {});
 
     // Bucle principal de ejecución del hilo.
     virtual void run() override;
@@ -40,6 +41,7 @@ private:
     std::shared_ptr<SaveRepository> saves;
     GameSave metadata;
     std::map<std::string, PlayerSave> pending_players;
+    GameConfig config;
 
     // Procesa un comando entrante según su tipo.
     void apply(const GameCommand& command);

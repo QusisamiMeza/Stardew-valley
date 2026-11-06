@@ -15,13 +15,14 @@
 #include "../client_handler/client_handler.h"
 #include "../client_handler/game_command.h"
 #include "../client_handler/server_message.h"
+#include "../game_config.h"
 #include "../persistence/game_save.h"
 
 // Protege el roster y la identidad de los clientes de una partida.
 class ClientsMonitor {
 public:
     ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
-                   std::string owner_token_hash);
+                   std::string owner_token_hash, GameConfig game_config = {});
 
     // Valida e incorpora un cliente a la partida reservando su nombre y lugar.
     JoinStatus try_join(std::unique_ptr<ClientHandler>& handler, const std::string& player_name,
@@ -80,6 +81,7 @@ private:
     std::map<std::string, std::string> known_player_tokens;
     std::map<uint32_t, PendingJoin> pending_joins;
 
+    std::size_t max_players;
     std::string owner_name_val;
     std::string owner_hash;
     bool multiplayer_mode;

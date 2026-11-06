@@ -20,7 +20,7 @@ void JoinGameScreen::onNextClicked() {
         return;
     }
     // cppcheck-suppress shadowFunction
-    emit codeSubmitted(code);
+    Q_EMIT codeSubmitted(code);
 }
 
 void JoinGameScreen::showError(const QString& message) { ui->errorLabel->setText(message); }

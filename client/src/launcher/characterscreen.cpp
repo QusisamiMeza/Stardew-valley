@@ -91,5 +91,5 @@ void CharacterScreen::onPlayClicked() {
         return;
     }
     // cppcheck-suppress shadowFunction
-    emit characterConfigured(name, hatIndex, hairIndex, shirtIndex, pantsIndex);
+    Q_EMIT characterConfigured(name, hatIndex, hairIndex, shirtIndex, pantsIndex);
 }

@@ -14,7 +14,7 @@ public:
     explicit StartScreen(QWidget* parent = nullptr);
     ~StartScreen();
 
-signals:
+Q_SIGNALS:
     void exitRequested();
     void createRequested();
     void loadRequested();

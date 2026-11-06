@@ -13,18 +13,20 @@
 #include "../../../common/map/map.h"
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
+#include "../game_config.h"
 #include "farm/farm.h"
 #include "persistence/game_save.h"
 #include "utils/position.h"
 #include "utils/tile_pos.h"
 
+#include "game_clock.h"
 #include "player.h"
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
 // colisiones y transiciones de los jugadores.
 class World {
 public:
-    explicit World(Map world_map);
+    explicit World(Map world_map, GameConfig game_config = {});
 
     bool add_restored_player(uint32_t id, const PlayerSave& save);
     std::vector<PlayerSave> save_players() const;
@@ -70,8 +72,21 @@ public:
     // cambiar de slot).
     void apply_action(uint32_t id, const Action& action);
 
-    // Actualiza la posición de los jugadores, colisiones con celdas sólidas y portales.
-    void update(float delta_seconds);
+    // Actualiza el reloj, la posición de los jugadores, colisiones con celdas
+    // sólidas y portales. Devuelve true solo en el tick en que el reloj llega
+    // a las 2:00: qué hacer con el fin del día lo decide quien llama.
+    bool update(float delta_seconds);
+
+    // Estado del reloj, para el snapshot.
+    uint16_t game_time_minutes() const;
+    uint8_t current_day() const;
+    bool is_day_ending() const;
+
+    // Arranca el día siguiente: vuelve el reloj a las 6:00 y suma un día.
+    // Al avanzar el día, los jugadores que no llegaron a la cama (por ahora
+    // todos porque aún no implementamos cabaña y cama) se les reestablece
+    // la energía y vida a la mitad.
+    void advance_day();
 
     // Vuelca el estado actual de los jugadores en el snapshot.
     void fill_snapshot(WorldSnapshot& out) const;
@@ -83,6 +98,8 @@ public:
 
 private:
     Map world_map;
+    GameConfig config;
+    GameClock clock;
     std::unordered_map<uint32_t, Player> players;
     // Los surcos de la granja. Son estado de la partida, no del mapa: la
     // Zone de la granja no cambia cuando alguien ara.

@@ -5,7 +5,7 @@
 
 #include "mainwindow.h"
 
-LauncherResult runLauncher(int argc, char* argv[]) {
+LauncherResult runLauncher(int argc, char* argv[], ClientNetwork& network) {
 
     QApplication app(argc, argv);
 
@@ -20,7 +20,7 @@ LauncherResult runLauncher(int argc, char* argv[]) {
         app.setFont(QFont(light, 14), "QLineEdit");
     }
 
-    MainWindow window;
+    MainWindow window(network);
     window.show();
     app.exec();
 

@@ -18,10 +18,14 @@ CreateGameScreen::CreateGameScreen(QWidget* parent): QWidget(parent), ui(new Ui:
 
 CreateGameScreen::~CreateGameScreen() { delete ui; }
 
-void CreateGameScreen::addWorld(const QString& name, const QString& previewPath) {
-    auto* item = new QListWidgetItem(name, ui->worldList);
+void CreateGameScreen::addWorld(const QString& displayName, const QString& mapId,
+                                const QString& previewPath) {
+    auto* item = new QListWidgetItem(displayName, ui->worldList);
     item->setData(Qt::UserRole, previewPath);
+    item->setData(Qt::UserRole + 1, mapId);
 }
+
+void CreateGameScreen::clearWorlds() { ui->worldList->clear(); }
 
 void CreateGameScreen::showError(const QString& message) { ui->errorLabel->setText(message); }
 
@@ -59,5 +63,5 @@ void CreateGameScreen::onNextClicked() {
     }
 
     // cppcheck-suppress shadowFunction
-    emit gameConfigured(gameName, world->text());
+    Q_EMIT gameConfigured(gameName, world->data(Qt::UserRole + 1).toString());
 }

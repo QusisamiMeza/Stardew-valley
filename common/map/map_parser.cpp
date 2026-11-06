@@ -6,8 +6,6 @@
 #include <string>
 #include <vector>
 
-#define MAX_FOOTPRINT 255
-
 MapParseError::MapParseError(const std::string& message): std::runtime_error(message) {}
 
 MapParser::MapParser() {}

@@ -16,10 +16,12 @@
 #include "game/match.h"
 #include "persistence/save_repository.h"
 
+#include "game_config.h"
 
 class MatchesMonitor {
 public:
-    explicit MatchesMonitor(std::shared_ptr<SaveRepository> saves = nullptr);
+    explicit MatchesMonitor(std::shared_ptr<SaveRepository> saves = nullptr,
+                            GameConfig game_config = {});
 
     // Registra un nuevo cliente en la sala de espera y arranca sus hilos de red.
     void add_lobby_client(uint32_t client_id, std::unique_ptr<ClientHandler> handler);
@@ -62,6 +64,7 @@ public:
 
 private:
     std::shared_ptr<SaveRepository> saves;
+    GameConfig config;
 
     mutable std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;

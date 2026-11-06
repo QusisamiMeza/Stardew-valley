@@ -10,15 +10,16 @@
 
 Match::Match(Map initial_map, std::string code, std::string map_id,
              std::shared_ptr<SaveRepository> saves, GameSave initial_save,
-             std::string owner_token_hash):
+             std::string owner_token_hash, GameConfig game_config):
         game_code(std::move(code)),
         map_id(std::move(map_id)),
         game_info{game_code, initial_save.owner_name, initial_save.owner_appearance,
                   initial_save.multiplayer},
+        config(std::move(game_config)),
         input_queue(),
-        clients(input_queue, initial_save, std::move(owner_token_hash)),
+        clients(input_queue, initial_save, std::move(owner_token_hash), config),
         game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
-                  std::move(initial_save)) {
+                  std::move(initial_save), config) {
     game_info.game_name = game_code;
 }
 

@@ -13,6 +13,7 @@
 #include "../client_handler/client_handler.h"
 #include "../client_handler/game_command.h"
 #include "../client_handler/server_message.h"
+#include "../game_config.h"
 
 #include "clients_monitor.h"
 #include "game_loop.h"
@@ -24,7 +25,7 @@ public:
     // Inicializa la partida con el mapa base, código de acceso e ID del mapa.
     Match(Map initial_map, std::string code, std::string map_id,
           std::shared_ptr<SaveRepository> saves = nullptr, GameSave initial_save = {},
-          std::string owner_token_hash = "");
+          std::string owner_token_hash = "", GameConfig game_config = {});
 
     GameInfo get_game_info() const;
     bool is_multiplayer() const;
@@ -73,6 +74,7 @@ private:
     std::string game_code;
     std::string map_id;
     GameInfo game_info;
+    GameConfig config;
     Queue<GameCommand> input_queue;
     ClientsMonitor clients;
     GameLoop game_loop;

@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -12,12 +13,15 @@
 #include "map/zone.h"
 
 #include "camera.h"
+#include "drawable.h"
+#include "sprite_catalog.h"
 
 class MapRenderer {
 public:
-    MapRenderer(SDL2pp::Renderer& renderer, const Map& map);
+    MapRenderer(SDL2pp::Renderer& renderer, const Map& map, SpriteCatalog& sprites);
 
     void draw_background(uint16_t zone_id, const Camera& camera);
+    void collect_objects(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;
@@ -25,16 +29,11 @@ public:
 private:
     SDL2pp::Renderer& renderer;
     const Map& map;
-
-    std::unordered_map<std::string, SDL2pp::Texture> tile_textures;
+    SpriteCatalog& sprites;
 
     std::unordered_map<uint16_t, SDL2pp::Texture> baked_zones;
 
-    void load_tile_textures();
-
     SDL2pp::Texture& bake_zone(const Zone& zone);
-
-    SDL2pp::Rect source_rect_for(const Tile& tile) const;
 };
 
 #endif  // MAP_RENDERER_H

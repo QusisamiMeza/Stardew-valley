@@ -19,17 +19,18 @@ constexpr auto TICK = std::chrono::milliseconds(62);
 
 GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
-                   GameSave initial_save):
+                   GameSave initial_save, GameConfig game_config):
+        saves(std::move(saves)),
+        metadata(std::move(initial_save)),
+        pending_players(),
+        config(std::move(game_config)),
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
         current_tick(0),
-        world(std::move(world_map)),
+        world(std::move(world_map), config),
         chat_manager(world, delegate),
-        cheat_manager(world),
-        saves(std::move(saves)),
-        metadata(std::move(initial_save)),
-        pending_players() {
+        cheat_manager(world) {
 
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
@@ -96,13 +97,15 @@ void GameLoop::run() {
             break;
         }
 
-        world.update(delta_seconds);
+        if (world.update(delta_seconds)) {
+            world.advance_day();
+        }
 
         WorldSnapshot snapshot;
         snapshot.current_tick = ++current_tick;
-        snapshot.game_time_minutes = 0;
-        snapshot.current_day = 1;
-        snapshot.is_day_ending = false;
+        snapshot.game_time_minutes = world.game_time_minutes();
+        snapshot.current_day = world.current_day();
+        snapshot.is_day_ending = world.is_day_ending();
         world.fill_snapshot(snapshot);
 
         delegate.broadcast(snapshot);
@@ -158,7 +161,7 @@ JoinStatus GameLoop::validate_join(const std::string& player_name,
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         return JoinStatus::INVALID_NAME;
     }
-    if (world.player_count() >= MAX_PLAYERS_PER_MATCH) {
+    if (world.player_count() >= config.max_players) {
         return JoinStatus::GAME_FULL;
     }
     if (world.has_player_name(player_name)) {

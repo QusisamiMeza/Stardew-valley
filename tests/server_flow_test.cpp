@@ -19,7 +19,6 @@
 #include "../server/src/client_handler/game_command.h"
 #include "../server/src/client_handler/lobby_command.h"
 #include "../server/src/game/clients_monitor.h"
-#include "../server/src/game/game_limits.h"
 #include "../server/src/persistence/token_hash.h"
 
 #include "client_protocol.h"
@@ -547,10 +546,11 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
     Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
+    const std::size_t capacity = GameConfig{}.max_players;
 
     ClientsMonitor monitor(match_queue, save, "");
 
-    for (std::size_t i = 0; i < MAX_PLAYERS_PER_MATCH; ++i) {
+    for (std::size_t i = 0; i < capacity; ++i) {
         const std::string port = std::to_string(48110 + static_cast<int>(i));
         auto [server_side, client_side] = make_socket_pair(port.c_str());
         auto handler = std::make_unique<ClientHandler>(std::move(server_side),
@@ -560,11 +560,10 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
         client_side.close();
     }
 
-    const std::string port = std::to_string(48110 + static_cast<int>(MAX_PLAYERS_PER_MATCH));
+    const std::string port = std::to_string(48110 + static_cast<int>(capacity));
     auto [server_side, client_side] = make_socket_pair(port.c_str());
     auto overflow = std::make_unique<ClientHandler>(
-            std::move(server_side), static_cast<uint32_t>(MAX_PLAYERS_PER_MATCH + 1),
-            handler_queue);
+            std::move(server_side), static_cast<uint32_t>(capacity + 1), handler_queue);
     EXPECT_EQ(monitor.try_join(overflow, "overflow", FLOW_TEST_TOKEN_A), JoinStatus::GAME_FULL);
     client_side.close();
 }
@@ -862,7 +861,7 @@ TEST_F(ServerFlowTest, CreateWithDuplicateCodeIsRejected) {
 // nuevo (o el duenio con su token) llega a evaluar la capacidad.
 TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     const char* port = "48022";
-    constexpr int kPlayers = 8;  // MAX_PLAYERS_PER_MATCH
+    constexpr int kPlayers = 8;  // GameConfig{}.max_players
 
     ServerApp server(port, TEST_MAPS_DIR);
     server.start();
