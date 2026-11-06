@@ -53,7 +53,6 @@ public:
 
 private:
     // Solo las celdas tratadas. Su presencia es el is_tilled.
-    // comentario
     std::map<TilePos, SoilTile> tilled_soil;
 };
 
