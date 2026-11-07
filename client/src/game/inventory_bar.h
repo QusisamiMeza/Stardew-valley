@@ -8,10 +8,12 @@
 #include "messages/inventory.h"
 
 #include "sprite_catalog.h"
+#include "text_renderer.h"
 
 class InventoryBar {
 public:
-    explicit InventoryBar(const SpriteCatalog& sprites);
+    explicit InventoryBar(const SpriteCatalog& sprites, TextRenderer& text);
+    TextRenderer& text;
 
     void draw(SDL2pp::Renderer& renderer, const Inventory& inventory) const;
 

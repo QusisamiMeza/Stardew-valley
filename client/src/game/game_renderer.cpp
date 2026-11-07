@@ -1,6 +1,7 @@
 #include "game_renderer.h"
 
 #include <algorithm>
+#include <string>
 #include <vector>
 
 #include "../constants.h"
@@ -26,7 +27,8 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         renderer(renderer),
         textures(renderer),
         sprites(textures),
-        inventory_bar(sprites),
+        text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
+        inventory_bar(sprites, text),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),

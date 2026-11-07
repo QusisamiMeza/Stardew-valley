@@ -47,6 +47,7 @@ add_executable(client
       src/game/animation.cpp
       src/game/sheet.cpp
       src/game/inventory_bar.cpp
+      src/game/text_renderer.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
