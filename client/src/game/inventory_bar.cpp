@@ -9,8 +9,7 @@ namespace {
 constexpr int MARGIN_BOTTOM_PX = 20;
 constexpr int ICON_SCALE = 2;
 constexpr int SLOT_ART_PX = 15;
-constexpr SDL_Color TEXT_COLOR{255, 255, 255, 255};
-constexpr SDL_Color TEXT_SHADOW{60, 30, 10, 255};
+constexpr SDL_Color TEXT_COLOR{85, 45, 15, 255};
 constexpr int TEXT_PAD_PX = 3;
 
 const std::unordered_map<ItemType, std::string> ITEM_ICON{
@@ -54,7 +53,6 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory) 
             const int art = SLOT_ART_PX * SPRITE_SCALE;
             const int tx = dst.x + art - text.width_of(label) - TEXT_PAD_PX;
             const int ty = dst.y + art - text.height() - TEXT_PAD_PX;
-            text.draw(label, tx + 1, ty + 1, TEXT_SHADOW);  // sombra
             text.draw(label, tx, ty, TEXT_COLOR);
         }
     }
