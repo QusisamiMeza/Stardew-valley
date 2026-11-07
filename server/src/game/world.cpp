@@ -417,15 +417,11 @@ void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
         return;
     }
 
-    // Regar el pasto no existe: solo se riega tierra tratada. Y una celda
-    // tratada nunca es solida, asi que no hace falta chequearlo aparte.
     if (!farm.is_tilled(tile)) {
         return;
     }
 
-    // Si le hace falta el agua lo decide la celda: con algo plantado pide un
-    // riego por ventana del dia, y sin nada plantado le alcanza con uno. Si no
-    // hacia falta no se toco nada, y sobre todo no se cobra.
+
     if (!farm.water(tile, clock.elapsed())) {
         return;
     }
