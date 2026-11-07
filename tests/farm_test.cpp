@@ -615,6 +615,84 @@ TEST_F(SoilGrowthTest, WaterAllSkipsAReadyCrop) {
     EXPECT_FALSE(farm.is_watered(tile));
 }
 
+// El aviso de "pide agua" es para la planta: la tierra arada sin plantar no lo
+// pide nunca, por seca que este.
+TEST(FarmTest, SnapshotOnlyAsksForWaterOnPlantedTiles) {
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+
+    WorldSnapshot snapshot;
+    farm.fill_snapshot(snapshot, 0);
+
+    ASSERT_EQ(snapshot.modified_tiles.size(), 1u);
+    EXPECT_FALSE(snapshot.modified_tiles[0].is_watered);
+    EXPECT_FALSE(snapshot.modified_tiles[0].needs_water);
+}
+
+// Y sigue las ventanas del dia, que es lo que no se puede derivar de
+// is_watered: la frutilla pide dos veces, una por mitad del dia.
+TEST(FarmTest, SnapshotFollowsTheWateringWindows) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    const TilePos tile{3, 5};
+    const uint16_t morning = 0;
+    const uint16_t afternoon = DAY_LENGTH_MINUTES / 2;
+
+    Farm farm;
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    auto thirst_at = [&farm, &tile](uint16_t minute) {
+        WorldSnapshot snapshot;
+        farm.fill_snapshot(snapshot, minute);
+        return snapshot.modified_tiles.at(0).needs_water;
+    };
+    auto wet = [&farm, &tile]() {
+        WorldSnapshot snapshot;
+        farm.fill_snapshot(snapshot, 0);
+        return snapshot.modified_tiles.at(0).is_watered;
+    };
+
+    // Recien plantada y seca: pide.
+    EXPECT_TRUE(thirst_at(morning));
+
+    EXPECT_TRUE(farm.water(tile, morning));
+    // Ya tomo el de la mañana: no pide mas hasta la ventana siguiente, aunque
+    // la tierra siga mojada. Aca is_watered y needs_water dicen cosas
+    // distintas, que es el motivo de que el campo exista.
+    EXPECT_FALSE(thirst_at(morning));
+    EXPECT_TRUE(wet());
+    EXPECT_TRUE(thirst_at(afternoon));
+
+    EXPECT_TRUE(farm.water(tile, afternoon));
+    EXPECT_FALSE(thirst_at(afternoon));
+}
+
+// Una planta lista no pide agua ni cuando la tierra se seco.
+TEST(FarmTest, SnapshotDoesNotAskForWaterOnAReadyCrop) {
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(pumpkin, nullptr);
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+    farm.plant(tile, CropType::PUMPKIN);
+    for (uint8_t day = 0; day < pumpkin->days_to_harvest; ++day) {
+        EXPECT_TRUE(farm.water(tile, 0));
+        farm.advance_day();
+    }
+
+    WorldSnapshot snapshot;
+    farm.fill_snapshot(snapshot, 0);
+
+    ASSERT_EQ(snapshot.modified_tiles.size(), 1u);
+    EXPECT_EQ(snapshot.modified_tiles[0].growth_percent, 100u);
+    EXPECT_FALSE(snapshot.modified_tiles[0].is_watered);
+    EXPECT_FALSE(snapshot.modified_tiles[0].needs_water);
+}
+
 // Plantar de nuevo no hereda los dias del cultivo anterior. Todavia no hay
 // cosecha, asi que la celda se reusa a mano como va a hacerla.
 TEST(SoilTileTest, PlantingResetsTheGrowthOfThePreviousCrop) {

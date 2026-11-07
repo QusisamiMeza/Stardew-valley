@@ -292,5 +292,5 @@ void World::use_tool(Player& player_ref) {
 
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
-    farm.fill_snapshot(out);
+    farm.fill_snapshot(out, clock.elapsed());
 }

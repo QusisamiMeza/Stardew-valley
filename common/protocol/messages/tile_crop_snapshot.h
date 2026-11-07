@@ -12,6 +12,7 @@ struct TileCropSnapshot {
     uint8_t growth_percent;
     bool is_tilled;
     bool is_watered;
+    bool needs_water;
 };
 
 #endif  // TILE_CROP_SNAPSHOT_H

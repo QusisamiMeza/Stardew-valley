@@ -100,11 +100,13 @@ TileCropSnapshot ClientProtocol::receive_tile_crop_snapshot() {
 
     socket.recvall(&tile.growth_percent, sizeof(tile.growth_percent));
 
-    uint8_t tilled_raw, watered_raw;
+    uint8_t tilled_raw, watered_raw, thirsty_raw;
     socket.recvall(&tilled_raw, sizeof(tilled_raw));
     socket.recvall(&watered_raw, sizeof(watered_raw));
+    socket.recvall(&thirsty_raw, sizeof(thirsty_raw));
     tile.is_tilled = (tilled_raw != 0);
     tile.is_watered = (watered_raw != 0);
+    tile.needs_water = (thirsty_raw != 0);
 
     return tile;
 }

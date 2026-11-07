@@ -52,8 +52,7 @@ public:
     // crecen un dia y despues la tierra se seca.
     void advance_day();
 
-    // Vuelca los surcos en el snapshot.
-    void fill_snapshot(WorldSnapshot& out) const;
+    void fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const;
 
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;
