@@ -104,6 +104,10 @@ void GameLoop::handle_payload(uint32_t client_id, const MoveInput& payload) {
 
 void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
+    // Cambiar de slot o usar una herramienta puede modificar el inventario
+    // (por ejemplo, al plantar se consume una semilla). El cliente necesita
+    // el estado nuevo para dibujar la hotbar.
+    send_inventory_to(client_id);
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
@@ -121,6 +125,11 @@ void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
 
 void GameLoop::handle_payload(uint32_t client_id, const ChatMessage& payload) {
     chat_manager.handle(client_id, payload);
+    // Los comandos de comerciante pueden agregar items (por ejemplo, comprar
+    // semillas), asi que el inventario se reenvia despues de procesarlos.
+    if (payload.type == ChatMessageType::NPC_COMMAND) {
+        send_inventory_to(client_id);
+    }
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const PlayerJoinRequest& payload) {

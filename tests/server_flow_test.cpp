@@ -163,6 +163,25 @@ protected:
         return read_inventory(client);
     }
 
+    // Devuelve el proximo inventario, consumiendo los snapshots que llegan
+    // mientras tanto. Corta tras `max_events` para que un test que falla no se
+    // cuelgue.
+    std::optional<Inventory> read_next_inventory(ClientProtocol& client, int max_events = 100) {
+        for (int i = 0; i < max_events; ++i) {
+            const ServerEventType type = client.receive_event_type();
+            if (type == ServerEventType::WORLD_SNAPSHOT) {
+                client.receive_world_snapshot();
+            } else if (type == ServerEventType::JOIN_RESPONSE) {
+                client.receive_join_response();
+            } else if (type == ServerEventType::INVENTORY_UPDATE) {
+                return client.receive_inventory();
+            } else {
+                return std::nullopt;
+            }
+        }
+        return std::nullopt;
+    }
+
     // Devuelve el proximo chat, consumiendo los snapshots que llegan mientras
     // tanto. Corta tras `max_events` para que un test que falla no se cuelgue.
     std::optional<ChatMessage> read_next_chat(ClientProtocol& client, int max_events = 100) {
@@ -925,6 +944,31 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     // instante exacto en que el GameLoop procesa el PlayerLeft.
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(10)));
+}
+
+// Cambiar de slot devuelve el inventario completo con el nuevo
+// `equipped_slot`, para que el cliente pueda actualizar la hotbar.
+TEST_F(ServerFlowTest, SelectSlotSendsInventoryWithEquippedSlot) {
+    const char* port = "48126";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client = connect_client(port);
+    ASSERT_TRUE(create_client(*client, "ana", "hotbar-slot"));
+
+    client->send_action(Action{.type = ActionType::SELECT_SLOT,
+                               .target_x = 0.0f,
+                               .target_y = 0.0f,
+                               .target_entity_id = 0,
+                               .item_slot = 3});
+
+    const std::optional<Inventory> inventory = read_next_inventory(*client);
+    ASSERT_TRUE(inventory.has_value());
+    EXPECT_EQ(inventory->equipped_slot, 3u);
+    EXPECT_EQ(inventory->slots.size(), 9u);
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
 // ============================================================

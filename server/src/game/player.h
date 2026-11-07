@@ -75,7 +75,11 @@ public:
     // tipo y esa calidad, y despues abre slots vacios. Devuelve lo que NO entro
     // (0 si entro todo), asi el que llama decide si lo descarta, rechaza la
     // operacion entera o lo tira al piso.
-    uint8_t add_item(ItemType type, uint8_t quantity, uint8_t quality = 0);
+    uint32_t add_item(ItemType type, uint32_t quantity, uint8_t quality = 0);
+
+    // Devuelve la maxima cantidad de ese tipo y calidad que todavia entra en el inventario.
+    // Ejemplo: Hay 100 de oro para agarrar pero solo puedo agarrar 30 mas hasta tener "lleno".
+    uint32_t available_space_for(ItemType type, uint8_t quality = 0) const;
 
     // Gasta una unidad del slot equipado y lo vacia si era la ultima. False si
     // no habia nada que gastar, o si lo equipado es una herramienta: no hay

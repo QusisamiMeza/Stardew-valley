@@ -1,10 +1,11 @@
 #ifndef PIERRE_H
 #define PIERRE_H
 
-#include <string>
 #include <functional>
+#include <optional>
+#include <string>
 #include <unordered_map>
-#include <unordered_set>
+#include <vector>
 
 #include "../../../config/economy_config.h"
 #include "../../player.h"
@@ -22,17 +23,24 @@ class Pierre : public Merchant {
 
         std::string greeting() const override;
 
-        std::string handle_command(Player& player, const std::string& command_name, const std::string& arguments) override;
+        std::string handle_command(Player& player, const std::string& command_name,
+                                   const std::string& arguments) override;
+
+        std::string handle_buy(Player& player, const std::string& arguments);
 
         Pierre(const Pierre&) = delete;
         Pierre& operator=(const Pierre&) = delete;
 
     private:
+        static const std::vector<CatalogItem> catalog;
+
         std::string merchant_name;
         std::unordered_map<ItemType, ItemPrices> prices;
         std::unordered_map<std::string, MerchantCommandHandler> command_handlers;
 
         void register_handlers();
+
+        static std::optional<ItemType> find_seed(const std::string& alias);
 
         std::string handle_catalog_query(Player& player, const std::string& arguments);
 

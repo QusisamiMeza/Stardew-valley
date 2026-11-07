@@ -8,6 +8,7 @@
 struct CatalogItem {
     ItemType type;
     std::string name;
+    std::string command_alias;
 };
 
 class Merchant {
@@ -16,7 +17,8 @@ class Merchant {
 
         virtual std::string greeting() const = 0;
 
-        virtual std::string handle_command(Player& player, const std::string& command_name, const std::string& arguments) = 0;
+        virtual std::string handle_command(Player& player, const std::string& command_name,
+                                           const std::string& arguments) = 0;
 
         virtual ~Merchant() = default;
 

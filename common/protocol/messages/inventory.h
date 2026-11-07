@@ -21,6 +21,7 @@ struct InventorySlot {
 // privado por jugador y solo le importa al dueño.
 struct Inventory {
     uint32_t player_id = 0;
+    uint8_t equipped_slot = 0;
     std::vector<InventorySlot> slots;
 };
 
