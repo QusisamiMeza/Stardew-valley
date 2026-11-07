@@ -110,8 +110,6 @@ void Farm::advance_day() {
 }
 
 void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
-    // is_tilled va siempre en true: estar en la Farm es estar arado, no hay
-    // entradas de tierra sin tratar.
     out.modified_tiles.reserve(tilled_soil.size());
     for (const auto& [tile, plot]: tilled_soil) {
         const CropData* data = crop_data(plot.crop);
@@ -122,7 +120,6 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
                 .growth_percent = plot.growth_percent(data),
                 .is_tilled = true,
                 .is_watered = plot.is_watered(),
-                // Sin cultivo no se avisa nada: el aviso es para la planta.
                 .needs_water = data != nullptr && plot.needs_water(data, elapsed_minutes),
         });
     }
