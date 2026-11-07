@@ -22,7 +22,7 @@ World::World(Map world_map, GameConfig game_config):
         clock(config.time.day_speed),
         players() {}
 
-bool World::add_restored_player(uint32_t id, const PlayerSave& save) {
+bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
     if (players.contains(id) || players.has_name(save.name)) {
         return false;
     }
@@ -145,7 +145,7 @@ Player* World::player(uint32_t id) { return players.find(id); }
 
 Merchant* World::find_merchant(const std::string& name) { return town.find_merchant(name); }
 
-void World::apply_command(uint32_t id, const MoveInput& input) {
+void World::apply_move_input(uint32_t id, const MoveInput& input) {
     Player* target = players.find(id);
     if (target == nullptr) {
         return;

@@ -38,12 +38,12 @@ private:
     MatchesMonitor& monitor;
     Queue<LobbyCommand> lobby_queue;
 
-    void route_command(const LobbyCommand& command);
+    void dispatch_command(const LobbyCommand& command);
 
-    void route_payload(uint32_t client_id, const CreateGame& payload);
-    void route_payload(uint32_t client_id, const JoinGame& payload);
-    void route_payload(uint32_t client_id, const ListWorlds& payload);
-    void route_payload(uint32_t client_id, const ListGames& payload);
+    void handle_payload(uint32_t client_id, const CreateGame& payload);
+    void handle_payload(uint32_t client_id, const JoinGame& payload);
+    void handle_payload(uint32_t client_id, const ListWorlds& payload);
+    void handle_payload(uint32_t client_id, const ListGames& payload);
 
     void handle_create_game(uint32_t client_id, const CreateGame& payload);
     void handle_join_game(uint32_t client_id, const JoinGame& payload);

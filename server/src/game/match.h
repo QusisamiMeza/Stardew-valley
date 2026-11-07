@@ -43,8 +43,8 @@ public:
     void join();
 
     // Agrega un cliente a la partida.
-    JoinStatus try_join_client(std::unique_ptr<ClientHandler>& handler,
-                               const std::string& player_name, const std::string& token_hash);
+    JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler,
+                              const std::string& player_name, const std::string& token_hash);
 
     // Enqueue un comando entrante. Lanza ClosedQueue si la partida se está cerrando.
     void enqueue(const GameCommand& command);

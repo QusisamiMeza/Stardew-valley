@@ -25,8 +25,8 @@ public:
                    std::string owner_token_hash, GameConfig game_config = {});
 
     // Valida e incorpora un cliente a la partida reservando su nombre y lugar.
-    JoinStatus try_join(std::unique_ptr<ClientHandler>& handler, const std::string& player_name,
-                        const std::string& token_hash);
+    JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler,
+                              const std::string& player_name, const std::string& token_hash);
 
     // Confirma o libera la reserva de join y responde al cliente.
     void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,

@@ -31,8 +31,9 @@ ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& 
     }
 }
 
-JoinStatus ClientsMonitor::try_join(std::unique_ptr<ClientHandler>& handler,
-                                    const std::string& player_name, const std::string& token_hash) {
+JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handler,
+                                          const std::string& player_name,
+                                          const std::string& token_hash) {
     std::lock_guard<std::mutex> lock(mtx);
 
     if (!multiplayer_mode && !owner_name_val.empty() &&
@@ -61,7 +62,7 @@ JoinStatus ClientsMonitor::try_join(std::unique_ptr<ClientHandler>& handler,
     }
 
     const uint32_t client_id = handler->id();
-    handler->set_target_queue(input_queue);
+    handler->enter_game(input_queue);
     clients.emplace(client_id, std::move(handler));
     pending_joins.emplace(client_id, PendingJoin{player_name, token_hash});
     return JoinStatus::SUCCESS;

@@ -33,17 +33,17 @@ public:
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_lobby_clients();
 
     // Crea una partida e intenta unir al cliente iniciador
-    JoinStatus create_and_join(uint32_t client_id, const CreateGame& payload, Map initial_map,
-                               const std::string& map_id);
+    JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload,
+                                     Map initial_map, const std::string& map_id);
 
     // Une al cliente a una partida actualmente activa en memoria
     // Devuelve nullopt si el cliente ya no está en el lobby.
-    std::optional<JoinStatus> join_active(uint32_t client_id, const JoinGame& payload,
-                                          const std::string& token_hash);
+    std::optional<JoinStatus> join_active_match(uint32_t client_id, const JoinGame& payload,
+                                                const std::string& token_hash);
 
     // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente
-    JoinStatus join_loaded(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
-                           const Map& map, const std::string& token_hash);
+    JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
+                                 const Map& map, const std::string& token_hash);
 
     // Combina partidas activas en memoria con las guardadas en disco que le fueron pasadas,
     // filtrando según pertenencia al token_hash.

@@ -33,7 +33,7 @@ class World {
 public:
     explicit World(Map world_map, GameConfig game_config = {});
 
-    bool add_restored_player(uint32_t id, const PlayerSave& save);
+    bool add_player_from_save(uint32_t id, const PlayerSave& save);
     std::vector<PlayerSave> save_players() const;
     std::vector<FarmTileSave> save_farm() const;
     void restore_farm(const std::vector<FarmTileSave>& tiles);
@@ -76,7 +76,7 @@ public:
     Player* player(uint32_t id);
 
     // Aplica una orden de movimiento al jugador correspondiente.
-    void apply_command(uint32_t id, const MoveInput& input);
+    void apply_move_input(uint32_t id, const MoveInput& input);
 
     // Aplica una accion del jugador (usar herramienta, interactuar, regalar,
     // cambiar de slot).
