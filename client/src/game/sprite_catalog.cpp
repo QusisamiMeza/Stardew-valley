@@ -14,7 +14,12 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"dirt", {"sprites/tiles/dirt.png", 16, 16, 1, 2}},
                 {"path", {"sprites/tiles/path.png", 16, 16, 1, 1}},
                 {"water", {"sprites/tiles/water.png", 16, 16, 1, 0}},
-                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},  // agregar mas sprites
+                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},
+                {"slot", {"sprites/menu_elements.png", 16, 16, 0, 5}},
+                {"slot_selected", {"sprites/menu_elements.png", 16, 16, 0, 4}},
+                {"icon_hoe", {"sprites/items/hoe.png"}},
+                {"icon_pickaxe", {"sprites/items/pickaxe.png"}},
+                {"icon_watering_can", {"sprites/items/watering_can.png"}},  // agregar mas sprites
         },
         sheets{
                 {"player_body",
