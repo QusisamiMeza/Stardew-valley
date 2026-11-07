@@ -7,12 +7,16 @@
 SpriteCatalog::SpriteCatalog(TextureManager& textures):
         textures(textures),
         defs{
-                {"ground", {"sprites/tiles/empty.png", 16, 16, 0, 0}},  // (suelo por defecto del editor) TODO: eliminar con validación completa del editor
+                {"ground",
+                 {"sprites/tiles/empty.png", 16, 16, 0,
+                  0}},  // (suelo por defecto del editor) TODO: eliminar con validación completa del
+                        // editor
                 {"slot", {"sprites/menu_elements.png", 16, 16, 0, 5}},
                 {"slot_selected", {"sprites/menu_elements.png", 16, 16, 0, 4}},
-                {"icon_hoe", {"sprites/items/hoe.png"}},
-                {"icon_pickaxe", {"sprites/items/pickaxe.png"}},
-                {"icon_watering_can", {"sprites/items/watering_can.png"}},  // agregar mas sprites
+                {"icon_hoe", {"sprites/items/shovel_sheet.png", 16, 16, 5, 0}},
+                {"icon_pickaxe", {"sprites/items/pickaxe_sheet.png", 16, 16, 5, 0}},
+                {"icon_watering_can",
+                 {"sprites/items/watering_can_sheet.png", 16, 16, 5, 0}},  // agregar mas sprites
         },
         sheets{
                 {"player_body",
@@ -28,6 +32,10 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 // el sombrero tiene 4 filas: abajo, derecha, izquierda, arriba
                 {"player_hat",
                  {"characters/StardewValley_Character_Hats.png", {20, 20, 20, 20, {0, 1, 3}}}},
+                {"tool_hoe", {"sprites/items/shovel_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"tool_pickaxe", {"sprites/items/pickaxe_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"tool_watering_can",
+                 {"sprites/items/watering_can_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
         } {}
 
 const SpriteDef& SpriteCatalog::find(const std::string& id) const {
