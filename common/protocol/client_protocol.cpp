@@ -98,7 +98,7 @@ TileCropSnapshot ClientProtocol::receive_tile_crop_snapshot() {
     socket.recvall(&crop_raw, sizeof(crop_raw));
     tile.crop_type = static_cast<CropType>(crop_raw);
 
-    socket.recvall(&tile.growth_stage, sizeof(tile.growth_stage));
+    socket.recvall(&tile.growth_percent, sizeof(tile.growth_percent));
 
     uint8_t tilled_raw, watered_raw;
     socket.recvall(&tilled_raw, sizeof(tilled_raw));

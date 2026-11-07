@@ -75,7 +75,7 @@ void ServerProtocol::send_tile_crop_snapshot(const TileCropSnapshot& tile) {
     uint8_t crop = static_cast<uint8_t>(tile.crop_type);
     socket.sendall(&crop, sizeof(crop));
 
-    socket.sendall(&tile.growth_stage, sizeof(tile.growth_stage));
+    socket.sendall(&tile.growth_percent, sizeof(tile.growth_percent));
 
     uint8_t tilled = tile.is_tilled ? 1 : 0;
     uint8_t watered = tile.is_watered ? 1 : 0;
