@@ -13,7 +13,7 @@ class InventoryBar {
 public:
     explicit InventoryBar(const SpriteCatalog& sprites);
 
-    void draw(SDL2pp::Renderer& renderer, const Inventory& inventory, uint8_t selected_slot) const;
+    void draw(SDL2pp::Renderer& renderer, const Inventory& inventory) const;
 
 private:
     const SpriteCatalog& sprites;

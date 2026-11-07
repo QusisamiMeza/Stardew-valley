@@ -79,6 +79,6 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         draw(renderer, d);
     }
 
-    inventory_bar.draw(renderer, inventory, 0);  // 0 hasta que protocolo mande slot equipada
+    inventory_bar.draw(renderer, inventory);
     renderer.Present();
 }

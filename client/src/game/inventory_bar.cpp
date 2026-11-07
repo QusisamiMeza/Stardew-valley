@@ -1,15 +1,26 @@
 #include "inventory_bar.h"
 
+#include <string>
+#include <unordered_map>
+
 #include "../constants.h"
 
 namespace {
-constexpr int MARGIN_BOTTOM_PX = 10;
+constexpr int MARGIN_BOTTOM_PX = 20;
+constexpr int ICON_SCALE = 2;
+constexpr int SLOT_ART_PX = 15;
+
+const std::unordered_map<ItemType, std::string> ITEM_ICON{
+        {ItemType::HOE, "icon_hoe"},
+        {ItemType::PICKAXE, "icon_pickaxe"},
+        {ItemType::WATERING_CAN, "icon_watering_can"},
+};
+
 }  // namespace
 
 InventoryBar::InventoryBar(const SpriteCatalog& sprites): sprites(sprites) {}
 
-void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
-                        uint8_t selected_slot) const {
+void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory) const {
     const int slot_count = static_cast<int>(inventory.slots.size());
     const Layer slot = sprites.frame("slot");
     const Layer selected = sprites.frame("slot_selected");
@@ -21,9 +32,16 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
 
     for (int i = 0; i < slot_count; ++i) {
         const SDL2pp::Rect dst(x0 + i * size, y, size, size);
-        renderer.Copy(*slot.texture, slot.src, dst);
-        if (i == selected_slot) {
-            renderer.Copy(*selected.texture, selected.src, dst);
+        const Layer& sprite = (i == inventory.equipped_slot) ? selected : slot;
+        renderer.Copy(*sprite.texture, sprite.src, dst);
+
+        const auto icon_id = ITEM_ICON.find(inventory.slots[i].type);
+        if (icon_id != ITEM_ICON.end()) {
+            const Layer icon = sprites.frame(icon_id->second);
+            const int icon_size = icon.src.w * ICON_SCALE;
+            const int pad = (SLOT_ART_PX * SPRITE_SCALE - icon_size) / 2;
+            const SDL2pp::Rect icon_dst(dst.x + pad, dst.y + pad, icon_size, icon_size);
+            renderer.Copy(*icon.texture, icon.src, icon_dst);
         }
     }
 }
