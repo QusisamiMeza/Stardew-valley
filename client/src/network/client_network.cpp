@@ -8,8 +8,9 @@ ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
         protocol(std::move(Socket(hostname, servername))),
         send_queue(),
         receive_queue(),
+        inventory_queue(),
         sender(send_queue, protocol),
-        receiver(receive_queue, protocol) {}
+        receiver(receive_queue, inventory_queue, protocol) {}
 
 void ClientNetwork::start() {
     sender.start();
@@ -20,6 +21,7 @@ void ClientNetwork::stop() {
 
     send_queue.close();
     receive_queue.close();
+    inventory_queue.close();
     protocol.close();
 
     sender.stop();
@@ -79,4 +81,8 @@ void ClientNetwork::send_action(const Action& action) { send_queue.push(action);
 
 bool ClientNetwork::try_pop_game_state(WorldSnapshot& state) {
     return receive_queue.try_pop(state);
+}
+
+bool ClientNetwork::try_pop_inventory(Inventory& inventory) {
+    return inventory_queue.try_pop(inventory);
 }

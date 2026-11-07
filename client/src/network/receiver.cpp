@@ -1,7 +1,8 @@
 #include "receiver.h"
 
-ReceiverThread::ReceiverThread(Queue<WorldSnapshot>& receive_queue, ClientProtocol& protocol):
-        receive_queue(receive_queue), protocol(protocol) {}
+ReceiverThread::ReceiverThread(Queue<WorldSnapshot>& receive_queue,
+                               Queue<Inventory>& inventory_queue, ClientProtocol& protocol):
+        receive_queue(receive_queue), inventory_queue(inventory_queue), protocol(protocol) {}
 
 void ReceiverThread::run() {
     while (should_keep_running()) {
@@ -14,7 +15,7 @@ void ReceiverThread::run() {
             } else if (type == ServerEventType::JOIN_RESPONSE) {
                 protocol.receive_join_response();
             } else if (type == ServerEventType::INVENTORY_UPDATE) {
-                protocol.receive_inventory();
+                inventory_queue.push(protocol.receive_inventory());
             } else {
                 break;
             }
