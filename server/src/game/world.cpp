@@ -229,8 +229,11 @@ void World::advance_day() {
         player.second.restore_half();
     }
 
-    // TODO: aca van a colgar el crecimiento de los cultivos y el reseteo del
-    // riego diario, y el restore_full de los que si durmieron en su cama.
+    // Los cultivos que tomaron el agua que pedian crecen un dia, y la tierra
+    // arada se seca: los riegos se cuentan por dia.
+    farm.advance_day();
+
+    // TODO: el restore_full de los que si durmieron en su cama.
 }
 
 const Zone* World::zone_of(const Player& player_ref) const {
@@ -420,12 +423,13 @@ void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile) {
         return;
     }
 
-    // Ya estaba mojada: no se vuelve a cobrar.
-    if (farm.is_watered(tile)) {
+    // Si le hace falta el agua lo decide la celda: con algo plantado pide un
+    // riego por ventana del dia, y sin nada plantado le alcanza con uno. Si no
+    // hacia falta no se toco nada, y sobre todo no se cobra.
+    if (!farm.water(tile, clock.elapsed())) {
         return;
     }
 
-    farm.water(tile);
     player_ref.spend_energy(config.player.tool_energy_cost);
 
     // Regar tierra arada sin nada plantado es valido, asi que el mensaje
@@ -521,9 +525,9 @@ void World::fill_snapshot(WorldSnapshot& out) const {
                 .tile_x = tile.x,
                 .tile_y = tile.y,
                 .crop_type = plot.crop,
-                .growth_stage = plot.growth_stage,
+                .growth_percent = plot.growth_percent(crop_data(plot.crop)),
                 .is_tilled = true,
-                .is_watered = plot.is_watered,
+                .is_watered = plot.is_watered(),
         });
     }
 }
