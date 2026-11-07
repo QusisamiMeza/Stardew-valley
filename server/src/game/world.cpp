@@ -292,19 +292,5 @@ void World::use_tool(Player& player_ref) {
 
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
-
-    // Los surcos de la granja. is_tilled va siempre en true: estar en la Farm
-    // es estar arado, no hay entradas de tierra sin tratar.
-    const std::map<TilePos, SoilTile>& soil = farm.soil();
-    out.modified_tiles.reserve(soil.size());
-    for (const auto& [tile, plot]: soil) {
-        out.modified_tiles.push_back(TileCropSnapshot{
-                .tile_x = tile.x,
-                .tile_y = tile.y,
-                .crop_type = plot.crop,
-                .growth_percent = plot.growth_percent(crop_data(plot.crop)),
-                .is_tilled = true,
-                .is_watered = plot.is_watered(),
-        });
-    }
+    farm.fill_snapshot(out);
 }

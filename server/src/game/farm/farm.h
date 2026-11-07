@@ -5,6 +5,7 @@
 #include <map>
 #include <vector>
 
+#include "../../../../common/protocol/messages/world_snapshot.h"
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"
 
@@ -50,6 +51,9 @@ public:
     // Cierra el dia de la granja: los cultivos que tomaron el agua que pedian
     // crecen un dia y despues la tierra se seca.
     void advance_day();
+
+    // Vuelca los surcos en el snapshot.
+    void fill_snapshot(WorldSnapshot& out) const;
 
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;

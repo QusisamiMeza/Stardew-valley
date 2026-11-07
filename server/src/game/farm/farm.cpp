@@ -109,4 +109,20 @@ void Farm::advance_day() {
     }
 }
 
+void Farm::fill_snapshot(WorldSnapshot& out) const {
+    // is_tilled va siempre en true: estar en la Farm es estar arado, no hay
+    // entradas de tierra sin tratar.
+    out.modified_tiles.reserve(tilled_soil.size());
+    for (const auto& [tile, plot]: tilled_soil) {
+        out.modified_tiles.push_back(TileCropSnapshot{
+                .tile_x = tile.x,
+                .tile_y = tile.y,
+                .crop_type = plot.crop,
+                .growth_percent = plot.growth_percent(crop_data(plot.crop)),
+                .is_tilled = true,
+                .is_watered = plot.is_watered(),
+        });
+    }
+}
+
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }
