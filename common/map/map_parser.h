@@ -72,12 +72,12 @@ private:
 
     // Parsea y valida la paleta completa de celdas del mapa.
     void parse_palette(const toml::table& root, std::vector<Tile>& palette,
-                       std::map<char, uint16_t>& index_by_glyph, const std::string& context) const;
+                       std::map<std::string, uint16_t>& index_by_glyph, const std::string& context) const;
 
     // Parsea la grilla de símbolos de la clave indicada y asigna los índices de
     // celdas a esa capa de la zona.
     void parse_layer(const toml::table& zone_node, const std::string& key, TileLayer layer,
-                     Zone& zone, const std::map<char, uint16_t>& index_by_glyph,
+                     Zone& zone, const std::map<std::string, uint16_t>& index_by_glyph,
                      const std::string& context) const;
 
     // Parsea y retorna los datos de una entidad individual.
@@ -89,7 +89,7 @@ private:
     // Parsea y construye una zona completa con sus celdas y entidades.
     Zone parse_zone(const toml::table& zone_node, std::size_t zone_index,
                     const std::vector<Tile>& palette,
-                    const std::map<char, uint16_t>& index_by_glyph) const;
+                    const std::map<std::string, uint16_t>& index_by_glyph) const;
 };
 
 #endif  // MAP_PARSER_H

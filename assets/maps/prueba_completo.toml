@@ -1,0 +1,1816 @@
+name = 'Mapa de prueba completo'
+
+[[palette]]
+asset_path = ''
+char = '..'
+id = 'ground'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_11.png'
+char = 'aa'
+id = 'ground/grass_11.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_1.png'
+char = 'ab'
+id = 'ground/grass_1.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_28.png'
+char = 'ac'
+id = 'ground/grass_28.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_6.png'
+char = 'ad'
+id = 'ground/grass_6.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_10.png'
+char = 'ae'
+id = 'ground/grass_10.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/house/house1.png'
+char = 'af'
+footprint_h = 8
+footprint_w = 8
+id = 'farm/house/house1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/spr_deco_well.png'
+char = 'ag'
+footprint_h = 2
+footprint_w = 2
+id = 'farm/objects/spr_deco_well.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/pino.png'
+char = 'ah'
+id = 'farm/objects/pino.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbol_3_grande.png'
+char = 'ai'
+id = 'farm/objects/arbol_3_grande.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbol_1.png'
+char = 'aj'
+id = 'farm/objects/arbol_1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/cerezo.png'
+char = 'ak'
+id = 'farm/objects/cerezo.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbol_2.png'
+char = 'al'
+id = 'farm/objects/arbol_2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/rock.png'
+char = 'am'
+id = 'farm/objects/rock.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbusto_2.png'
+char = 'an'
+id = 'farm/objects/arbusto_2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbusto_1.png'
+char = 'ao'
+id = 'farm/objects/arbusto_1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/ground/54.png'
+char = 'ap'
+id = 'town/ground/54.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/24.png'
+char = 'aq'
+id = 'town/ground/24.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/55.png'
+char = 'ar'
+id = 'town/ground/55.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/53.png'
+char = 'as'
+id = 'town/ground/53.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/56.png'
+char = 'at'
+id = 'town/ground/56.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/buildings/pierre_store.png'
+char = 'au'
+footprint_h = 10
+footprint_w = 10
+id = 'town/buildings/pierre_store.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/saloon.png'
+char = 'av'
+footprint_h = 10
+footprint_w = 7
+id = 'town/buildings/saloon.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/clinic.png'
+char = 'aw'
+footprint_h = 9
+footprint_w = 6
+id = 'town/buildings/clinic.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/community_center.png'
+char = 'ax'
+footprint_h = 10
+footprint_w = 12
+id = 'town/buildings/community_center.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/tree.png'
+char = 'ay'
+footprint_w = 4
+id = 'town/objects/tree.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/shrub_2.png'
+char = 'az'
+id = 'town/objects/shrub_2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fountain.png'
+char = 'aA'
+footprint_h = 5
+footprint_w = 5
+id = 'town/objects/fountain.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/left_bench.png'
+char = 'aB'
+footprint_h = 3
+id = 'town/objects/left_bench.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/right_bench.png'
+char = 'aC'
+footprint_h = 3
+id = 'town/objects/right_bench.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/bench.png'
+char = 'aD'
+footprint_w = 3
+id = 'town/objects/bench.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/small_bench.png'
+char = 'aE'
+footprint_w = 2
+id = 'town/objects/small_bench.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/workshop.png'
+char = 'aF'
+footprint_h = 8
+footprint_w = 5
+id = 'town/buildings/workshop.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/orange_cabin.png'
+char = 'aG'
+footprint_h = 9
+footprint_w = 8
+id = 'town/buildings/orange_cabin.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/green_cabin.png'
+char = 'aH'
+footprint_h = 9
+footprint_w = 10
+id = 'town/buildings/green_cabin.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/green_car.png'
+char = 'aI'
+footprint_h = 7
+footprint_w = 4
+id = 'town/objects/green_car.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/joja_sign.png'
+char = 'aJ'
+footprint_w = 4
+id = 'town/objects/joja_sign.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/mailbox1.png'
+char = 'aK'
+id = 'town/objects/mailbox1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/mailbox2.png'
+char = 'aL'
+id = 'town/objects/mailbox2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/statue.png'
+char = 'aM'
+footprint_w = 5
+id = 'town/objects/statue.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/shrub_1.png'
+char = 'aN'
+id = 'town/objects/shrub_1.png'
+layer = 'object'
+solid = true
+
+[[zones]]
+ground = [
+    'aaabababaaabababababababababacabacabacacaaababacacacababaaababaaabacabacacadacabababababaaababab',
+    'ababababababaaabaaabacababaaabababacabababacacabacacababaaabababacabababababababababababaaaaabab',
+    'ababacacadababaaabacabaaaaadacababababaaabacaaabacacaeababaaababacacababaaababaaabacababacaaacaa',
+    'abaaabacabacabacabacababacababababababaaaaabacacababacababababaaababababababababababadababababae',
+    'abababacababacabababaaababaaababababababababababacacabababacaaababababacabababacaaaaaaaaaaababab',
+    'ababaaabacababaaabacacaaabaeababababaaabaaabaaababababadabacabaaabacaaabababababaaababaaabababac',
+    'abacaaababaaabadababababaaababacabababacaaababababaaabababacabaaababacabacabababababaaaaaaababab',
+    'aeaaabaaacabacababababababaaaaababababacaaabaaaaabababadaaacaaaaababaaabacacababacabababaaababab',
+    'abacaaaeabababababababaaababacabaaababacaaababababababacaaabababababababacabacaaababababaaacabab',
+    'ababababababaaaaacababaaaaacacababababababaaacaaacabacabacacababacacababacaaacabababaaacabababac',
+    'aeaeababababaeababacabababababacababababababacaaacacabacacaaabacababababababababacaaacaaaaaaabab',
+    'acabaaaaaaababababadacabababababababacabacabaaaaacacababababababaaabaaabacaaababacababababacabab',
+    'ababababaaabaaabacaaabacabababacababacababababababababacabaaacaaacabaaabababacabacababababababab',
+    'ababababacabacaaabacababacabadabababababacababababaaabaaacababacaaaaacaaabadababababacacabaaabab',
+    'acabaaabababacababababacababababaaacababacaaabaaabaaababacacababababababacabaaaaababaaababababab',
+    'ababaaacaaabababaaabababacababacaaabaaababaaabababababacacaeabababacabababaaabababababacababaaab',
+    'abababababaaacaaadababaaabaaabaaacabacabaaabaaababababaaababaeaaabaaababababaaababacacabacababae',
+    'acababaaaaabacacaaabacabababababababacababaaabababacabaaabababababacabacacababaeababababaaababaa',
+    'ababababaaababababaaacabacababababababaaacabababababaaacacabababacabababacabababababababaaababab',
+    'aaababacaaabaaabababababababaaaaabababacabacaaabababaaaaabaaacacababababadababababababababaaacab',
+    'abaaababacabaeabababababacaeacababacacacacacabaaababacabacababaaaaabababababacacababaaababaaabab',
+    'abacaaaaacaaaaababacacacacabacabaaababaaababaaababababababababaaababababacaaababaaacababababacab',
+    'abacabacababacababacababababaaababababaaabacababaaabacabacabababaaaaacaaaaabaaabababababacababab',
+    'ababababaaacababacacacababacaaacababaaababababababababaaabaaabaaabaeaaacabaeabaaababababaaababab',
+    'acababacacabacababacaaabacabacabababababacabaaabaaabababacabaaababaaabacabababacabaaabababababaa',
+    'aaabababacabacababacaaabadababacababababacabababababaaababacabaaaaababababaaabababacabacabababab',
+    'acacaaaaaeaaaaababababababacabababacabababababababababadabacaaababacabababababaaabababababababac',
+    'ababaaababaaaaacaeababababaaaaacababababaaababaaaaababababaaaaabaaababacaaabababaaacaaacabababab',
+    'acababababaaababacaaabababababacacababababababadababacabaaabababababababaaabababaaaaaeaaaaababac',
+    'ababababaaacabaaaaababababababababababaaacaaabacababacabababaaaaababababaaaaabababababaaabacabab',
+    'abaaababaaabacabaaabacabaaababababacababacababaaababaaabacabaaababababaaacabacababababacacababaa',
+    'acabaaaaabacabababababaaababaaacabababaaabacabababababaaababaaababaaababaaaaacaaababababaaaaabab',
+    'abacabababababacaaababababaaaaacacaaaaabacaaababababaaababacabaaabaaababacabacabababababacababab',
+    'abacabababacababaaabaaababaaabaaabacabaaabaaababaaabababaeabacababadabababaaabababaeabacababacaa',
+    'aaabababacaaabababaaabababababaaabababacaaaaaaabadaaabacababababadacacabababacabaaababababaaabac',
+    'ababacababacacababacababacabababababaaabababacabababacabababacababacaaababaaabababababacababaaab',
+    'abacabacacabababaaababababababadacaaabacababaaabacabaaabaaabababababaaacabaaaaabababababababacaa',
+    'abababacababacaaababababaaaeabababaaabaaacababababacacacadababaaababacaaababababaaababacabababab',
+    'acacabababababababababacabaaabababaaaaabababababaaabababababacadabacabacabababadabacababaeabacab',
+    'ababababaaaaabacabacabacababababacababababaaababababaaacaaacababacacababaaabacaaabababababababac',
+    'abababacaaaeababacabaaababaaacababababaaaeababababaaababababababaaabacaaabababababacacaaabababab',
+    'ababababaaababacabaaabababacababaaacacabababaaababababaaacababaaacabababababacabababababaaaaabaa',
+    'ababababaaaaababacaaabababababababacababaeababababababacabababadacababababababababababadabababaa',
+    'acabacabacaaababababababacabababaaabaaabacaaaeabaaabaaacababababababababababababababaaababaaabab',
+    'abaaaaababababaaabacabababacacacacababababacababababaaacacababababaaaaabacaaabacaaabacabababacab',
+    'ababaaabacabababaaabaaacabaaababaaabababacabacababaaababacababaaababababacababacabababacabababab',
+    'ababababababababaaababababaaababacacabaaababababaaababacabababacabacabababababababaaababacababab',
+    'acabaaacababaaaaababaaabababaaabababadababababababacabababaaabababababaaabadabacababababababacab'
+]
+height = 48
+id = 0
+level = 0
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '            af                                                                                  ',
+    '                                                                                                ',
+    '                                    ah      ah      ah      ah      ah      ah      ah          ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                ag                                                              ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                an              ',
+    '                                                                                                ',
+    '      an                                    an                                                  ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                    am                                          ',
+    '                am                                                                              ',
+    '                            am                                                                  ',
+    '                                                                                                ',
+    '                                        am                                                      ',
+    '                                                            am                                  ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                    am                                                                          ',
+    '                                                                                                ',
+    '                                  am                                                            ',
+    '                                                                                                ',
+    '            am                                                                                  ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                        ah        ai    ah      aj      ak      ',
+    '                                                                                                ',
+    '        ao                                                                                      ',
+    '                                                                                                ',
+    '                                                          ai      aj      aj    ai      al      ',
+    '                                                                                                ',
+    '                    ao                                                                          ',
+    '                                                                                                ',
+    '                                                        ai      al        ak      ai    ak      ',
+    '                                                                                                ',
+    '                                    an                                                          ',
+    '                                                                                                ',
+    '                                                          ai      al    aj        ai    ai      ',
+    '                                                                                                '
+]
+type = 'farm'
+width = 48
+
+    [[zones.entities]]
+    asset_path = 'farm/house_interior/bed.png'
+    kind = 'bed'
+    x = 9.5
+    y = 12.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    x = 11.5
+    y = 12.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 1.5
+    target_y = 24.5
+    target_zone = 1
+    x = 47.5
+    y = 24.5
+
+[[zones]]
+ground = [
+    'ababaaabababaaababababababababaaaaabaaabababababaaabababaaababaaabababababababaaaaabababaaababaa',
+    'aaababaaabaaabababaaabababababababaaababaaabababaaaaababababababababababaaabababababaaabaaababab',
+    'aaabababababababaaaaababaaaaabababaaabababababababababababababaaaaaaaaabababababaaababababababab',
+    'abababababaaabababababaaabaaaaaaababaaabababababababaaaaaaabaaabaaababababababababababababaaabab',
+    'ababaaabaaabaaaaababaaabaaababababababaaababababaaaaababaaababababaaababaaabaaabaaababaaabababab',
+    'abaaaaababababaaababaaababababababababaaabababaaababababababaaabababababababaaababababaaabaaabab',
+    'ababababaaabababaaabababaaabababaaabaaabaaababababababaaabaaababaaaaabaaabaaabaaabaaabababababab',
+    'abababababababababaaaaababaaabababaaababaaabaaabababaaababaaabababaaababababaaabababababababaaab',
+    'abaaaaabaaababababaaababaaababababaaaaaaabaaababababababababababaaabababababababababababaaababaa',
+    'abaaaaababababaaabababababaaaaababababaaabababaaababaaaaababababaaabaaababababababababaaaaababaa',
+    'aaabaaababababaaababaaaaabaaabababaaabababaaababababaaaaabababababababaaababababababababaaababab',
+    'apaqararaqararaqapapaqaraqasararaqaqapapaparatatapaqaraqaqaqapataqaraqapataqaraqapasapasasararat',
+    'arasasapapasarasapaqaqaratatarapapatasaqaqapapatapapapatasaqasatarapapaqasasasaraparapaparataqat',
+    'abababaaabababababababababababaaababaaaaababapatasapapapasasaqatapatasarapasataaaaaaababaaababab',
+    'aaabababababaaababaaabababaaaaaaabababaaababaparapasatasatarasapasaqaqataratatabaaababababababab',
+    'ababaaababababababababaaaaabababababaaabababatapararatapatasapatarataqatapasasababababababababab',
+    'aaabaaababaaabababaaabaaabaaababababaaabababaqatasapaqararapapataqapasaqataqapababababababababaa',
+    'ababababababababaaababababababaaabaaababababasatarataqaqaparaqasarapasapasapaqababaaababababaaaa',
+    'abaaabababababaaababababaaabababaaabababababatarasaqasatasaqapaqapatarapasapataaababababababaaab',
+    'aaababaaabababaaabababababababababababaaaaaaatapasasataparararaparaqatasaqasataaabababababababab',
+    'aaaaaaabababaaababababaaabababaaabababababaaaratasatarasapasaqaraqasarasarapapabababababaaaaabaa',
+    'ababaaabababaaabaaaaabababaaaaaaaaababaaabaaatarasababaaababaaaaababababababaaababababaaabababab',
+    'ataratatarapatasaraqaparaqasapapasaqasasasapaqaqarataraparatapaqaqaratasarapasasaratasaraqaqasas',
+    'arapasarataqatatataraqaqasataratatasarataqatapatataqapasaqatarataqapasataqarapasapaqapapapapataq',
+    'arapaqataraqasatasatatarapataqataqasaqaraqaqarataraqasarasarasatapapapaqaqaraqapaqasatapasaraqat',
+    'atapatasatasatapasarapataqarararatataparaqatarasapatasasaqasaqaqaqatatarasaqatasasatatasatapapat',
+    'abaaabababaaabababaaabaaababababababaaaaababapaqasaaaaababaaababaaabaaaaababababababaaabaaaaabab',
+    'ababababababababaaababababababababababaaaaabaraqaqababababababababababaaabababababababababababab',
+    'abababababaaababababababababababababababababaqaqasabaaabaaabababaaababababababababababababaaabab',
+    'ababababaaababababababaaabababaaaaababababaaaparasaaabababababababaaababaaaaabaaabaaabababababab',
+    'ababaaaaabaaaaabababababababababababaaabababatatatababaaaaabaaaaaaabababababababaaababaaabababaa',
+    'ababababaaaaabababaaabababaaaaabababababababatataqababababaaabababaaaaabababababaaabababaaaaabab',
+    'abaaabababababaaababababababababababababaaabapatarababaaabaaabaaabababaaababaaabaaaaaaabababaaab',
+    'aaababaaaaababababababababababaaababababaaabaraqarabababaaababaaababababababababababababababaaaa',
+    'abababaaaaabababaaababaaaaabababababababababapapapababababababababaaababaaabababaaaaababaaababab',
+    'abababababaaabaaabaaababaaaaababaaabababababapasapabababaaabaaabababaaabababababababaaaaabababaa',
+    'abababaaabababababababababaaababababababababaqataqababaaababaaababaaabababababababaaababaaababaa',
+    'ababaaababaaababaaabaaababababababaaababaaabaqarapaaaaabababababaaabababaaabababababababaaababaa',
+    'aqataqaraqatataparataraqararaparaqaqaqaqararataqasapasasaraqapasatatasaqatapasaqaparasaparapasap',
+    'apapasasaraqatapasatatasarapapataqapatasaqaqaqasatasaqataqapararasaqatasataqapaqasaraqasaqasasar',
+    'abababababababababaaabaaabababaaababababababapasatabababaaababababaaabababababaaabaaabababababab',
+    'ababaaababababaaabababababaaabababaaababaaabaqapaqababaaaaababaaaaababaaabababababaaaaababababaa',
+    'ababaaaaaaababaaababababaaababaaaaabaaaaabaaarapaqabababaaababaaabababababababababaaabaaababaaaa',
+    'aaabaaabababababababaaaaababaaaaabababaaaaabaqasaqabaaababaaabaaababaaababababababababababababab',
+    'aaabababaaaaabaaabaaababababababababababaaaaaratasaaabaaabababaaabaaaaabababababababaaaaaaabaaab',
+    'abaaabababababaaabaaabaaabababababababaaababasatarababababaaababababababaaabaaabaaaaababababaaab',
+    'aaaaabaaababababaaababaaabaaababaaabaaabababapasasaaaaababababababababaaaaababaaababaaaaabaaabab',
+    'abababaaababababaaaaababababaaabababaaaaaaabaqaratababababaaabababababaaabababababababaaabababab'
+]
+height = 48
+id = 1
+level = 0
+objects = [
+    '                                                                                                ',
+    '  au                    av                                          ax                          ',
+    '                                        aw                                                      ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                      ay                                        ',
+    '                                                                az                              ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                            aA                        aE        ',
+    '                                                      aB                  aC                    ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                              aD                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                    aJ          ',
+    '                                                                                                ',
+    '                    aG                                aI            aH                          ',
+    '    aF                                                                                          ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                aK                    aL                                                        ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '        aN                                                                              aN      ',
+    '                                                          aM                                    ',
+    '                                                                                                ',
+    '  ay        ay        ay        ay                                    ay        ay              ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'town'
+width = 48
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Pierre.png'
+    kind = 'npc'
+    label = 'pierre'
+    x = 5.5
+    y = 12.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Robin.png'
+    kind = 'npc'
+    label = 'robin'
+    x = 4.5
+    y = 38.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Clint.png'
+    kind = 'npc'
+    label = 'clint'
+    x = 14.5
+    y = 38.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Marnie.png'
+    kind = 'npc'
+    label = 'marnie'
+    x = 38.5
+    y = 38.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 46.5
+    target_y = 24.5
+    target_zone = 0
+    x = 0.5
+    y = 24.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 2
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 2
+level = 1
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 1
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 3
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 3
+level = 2
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 2
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 4
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 4
+level = 3
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 3
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 5
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 5
+level = 4
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 4
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 6
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 6
+level = 5
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 5
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 7
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 7
+level = 6
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 6
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 8
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 8
+level = 7
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 7
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 9
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 9
+level = 8
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 8
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 10
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 10
+level = 9
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 9
+    x = 23.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 1.5
+    target_zone = 11
+    x = 23.5
+    y = 47.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................'
+]
+height = 48
+id = 11
+level = 10
+objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'dungeon'
+width = 48
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 46.5
+    target_zone = 10
+    x = 23.5
+    y = 0.5

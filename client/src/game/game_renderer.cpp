@@ -1,21 +1,35 @@
 #include "game_renderer.h"
 
 #include <algorithm>
+#include <string>
 #include <vector>
+
+#include "../constants.h"
 
 namespace {
 void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
     for (const Layer& layer: d.layers) {
-        renderer.Copy(*layer.texture, layer.src, d.dst, 0.0, SDL2pp::NullOpt, d.flip);
+        const int w = layer.src.w * SPRITE_SCALE;
+        const int h = layer.src.h * SPRITE_SCALE;
+        int x = layer.offset.x * SPRITE_SCALE;
+        const int y = layer.offset.y * SPRITE_SCALE;
+        if (d.flip == SDL_FLIP_HORIZONTAL) {
+            x = d.dst.w - x - w;
+        }
+        const SDL2pp::Rect dst(d.dst.x + x, d.dst.y + y, w, h);
+        renderer.Copy(*layer.texture, layer.src, dst, 0.0, SDL2pp::NullOpt, d.flip);
     }
 }
+
 }  // namespace
 
 GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):
         renderer(renderer),
         textures(renderer),
-        player_sprite(textures),
         sprites(textures),
+        text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
+        inventory_bar(sprites, text),
+        player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
         map(map) {}
@@ -30,7 +44,9 @@ std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& sn
     return *it;
 }
 
-void GameRenderer::render(const WorldSnapshot& snapshot) {
+void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& inventory) {
+    const uint32_t now = SDL_GetTicks();
+
     renderer.SetDrawColor(0, 0, 0, 255);
     renderer.Clear();
 
@@ -50,7 +66,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot) {
         if (player.zone_id != zone_id) {
             continue;
         }
-        drawables.push_back(player_sprite.make_drawable(camera, player));
+        drawables.push_back(player_sprite.make_drawable(camera, player, now));
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);
@@ -65,5 +81,6 @@ void GameRenderer::render(const WorldSnapshot& snapshot) {
         draw(renderer, d);
     }
 
+    inventory_bar.draw(renderer, inventory);
     renderer.Present();
 }

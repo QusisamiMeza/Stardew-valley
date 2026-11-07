@@ -74,4 +74,7 @@ Testing/
 saves/
 saves.bak.*/
 
+# IDE
+.vscode/
+
 # Para CMake, GTest, etc.

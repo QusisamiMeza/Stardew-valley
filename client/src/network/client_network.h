@@ -19,6 +19,7 @@ private:
     // que es cada cosa.
     Queue<OutgoingCommand> send_queue;
     Queue<WorldSnapshot> receive_queue;
+    Queue<Inventory> inventory_queue;
 
     SenderThread sender;
     ReceiverThread receiver;
@@ -39,6 +40,7 @@ public:
     void send_command_move(const MoveInput& command);
     void send_action(const Action& action);
     bool try_pop_game_state(WorldSnapshot& state);
+    bool try_pop_inventory(Inventory& inventory);
 };
 
 #endif

@@ -1,0 +1,24 @@
+#ifndef MOVEMENT_SYSTEM_H
+#define MOVEMENT_SYSTEM_H
+
+#include "../../../common/map/map.h"
+
+#include "player_registry.h"
+#include "utils/body.h"
+#include "utils/position.h"
+
+// Resuelve el movimiento por eje y las colisiones. No guarda estado ni
+// referencias: recibe siempre el mapa/registro por parametro.
+class MovementSystem {
+public:
+    void move_player(const Zone& zone, Player& player_ref, Position target,
+                     const PlayerRegistry& registry) const;
+
+    bool can_stand_at(const Zone& zone, const Player& player_ref, Position feet,
+                      const PlayerRegistry& registry) const;
+
+    bool hits_another_player(const Player& to_move, const Body& candidate,
+                             const PlayerRegistry& registry) const;
+};
+
+#endif  // MOVEMENT_SYSTEM_H

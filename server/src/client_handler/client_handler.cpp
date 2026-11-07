@@ -45,6 +45,6 @@ void ClientHandler::push_event(const ServerMessage& message) {
     }
 }
 
-void ClientHandler::set_target_queue(Queue<GameCommand>& new_queue) {
+void ClientHandler::enter_game(Queue<GameCommand>& new_queue) {
     receiver.enter_game(new_queue);
 }

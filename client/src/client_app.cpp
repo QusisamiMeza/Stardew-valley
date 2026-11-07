@@ -37,6 +37,7 @@ int ClientApp::run(const LauncherResult& result) {
         network.start();
 
         WorldSnapshot last_snapshot{};
+        Inventory last_inventory{};
         GameInputHandler input;
 
 
@@ -80,7 +81,12 @@ int ClientApp::run(const LauncherResult& result) {
                 last_snapshot = std::move(snapshot);
             }
 
-            game_renderer.render(last_snapshot);
+            Inventory inventory;
+            while (network.try_pop_inventory(inventory)) {
+                last_inventory = std::move(inventory);
+            }
+
+            game_renderer.render(last_snapshot, last_inventory);
             SDL_Delay(16);  // aprox 60FPS
         }
         network.stop();

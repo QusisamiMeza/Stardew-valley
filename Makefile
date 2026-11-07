@@ -10,18 +10,20 @@ configure:
 	cmake -S . -B $(BUILD_DIR)
 
 build: configure
-	cmake --build $(BUILD_DIR) -j
+	cmake --build $(BUILD_DIR) -j3
 
 editor: configure
-	cmake --build $(BUILD_DIR) -j --target stardew_editor
+	cmake --build $(BUILD_DIR) -j3 --target stardew_editor
 
 client: configure
-	cmake --build $(BUILD_DIR) -j --target client
+	cmake --build $(BUILD_DIR) -j3 --target client
 
 server: configure
-	cmake --build $(BUILD_DIR) -j --target server
+	cmake --build $(BUILD_DIR) -j3 --target server
 
-run-editor: editor
+run-editor:
+	cmake -S . -B $(BUILD_DIR) -DBUILD_TESTS=OFF -DBUILD_GAME=OFF
+	cmake --build $(BUILD_DIR) -j3 --target stardew_editor
 	./$(BUILD_DIR)/stardew_editor
 
 run-server: server

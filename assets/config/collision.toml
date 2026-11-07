@@ -1,0 +1,32 @@
+# Colisión de los objetos que no colisionan con la celda donde se colocan (la colisión por
+# defecto de las carpetas de objetos). Se identifican por su id: la ruta del PNG
+# relativa a assets. Los recortes de los *_set no se pueden listar acá: usan la colisión de su carpeta.
+
+# Colisionan con toda la base: el ancho del sprite
+base_collision = [
+    "town/objects/bench.png",
+    "town/objects/fence_1.png",
+    "town/objects/fence_2.png",
+    "town/objects/fence_3.png",
+    "town/objects/fence_4.png",
+    "town/objects/fence_5.png",
+    "town/objects/fence_6.png",
+    "town/objects/fence_7.png",
+    "town/objects/fence_8.png",
+    "town/objects/joja_sign.png",
+    "town/objects/small_bench.png",
+    "town/objects/statue.png",
+    "town/objects/tickets_sign.png",
+    "town/objects/tree.png",
+]
+
+# Colisionan con todo el sprite
+full_collision = [
+    "farm/objects/spr_deco_well.png",
+    "town/objects/green_car.png",
+    "town/objects/joja_car.png",
+    "town/objects/violet_car.png",
+    "town/objects/fountain.png",
+    "town/objects/left_bench.png",
+    "town/objects/right_bench.png",
+]

@@ -3,7 +3,7 @@
 
 #include <cstdint>
 
-#include "../game_config.h"
+#include "../config/time_config.h"
 
 // El dia de juego va de las 6:00 a las 2:00 del dia siguiente: 20 horas, o
 // 1200 minutos de juego, que segun el enunciado duran 14 minutos reales

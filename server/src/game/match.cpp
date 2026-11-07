@@ -57,9 +57,9 @@ void Match::join() {
     clients.join_all();
 }
 
-JoinStatus Match::try_join_client(std::unique_ptr<ClientHandler>& handler,
-                                  const std::string& player_name, const std::string& token_hash) {
-    return clients.try_join(handler, player_name, token_hash);
+JoinStatus Match::reserve_client(std::unique_ptr<ClientHandler>& handler,
+                                 const std::string& player_name, const std::string& token_hash) {
+    return clients.reserve_client(handler, player_name, token_hash);
 }
 
 void Match::enqueue(const GameCommand& command) { input_queue.push(command); }

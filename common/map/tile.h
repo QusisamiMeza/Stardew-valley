@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+#include <string_view>
 
 // Capa visual y lógica de una celda.
 enum class TileLayer : uint8_t {
@@ -15,8 +16,11 @@ enum class TileLayer : uint8_t {
 // Índice reservado para una celda vacía. Solo es válido en FOREGROUND.
 constexpr uint16_t NO_TILE = 0xFFFF;
 
-// Carácter de celda vacía en las filas del .toml. No puede usarse como glifo de paleta.
-constexpr char EMPTY_GLYPH = ' ';
+// Cantidad de caracteres de cada glifo: cada celda ocupa GLYPH_WIDTH caracteres en las filas del .toml.
+constexpr std::size_t GLYPH_WIDTH = 2;
+
+// Glifo de celda vacía en las filas del .toml. No puede usarse como glifo de paleta.
+constexpr std::string_view EMPTY_GLYPH = "  ";
 
 // Tamaño máximo (en celdas) de cada lado del footprint de un objeto.
 constexpr uint8_t MAX_FOOTPRINT = 255;
@@ -26,7 +30,7 @@ struct Tile {
     TileLayer layer = TileLayer::BACKGROUND;
     bool is_solid = false;
     std::string asset_path;
-    char glyph = '\0';
+    std::string glyph;
     // Celdas que ocupa y bloquea el objeto, a partir de su ancla (celda superior izquierda).
     // Cada lado vale al menos 1. Mayor a 1x1 solo es válido en FOREGROUND.
     uint8_t footprint_w = 1;

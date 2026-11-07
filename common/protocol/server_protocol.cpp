@@ -274,6 +274,8 @@ void ServerProtocol::send_inventory(const Inventory& dto) {
     uint32_t player_id_net = htonl(dto.player_id);
     socket.sendall(&player_id_net, sizeof(player_id_net));
 
+    socket.sendall(&dto.equipped_slot, sizeof(dto.equipped_slot));
+
     send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
 }
 

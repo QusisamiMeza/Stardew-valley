@@ -62,7 +62,7 @@ protected:
     }
 
     void walk(World& world, uint32_t id, float dir_x, float dir_y, float seconds) {
-        world.apply_command(id, MoveInput{.dir_x = dir_x, .dir_y = dir_y});
+        world.apply_move_input(id, MoveInput{.dir_x = dir_x, .dir_y = dir_y});
         int ticks = static_cast<int>(seconds / 0.016f);
         for (int i = 0; i < ticks; ++i) {
             world.update(0.016f);

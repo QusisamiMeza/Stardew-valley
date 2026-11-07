@@ -14,7 +14,27 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"dirt", {"sprites/tiles/dirt.png", 16, 16, 1, 2}},
                 {"path", {"sprites/tiles/path.png", 16, 16, 1, 1}},
                 {"water", {"sprites/tiles/water.png", 16, 16, 1, 0}},
-                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},  // agregar mas sprites
+                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},
+                {"slot", {"sprites/menu_elements.png", 16, 16, 0, 5}},
+                {"slot_selected", {"sprites/menu_elements.png", 16, 16, 0, 4}},
+                {"icon_hoe", {"sprites/items/hoe.png"}},
+                {"icon_pickaxe", {"sprites/items/pickaxe.png"}},
+                {"icon_watering_can", {"sprites/items/watering_can.png"}},  // agregar mas sprites
+        },
+        sheets{
+                {"player_body",
+                 {"characters/StardewValley_Character_Farmer Base.png",
+                  {16, 32, 16, 32, {0, 1, 2}}}},
+                {"player_pants",
+                 {"characters/StardewValley_Character_Pants.png", {16, 32, 16, 32, {0, 1, 2}}}},
+                {"player_shirt",
+                 {"characters/StardewValley_Character_Shirts.png", {8, 8, 8, 8, {0, 1, 3}}}},
+                {"player_hair",
+                 {"characters/StardewValley_Character_Hairstyles.png",
+                  {16, 32, 16, 32, {0, 1, 2}}}},
+                // el sombrero tiene 4 filas: abajo, derecha, izquierda, arriba
+                {"player_hat",
+                 {"characters/StardewValley_Character_Hats.png", {20, 20, 20, 20, {0, 1, 3}}}},
         } {}
 
 const SpriteDef& SpriteCatalog::find(const std::string& id) const {
@@ -45,4 +65,12 @@ Layer SpriteCatalog::frame(const std::string& id) const {
     const int fw = def.frame_w > 0 ? def.frame_w : texture.GetWidth();
     const int fh = def.frame_h > 0 ? def.frame_h : texture.GetHeight();
     return {&texture, SDL2pp::Rect(def.col * fw, def.row * fh, fw, fh)};
+}
+
+Sheet SpriteCatalog::sheet(const std::string& id) const {
+    const auto it = sheets.find(id);
+    if (it == sheets.end()) {
+        throw std::runtime_error("Hoja desconocida en el catalogo: " + id);
+    }
+    return Sheet(textures.load(it->second.path), it->second.layout);
 }

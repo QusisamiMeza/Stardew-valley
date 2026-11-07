@@ -124,7 +124,13 @@ void Map::sync_zone_palettes() {
     }
 }
 
-bool Map::glyph_taken(char glyph, int ignore_index) const {
+bool Map::glyph_taken(const std::string& glyph, int ignore_index) const {
+    // Un glifo de otro largo o el de celda vacía nunca son válidos: se tratan como ocupados para
+    // que add_tile asigne uno libre (o conserve el que la celda ya tenía).
+    if (glyph.size() != GLYPH_WIDTH || glyph == EMPTY_GLYPH) {
+        return true;
+    }
+
     const std::vector<Tile>& tile_defs = *palette_ref;
     std::size_t index = 0;
     return std::any_of(
@@ -135,12 +141,15 @@ bool Map::glyph_taken(char glyph, int ignore_index) const {
             });
 }
 
-char Map::free_glyph() const {
-    auto it = std::find_if(GLYPH_POOL.begin(), GLYPH_POOL.end(),
-                           [this](char c) { return !glyph_taken(c, -1); });
-    if (it != GLYPH_POOL.end()) {
-        return *it;
+std::string Map::free_glyph() const {
+    for (char first: GLYPH_POOL) {
+        for (char second: GLYPH_POOL) {
+            const std::string glyph{first, second};
+            if (!glyph_taken(glyph, -1)) {
+                return glyph;
+            }
+        }
     }
     throw std::invalid_argument(
-            "Map::add_tile: no hay mas caracteres libres para asignar un glifo a una nueva celda");
+            "Map::add_tile: no hay mas glifos libres para asignar a una nueva celda");
 }

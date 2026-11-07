@@ -14,7 +14,7 @@
 // Procesa los mensajes de chat de una partida
 class ChatManager {
 public:
-    ChatManager(const World& world, GameLoopDelegate& delegate);
+    ChatManager(World& world, GameLoopDelegate& delegate);
 
     // Procesa un mensaje de chat enviado por `sender_id`.
     void handle(uint32_t sender_id, const ChatMessage& message);
@@ -23,7 +23,7 @@ public:
     ChatManager& operator=(const ChatManager&) = delete;
 
 private:
-    const World& world;
+    World& world;
     GameLoopDelegate& delegate;
 
     std::map<ChatMessageType, std::function<void(uint32_t, const Player&, const ChatMessage&)>>
@@ -33,7 +33,7 @@ private:
 
     void handle_public(const Player& sender, const ChatMessage& message);
     void handle_private(uint32_t sender_id, const Player& sender, const ChatMessage& message);
-    void handle_npc_command(uint32_t sender_id);
+    void handle_npc_command(uint32_t sender_id, const Player& sender, const ChatMessage& message);
 
     void send_system_info(uint32_t client_id, const std::string& text);
 };

@@ -1,0 +1,1662 @@
+name = 'Nuevo mapa'
+
+[[palette]]
+asset_path = ''
+char = '..'
+id = 'ground'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:10'
+char = 'aa'
+id = 'farm/ground/grass_set.png:10'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:4'
+char = 'ab'
+id = 'farm/ground/grass_set.png:4'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:5'
+char = 'ac'
+id = 'farm/ground/grass_set.png:5'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:3'
+char = 'ad'
+id = 'farm/ground/grass_set.png:3'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:9'
+char = 'ae'
+id = 'farm/ground/grass_set.png:9'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:11'
+char = 'af'
+id = 'farm/ground/grass_set.png:11'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:17'
+char = 'ag'
+id = 'farm/ground/grass_set.png:17'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:15'
+char = 'ah'
+id = 'farm/ground/grass_set.png:15'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:16'
+char = 'ai'
+id = 'farm/ground/grass_set.png:16'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/house/cabin08.png'
+char = 'aj'
+footprint_h = 7
+footprint_w = 5
+id = 'farm/house/cabin08.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbol_1.png'
+char = 'ak'
+id = 'farm/objects/arbol_1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbol_2.png'
+char = 'al'
+id = 'farm/objects/arbol_2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbol_3_grande.png'
+char = 'am'
+id = 'farm/objects/arbol_3_grande.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/cerezo.png'
+char = 'an'
+id = 'farm/objects/cerezo.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/pino.png'
+char = 'ao'
+id = 'farm/objects/pino.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/spr_deco_well.png'
+char = 'ap'
+footprint_h = 2
+footprint_w = 2
+id = 'farm/objects/spr_deco_well.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/rock.png'
+char = 'aq'
+id = 'farm/objects/rock.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/arbusto_2.png'
+char = 'ar'
+id = 'farm/objects/arbusto_2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/house/cabin01.png'
+char = 'as'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/house/cabin01.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:10"
+char = 'at'
+id = "farm/objects/Fence's_set.png:10"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:3"
+char = 'au'
+id = "farm/objects/Fence's_set.png:3"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:6"
+char = 'av'
+id = "farm/objects/Fence's_set.png:6"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:7"
+char = 'aw'
+id = "farm/objects/Fence's_set.png:7"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:8"
+char = 'ax'
+id = "farm/objects/Fence's_set.png:8"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:13"
+char = 'ay'
+id = "farm/objects/Fence's_set.png:13"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:5"
+char = 'az'
+id = "farm/objects/Fence's_set.png:5"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:2"
+char = 'aA'
+id = "farm/objects/Fence's_set.png:2"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:0"
+char = 'aB'
+id = "farm/objects/Fence's_set.png:0"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = "farm/objects/Fence's_set.png:11"
+char = 'aC'
+id = "farm/objects/Fence's_set.png:11"
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:6'
+char = 'aD'
+id = 'farm/ground/land_set.png:6'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:8'
+char = 'aE'
+id = 'farm/ground/land_set.png:8'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:1'
+char = 'aF'
+id = 'farm/ground/land_set.png:1'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:7'
+char = 'aG'
+id = 'farm/ground/land_set.png:7'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:13'
+char = 'aH'
+id = 'farm/ground/land_set.png:13'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:12'
+char = 'aI'
+id = 'farm/ground/land_set.png:12'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:14'
+char = 'aJ'
+id = 'farm/ground/land_set.png:14'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:0'
+char = 'aK'
+id = 'farm/ground/land_set.png:0'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/land_set.png:2'
+char = 'aL'
+id = 'farm/ground/land_set.png:2'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_1.png'
+char = 'aM'
+id = 'ground/grass_1.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/grass_10.png'
+char = 'aN'
+id = 'ground/grass_10.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/buildings/pierre_store.png'
+char = 'aO'
+footprint_h = 5
+footprint_w = 10
+id = 'town/buildings/pierre_store.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/cinema.png'
+char = 'aP'
+footprint_h = 10
+footprint_w = 12
+id = 'town/buildings/cinema.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/ground/2.png'
+char = 'aQ'
+id = 'town/ground/2.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/buildings/community_center.png'
+char = 'aR'
+footprint_h = 5
+footprint_w = 12
+id = 'town/buildings/community_center.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/ground/23.png'
+char = 'aS'
+id = 'town/ground/23.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/objects/fountain.png'
+char = 'aT'
+footprint_h = 5
+footprint_w = 5
+id = 'town/objects/fountain.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/statue.png'
+char = 'aU'
+footprint_w = 5
+id = 'town/objects/statue.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/ground/1.png'
+char = 'aV'
+id = 'town/ground/1.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/20.png'
+char = 'aW'
+id = 'town/ground/20.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/objects/right_bench.png'
+char = 'aX'
+footprint_h = 3
+id = 'town/objects/right_bench.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/saloon.png'
+char = 'aY'
+footprint_h = 5
+footprint_w = 7
+id = 'town/buildings/saloon.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/buildings/workshop.png'
+char = 'aZ'
+footprint_h = 5
+footprint_w = 5
+id = 'town/buildings/workshop.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/decoration_3.png'
+char = 'a0'
+id = 'town/objects/decoration_3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/ground/55.png'
+char = 'a1'
+id = 'town/ground/55.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/objects/tree.png'
+char = 'a2'
+footprint_w = 4
+id = 'town/objects/tree.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/objects_01_set.png:114'
+char = 'a3'
+id = 'farm/objects/objects_01_set.png:114'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/objects_01_set.png:115'
+char = 'a4'
+id = 'farm/objects/objects_01_set.png:115'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/objects_01_set.png:35'
+char = 'a5'
+id = 'farm/objects/objects_01_set.png:35'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/objects_01_set.png:16'
+char = 'a6'
+id = 'farm/objects/objects_01_set.png:16'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/objects_01_set.png:162'
+char = 'a7'
+id = 'farm/objects/objects_01_set.png:162'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/objects/objects_01_set.png:161'
+char = 'a8'
+id = 'farm/objects/objects_01_set.png:161'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/violet_car.png'
+char = 'a9'
+footprint_h = 7
+footprint_w = 4
+id = 'town/objects/violet_car.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/house/cabins_set.png:cabana_17'
+char = 'a_'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/house/cabins_set.png:cabana_17'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:6'
+char = 'a-'
+id = 'farm/ground/grass_set.png:6'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:8'
+char = 'a~'
+id = 'farm/ground/grass_set.png:8'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:1'
+char = 'a^'
+id = 'farm/ground/grass_set.png:1'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:7'
+char = 'a*'
+id = 'farm/ground/grass_set.png:7'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:13'
+char = 'a!'
+id = 'farm/ground/grass_set.png:13'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:12'
+char = 'a:'
+id = 'farm/ground/grass_set.png:12'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:0'
+char = 'a;'
+id = 'farm/ground/grass_set.png:0'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/ground/grass_set.png:14'
+char = 'a+'
+id = 'farm/ground/grass_set.png:14'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground1.png'
+char = 'a('
+id = 'ground/ground1.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/house/cabin02.png'
+char = 'a)'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/house/cabin02.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'ground/ground26.png'
+char = 'a@'
+id = 'ground/ground26.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground3.png'
+char = 'a%'
+id = 'ground/ground3.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground22.png'
+char = 'a&'
+id = 'ground/ground22.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/house/cabin16.png'
+char = 'a?'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/house/cabin16.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'ground/ground11.png'
+char = 'ba'
+id = 'ground/ground11.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground10.png'
+char = 'bb'
+id = 'ground/ground10.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground2.png'
+char = 'bc'
+id = 'ground/ground2.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground15.png'
+char = 'bd'
+id = 'ground/ground15.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground13.png'
+char = 'be'
+id = 'ground/ground13.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground7.png'
+char = 'bf'
+id = 'ground/ground7.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground14.png'
+char = 'bg'
+id = 'ground/ground14.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground9.png'
+char = 'bh'
+id = 'ground/ground9.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground5.png'
+char = 'bi'
+id = 'ground/ground5.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground19.png'
+char = 'bj'
+id = 'ground/ground19.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground12.png'
+char = 'bk'
+id = 'ground/ground12.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground18.png'
+char = 'bl'
+id = 'ground/ground18.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground17.png'
+char = 'bm'
+id = 'ground/ground17.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'ground/ground4.png'
+char = 'bn'
+id = 'ground/ground4.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/objects/flowers.png'
+char = 'bo'
+id = 'farm/objects/flowers.png'
+layer = 'object'
+solid = true
+
+[[zones]]
+ground = [
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bhbbbbbbbbbfbfbfbfa(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(bgbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bgbcbcbcbcbcbcbcbda(a(a(a(a(bgbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(bkblblbcbcbcbcbcbcbbbbbbbbbbbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(bcbcbcbcbcbcbcbcbcbcbcbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(bcbcbcbcbcbcbcbcbcbcbcbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(blblblblblblblblblblbnbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a%a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a%a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bgbcbcbda(a(a(a(a(a(a('
+]
+height = 32
+id = 0
+level = 0
+objects = [
+    'arararararararararararararararararararararararararararararararar',
+    'ar                                                            ar',
+    'ar                                        a?                  ar',
+    'ar          ap                                                ar',
+    'ar                                                            ar',
+    'ar    ao                            ak                        ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar            aq                                              ar',
+    'ar                                                            ar',
+    'ar                                                        aq  ar',
+    'ar  aq                                                        ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar              aq                                            ar',
+    'ar                                            aq              ar',
+    'ar      aq                    an                              ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar      al                                                    ar',
+    'ar            aq                                              ar',
+    'ar                                                    am      ar',
+    'ar                            al                              ar',
+    'ar                                                            ar',
+    'ar      aq                                                    ar',
+    'ar                                                            ar',
+    'ar                                                            ar',
+    'ar                                      bo        bo          ar'
+]
+type = 'farm'
+width = 32
+
+    [[zones.entities]]
+    kind = 'spawn'
+    x = 4.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'farm/house_interior/bed.png'
+    kind = 'bed'
+    x = 27.5
+    y = 5.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 1.5
+    target_y = 11.5
+    target_zone = 1
+    x = 23.5
+    y = 31.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 1.5
+    target_y = 12.5
+    target_zone = 1
+    x = 22.5
+    y = 31.5
+
+[[zones]]
+ground = [
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a@a@a@a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSa(a(a(a(a(a(a(a(a(a(a(a(a@',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'a@a@a@a@a@a@a@a@a@a@a@a@a@aSaSaSaSaSaSa@a@a@a@a@a@a@a@a@a@a@a@a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a@a@a@a@a@a(a(a(a(a(a@a@',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'a@a@a@a@a@a@a@a@a@a@a@a@a@aSaSaSaSaSaSa@a@a@a@a@a@a@a@a@a@a@a@a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aWaWaWaWaWaWaWaWa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSa1aSaSaSaSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a@a@a@aSaSaSaSaSaSaSaSa@'
+]
+height = 32
+id = 1
+level = 0
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    'ak                            ak                                ',
+    '                                                                ',
+    '      aO                              aR                        ',
+    '                                                                ',
+    '                                                                ',
+    '                          aU                                    ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                  aZ            ',
+    '        aY                                                      ',
+    '                                                                ',
+    '                                          ao                    ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '        a8a5a6a5a6a5a7                                          ',
+    'a3                                              aT              ',
+    '    a0                                                      aX  ',
+    '                                                                ',
+    '                ap                                              ',
+    'a4                                                              ',
+    '    a0                                                          '
+]
+type = 'town'
+width = 32
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Marnie.png'
+    kind = 'npc'
+    label = 'marnie'
+    x = 6.5
+    y = 27.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 20.5
+    target_y = 30.5
+    target_zone = 0
+    x = 0.5
+    y = 11.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 19.5
+    target_y = 30.5
+    target_zone = 0
+    x = 0.5
+    y = 12.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Clint.png'
+    kind = 'npc'
+    label = 'clint'
+    x = 28.5
+    y = 20.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Pierre.png'
+    kind = 'npc'
+    label = 'pierre'
+    x = 9.5
+    y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Robin.png'
+    kind = 'npc'
+    label = 'robin'
+    x = 9.5
+    y = 21.5
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 2
+level = 1
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 3
+level = 2
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 4
+level = 3
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 5
+level = 4
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 6
+level = 5
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 7
+level = 6
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 8
+level = 7
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 9
+level = 8
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 10
+level = 9
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
+
+[[zones]]
+entities = []
+ground = [
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................',
+    '................................................................'
+]
+height = 32
+id = 11
+level = 10
+objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+width = 32
