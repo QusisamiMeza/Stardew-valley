@@ -15,6 +15,7 @@
 #include "../client_handler/game_command.h"
 #include "../game_config.h"
 #include "persistence/game_save.h"
+#include "persistence/match_persistence_manager.h"
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
 
@@ -38,7 +39,7 @@ public:
     GameLoop& operator=(const GameLoop&) = delete;
 
 private:
-    std::shared_ptr<SaveRepository> saves;
+    MatchPersistenceManager persistence;
     GameSave metadata;
     std::map<std::string, PlayerSave> pending_players;
     GameConfig config;
@@ -64,10 +65,6 @@ private:
     void apply_payload(uint32_t client_id, const ChatMessage& payload);
 
     void apply_payload(uint32_t client_id, const EndDayOk& payload);
-
-    void persist_state();
-
-    GameSave build_save() const;
 
     JoinStatus validate_join(const std::string& player_name, const std::string& token_hash) const;
 

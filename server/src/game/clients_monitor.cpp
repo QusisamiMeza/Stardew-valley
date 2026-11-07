@@ -5,7 +5,7 @@
 ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
                                std::string owner_token_hash, GameConfig game_config):
         input_queue(input_queue),
-        max_players(game_config.max_players),
+        max_players(game_config.session.max_players),
         owner_name_val(initial_save.owner_name),
         owner_hash(std::move(owner_token_hash)),
         multiplayer_mode(initial_save.multiplayer) {

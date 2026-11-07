@@ -1,7 +1,6 @@
 #ifndef SERVER_RECEIVER_H
 #define SERVER_RECEIVER_H
 
-#include <atomic>
 #include <cstdint>
 #include <functional>
 #include <map>
@@ -11,6 +10,7 @@
 #include "../../../common/queue.h"
 #include "../../../common/thread.h"
 
+#include "command_router.h"
 #include "game_command.h"
 #include "lobby_command.h"
 
@@ -31,20 +31,9 @@ public:
     Receiver& operator=(const Receiver&) = delete;
 
 private:
-    enum class Mode : uint8_t { LOBBY, GAME };
-
     uint32_t client_id;
     ServerProtocol& protocol;
-
-    Queue<LobbyCommand>& lobby_queue;
-    std::atomic<Queue<GameCommand>*> game_queue;
-    std::atomic<Mode> mode;
-
-    // Encola un comando en la queue del lobby. Se descarta si el cliente ya esta en partida.
-    void push_lobby_command(LobbyCommand&& command);
-
-    // Encola un comando en la queue de la partida. Se descarta si el cliente esta en el lobby.
-    void push_game_command(GameCommand&& command);
+    CommandRouter router;
 
     std::map<CommandType, std::function<void()>> handlers;
 

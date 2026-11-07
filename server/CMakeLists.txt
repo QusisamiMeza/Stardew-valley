@@ -5,6 +5,7 @@ add_library(server_core STATIC
     src/matches_monitor.cpp
     src/server.cpp
     src/client_handler/client_handler.cpp
+    src/client_handler/command_router.cpp
     src/client_handler/receiver.cpp
     src/client_handler/sender.cpp
     src/game/cheat_manager.cpp
@@ -13,11 +14,19 @@ add_library(server_core STATIC
     src/game/game_loop.cpp
     src/game/farm/farm.cpp
     src/game/farm/crop.cpp
+    src/game/farm/farming_system.cpp
     src/game/match.cpp
+    src/game/movement_system.cpp
     src/game/player.cpp
+    src/game/player_registry.cpp
+    src/game/portal_manager.cpp
+    src/game/utils/interaction.cpp
     src/game/utils/vitality.cpp
     src/game/world.cpp
     src/game/social/chat_manager.cpp
+    src/game/town/town.cpp
+    src/game/town/merchant/pierre.cpp
+    src/persistence/match_persistence_manager.cpp
     src/persistence/save_repository.cpp
     src/persistence/save_serializer.cpp
 )

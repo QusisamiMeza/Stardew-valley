@@ -8,7 +8,7 @@
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages.h"
-#include "../game_config.h"
+#include "../config/player_config.h"
 #include "persistence/game_save.h"
 #include "utils/body.h"
 #include "utils/position.h"

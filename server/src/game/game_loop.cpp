@@ -20,7 +20,7 @@ constexpr auto TICK = std::chrono::milliseconds(62);
 GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
                    GameSave initial_save, GameConfig game_config):
-        saves(std::move(saves)),
+        persistence(std::move(saves)),
         metadata(std::move(initial_save)),
         pending_players(),
         config(std::move(game_config)),
@@ -39,36 +39,6 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
     for (auto& player_save: metadata.players) {
         pending_players.emplace(player_save.name, std::move(player_save));
     }
-}
-
-void GameLoop::persist_state() {
-    if (!saves || !saves->is_enabled())
-        return;
-    try {
-        saves->save(build_save());
-    } catch (const std::exception& e) {
-        std::cerr << "GameLoop: error guardando estado: " << e.what() << std::endl;
-    }
-}
-
-GameSave GameLoop::build_save() const {
-    GameSave save = metadata;
-    save.game_name = match_code;
-    save.farm_tiles = world.save_farm();
-
-    std::vector<PlayerSave> active_players = world.save_players();
-    std::map<std::string, PlayerSave> all_players = pending_players;
-    for (auto& active: active_players) {
-        all_players[active.name] = std::move(active);
-    }
-
-    save.players.clear();
-    save.players.reserve(all_players.size());
-    for (auto& [name, p_save]: all_players) {
-        save.players.push_back(std::move(p_save));
-    }
-
-    return save;
 }
 
 void GameLoop::run() {
@@ -117,7 +87,7 @@ void GameLoop::run() {
         std::this_thread::sleep_until(next_tick);
     }
 
-    persist_state();
+    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 void GameLoop::apply(const GameCommand& command) {
@@ -142,7 +112,7 @@ void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
     if (p) {
         pending_players[p->name()] = p->to_save();
         world.remove_player(client_id);
-        persist_state();
+        persistence.persist(metadata, world, pending_players, match_code);
     }
 }
 
@@ -154,14 +124,16 @@ void GameLoop::apply_payload(uint32_t client_id, const PlayerJoinRequest& payloa
     try_join(client_id, payload.player_name, payload.appearance, payload.token_hash);
 }
 
-void GameLoop::apply_payload(uint32_t, const EndDayOk&) { persist_state(); }
+void GameLoop::apply_payload(uint32_t, const EndDayOk&) {
+    persistence.persist(metadata, world, pending_players, match_code);
+}
 
 JoinStatus GameLoop::validate_join(const std::string& player_name,
                                    const std::string& token_hash) const {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         return JoinStatus::INVALID_NAME;
     }
-    if (world.player_count() >= config.max_players) {
+    if (world.player_count() >= config.session.max_players) {
         return JoinStatus::GAME_FULL;
     }
     if (world.has_player_name(player_name)) {
@@ -203,7 +175,7 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
 
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, token_hash);
     send_inventory_to(client_id);
-    persist_state();
+    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 void GameLoop::send_inventory_to(uint32_t client_id) {

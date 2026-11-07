@@ -1,0 +1,44 @@
+#include "match_persistence_manager.h"
+
+#include <iostream>
+#include <utility>
+#include <vector>
+
+MatchPersistenceManager::MatchPersistenceManager(std::shared_ptr<SaveRepository> saves):
+        saves(std::move(saves)) {}
+
+void MatchPersistenceManager::persist(const GameSave& metadata, const World& world,
+                                      const std::map<std::string, PlayerSave>& pending_players,
+                                      const std::string& match_code) {
+    if (!saves || !saves->is_enabled()) {
+        return;
+    }
+    try {
+        saves->save(build_save(metadata, world, pending_players, match_code));
+    } catch (const std::exception& e) {
+        std::cerr << "MatchPersistenceManager: error guardando estado: " << e.what() << std::endl;
+    }
+}
+
+GameSave MatchPersistenceManager::build_save(
+        const GameSave& metadata, const World& world,
+        const std::map<std::string, PlayerSave>& pending_players,
+        const std::string& match_code) const {
+    GameSave save = metadata;
+    save.game_name = match_code;
+    save.farm_tiles = world.save_farm();
+
+    std::vector<PlayerSave> active_players = world.save_players();
+    std::map<std::string, PlayerSave> all_players = pending_players;
+    for (auto& active: active_players) {
+        all_players[active.name] = std::move(active);
+    }
+
+    save.players.clear();
+    save.players.reserve(all_players.size());
+    for (auto& [name, p_save]: all_players) {
+        save.players.push_back(std::move(p_save));
+    }
+
+    return save;
+}

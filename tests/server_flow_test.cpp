@@ -546,7 +546,7 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
     Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
-    const std::size_t capacity = GameConfig{}.max_players;
+    const std::size_t capacity = GameConfig{}.session.max_players;
 
     ClientsMonitor monitor(match_queue, save, "");
 
@@ -861,7 +861,7 @@ TEST_F(ServerFlowTest, CreateWithDuplicateCodeIsRejected) {
 // nuevo (o el duenio con su token) llega a evaluar la capacidad.
 TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     const char* port = "48022";
-    constexpr int kPlayers = 8;  // GameConfig{}.max_players
+    constexpr int kPlayers = 8;  // GameConfig{}.session.max_players
 
     ServerApp server(port, TEST_MAPS_DIR);
     server.start();
