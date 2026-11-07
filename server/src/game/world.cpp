@@ -255,7 +255,8 @@ void World::use_tool(Player& player_ref) {
             break;
 
         case ItemType::WATERING_CAN:
-            farming_system.water(farm, player_ref, *zone, tile, config.player.tool_energy_cost);
+            farming_system.water(farm, player_ref, *zone, tile, config.player.tool_energy_cost,
+                                 clock.elapsed());
             break;
 
         // Las cuatro semillas hacen lo mismo: lo que cambia es que se planta,
