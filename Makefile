@@ -21,7 +21,9 @@ client: configure
 server: configure
 	cmake --build $(BUILD_DIR) -j3 --target server
 
-run-editor: editor
+run-editor:
+	cmake -S . -B $(BUILD_DIR) -DBUILD_TESTS=OFF -DBUILD_GAME=OFF
+	cmake --build $(BUILD_DIR) -j3 --target stardew_editor
 	./$(BUILD_DIR)/stardew_editor
 
 run-server: server

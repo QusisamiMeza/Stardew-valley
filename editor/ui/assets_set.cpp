@@ -14,6 +14,8 @@ static constexpr int ID_ROLE = Qt::UserRole;
 static constexpr int PIXMAP_ROLE = Qt::UserRole + 1;
 static constexpr int INFO_ROLE = Qt::UserRole + 2;
 
+static const QString WORLD_DIR = "world";
+
 AssetsSet::AssetsSet(const QString &assets_path, int map_tile_size, QWidget *parent):
         QTabWidget(parent), assets_path(assets_path),
         icon_scale(qreal(map_tile_size) / SOURCE_TILE_SIZE) {
@@ -39,6 +41,7 @@ void AssetsSet::load_collisions() {
         {"base_collision", Collision::BASE},
         {"full_collision", Collision::FULL},
     };
+
     for (const auto &[key, collision] : lists) {
         const toml::array *ids = table[key].as_array();
         if (!ids) {
@@ -53,10 +56,10 @@ void AssetsSet::load_collisions() {
 }
 
 void AssetsSet::load_assets() {
-    const QDir root(assets_path);
+    const QDir root(QDir(assets_path).filePath(WORLD_DIR));
 
     QStringList categories;
-    QDirIterator it(assets_path, QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
+    QDirIterator it(root.path(), QDir::Dirs | QDir::NoDotAndDotDot, QDirIterator::Subdirectories);
     while (it.hasNext()) {
         const QString dir = it.next();
         if (!QDir(dir).entryList({"*.png"}, QDir::Files).isEmpty()) {
@@ -77,7 +80,6 @@ void AssetsSet::load_assets() {
                 continue;
             }
 
-            // El id del asset es la ruta del PNG relativa a assets: es lo que se guarda en el mapa
             const QString id = category + "/" + file.fileName();
             if (file.completeBaseName().endsWith("_set")) {
                 add_asset_set(list, id, pixmap, info, load_sprites(file, pixmap.size()));
