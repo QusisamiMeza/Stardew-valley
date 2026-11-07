@@ -163,6 +163,25 @@ protected:
         return read_inventory(client);
     }
 
+    // Devuelve el proximo inventario, consumiendo los snapshots que llegan
+    // mientras tanto. Corta tras `max_events` para que un test que falla no se
+    // cuelgue.
+    std::optional<Inventory> read_next_inventory(ClientProtocol& client, int max_events = 100) {
+        for (int i = 0; i < max_events; ++i) {
+            const ServerEventType type = client.receive_event_type();
+            if (type == ServerEventType::WORLD_SNAPSHOT) {
+                client.receive_world_snapshot();
+            } else if (type == ServerEventType::JOIN_RESPONSE) {
+                client.receive_join_response();
+            } else if (type == ServerEventType::INVENTORY_UPDATE) {
+                return client.receive_inventory();
+            } else {
+                return std::nullopt;
+            }
+        }
+        return std::nullopt;
+    }
+
     // Devuelve el proximo chat, consumiendo los snapshots que llegan mientras
     // tanto. Corta tras `max_events` para que un test que falla no se cuelgue.
     std::optional<ChatMessage> read_next_chat(ClientProtocol& client, int max_events = 100) {
@@ -421,7 +440,7 @@ TEST_F(ServerFlowTest, DisconnectedClientIsReaped) {
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
-    ASSERT_EQ(match.try_join_client(handler, "bruno", ""), JoinStatus::SUCCESS);
+    ASSERT_EQ(match.reserve_client(handler, "bruno", ""), JoinStatus::SUCCESS);
     ASSERT_EQ(match.client_count(), 1u);
 
     client_side.close();  // el cliente se va
@@ -450,7 +469,7 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
     auto [server_side, client_side] = make_socket_pair(port);
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, test_queue);
     handler->start();  // en produccion lo hace el lobby (accept_client)
-    ASSERT_EQ(match.try_join_client(handler, "bruno", ""), JoinStatus::SUCCESS);
+    ASSERT_EQ(match.reserve_client(handler, "bruno", ""), JoinStatus::SUCCESS);
     ASSERT_EQ(match.client_count(), 1u);
 
     const uint8_t unknown_opcode = 0xFF;
@@ -480,12 +499,12 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinReservesName) {
 
     auto [server_a, client_a] = make_socket_pair("48100");
     auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
-    ASSERT_EQ(monitor.try_join(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
     EXPECT_TRUE(monitor.has_player_name("alice"));
 
     auto [server_b, client_b] = make_socket_pair("48101");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A),
+    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A),
               JoinStatus::PLAYER_NAME_TAKEN);
 
     client_a.close();
@@ -502,13 +521,13 @@ TEST_F(ServerFlowTest, ClientsMonitorFailedJoinReleasesReservation) {
 
     auto [server_a, client_a] = make_socket_pair("48102");
     auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
-    ASSERT_EQ(monitor.try_join(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
 
     monitor.respond_join(1, JoinStatus::GAME_FULL, "", "", ServerMessage{});
 
     auto [server_b, client_b] = make_socket_pair("48103");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
 
     client_a.close();
     client_b.close();
@@ -524,7 +543,7 @@ TEST_F(ServerFlowTest, ClientsMonitorSuccessfulJoinConfirmsReservation) {
 
     auto [server_a, client_a] = make_socket_pair("48104");
     auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
-    ASSERT_EQ(monitor.try_join(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
 
     monitor.respond_join(1, JoinStatus::SUCCESS, "alice", FLOW_TEST_TOKEN_A, ServerMessage{});
 
@@ -533,9 +552,9 @@ TEST_F(ServerFlowTest, ClientsMonitorSuccessfulJoinConfirmsReservation) {
 
     auto [server_b, client_b] = make_socket_pair("48105");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A),
+    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A),
               JoinStatus::PLAYER_NAME_TAKEN);
-    EXPECT_EQ(monitor.try_join(handler_b, "bob", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler_b, "bob", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
 
     client_a.close();
     client_b.close();
@@ -546,7 +565,7 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
     Queue<LobbyCommand> handler_queue;
     GameSave save;
     save.multiplayer = true;
-    const std::size_t capacity = GameConfig{}.max_players;
+    const std::size_t capacity = GameConfig{}.session.max_players;
 
     ClientsMonitor monitor(match_queue, save, "");
 
@@ -555,7 +574,7 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
         auto [server_side, client_side] = make_socket_pair(port.c_str());
         auto handler = std::make_unique<ClientHandler>(std::move(server_side),
                                                        static_cast<uint32_t>(i + 1), handler_queue);
-        ASSERT_EQ(monitor.try_join(handler, "player" + std::to_string(i), FLOW_TEST_TOKEN_A),
+        ASSERT_EQ(monitor.reserve_client(handler, "player" + std::to_string(i), FLOW_TEST_TOKEN_A),
                   JoinStatus::SUCCESS);
         client_side.close();
     }
@@ -564,7 +583,8 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
     auto [server_side, client_side] = make_socket_pair(port.c_str());
     auto overflow = std::make_unique<ClientHandler>(
             std::move(server_side), static_cast<uint32_t>(capacity + 1), handler_queue);
-    EXPECT_EQ(monitor.try_join(overflow, "overflow", FLOW_TEST_TOKEN_A), JoinStatus::GAME_FULL);
+    EXPECT_EQ(monitor.reserve_client(overflow, "overflow", FLOW_TEST_TOKEN_A),
+              JoinStatus::GAME_FULL);
     client_side.close();
 }
 
@@ -581,9 +601,9 @@ TEST_F(ServerFlowTest, ClientsMonitorSingleplayerOnlyAllowsOwner) {
 
     auto [server_side, client_side] = make_socket_pair("48120");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
-    EXPECT_EQ(monitor.try_join(handler, "bob", other_token), JoinStatus::NOT_AUTHORIZED);
-    EXPECT_EQ(monitor.try_join(handler, "alice", other_token), JoinStatus::NOT_AUTHORIZED);
-    EXPECT_EQ(monitor.try_join(handler, "alice", owner_token), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler, "bob", other_token), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.reserve_client(handler, "alice", other_token), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.reserve_client(handler, "alice", owner_token), JoinStatus::SUCCESS);
     client_side.close();
 }
 
@@ -603,9 +623,9 @@ TEST_F(ServerFlowTest, ClientsMonitorMultiplayerRejectsImpersonation) {
 
     auto [server_side, client_side] = make_socket_pair("48121");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
-    EXPECT_EQ(monitor.try_join(handler, "alice", compute_token_hash(FLOW_TEST_TOKEN_B)),
+    EXPECT_EQ(monitor.reserve_client(handler, "alice", compute_token_hash(FLOW_TEST_TOKEN_B)),
               JoinStatus::NOT_AUTHORIZED);
-    EXPECT_EQ(monitor.try_join(handler, "bob", compute_token_hash(FLOW_TEST_TOKEN_B)),
+    EXPECT_EQ(monitor.reserve_client(handler, "bob", compute_token_hash(FLOW_TEST_TOKEN_B)),
               JoinStatus::SUCCESS);
     client_side.close();
 }
@@ -621,7 +641,7 @@ TEST_F(ServerFlowTest, ClientsMonitorReapReleasesPendingReservation) {
     auto [server_side, client_side] = make_socket_pair("48122");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
     handler->start();
-    ASSERT_EQ(monitor.try_join(handler, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
 
     client_side.close();
 
@@ -641,7 +661,7 @@ TEST_F(ServerFlowTest, ClientsMonitorReapReleasesPendingReservation) {
 
     auto [server_b, client_b] = make_socket_pair("48123");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.try_join(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
     client_b.close();
 }
 
@@ -861,7 +881,7 @@ TEST_F(ServerFlowTest, CreateWithDuplicateCodeIsRejected) {
 // nuevo (o el duenio con su token) llega a evaluar la capacidad.
 TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     const char* port = "48022";
-    constexpr int kPlayers = 8;  // GameConfig{}.max_players
+    constexpr int kPlayers = 8;  // GameConfig{}.session.max_players
 
     ServerApp server(port, TEST_MAPS_DIR);
     server.start();
@@ -924,6 +944,31 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     // instante exacto en que el GameLoop procesa el PlayerLeft.
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(10)));
+}
+
+// Cambiar de slot devuelve el inventario completo con el nuevo
+// `equipped_slot`, para que el cliente pueda actualizar la hotbar.
+TEST_F(ServerFlowTest, SelectSlotSendsInventoryWithEquippedSlot) {
+    const char* port = "48126";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client = connect_client(port);
+    ASSERT_TRUE(create_client(*client, "ana", "hotbar-slot"));
+
+    client->send_action(Action{.type = ActionType::SELECT_SLOT,
+                               .target_x = 0.0f,
+                               .target_y = 0.0f,
+                               .target_entity_id = 0,
+                               .item_slot = 3});
+
+    const std::optional<Inventory> inventory = read_next_inventory(*client);
+    ASSERT_TRUE(inventory.has_value());
+    EXPECT_EQ(inventory->equipped_slot, 3u);
+    EXPECT_EQ(inventory->slots.size(), 9u);
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
 // ============================================================
@@ -1208,8 +1253,8 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
     const JoinGame payload{
             .player_name = "bob", .game_code = saved.game_name, .token = intruder_token};
 
-    const JoinStatus status = monitor.join_loaded(1, payload, saved, *initial_map,
-                                                  compute_token_hash(intruder_token));
+    const JoinStatus status = monitor.join_loaded_match(1, payload, saved, *initial_map,
+                                                        compute_token_hash(intruder_token));
     EXPECT_EQ(status, JoinStatus::NOT_AUTHORIZED);
     EXPECT_FALSE(monitor.has_match(saved.game_name));
 

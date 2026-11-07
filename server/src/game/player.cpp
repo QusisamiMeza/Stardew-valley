@@ -150,14 +150,14 @@ void Player::set_position(Position new_pos) { body.pos = new_pos; }
 namespace {
 
 // Pasa del sobrante a la pila lo que quepa hasta MAX_UNITS.
-void fill_slot(InventorySlot& slot, uint8_t& left) {
+void fill_slot(InventorySlot& slot, uint32_t& left) {
     if (slot.quantity >= MAX_UNITS) {
         return;
     }
-    const uint8_t room = static_cast<uint8_t>(MAX_UNITS - slot.quantity);
-    const uint8_t moved = std::min(room, left);
+    const uint32_t room = static_cast<uint32_t>(MAX_UNITS - slot.quantity);
+    const uint32_t moved = std::min(room, left);
     slot.quantity = static_cast<uint8_t>(slot.quantity + moved);
-    left = static_cast<uint8_t>(left - moved);
+    left -= moved;
 }
 
 // Las herramientas no se gastan. El enunciado no describe ninguna forma de
@@ -169,12 +169,12 @@ bool is_tool(ItemType type) {
 
 }  // namespace
 
-uint8_t Player::add_item(ItemType type, uint8_t quantity, uint8_t quality) {
+uint32_t Player::add_item(ItemType type, uint32_t quantity, uint8_t quality) {
     if (type == ItemType::NONE || quantity == 0) {
         return 0;
     }
 
-    uint8_t left = quantity;
+    uint32_t left = quantity;
 
     // El enunciado apila por tipo Y calidad: dos frutillas de calidad distinta
     // ocupan dos slots. Y primero se completan las pilas empezadas, porque si
@@ -202,6 +202,24 @@ uint8_t Player::add_item(ItemType type, uint8_t quantity, uint8_t quality) {
     }
 
     return left;
+}
+
+uint32_t Player::available_space_for(ItemType type, uint8_t quality) const {
+    if (type == ItemType::NONE) {
+        return 0;
+    }
+
+    uint32_t capacity = 0;
+    for (const InventorySlot& slot: slots) {
+        if (slot.type == type && slot.quality == quality) {
+            if (slot.quantity < MAX_UNITS) {
+                capacity += static_cast<uint32_t>(MAX_UNITS - slot.quantity);
+            }
+        } else if (slot.type == ItemType::NONE) {
+            capacity += static_cast<uint32_t>(MAX_UNITS);
+        }
+    }
+    return capacity;
 }
 
 bool Player::consume_equipped() {
@@ -251,6 +269,7 @@ PlayerSnapshot Player::to_snapshot() const {
 Inventory Player::to_inventory() const {
     Inventory inventory;
     inventory.player_id = id;
+    inventory.equipped_slot = equipped_slot;
     inventory.slots.assign(slots.begin(), slots.end());
     return inventory;
 }

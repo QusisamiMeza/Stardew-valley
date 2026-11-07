@@ -24,7 +24,7 @@ std::string strip_at(std::string name) {
 
 }  // namespace
 
-ChatManager::ChatManager(const World& world, GameLoopDelegate& delegate):
+ChatManager::ChatManager(World& world, GameLoopDelegate& delegate):
         world(world), delegate(delegate), handlers() {
     register_handlers();
 }
@@ -40,9 +40,9 @@ void ChatManager::register_handlers() {
         handle_private(sender_id, sender, message);
     };
 
-    handlers[ChatMessageType::NPC_COMMAND] = [this](uint32_t sender_id, const Player&,
-                                                    const ChatMessage&) {
-        handle_npc_command(sender_id);
+    handlers[ChatMessageType::NPC_COMMAND] = [this](uint32_t sender_id, const Player& sender,
+                                                    const ChatMessage& message) {
+        handle_npc_command(sender_id, sender, message);
     };
 }
 
@@ -104,10 +104,42 @@ void ChatManager::handle_private(uint32_t sender_id, const Player& sender,
     delegate.deliver_chat(sender_id, out);
 }
 
-void ChatManager::handle_npc_command(uint32_t sender_id) {
-    // TODO: Queda pendiente implementar lo de los NPC porque el chat debe usar
-    // /consultar-catalogo
+void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
+                                     const ChatMessage& message) {
+    const std::string target_name = strip_at(message.target_name);
+    if (target_name.empty()) {
+        send_system_info(sender_id, "Falta el nombre del comerciante.");
+        return;
+    }
+
+    Merchant* merchant = world.find_merchant(target_name);
+    if (merchant == nullptr) {
+        send_system_info(sender_id, "El comerciante '" + target_name + "' no existe.");
+        return;
+    }
+
+    std::string command_name;
+    std::string arguments;
+    const std::size_t space_pos = message.message.find(' ');
+    if (space_pos != std::string::npos) {
+        command_name = message.message.substr(0, space_pos);
+        arguments = message.message.substr(space_pos + 1);
+    } else {
+        command_name = message.message;
+    }
+
+    Player* player = world.player(sender_id);
+    if (player == nullptr) {
+        return;
+    }
+
+    const std::string response_text = merchant->handle_command(*player, command_name, arguments);
+
+    // Le devolvemos la respuesta al jugador a través del chat
+    ChatMessage reply{ChatMessageType::NPC_COMMAND, merchant->get_name(), sender.name(), response_text};
+    delegate.deliver_chat(sender_id, reply);
 }
+
 
 void ChatManager::send_system_info(uint32_t client_id, const std::string& text) {
     ChatMessage out{ChatMessageType::SYSTEM_INFO, "Servidor", "", text};

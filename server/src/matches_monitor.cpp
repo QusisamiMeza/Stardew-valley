@@ -46,8 +46,8 @@ std::vector<std::unique_ptr<ClientHandler>> MatchesMonitor::reap_dead_lobby_clie
     return dead;
 }
 
-JoinStatus MatchesMonitor::create_and_join(uint32_t client_id, const CreateGame& payload,
-                                           Map initial_map, const std::string& map_id) {
+JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const CreateGame& payload,
+                                                 Map initial_map, const std::string& map_id) {
     std::lock_guard<std::mutex> lock(mtx);
     auto it = lobby_clients.find(client_id);
     if (it == lobby_clients.end()) {
@@ -75,7 +75,7 @@ JoinStatus MatchesMonitor::create_and_join(uint32_t client_id, const CreateGame&
                                     std::move(initial_save), owner_token_hash, config);
     Match* match = new_match.get();
 
-    JoinStatus status = match->try_join_client(handler, payload.player_name, owner_token_hash);
+    JoinStatus status = match->reserve_client(handler, payload.player_name, owner_token_hash);
 
     if (status == JoinStatus::SUCCESS) {
         matches.emplace(payload.game_name, std::move(new_match));
@@ -102,7 +102,7 @@ JoinStatus MatchesMonitor::transfer_client_to_match_locked(uint32_t client_id, M
     auto handler = std::move(it_client->second);
     lobby_clients.erase(it_client);
 
-    JoinStatus status = match.try_join_client(handler, payload.player_name, token_hash);
+    JoinStatus status = match.reserve_client(handler, payload.player_name, token_hash);
     if (status == JoinStatus::SUCCESS) {
         match.enqueue(GameCommand{
                 client_id, PlayerJoinRequest{payload.player_name, payload.appearance, token_hash}});
@@ -113,8 +113,9 @@ JoinStatus MatchesMonitor::transfer_client_to_match_locked(uint32_t client_id, M
     return status;
 }
 
-std::optional<JoinStatus> MatchesMonitor::join_active(uint32_t client_id, const JoinGame& payload,
-                                                      const std::string& token_hash) {
+std::optional<JoinStatus> MatchesMonitor::join_active_match(uint32_t client_id,
+                                                            const JoinGame& payload,
+                                                            const std::string& token_hash) {
     std::lock_guard<std::mutex> lock(mtx);
     if (lobby_clients.count(client_id) == 0) {
         return std::nullopt;
@@ -129,9 +130,9 @@ std::optional<JoinStatus> MatchesMonitor::join_active(uint32_t client_id, const 
     return transfer_client_to_match_locked(client_id, match, payload, token_hash);
 }
 
-JoinStatus MatchesMonitor::join_loaded(uint32_t client_id, const JoinGame& payload,
-                                       GameSave loaded_save, const Map& map,
-                                       const std::string& token_hash) {
+JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame& payload,
+                                             GameSave loaded_save, const Map& map,
+                                             const std::string& token_hash) {
     std::lock_guard<std::mutex> lock(mtx);
     if (lobby_clients.count(client_id) == 0) {
         return JoinStatus::GAME_NOT_FOUND;

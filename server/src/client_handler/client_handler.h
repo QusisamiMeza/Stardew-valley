@@ -42,7 +42,7 @@ public:
     void push_event(const ServerMessage& message);
 
     // Redirige los comandos entrantes a la queue de la partida.
-    void set_target_queue(Queue<GameCommand>& new_queue);
+    void enter_game(Queue<GameCommand>& new_queue);
 
     ClientHandler(const ClientHandler&) = delete;
     ClientHandler& operator=(const ClientHandler&) = delete;

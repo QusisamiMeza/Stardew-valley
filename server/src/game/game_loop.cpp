@@ -20,7 +20,7 @@ constexpr auto TICK = std::chrono::milliseconds(62);
 GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,
                    GameSave initial_save, GameConfig game_config):
-        saves(std::move(saves)),
+        persistence(std::move(saves)),
         metadata(std::move(initial_save)),
         pending_players(),
         config(std::move(game_config)),
@@ -41,36 +41,6 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
     }
 }
 
-void GameLoop::persist_state() {
-    if (!saves || !saves->is_enabled())
-        return;
-    try {
-        saves->save(build_save());
-    } catch (const std::exception& e) {
-        std::cerr << "GameLoop: error guardando estado: " << e.what() << std::endl;
-    }
-}
-
-GameSave GameLoop::build_save() const {
-    GameSave save = metadata;
-    save.game_name = match_code;
-    save.farm_tiles = world.save_farm();
-
-    std::vector<PlayerSave> active_players = world.save_players();
-    std::map<std::string, PlayerSave> all_players = pending_players;
-    for (auto& active: active_players) {
-        all_players[active.name] = std::move(active);
-    }
-
-    save.players.clear();
-    save.players.reserve(all_players.size());
-    for (auto& [name, p_save]: all_players) {
-        save.players.push_back(std::move(p_save));
-    }
-
-    return save;
-}
-
 void GameLoop::run() {
     const float delta_seconds = std::chrono::duration<float>(TICK).count();
 
@@ -83,7 +53,7 @@ void GameLoop::run() {
         try {
             while (input_queue.try_pop(command)) {
                 try {
-                    apply(command);
+                    dispatch_command(command);
                 } catch (const std::exception& err) {
                     std::cerr << "GameLoop " << match_code
                               << ": error procesando el comando del cliente " << command.client_id
@@ -117,51 +87,65 @@ void GameLoop::run() {
         std::this_thread::sleep_until(next_tick);
     }
 
-    persist_state();
+    persistence.persist(metadata, world, pending_players, match_code);
 }
 
-void GameLoop::apply(const GameCommand& command) {
-    std::visit([this, &command](const auto& payload) { apply_payload(command.client_id, payload); },
-               command.payload);
+void GameLoop::dispatch_command(const GameCommand& command) {
+    std::visit(
+            [this, &command](const auto& payload) {
+                handle_payload(command.client_id, payload);
+            },
+            command.payload);
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const MoveInput& payload) {
-    world.apply_command(client_id, payload);
+void GameLoop::handle_payload(uint32_t client_id, const MoveInput& payload) {
+    world.apply_move_input(client_id, payload);
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const Action& payload) {
+void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
+    // Cambiar de slot o usar una herramienta puede modificar el inventario
+    // (por ejemplo, al plantar se consume una semilla). El cliente necesita
+    // el estado nuevo para dibujar la hotbar.
+    send_inventory_to(client_id);
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const Cheat& payload) {
+void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
     cheat_manager.handle(client_id, payload);
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const PlayerLeft&) {
+void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
     const Player* p = world.player(client_id);
     if (p) {
         pending_players[p->name()] = p->to_save();
         world.remove_player(client_id);
-        persist_state();
+        persistence.persist(metadata, world, pending_players, match_code);
     }
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const ChatMessage& payload) {
+void GameLoop::handle_payload(uint32_t client_id, const ChatMessage& payload) {
     chat_manager.handle(client_id, payload);
+    // Los comandos de comerciante pueden agregar items (por ejemplo, comprar
+    // semillas), asi que el inventario se reenvia despues de procesarlos.
+    if (payload.type == ChatMessageType::NPC_COMMAND) {
+        send_inventory_to(client_id);
+    }
 }
 
-void GameLoop::apply_payload(uint32_t client_id, const PlayerJoinRequest& payload) {
-    try_join(client_id, payload.player_name, payload.appearance, payload.token_hash);
+void GameLoop::handle_payload(uint32_t client_id, const PlayerJoinRequest& payload) {
+    admit_player(client_id, payload.player_name, payload.appearance, payload.token_hash);
 }
 
-void GameLoop::apply_payload(uint32_t, const EndDayOk&) { persist_state(); }
+void GameLoop::handle_payload(uint32_t, const EndDayOk&) {
+    persistence.persist(metadata, world, pending_players, match_code);
+}
 
-JoinStatus GameLoop::validate_join(const std::string& player_name,
-                                   const std::string& token_hash) const {
+JoinStatus GameLoop::validate_player_admission(const std::string& player_name,
+                                               const std::string& token_hash) const {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         return JoinStatus::INVALID_NAME;
     }
-    if (world.player_count() >= config.max_players) {
+    if (world.player_count() >= config.session.max_players) {
         return JoinStatus::GAME_FULL;
     }
     if (world.has_player_name(player_name)) {
@@ -181,16 +165,16 @@ bool GameLoop::spawn_player(uint32_t client_id, const std::string& player_name,
         return world.add_player(client_id, player_name, appearance, token_hash);
     }
 
-    if (!world.add_restored_player(client_id, it->second)) {
+    if (!world.add_player_from_save(client_id, it->second)) {
         return false;
     }
     pending_players.erase(it);
     return true;
 }
 
-void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
-                        const PlayerAppearance& appearance, const std::string& token_hash) {
-    const JoinStatus status = validate_join(player_name, token_hash);
+void GameLoop::admit_player(uint32_t client_id, const std::string& player_name,
+                            const PlayerAppearance& appearance, const std::string& token_hash) {
+    const JoinStatus status = validate_player_admission(player_name, token_hash);
     if (status != JoinStatus::SUCCESS) {
         delegate.respond_join(client_id, status, "");
         return;
@@ -203,7 +187,7 @@ void GameLoop::try_join(uint32_t client_id, const std::string& player_name,
 
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, token_hash);
     send_inventory_to(client_id);
-    persist_state();
+    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 void GameLoop::send_inventory_to(uint32_t client_id) {
