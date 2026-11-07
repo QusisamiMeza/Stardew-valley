@@ -24,8 +24,8 @@ public:
 private:
     SDL2pp::Renderer& renderer;
     TextureManager textures;
-    PlayerSprite player_sprite;
     SpriteCatalog sprites;
+    PlayerSprite player_sprite;
     MapRenderer map_renderer;
     uint32_t local_player_id;
     Camera camera;

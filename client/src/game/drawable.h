@@ -8,11 +8,13 @@
 struct Layer {
     SDL2pp::Texture* texture;
     SDL2pp::Rect src;
+    SDL2pp::Point offset = SDL2pp::Point(
+            0, 0);  // desplazamiento respecto a Drawable::dst, en pixeles del sprite (sin escalar
 };
 
 struct Drawable {
     float sort_y = 0.0f;  // y de los pies/base en tiles
-    SDL2pp::Rect dst;     // en coordenadas de pantalla
+    SDL2pp::Rect dst;     // caja ancla en pantalla; las capas se ubican respecto a ella
     SDL_RendererFlip flip = SDL_FLIP_NONE;
     std::vector<Layer> layers;  // de abajo hacia arriba
     bool on_ground = false;

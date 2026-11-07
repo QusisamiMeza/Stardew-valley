@@ -5,34 +5,34 @@
 #include "../constants.h"
 
 namespace {
-// columna dentro de la fila de la direccion para cada paso de caminata
-constexpr int WALK_CYCLE[] = {0, 1, 0, 2};
-constexpr int WALK_STEPS = sizeof(WALK_CYCLE) / sizeof(WALK_CYCLE[0]);
+
 constexpr float MOVE_EPSILON = 0.001f;
 // cuanto tiempo se sigue "caminando" despues del ultimo cambio de posicion;
 // tiene que ser mayor que el intervalo entre snapshots del server
 constexpr uint32_t MOVE_GRACE_MS = 150;
 
-// fila de la hoja segun direccion (LEFT usa la de RIGHT y se espeja)
-int row_for(Direction d) {
-    switch (d) {
-        case Direction::RIGHT:
-        case Direction::LEFT:
-            return 1;
-        case Direction::UP:
-            return 2;
-        default:
-            return 0;  // DOWN
-    }
-}
+const SDL2pp::Point BODY_ORIGIN(0, 672);   // variante de cuerpo elegida en Qt
+const SDL2pp::Point ARMS_ORIGIN(96, 672);  // los brazos son otra capa, misma grilla
+
+// Offsets de cada capa respecto al cuerpo (los mismos de CharacterScreen)
+const SDL2pp::Point SHIRT_OFFSET(4, 16);
+const SDL2pp::Point HAIR_OFFSET(0, 1);
+const SDL2pp::Point HAT_OFFSET(-2, -4);
 }  // namespace
 
-PlayerSprite::PlayerSprite(TextureManager& textures): body(textures.load(PATH_PLAYER_BASE)) {}
+PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
+        body(sprites.sheet("player_body")),
+        pants(sprites.sheet("player_pants")),
+        shirts(sprites.sheet("player_shirt")),
+        hairs(sprites.sheet("player_hair")),
+        hats(sprites.sheet("player_hat")),
+        animations{
+                {"idle", Animation({0}, 1000)},
+                {"walk", Animation({0, 1, 0, 2}, WALK_FRAME_MS)},
+        } {}
 
 
-void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
-    const uint32_t now = SDL_GetTicks();
-
+void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
     if (player.direction != Direction::NONE) {
         st.facing = player.direction;
     }
@@ -40,8 +40,8 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
     if (!st.initialized) {
         st.last_x = player.pos_x;
         st.last_y = player.pos_y;
-        st.last_step_tick = now;
         st.initialized = true;
+        st.animator.play("idle", now);
         return;
     }
 
@@ -54,28 +54,13 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player) {
     }
 
     const bool moving = st.last_move_tick != 0 && (now - st.last_move_tick) < MOVE_GRACE_MS;
-
-    if (moving) {
-        if (now - st.last_step_tick >= WALK_FRAME_MS) {
-            st.step = (st.step + 1) % WALK_STEPS;
-            st.last_step_tick = now;
-        }
-    } else {
-        st.step = 0;
-        st.last_step_tick = now;
-    }
+    st.animator.play(moving ? "walk" : "idle", now);
 }
 
-SDL2pp::Rect PlayerSprite::source_rect(const AnimState& st) const {
-    const int col = WALK_CYCLE[st.step];
-    return SDL2pp::Rect(col * FRAME_WIDTH, row_for(st.facing) * FRAME_HEIGHT, FRAME_WIDTH,
-                        FRAME_HEIGHT);
-}
-
-
-Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player) {
-    AnimState& st = states[player.player_id];
-    update_state(st, player);
+Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player,
+                                     uint32_t now) {
+    AnimState& st = states.try_emplace(player.player_id, animations).first->second;
+    update_state(st, player, now);
 
     const int width = FRAME_WIDTH * SPRITE_SCALE;
     const int height = FRAME_HEIGHT * SPRITE_SCALE;
@@ -85,6 +70,25 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     d.sort_y = player.pos_y;
     d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
     d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
-    d.layers.push_back({&body, source_rect(st)});
+
+    const PlayerAppearance& a = player.appearance;
+    const int col = st.animator.frame(now);
+    const Direction dir = st.facing;
+
+    const int bob = (col == 0) ? 0 : 1;
+
+    d.layers.push_back(body.layer(BODY_ORIGIN, dir, col));
+    d.layers.push_back(
+            pants.layer(SDL2pp::Point((a.pants % 10) * 192, (a.pants / 10) * 688), dir, col));
+    d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
+                                    SDL2pp::Point(SHIRT_OFFSET.x, SHIRT_OFFSET.y + bob)));
+    d.layers.push_back(body.layer(ARMS_ORIGIN, dir, col));
+    d.layers.push_back(hairs.layer(SDL2pp::Point((a.hair % 16) * 16, (a.hair / 16) * 96), dir, 0,
+                                   SDL2pp::Point(HAIR_OFFSET.x, HAIR_OFFSET.y + bob)));
+    if (a.hat > 0) {
+        const int hat = a.hat - 1;
+        d.layers.push_back(hats.layer(SDL2pp::Point((hat % 12) * 20, (hat / 12) * 80), dir, 0,
+                                      SDL2pp::Point(HAT_OFFSET.x, HAT_OFFSET.y + bob)));
+    }
     return d;
 }

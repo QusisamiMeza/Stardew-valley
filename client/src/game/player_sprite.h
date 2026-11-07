@@ -7,32 +7,43 @@
 
 #include "messages/player_snapshot.h"
 
+#include "animator.h"
 #include "camera.h"
 #include "drawable.h"
+#include "sheet.h"
+#include "sprite_catalog.h"
 #include "texture_manager.h"
 
 class PlayerSprite {
 private:
     struct AnimState {
+        explicit AnimState(const AnimationSet& set): animator(set) {}
+
         float last_x = 0.0f;
         float last_y = 0.0f;
         bool initialized = false;
         Direction facing = Direction::DOWN;
         uint32_t last_move_tick = 0;  // ultima vez que la posicion cambio
-        uint32_t last_step_tick = 0;  // ultimo avance de frame
-        int step = 0;
+        Animator animator;
     };
 
-    SDL2pp::Texture& body;
+    Sheet body;  // cuerpo y brazos
+    Sheet pants;
+    Sheet shirts;
+    Sheet hairs;
+    Sheet hats;
+    AnimationSet animations;
     std::unordered_map<uint32_t, AnimState> states;  // por player_id
 
-    void update_state(AnimState& st, const PlayerSnapshot& player);
-    SDL2pp::Rect source_rect(const AnimState& st) const;
-
+    void update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now);
 
 public:
-    explicit PlayerSprite(TextureManager& textures);
-    Drawable make_drawable(const Camera& camera, const PlayerSnapshot& player);
+    explicit PlayerSprite(const SpriteCatalog& sprites);
+
+    PlayerSprite(const PlayerSprite&) = delete;
+    PlayerSprite& operator=(const PlayerSprite&) = delete;
+
+    Drawable make_drawable(const Camera& camera, const PlayerSnapshot& player, uint32_t now);
 };
 
 #endif
