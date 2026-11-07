@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
+#include <set>
 #include <fstream>
 #include <string>
 #include <vector>
@@ -223,8 +224,8 @@ TEST_F(MapTest, RemoveEntityAtRemovesOnlyThatEntity) {
 TEST_F(MapTest, AddingTileKeepsTheIndices) {
     Map map = make_minimal_valid_map();
 
-    const uint16_t grass = map.add_tile(Tile{"grass", TileLayer::BACKGROUND, false, "", '.'});
-    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    const uint16_t grass = map.add_tile(Tile{"grass", TileLayer::BACKGROUND, false, "", ".."});
+    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
 
     EXPECT_NE(grass, wall);
     EXPECT_EQ(map.tile_index_of("grass"), grass);
@@ -237,8 +238,8 @@ TEST_F(MapTest, AddingTileKeepsTheIndices) {
 TEST_F(MapTest, AddingTheSameTileUpdatesItInPlace) {
     Map map = make_minimal_valid_map();
 
-    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
-    const uint16_t again = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, false, "", '#'});
+    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
+    const uint16_t again = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, false, "", "##"});
 
     EXPECT_EQ(first, again);
     EXPECT_FALSE(map.palette()[first].is_solid);
@@ -248,11 +249,76 @@ TEST_F(MapTest, AddingTheSameTileUpdatesItInPlace) {
 TEST_F(MapTest, DuplicateGlyphGetsAFreeOne) {
     Map map = make_minimal_valid_map();
 
-    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
-    const uint16_t second = map.add_tile(Tile{"rock", TileLayer::FOREGROUND, true, "", '#'});
+    const uint16_t first = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
+    const uint16_t second = map.add_tile(Tile{"rock", TileLayer::FOREGROUND, true, "", "##"});
 
     EXPECT_NE(first, second);
     EXPECT_NE(map.palette()[first].glyph, map.palette()[second].glyph);
+}
+
+// Con glifos de un caracter la paleta no podia superar los caracteres de GLYPH_POOL: con dos
+// caracteres por glifo entran muchos mas tiles, todos con glifos distintos.
+TEST_F(MapTest, MoreTilesThanGlyphPoolGetUniqueGlyphs) {
+    Map map = make_minimal_valid_map();
+    const std::size_t tile_count = GLYPH_POOL.size() * 3;
+
+    for (std::size_t i = 0; i < tile_count; ++i) {
+        map.add_tile(Tile{"tile_" + std::to_string(i), TileLayer::BACKGROUND, false, "", ""});
+    }
+
+    std::set<std::string> glyphs;
+    for (const Tile& tile: map.palette()) {
+        EXPECT_EQ(tile.glyph.size(), GLYPH_WIDTH);
+        glyphs.insert(tile.glyph);
+    }
+    EXPECT_EQ(glyphs.size(), map.palette().size());
+}
+
+// Un mapa con mas tiles que caracteres de GLYPH_POOL se guarda y se vuelve a leer igual.
+TEST_F(MapTest, ManyTilesSurviveWritingAndReadingBack) {
+    Map map = make_minimal_valid_map();
+    Zone& farm = *map.find_zone(0);
+    std::vector<uint16_t> indices;
+    for (std::size_t i = 0; i < GLYPH_POOL.size() * 2; ++i) {
+        indices.push_back(
+                map.add_tile(Tile{"tile_" + std::to_string(i), TileLayer::BACKGROUND, false, "", ""}));
+    }
+    // Las ultimas celdas usan los tiles con indice mas alto, los que necesitan dos caracteres
+    for (uint16_t y = 0; y < farm.height(); ++y) {
+        for (uint16_t x = 0; x < farm.width(); ++x) {
+            farm.set_tile(x, y, TileLayer::BACKGROUND, indices[indices.size() - 1 - (y * farm.width() + x)]);
+        }
+    }
+
+    const std::filesystem::path path =
+            std::filesystem::temp_directory_path() / "stardew_test_many_tiles.toml";
+    writer.write(map, path.string());
+    const Map reloaded = parser.load(path.string());
+
+    const Zone& before = *map.find_zone(0);
+    const Zone& after = *reloaded.find_zone(0);
+    for (uint16_t y = 0; y < before.height(); ++y) {
+        for (uint16_t x = 0; x < before.width(); ++x) {
+            EXPECT_EQ(after.tile_at(x, y, TileLayer::BACKGROUND).id,
+                      before.tile_at(x, y, TileLayer::BACKGROUND).id);
+        }
+    }
+}
+
+// Cada glifo de la paleta tiene que medir GLYPH_WIDTH caracteres.
+TEST_F(MapTest, SingleCharGlyphThrows) {
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \".\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "ground = [\".\"]\n";
+    const std::filesystem::path path = write_temp_map(contents);
+    EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
 TEST_F(MapTest, LoadsDefaultMap) {
@@ -342,7 +408,7 @@ TEST_F(MapTest, MissingPaletteThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -355,7 +421,7 @@ TEST_F(MapTest, EmptyPaletteThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -364,17 +430,17 @@ TEST_F(MapTest, EmptyPaletteThrows) {
 TEST_F(MapTest, DuplicateGlyphInPaletteThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"dirt\"\n"
                                  "[[zones]]\n"
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -382,17 +448,17 @@ TEST_F(MapTest, DuplicateGlyphInPaletteThrows) {
 TEST_F(MapTest, DuplicateIdInPaletteThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "[[palette]]\n"
-                                 "char = \",\"\n"
+                                 "char = \",,\"\n"
                                  "id = \"grass\"\n"
                                  "[[zones]]\n"
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -400,7 +466,7 @@ TEST_F(MapTest, DuplicateIdInPaletteThrows) {
 TEST_F(MapTest, UnknownLayerThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "layer = \"cielo\"\n"
                                  "[[zones]]\n"
@@ -408,7 +474,7 @@ TEST_F(MapTest, UnknownLayerThrows) {
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -416,13 +482,13 @@ TEST_F(MapTest, UnknownLayerThrows) {
 TEST_F(MapTest, MissingWidthThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "[[zones]]\n"
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -430,14 +496,14 @@ TEST_F(MapTest, MissingWidthThrows) {
 TEST_F(MapTest, UnknownTileCharThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "[[zones]]\n"
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\"X\"]\n";
+                                 "ground = [\"XX\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -445,14 +511,14 @@ TEST_F(MapTest, UnknownTileCharThrows) {
 TEST_F(MapTest, RowLengthMismatchThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "[[zones]]\n"
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "width = 2\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n";
+                                 "ground = [\"..\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -460,14 +526,14 @@ TEST_F(MapTest, RowLengthMismatchThrows) {
 TEST_F(MapTest, UnknownEntityTypeThrows) {
     const std::string contents = "name = \"x\"\n"
                                  "[[palette]]\n"
-                                 "char = \".\"\n"
+                                 "char = \"..\"\n"
                                  "id = \"grass\"\n"
                                  "[[zones]]\n"
                                  "id = 0\n"
                                  "type = \"farm\"\n"
                                  "width = 1\n"
                                  "height = 1\n"
-                                 "ground = [\".\"]\n"
+                                 "ground = [\"..\"]\n"
                                  "[[zones.entities]]\n"
                                  "kind = \"helicopero\"\n"
                                  "x = 0.5\n"
@@ -575,7 +641,7 @@ TEST_F(MapTest, PortalToOutOfBoundsTargetIsInvalid) {
 TEST_F(MapTest, PortalToSolidTargetIsInvalid) {
     Map map = make_minimal_valid_map();
     // El pueblo (id 1) es 4x4: marco el tile (2, 2) como pared.
-    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
     map.zones()[1].set_tile(2, 2, TileLayer::FOREGROUND, wall);
     map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 2.0f, 2.0f, "", ""});
 
@@ -614,7 +680,7 @@ TEST_F(MapTest, NpcWithoutNameIsInvalid) {
 // levantarse.
 TEST_F(MapTest, BedOnSolidTileIsInvalid) {
     Map map = make_minimal_valid_map();
-    const uint16_t tree = map.add_tile(Tile{"tree", TileLayer::FOREGROUND, true, "", 'T'});
+    const uint16_t tree = map.add_tile(Tile{"tree", TileLayer::FOREGROUND, true, "", "TT"});
     map.zones()[0].set_tile(1, 1, TileLayer::FOREGROUND, tree);
 
     const std::vector<std::string> errors = validator.validate(map);
@@ -624,7 +690,7 @@ TEST_F(MapTest, BedOnSolidTileIsInvalid) {
 // Un NPC dentro de un arbol tampoco es un mapa valido.
 TEST_F(MapTest, NpcInsideWallIsInvalid) {
     Map map = make_minimal_valid_map();
-    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
     map.zones()[1].set_tile(1, 1, TileLayer::FOREGROUND, wall);
 
     const std::vector<std::string> errors = validator.validate(map);
@@ -704,7 +770,7 @@ TEST_F(MapTest, PaletteOverLimitThrows) {
     for (std::size_t i = 0; i < MAX_PALETTE_SIZE + 1; ++i) {
         contents += "[[palette]]\n";
         // Usamos glifos distintos para no caer en la validacion de duplicados.
-        contents += "char = '" + std::string(1, GLYPH_POOL[i % GLYPH_POOL.size()]) + "'\n";
+        contents += "char = '" + std::string(GLYPH_WIDTH, GLYPH_POOL[i % GLYPH_POOL.size()]) + "'\n";
         contents += "id = \"tile_" + std::to_string(i) + "\"\n";
     }
     contents += "[[zones]]\n";
@@ -712,7 +778,7 @@ TEST_F(MapTest, PaletteOverLimitThrows) {
     contents += "type = \"farm\"\n";
     contents += "width = 1\n";
     contents += "height = 1\n";
-    contents += "ground = [\"" + std::string(1, GLYPH_POOL[0]) + "\"]\n";
+    contents += "ground = [\"" + std::string(GLYPH_WIDTH, GLYPH_POOL[0]) + "\"]\n";
     const std::filesystem::path path = write_temp_map(contents);
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
@@ -726,7 +792,7 @@ TEST_F(MapTest, ReplacingZoneReSyncedByMapPalette) {
     bad.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 3.5f, 3.5f, "", ""});
     map.zones()[1] = bad;
 
-    map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", '#'});
+    map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
 
     EXPECT_EQ(map.zones()[1].tile_index_of("grass"), map.tile_index_of("grass"));
     EXPECT_FALSE(map.zones()[1].is_solid_at(0, 0));

@@ -14,11 +14,13 @@ toml::array layer_rows(const Zone& zone, TileLayer layer) {
     toml::array grid;
     for (uint16_t row = 0; row < zone.height(); ++row) {
         std::string line;
-        line.reserve(zone.width());
+        line.reserve(std::size_t(zone.width()) * GLYPH_WIDTH);
         for (uint16_t column = 0; column < zone.width(); ++column) {
-            line.push_back(zone.has_tile_at(column, row, layer) ?
-                                   zone.tile_at(column, row, layer).glyph :
-                                   EMPTY_GLYPH);
+            if (zone.has_tile_at(column, row, layer)) {
+                line += zone.tile_at(column, row, layer).glyph;
+            } else {
+                line += EMPTY_GLYPH;
+            }
         }
         grid.push_back(line);
     }
@@ -53,7 +55,7 @@ std::string MapWriter::write_to_string(const Map& map) const {
     const std::vector<Tile>& defs = map.palette();
     for (std::size_t i = 0; i < defs.size(); ++i) {
         toml::table entry;
-        entry.insert("char", std::string(1, defs[i].glyph));
+        entry.insert("char", defs[i].glyph);
         entry.insert("id", defs[i].id);
         entry.insert("layer", std::string(tile_layer_name(defs[i].layer)));
         entry.insert("solid", defs[i].is_solid);
