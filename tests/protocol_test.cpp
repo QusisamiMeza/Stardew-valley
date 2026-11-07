@@ -451,6 +451,7 @@ TEST_F(ProtocolTest, Cheat_NoParameterRoundTrip) {
 TEST_F(ProtocolTest, Inventory_FullRoundTrip) {
     Inventory sent{
             .player_id = 7,
+            .equipped_slot = 3,
             .slots =
                     {
                             {.type = ItemType::COAL, .quantity = 50, .quality = 0},
@@ -463,6 +464,7 @@ TEST_F(ProtocolTest, Inventory_FullRoundTrip) {
 
     Inventory received = client_proto->receive_inventory();
     EXPECT_EQ(received.player_id, 7);
+    EXPECT_EQ(received.equipped_slot, 3);
     ASSERT_EQ(received.slots.size(), 2u);
     EXPECT_EQ(received.slots[0].type, ItemType::COAL);
     EXPECT_EQ(received.slots[0].quantity, 50);
@@ -473,13 +475,14 @@ TEST_F(ProtocolTest, Inventory_FullRoundTrip) {
 }
 
 TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
-    Inventory sent{.player_id = 42, .slots = {}};
+    Inventory sent{.player_id = 42, .equipped_slot = 5, .slots = {}};
 
     server_proto->send_inventory(sent);
     client_proto->receive_event_type();
 
     Inventory received = client_proto->receive_inventory();
     EXPECT_EQ(received.player_id, 42);
+    EXPECT_EQ(received.equipped_slot, 5);
     EXPECT_TRUE(received.slots.empty());
 }
 

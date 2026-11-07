@@ -45,6 +45,7 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
     ASSERT_EQ(client.receive_event_type(), ServerEventType::INVENTORY_UPDATE);
     const Inventory inventory = client.receive_inventory();
     EXPECT_EQ(inventory.player_id, response.assigned_player_id);
+    EXPECT_EQ(inventory.equipped_slot, 0u);
     EXPECT_EQ(inventory.slots.size(), 9u);
     EXPECT_EQ(inventory.slots[0].type, ItemType::PICKAXE);
 

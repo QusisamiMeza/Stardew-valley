@@ -1,6 +1,7 @@
 #ifndef TILE_POS_H
 #define TILE_POS_H
 
+#include <cmath>
 #include <compare>
 #include <cstdint>
 
@@ -16,5 +17,15 @@ struct TilePos {
     // comparaciones sin escribirlas.
     auto operator<=>(const TilePos&) const = default;
 };
+
+// Convierte una coordenada continua en el indice de celda que la contiene.
+// Fuera de rango devuelve UINT16_MAX, que ninguna zona valida.
+inline uint16_t tile_coord(float value) {
+    const float floored = std::floor(value);
+    if (floored < 0.0f || floored > static_cast<float>(UINT16_MAX)) {
+        return UINT16_MAX;
+    }
+    return static_cast<uint16_t>(floored);
+}
 
 #endif

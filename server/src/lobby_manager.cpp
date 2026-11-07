@@ -46,7 +46,7 @@ void LobbyManager::run() {
         }
 
         try {
-            route_command(command);
+            dispatch_command(command);
         } catch (const std::exception& err) {
             std::cerr << "LobbyManager: error procesando el comando del cliente "
                       << command.client_id << ": " << err.what() << "\n";
@@ -72,24 +72,27 @@ void LobbyManager::stop() {
     Thread::stop();
 }
 
-void LobbyManager::route_command(const LobbyCommand& command) {
-    std::visit([this, &command](const auto& payload) { route_payload(command.client_id, payload); },
-               command.payload);
+void LobbyManager::dispatch_command(const LobbyCommand& command) {
+    std::visit(
+            [this, &command](const auto& payload) {
+                handle_payload(command.client_id, payload);
+            },
+            command.payload);
 }
 
-void LobbyManager::route_payload(uint32_t client_id, const CreateGame& payload) {
+void LobbyManager::handle_payload(uint32_t client_id, const CreateGame& payload) {
     handle_create_game(client_id, payload);
 }
 
-void LobbyManager::route_payload(uint32_t client_id, const JoinGame& payload) {
+void LobbyManager::handle_payload(uint32_t client_id, const JoinGame& payload) {
     handle_join_game(client_id, payload);
 }
 
-void LobbyManager::route_payload(uint32_t client_id, const ListWorlds& payload) {
+void LobbyManager::handle_payload(uint32_t client_id, const ListWorlds& payload) {
     handle_list_worlds(client_id, payload);
 }
 
-void LobbyManager::route_payload(uint32_t client_id, const ListGames& payload) {
+void LobbyManager::handle_payload(uint32_t client_id, const ListGames& payload) {
     handle_list_games(client_id, payload);
 }
 
@@ -119,7 +122,8 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
         return;
     }
 
-    JoinStatus status = monitor.create_and_join(client_id, payload, *initial_map, wanted_map);
+    JoinStatus status =
+            monitor.create_match_and_join(client_id, payload, *initial_map, wanted_map);
     if (status != JoinStatus::SUCCESS) {
         send_join_response(client_id, status, payload.game_name, "");
     }
@@ -134,7 +138,7 @@ void LobbyManager::handle_join_game(uint32_t client_id, const JoinGame& payload)
 
     std::string token_hash = compute_token_hash(payload.token);
 
-    auto status = monitor.join_active(client_id, payload, token_hash);
+    auto status = monitor.join_active_match(client_id, payload, token_hash);
     if (!status.has_value()) {
         return;
     }
@@ -152,7 +156,8 @@ void LobbyManager::handle_join_game(uint32_t client_id, const JoinGame& payload)
             return;
         }
 
-        status = monitor.join_loaded(client_id, payload, std::move(*loaded_save), *map, token_hash);
+        status = monitor.join_loaded_match(
+                client_id, payload, std::move(*loaded_save), *map, token_hash);
     }
 
     if (*status != JoinStatus::SUCCESS) {

@@ -335,6 +335,8 @@ Inventory ClientProtocol::receive_inventory() {
     socket.recvall(&player_id_net, sizeof(player_id_net));
     dto.player_id = ntohl(player_id_net);
 
+    socket.recvall(&dto.equipped_slot, sizeof(dto.equipped_slot));
+
     dto.slots = receive_vector<InventorySlot>([this]() { return receive_inventory_slot(); });
 
     return dto;

@@ -18,6 +18,8 @@ add_executable(run_tests
     clock_test.cpp
     persistence_test.cpp
     save_repository_test.cpp
+    inventory_test.cpp
+    merchant_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
