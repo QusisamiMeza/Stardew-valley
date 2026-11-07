@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
-#include "../../common/game_types.h"
-#include "../../common/protocol/messages/inventory.h"
-#include "../../common/protocol/protocol_enums.h"
+#include "../../../common/game_types.h"
+#include "../../../common/protocol/messages/inventory.h"
+#include "../../../common/protocol/protocol_enums.h"
 
 struct PlayerSave {
     std::string name;
