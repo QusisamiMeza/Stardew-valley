@@ -11,6 +11,7 @@
 
 #include "camera.h"
 #include "drawable.h"
+#include "inventory_bar.h"
 #include "map_renderer.h"
 #include "player_sprite.h"
 #include "texture_manager.h"
@@ -19,12 +20,13 @@ class GameRenderer {
 public:
     explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
 
-    void render(const WorldSnapshot& snapshot);
+    void render(const WorldSnapshot& snapshot, const Inventory& inventory);
 
 private:
     SDL2pp::Renderer& renderer;
     TextureManager textures;
     SpriteCatalog sprites;
+    InventoryBar inventory_bar;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
     uint32_t local_player_id;

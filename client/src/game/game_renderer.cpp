@@ -26,6 +26,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         renderer(renderer),
         textures(renderer),
         sprites(textures),
+        inventory_bar(sprites),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
@@ -41,7 +42,7 @@ std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& sn
     return *it;
 }
 
-void GameRenderer::render(const WorldSnapshot& snapshot) {
+void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& inventory) {
     const uint32_t now = SDL_GetTicks();
 
     renderer.SetDrawColor(0, 0, 0, 255);
@@ -78,5 +79,6 @@ void GameRenderer::render(const WorldSnapshot& snapshot) {
         draw(renderer, d);
     }
 
+    inventory_bar.draw(renderer, inventory, 0);  // 0 hasta que protocolo mande slot equipada
     renderer.Present();
 }

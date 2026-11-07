@@ -86,7 +86,7 @@ int ClientApp::run(const LauncherResult& result) {
                 last_inventory = std::move(inventory);
             }
 
-            game_renderer.render(last_snapshot);
+            game_renderer.render(last_snapshot, last_inventory);
             SDL_Delay(16);  // aprox 60FPS
         }
         network.stop();

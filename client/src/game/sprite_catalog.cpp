@@ -14,7 +14,13 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"dirt", {"sprites/tiles/dirt.png", 16, 16, 1, 2}},
                 {"path", {"sprites/tiles/path.png", 16, 16, 1, 1}},
                 {"water", {"sprites/tiles/water.png", 16, 16, 1, 0}},
-                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},  // agregar mas sprites
+                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},
+                {"slot",
+                 {"PC _ Computer - Stardew Valley - Unused Content - Menu Elements.png", 16, 16, 0,
+                  4}},  // MODIFICAR NOMBRES
+                {"slot_selected",
+                 {"PC _ Computer - Stardew Valley - Unused Content - Menu Elements.png", 16, 16, 1,
+                  4}},  // agregar mas sprites
         },
         sheets{
                 {"player_body",
