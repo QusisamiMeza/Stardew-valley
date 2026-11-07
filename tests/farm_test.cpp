@@ -2,6 +2,7 @@
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -45,7 +46,7 @@ TEST(FarmTest, TillTwiceKeepsTheStateOfTheTile) {
     Farm farm;
 
     farm.till(TilePos{3, 5});
-    farm.water(TilePos{3, 5});
+    EXPECT_TRUE(farm.water(TilePos{3, 5}, 0));
     farm.till(TilePos{3, 5});
 
     EXPECT_EQ(farm.soil().size(), 1u);
@@ -57,7 +58,7 @@ TEST(FarmTest, TillTwiceKeepsTheStateOfTheTile) {
 TEST(FarmTest, WaterOnUntilledTileDoesNothing) {
     Farm farm;
 
-    farm.water(TilePos{3, 5});
+    EXPECT_FALSE(farm.water(TilePos{3, 5}, 0));
 
     EXPECT_FALSE(farm.is_watered(TilePos{3, 5}));
     EXPECT_FALSE(farm.is_tilled(TilePos{3, 5}));
@@ -70,7 +71,7 @@ TEST(FarmTest, WaterOnTilledTileWetsIt) {
     farm.till(TilePos{3, 5});
     EXPECT_FALSE(farm.is_watered(TilePos{3, 5}));
 
-    farm.water(TilePos{3, 5});
+    EXPECT_TRUE(farm.water(TilePos{3, 5}, 0));
 
     EXPECT_TRUE(farm.is_watered(TilePos{3, 5}));
     // Regar no ara la de al lado.
@@ -311,21 +312,33 @@ TEST(CropRulesTest, IsReadyAfterItsDays) {
     EXPECT_TRUE(pumpkin->is_ready(30));
 }
 
-// La fase no baja nunca y termina en la ultima, tarde o temprano el cultivo.
-TEST(CropRulesTest, GrowthStageRisesUntilTheLastOne) {
+// El progreso no baja nunca y llega al 100 el dia de la cosecha, sin importar
+// cuantos dias tarde el cultivo.
+TEST(CropRulesTest, GrowthPercentRisesUntilTheHundred) {
     for (const CropData& crop: all_crops()) {
-        EXPECT_EQ(crop.growth_stage(0), 0u);
+        const int type = static_cast<int>(crop.type);
+        EXPECT_EQ(crop.growth_percent(0), 0u) << "cultivo " << type;
 
         uint8_t previous = 0;
         for (uint8_t day = 0; day <= crop.days_to_harvest; ++day) {
-            const uint8_t stage = crop.growth_stage(day);
-            EXPECT_GE(stage, previous);
-            EXPECT_LT(stage, GROWTH_STAGES);
-            previous = stage;
+            const uint8_t percent = crop.growth_percent(day);
+            EXPECT_GE(percent, previous) << "cultivo " << type;
+            EXPECT_LE(percent, 100u) << "cultivo " << type;
+            previous = percent;
         }
 
-        // Lista para cosechar es la ultima fase, sin importar los dias que tarde.
-        EXPECT_EQ(crop.growth_stage(crop.days_to_harvest), GROWTH_STAGES - 1);
+        EXPECT_EQ(crop.growth_percent(crop.days_to_harvest), 100u) << "cultivo " << type;
+        // Y una planta lista no pasa del 100 si nadie la cosecha.
+        EXPECT_EQ(crop.growth_percent(250), 100u) << "cultivo " << type;
+    }
+}
+
+// El 100 es exclusivo de la planta lista: el dia de antes todavia no llega,
+// aunque la division redondee para abajo.
+TEST(CropRulesTest, GrowthPercentReachesTheHundredOnlyWhenReady) {
+    for (const CropData& crop: all_crops()) {
+        const uint8_t last_day = static_cast<uint8_t>(crop.days_to_harvest - 1);
+        EXPECT_LT(crop.growth_percent(last_day), 100u) << "cultivo " << static_cast<int>(crop.type);
     }
 }
 
@@ -368,4 +381,378 @@ TEST(CropRulesTest, NeedsWaterUntilTheWindowIsServed) {
     // Regar las dos veces temprano deja las dos ventanas servidas: no adelanta
     // el crecimiento, pero tampoco obliga a volver con la regadera.
     EXPECT_TRUE(strawberry->was_watered_enough(2));
+}
+
+// --- Riego y crecimiento de la celda ---
+
+class SoilGrowthTest: public ::testing::Test {
+protected:
+    Farm farm;
+    TilePos tile{3, 5};
+
+    // Minuto del dia en el que arranca la ventana de riego numero window.
+    uint16_t window_start(const CropData& crop, uint8_t window) const {
+        return static_cast<uint16_t>(window * DAY_LENGTH_MINUTES / crop.waterings_per_day);
+    }
+
+    // Riega la celda las veces que pide la planta, una por ventana del dia.
+    void water_whole_day(const CropData& crop) {
+        for (uint8_t i = 0; i < crop.waterings_per_day; ++i) {
+            EXPECT_TRUE(farm.water(tile, window_start(crop, i))) << "riego " << static_cast<int>(i);
+        }
+    }
+
+    // Un dia entero regado como corresponde.
+    void live_a_watered_day(const CropData& crop) {
+        water_whole_day(crop);
+        farm.advance_day();
+    }
+
+    const SoilTile& plot() const { return farm.soil().at(tile); }
+
+    // El progreso que viaja en el snapshot.
+    uint8_t percent() const { return plot().growth_percent(crop_data(plot().crop)); }
+};
+
+// Recien plantada no tiene ni dias ni fase: el conteo arranca de cero.
+TEST_F(SoilGrowthTest, APlantedTileStartsFromScratch) {
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    EXPECT_EQ(plot().crop, CropType::STRAWBERRY);
+    EXPECT_EQ(plot().days_growing, 0u);
+    EXPECT_EQ(percent(), 0u);
+    EXPECT_FALSE(plot().is_watered());
+}
+
+// El dia que la planta tomo el agua que pedia, crece.
+TEST_F(SoilGrowthTest, AWateredDayGrowsThePlant) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    live_a_watered_day(*strawberry);
+
+    EXPECT_EQ(plot().days_growing, 1u);
+    // Y el progreso acompaña: es lo que viaja en el snapshot.
+    EXPECT_EQ(percent(), strawberry->growth_percent(1));
+    EXPECT_GT(percent(), 0u);
+}
+
+// Saltearse un riego le cuesta el dia, pero no la vida: el enunciado no mata
+// las plantas por sed.
+TEST_F(SoilGrowthTest, AThirstyDayDoesNotGrowThePlantNorKillIt) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    ASSERT_EQ(strawberry->waterings_per_day, 2u);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    // Uno de los dos riegos del dia.
+    EXPECT_TRUE(farm.water(tile, window_start(*strawberry, 0)));
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 0u);
+    EXPECT_EQ(percent(), 0u);
+    EXPECT_EQ(plot().crop, CropType::STRAWBERRY);
+}
+
+// La papa es la unica que crece con un riego de dos.
+TEST_F(SoilGrowthTest, ThePotatoGrowsWithOneWateringOutOfTwo) {
+    const CropData* potato = crop_data(CropType::POTATO);
+    ASSERT_NE(potato, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::POTATO);
+
+    EXPECT_TRUE(farm.water(tile, window_start(*potato, 0)));
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 1u);
+}
+
+// La tierra se seca de noche: los riegos se cuentan por dia.
+TEST_F(SoilGrowthTest, TheSoilDriesAtTheEndOfTheDay) {
+    farm.till(tile);
+    EXPECT_TRUE(farm.water(tile, 0));
+    ASSERT_TRUE(farm.is_watered(tile));
+
+    farm.advance_day();
+
+    EXPECT_FALSE(farm.is_watered(tile));
+    EXPECT_EQ(plot().waterings_today, 0u);
+    // Y al dia siguiente vuelve a aceptar agua.
+    EXPECT_TRUE(farm.water(tile, 0));
+}
+
+// Regar dos veces en la misma ventana no suma: el agua de mas no sirve.
+TEST_F(SoilGrowthTest, WateringTwiceInTheSameWindowDoesNothing) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    EXPECT_TRUE(farm.water(tile, 0));
+    EXPECT_FALSE(farm.water(tile, 1));
+
+    EXPECT_EQ(plot().waterings_today, 1u);
+}
+
+// Pero cada ventana pide su propio riego: el que riega a la mañana tiene que
+// volver a la tarde.
+TEST_F(SoilGrowthTest, EveryWindowAsksForItsOwnWatering) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    EXPECT_TRUE(farm.water(tile, window_start(*strawberry, 0)));
+    EXPECT_TRUE(farm.water(tile, window_start(*strawberry, 1)));
+    // Cumplida la cuota del dia no acepta mas.
+    EXPECT_FALSE(farm.water(tile, DAY_LENGTH_MINUTES));
+
+    EXPECT_EQ(plot().waterings_today, 2u);
+}
+
+// La tierra arada sin plantar no tiene ventanas que cumplir: se moja de un
+// riego y el segundo no hace nada.
+TEST_F(SoilGrowthTest, BareSoilTakesASingleWatering) {
+    farm.till(tile);
+
+    EXPECT_TRUE(farm.water(tile, 0));
+    EXPECT_FALSE(farm.water(tile, DAY_LENGTH_MINUTES / 2));
+
+    EXPECT_TRUE(farm.is_watered(tile));
+    EXPECT_EQ(plot().waterings_today, 1u);
+}
+
+// El recorrido completo: la frutilla llega a la ultima fase el dia que dice el
+// enunciado, ni antes ni despues.
+TEST_F(SoilGrowthTest, TheCropIsReadyAfterItsDays) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    for (uint8_t day = 1; day < strawberry->days_to_harvest; ++day) {
+        live_a_watered_day(*strawberry);
+        EXPECT_FALSE(strawberry->is_ready(plot().days_growing)) << "dia " << static_cast<int>(day);
+        EXPECT_LT(percent(), 100u) << "dia " << static_cast<int>(day);
+    }
+
+    live_a_watered_day(*strawberry);
+
+    EXPECT_TRUE(strawberry->is_ready(plot().days_growing));
+    EXPECT_EQ(percent(), 100u);
+}
+
+// Una planta lista deja de contar dias. Si siguiera contando, el uint8_t se
+// desbordaria y la calabaza sin cosechar volveria a la fase 0.
+TEST_F(SoilGrowthTest, AReadyCropStopsCountingDays) {
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(pumpkin, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::PUMPKIN);
+
+    // Hasta estar lista se riega normalmente.
+    for (uint8_t day = 0; day < pumpkin->days_to_harvest; ++day) {
+        live_a_watered_day(*pumpkin);
+    }
+    ASSERT_TRUE(pumpkin->is_ready(plot().days_growing));
+
+    // Y despues, bastante mas de 255 dias esperando que la cosechen: con el
+    // contador suelto daria la vuelta y volveria a recien plantada. Ya no toma
+    // agua, asi que los dias pasan sin riego.
+    for (int day = 0; day < 300; ++day) {
+        EXPECT_FALSE(farm.water(tile, 0)) << "dia " << day;
+        farm.advance_day();
+    }
+
+    EXPECT_EQ(plot().days_growing, pumpkin->days_to_harvest);
+    EXPECT_EQ(percent(), 100u);
+}
+
+// Una planta lista no toma mas agua: no la hacia crecer y cobraba energia.
+TEST_F(SoilGrowthTest, AReadyCropDoesNotTakeWater) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        live_a_watered_day(*strawberry);
+    }
+    ASSERT_TRUE(strawberry->is_ready(plot().days_growing));
+
+    // Ni a la mañana ni en ninguna otra ventana del dia.
+    EXPECT_FALSE(farm.water(tile, 0));
+    EXPECT_FALSE(farm.water(tile, DAY_LENGTH_MINUTES / 2));
+    EXPECT_FALSE(farm.water(tile, DAY_LENGTH_MINUTES));
+
+    EXPECT_EQ(plot().waterings_today, 0u);
+    EXPECT_FALSE(farm.is_watered(tile));
+    // Y sigue lista: no se arruina por no regarla.
+    farm.advance_day();
+    EXPECT_TRUE(strawberry->is_ready(plot().days_growing));
+    EXPECT_EQ(percent(), 100u);
+}
+
+// El cheat sigue el mismo criterio: no moja lo que no pide agua.
+TEST_F(SoilGrowthTest, WaterAllSkipsAReadyCrop) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::GREEN_ONION);
+
+    for (uint8_t day = 0; day < green_onion->days_to_harvest; ++day) {
+        live_a_watered_day(*green_onion);
+    }
+    ASSERT_TRUE(green_onion->is_ready(plot().days_growing));
+
+    farm.water_all();
+
+    EXPECT_EQ(plot().waterings_today, 0u);
+    EXPECT_FALSE(farm.is_watered(tile));
+}
+
+// Plantar de nuevo no hereda los dias del cultivo anterior. Todavia no hay
+// cosecha, asi que la celda se reusa a mano como va a hacerla.
+TEST(SoilTileTest, PlantingResetsTheGrowthOfThePreviousCrop) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+
+    SoilTile soil;
+    soil.plant(CropType::STRAWBERRY);
+    soil.waterings_today = strawberry->waterings_per_day;
+    soil.advance_day(strawberry);
+    ASSERT_EQ(soil.days_growing, 1u);
+
+    soil.plant(CropType::PUMPKIN);
+
+    EXPECT_EQ(soil.crop, CropType::PUMPKIN);
+    EXPECT_EQ(soil.days_growing, 0u);
+}
+
+// El cheat cumple la cuota del dia de cada cultivo, no un riego y listo: si
+// dejara la cebolla con 1 de 3 riegos, no crecerian todas.
+TEST(FarmTest, WaterAllMeetsTheQuotaOfEveryCrop) {
+    Farm farm;
+    uint16_t x = 0;
+    for (const CropData& crop: all_crops()) {
+        const TilePos tile{x, 0};
+        farm.till(tile);
+        farm.plant(tile, crop.type);
+        ++x;
+    }
+
+    farm.water_all();
+    farm.advance_day();
+
+    x = 0;
+    for (const CropData& crop: all_crops()) {
+        const SoilTile& plot = farm.soil().at(TilePos{x, 0});
+        EXPECT_EQ(plot.days_growing, 1u) << "cultivo " << static_cast<int>(crop.type);
+        ++x;
+    }
+}
+
+// Guardar y cargar conserva el crecimiento exacto de los cuatro cultivos: el
+// save lleva los dias, que son el estado, y no un derivado con perdida.
+TEST(FarmTest, SaveAndRestoreKeepsTheGrowthOfEveryCrop) {
+    Farm farm;
+    uint16_t x = 0;
+    for (const CropData& crop: all_crops()) {
+        const TilePos tile{x, 0};
+        farm.till(tile);
+        farm.plant(tile, crop.type);
+        // Dos dias regados: todos los cultivos tardan al menos eso.
+        for (int day = 0; day < 2; ++day) {
+            for (uint8_t i = 0; i < crop.waterings_per_day; ++i) {
+                EXPECT_TRUE(farm.water(tile, static_cast<uint16_t>(i * DAY_LENGTH_MINUTES /
+                                                                   crop.waterings_per_day)));
+            }
+            farm.advance_day();
+        }
+        ASSERT_EQ(farm.soil().at(tile).days_growing, 2u)
+                << "cultivo " << static_cast<int>(crop.type);
+        ++x;
+    }
+
+    Farm loaded;
+    loaded.restore(farm.to_save());
+
+    x = 0;
+    for (const CropData& crop: all_crops()) {
+        const TilePos tile{x, 0};
+        const int type = static_cast<int>(crop.type);
+        ASSERT_TRUE(loaded.is_tilled(tile)) << "cultivo " << type;
+        EXPECT_EQ(loaded.crop_at(tile), crop.type) << "cultivo " << type;
+        EXPECT_EQ(loaded.soil().at(tile).days_growing, 2u) << "cultivo " << type;
+        EXPECT_EQ(loaded.soil().at(tile).growth_percent(&crop), crop.growth_percent(2))
+                << "cultivo " << type;
+        ++x;
+    }
+}
+
+// Una celda arada sin plantar vuelve sin dias: no hay cultivo que los cuente.
+TEST(FarmTest, SaveAndRestoreOfBareSoilHasNoGrowth) {
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+
+    Farm loaded;
+    loaded.restore(farm.to_save());
+
+    ASSERT_TRUE(loaded.is_tilled(tile));
+    EXPECT_EQ(loaded.crop_at(tile), CropType::NONE);
+    EXPECT_EQ(loaded.soil().at(tile).days_growing, 0u);
+    EXPECT_EQ(loaded.soil().at(tile).growth_percent(nullptr), 0u);
+}
+
+TEST(FarmTest, SaveAndRestoreKeepsTheWateringsOfTheDay) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+    ASSERT_EQ(green_onion->waterings_per_day, 3u);
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+    farm.plant(tile, CropType::GREEN_ONION);
+    for (uint8_t i = 0; i < green_onion->waterings_per_day; ++i) {
+        EXPECT_TRUE(farm.water(tile, static_cast<uint16_t>(i * DAY_LENGTH_MINUTES / 3)));
+    }
+    ASSERT_TRUE(green_onion->was_watered_enough(farm.soil().at(tile).waterings_today));
+
+    Farm loaded;
+    loaded.restore(farm.to_save());
+
+    EXPECT_TRUE(loaded.is_watered(tile));
+    EXPECT_EQ(loaded.soil().at(tile).waterings_today, green_onion->waterings_per_day);
+    EXPECT_TRUE(green_onion->was_watered_enough(loaded.soil().at(tile).waterings_today));
+
+    loaded.advance_day();
+    EXPECT_EQ(loaded.soil().at(tile).days_growing, 1u);
+}
+
+TEST(FarmTest, SaveAndRestoreKeepsAPartialWatering) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+    farm.plant(tile, CropType::GREEN_ONION);
+    EXPECT_TRUE(farm.water(tile, 0));
+
+    Farm loaded;
+    loaded.restore(farm.to_save());
+
+    EXPECT_EQ(loaded.soil().at(tile).waterings_today, 1u);
+    EXPECT_FALSE(green_onion->was_watered_enough(loaded.soil().at(tile).waterings_today));
+
+    EXPECT_TRUE(loaded.water(tile, DAY_LENGTH_MINUTES / 3));
+    EXPECT_TRUE(loaded.water(tile, 2 * DAY_LENGTH_MINUTES / 3));
+    loaded.advance_day();
+    EXPECT_EQ(loaded.soil().at(tile).days_growing, 1u);
 }

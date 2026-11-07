@@ -40,9 +40,9 @@ GameSave make_save(const std::string& game_name) {
     FarmTileSave tile;
     tile.tile_x = 2;
     tile.tile_y = 3;
-    tile.is_watered = true;
+    tile.waterings_today = 2;
     tile.crop = CropType::POTATO;
-    tile.growth_stage = 1;
+    tile.days_growing = 1;
     save.farm_tiles.push_back(tile);
     return save;
 }
