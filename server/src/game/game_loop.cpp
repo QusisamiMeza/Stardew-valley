@@ -71,11 +71,22 @@ void GameLoop::run() {
             break;
         }
 
-        if (world.update(delta_seconds)) {
-            const AnimalDayReport report = world.advance_day();
-            if (report.ready_cows > 0) {
+        const WorldUpdateResult result = world.update(delta_seconds);
+
+        if (result.day_ended) {
+            const WorldDayReport report = world.advance_day();
+            if (report.animals.ready_cows > 0) {
                 chat_manager.broadcast_system_info("Hay vacas listas para ordeñar.");
             }
+            if (report.animals.ready_hens > 0) {
+                chat_manager.broadcast_system_info("Hay gallinas con huevos para recolectar.");
+            }
+        }
+
+        // Inventario diferido: se envía cuando la semilla se consumió a la
+        // mitad de la animación, no en el tick del USE_TOOL.
+        for (const uint32_t pid : result.inventory_changed_players) {
+            send_inventory_to(pid);
         }
 
         WorldSnapshot snapshot;
@@ -109,10 +120,12 @@ void GameLoop::handle_payload(uint32_t client_id, const MoveInput& payload) {
 
 void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
-    // Cambiar de slot o usar una herramienta puede modificar el inventario
-    // (por ejemplo, al plantar se consume una semilla). El cliente necesita
-    // el estado nuevo para dibujar la hotbar.
-    send_inventory_to(client_id);
+    // USE_TOOL no envía inventario de forma inmediata: si consume una semilla,
+    // lo hace de forma diferida (en update()) y el inventario se manda ahí.
+    // INTERACT y SELECT_SLOT sí modifican el inventario al instante.
+    if (payload.type != ActionType::USE_TOOL) {
+        send_inventory_to(client_id);
+    }
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {

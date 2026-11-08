@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -12,6 +13,7 @@
 #include "persistence/game_save.h"
 #include "utils/body.h"
 #include "utils/position.h"
+#include "utils/tile_pos.h"
 #include "utils/vitality.h"
 
 constexpr std::size_t INVENTORY_SIZE = 9;
@@ -21,6 +23,15 @@ constexpr int MAX_UNITS = 50;
 // no sale del GameConfig.
 constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType::WATERING_CAN,
                                                     ItemType::HOE, ItemType::SWORD};
+
+// Datos de la herramienta cuya acción aún no se aplicó al mundo. Se capturan
+// en el momento del USE_TOOL y se ejecutan cuando el trigger dispara
+// (a la mitad de la duración de la animación).
+struct PendingToolUse {
+    ItemType tool;
+    TilePos  tile;
+    uint16_t zone_id;
+};
 
 class Player {
 public:
@@ -86,16 +97,28 @@ public:
     // forma de conseguir otra, asi que gastarla seria irreversible.
     bool consume_equipped();
 
-    // Cambia el slot equipado. El indice lo manda el cliente, asi que uno
-    // fuera del inventario se ignora en vez de romper nada.
+    // Cambia el slot equipado. Se ignora si hay una accion en curso, para que
+    // el slot equipado no cambie entre el inicio y el consumo de la semilla.
+    // Un indice fuera del inventario tambien se ignora.
     void select_slot(uint8_t slot);
 
     ItemType get_current_tool() const;
 
     // Accion visible en el snapshot (por ejemplo, el swing de una herramienta).
-    // Se limpia sola cuando termina `duration_seconds`.
+    // Se limpia sola cuando termina `duration_seconds`. Resetea cualquier
+    // pending anterior.
     void start_action(PlayerAction action, float duration_seconds);
-    void update_action(float delta_seconds);
+
+    // Registra la herramienta que se va a ejecutar en `trigger_seconds`.
+    // Debe llamarse después de start_action.
+    void schedule_tool_use(PendingToolUse use, float trigger_seconds);
+
+    // Avanza el timer de acción. Devuelve el PendingToolUse cuando el trigger
+    // dispara (una sola vez), std::nullopt el resto del tiempo.
+    std::optional<PendingToolUse> update_action(float delta_seconds);
+
+    // True si hay una animación de herramienta en curso.
+    bool is_action_in_progress() const;
 
     // Gasta energia. El enunciado: toda accion cansa al jugador.
     void spend_energy(uint16_t amount);
@@ -143,6 +166,11 @@ private:
 
     PlayerAction current_action = PlayerAction::NONE;
     float action_time_left = 0.0f;
+
+    // Herramienta diferida: se captura al iniciar la acción y se aplica al
+    // mundo cuando tool_trigger_time_left llega a cero.
+    float tool_trigger_time_left = 0.0f;
+    std::optional<PendingToolUse> pending_tool_use;
 
     bool is_moving() const;
 

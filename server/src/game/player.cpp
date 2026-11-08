@@ -238,22 +238,45 @@ bool Player::consume_equipped() {
 ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
 
 void Player::start_action(PlayerAction action, float duration_seconds) {
-    current_action = action;
-    action_time_left = duration_seconds;
+    current_action         = action;
+    action_time_left       = duration_seconds;
+    pending_tool_use       = std::nullopt;
+    tool_trigger_time_left = 0.0f;
 }
 
-void Player::update_action(float delta_seconds) {
+void Player::schedule_tool_use(PendingToolUse use, float trigger_seconds) {
+    pending_tool_use       = std::move(use);
+    tool_trigger_time_left = trigger_seconds;
+}
+
+std::optional<PendingToolUse> Player::update_action(float delta_seconds) {
     if (current_action == PlayerAction::NONE) {
-        return;
+        return std::nullopt;
     }
 
+    std::optional<PendingToolUse> fired;
+
+    // Trigger a la mitad de la animación: se dispara una sola vez.
+    if (pending_tool_use && tool_trigger_time_left > 0.0f) {
+        tool_trigger_time_left -= delta_seconds;
+        if (tool_trigger_time_left <= 0.0f) {
+            fired            = std::move(pending_tool_use);
+            pending_tool_use = std::nullopt;
+        }
+    }
+
+    // Fin de animación: limpiar acción.
     action_time_left -= delta_seconds;
-    if (action_time_left > 0.0f) {
-        return;
+    if (action_time_left <= 0.0f) {
+        current_action   = PlayerAction::NONE;
+        action_time_left = 0.0f;
     }
 
-    current_action = PlayerAction::NONE;
-    action_time_left = 0.0f;
+    return fired;
+}
+
+bool Player::is_action_in_progress() const {
+    return current_action != PlayerAction::NONE;
 }
 
 void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
@@ -261,6 +284,9 @@ void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
 bool Player::is_unconscious() const { return vitals.is_unconscious(); }
 
 void Player::select_slot(uint8_t slot) {
+    if (is_action_in_progress()) {
+        return;
+    }
     if (slot >= INVENTORY_SIZE) {
         return;
     }

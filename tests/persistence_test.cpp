@@ -72,7 +72,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.farm_tiles[0].tile_y, tile.tile_y);
     EXPECT_EQ(restored.farm_tiles[0].waterings_today, tile.waterings_today);
     EXPECT_EQ(restored.farm_tiles[0].crop, tile.crop);
-    EXPECT_EQ(restored.farm_tiles[0].growth_stage, tile.growth_stage);
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
 
     ASSERT_EQ(restored.animals.size(), 1u);
     EXPECT_EQ(restored.animals[0].type, animal.type);
@@ -129,7 +129,7 @@ tile_x = 70000
 tile_y = 70000
 waterings_today = 400
 crop = 123
-growth_stage = 500
+days_growing = 500
 
 [[animals]]
 type = 250
@@ -154,7 +154,7 @@ days_growing = 500
 
     ASSERT_EQ(restored.farm_tiles.size(), 1u);
     EXPECT_EQ(restored.farm_tiles[0].crop, CropType::NONE);  // enum fallback
-    EXPECT_EQ(restored.farm_tiles[0].growth_stage, 0);       // uint8 fallback
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);       // uint8 fallback
 
     EXPECT_TRUE(restored.animals.empty());  // tipo invalido: se descarta
     EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);       // uint8 fallback

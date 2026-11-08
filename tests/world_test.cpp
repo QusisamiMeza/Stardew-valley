@@ -7,6 +7,7 @@
 
 #include <gtest/gtest.h>
 
+#include "game/game_limits.h"
 #include "game/game_loop_delegate.h"
 #include "game/player.h"
 #include "game/social/chat_manager.h"
@@ -86,12 +87,21 @@ protected:
                                       .item_slot = slot});
     }
 
-    void use_tool(World& world, uint32_t id) {
+    // Inicia la animación de herramienta sin esperar a que el efecto se aplique.
+    // Útil para verificar el estado de animación sin avanzar el tiempo.
+    void start_use_tool(World& world, uint32_t id) {
         world.apply_action(id, Action{.type = ActionType::USE_TOOL,
                                       .target_x = 0.0f,
                                       .target_y = 0.0f,
                                       .target_entity_id = 0,
                                       .item_slot = 0});
+    }
+
+    // Inicia la animación y avanza el tiempo hasta que el efecto se aplica al
+    // mundo (trigger a la mitad de la duración + margen).
+    void use_tool(World& world, uint32_t id) {
+        start_use_tool(world, id);
+        world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
     }
 
     // El estado de la granja se mira por el snapshot, igual que hace el
@@ -342,39 +352,43 @@ TEST_F(WorldTest, UsingTheWrongToolDoesNotTill) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
 }
 
+// Solo verifica que la animación se inicia (no que el efecto se aplique).
 TEST_F(WorldTest, UseToolSetsActionForTool) {
     World world = make_world();
 
-    use_tool(world, 1);
+    start_use_tool(world, 1);
 
     EXPECT_EQ(world.player(1)->to_snapshot().current_action,
               static_cast<uint8_t>(PlayerAction::USE_TOOL));
 }
 
+// Las semillas también activan la animación.
 TEST_F(WorldTest, UseToolSetsActionForSeed) {
     World world = make_world();
     equip(world, 1, 4);
 
-    use_tool(world, 1);
+    start_use_tool(world, 1);
 
     EXPECT_EQ(world.player(1)->to_snapshot().current_action,
               static_cast<uint8_t>(PlayerAction::USE_TOOL));
 }
 
+// Un item que no es herramienta no activa la animación.
 TEST_F(WorldTest, UseToolWithNonToolDoesNotSetAction) {
     World world = make_world();
     world.player(1)->add_item(ItemType::COAL, 1);
     equip(world, 1, 8);
 
-    use_tool(world, 1);
+    start_use_tool(world, 1);
 
     EXPECT_EQ(world.player(1)->to_snapshot().current_action,
               static_cast<uint8_t>(PlayerAction::NONE));
 }
 
+// La animación expira sola.
 TEST_F(WorldTest, UseToolActionExpires) {
     World world = make_world();
-    use_tool(world, 1);
+    start_use_tool(world, 1);
     ASSERT_EQ(world.player(1)->to_snapshot().current_action,
               static_cast<uint8_t>(PlayerAction::USE_TOOL));
 
@@ -384,14 +398,76 @@ TEST_F(WorldTest, UseToolActionExpires) {
               static_cast<uint8_t>(PlayerAction::NONE));
 }
 
+// Un jugador sin energía no puede iniciar la animación.
 TEST_F(WorldTest, UnconsciousPlayerDoesNotSetAction) {
     World world = make_world();
     world.player(1)->set_energy(0);
 
-    use_tool(world, 1);
+    start_use_tool(world, 1);
 
     EXPECT_EQ(world.player(1)->to_snapshot().current_action,
               static_cast<uint8_t>(PlayerAction::NONE));
+}
+
+// El efecto NO se aplica antes del trigger (mitad de la animación).
+TEST_F(WorldTest, UseToolEffectNotImmediate) {
+    World world = make_world();
+    equip(world, 1, 2);  // pala
+
+    start_use_tool(world, 1);
+    // Avanzar justo antes del trigger (trigger = 50% de la duración).
+    const float just_before = TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO - 0.001f;
+    world.update(just_before);
+
+    // La celda todavía no fue arada.
+    EXPECT_TRUE(tiles_of(world).empty());
+}
+
+// El efecto SÍ se aplica cuando el trigger dispara.
+TEST_F(WorldTest, UseToolEffectAtTrigger) {
+    World world = make_world();
+    equip(world, 1, 2);  // pala
+
+    start_use_tool(world, 1);
+    // Avanzar justo después del trigger.
+    const float just_after = TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO + 0.001f;
+    world.update(just_after);
+
+    // La celda ya fue arada.
+    ASSERT_EQ(tiles_of(world).size(), 1u);
+    EXPECT_TRUE(tiles_of(world)[0].is_tilled);
+}
+
+// Un segundo USE_TOOL mientras la animación está en curso se ignora.
+TEST_F(WorldTest, UseToolIgnoredDuringAction) {
+    World world = make_world();
+    equip(world, 1, 2);  // pala
+
+    start_use_tool(world, 1);
+    // Intentar un segundo use_tool antes de que termine la animación.
+    start_use_tool(world, 1);
+    // Ahora avanzar hasta que el trigger dispare.
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    // Solo se aplicó una vez (una sola celda arada).
+    EXPECT_EQ(tiles_of(world).size(), 1u);
+}
+
+// SELECT_SLOT se ignora mientras hay una animación en curso, para que el slot
+// equipado no cambie entre el inicio y el consumo de la semilla.
+TEST_F(WorldTest, SelectSlotIgnoredDuringAction) {
+    World world = make_world();
+    // Slot 0 = pico (herramienta que sí inicia animación).
+    start_use_tool(world, 1);
+    ASSERT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+
+    // Intentar cambiar al slot 1 (regadera) mientras la animación corre.
+    equip(world, 1, 1);
+
+    // El slot equipado debe seguir siendo el pico (slot 0).
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::PICKAXE));
 }
 
 // Sin direccion no hay celda de enfrente. El facing arranca en DOWN y solo
@@ -523,19 +599,19 @@ TEST_F(WorldTest, UpdateSignalsTheEndOfTheDayOnce) {
     World world = make_world();
 
     // De a un dia entero por delta: el primero cruza las 2:00.
-    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
     EXPECT_TRUE(world.is_day_ending());
     EXPECT_EQ(world.game_time_minutes(), 2u * 60u);
 
     // Ya aviso: no vuelve a avisar ni mueve el reloj.
-    EXPECT_FALSE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_FALSE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
     EXPECT_EQ(world.current_day(), 1u);
 }
 
 // advance_day deja el reloj listo para el dia siguiente.
 TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
     World world = make_world();
-    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
 
     world.advance_day();
 
@@ -544,7 +620,7 @@ TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
     EXPECT_FALSE(world.is_day_ending());
 
     // Y vuelve a contar: el dia 2 tambien llega a su fin.
-    EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
 }
 
 // Sin cabaña ni cama, todos despiertan como el que no durmio en la suya: con la
@@ -579,10 +655,22 @@ TEST_F(WorldTest, AdvanceDayReportsReadyAnimals) {
     World world = make_world();
     world.restore_animals({AnimalSave{AnimalType::COW, 1}, AnimalSave{AnimalType::HEN, 0}});
 
-    const AnimalDayReport report = world.advance_day();
+    const WorldDayReport report = world.advance_day();
 
-    EXPECT_EQ(report.ready_cows, 1u);
-    EXPECT_EQ(report.ready_hens, 1u);
+    EXPECT_EQ(report.animals.ready_cows, 1u);
+    EXPECT_EQ(report.animals.ready_hens, 1u);
+}
+
+// Si un animal ya estaba listo y no fue ordeñado/cosechado, el día siguiente
+// se VUELVE a notificar (comportamiento pedido por el reviewer).
+TEST_F(WorldTest, AdvanceDayRenotifiesIfAnimalStillReady) {
+    World world = make_world();
+    // Vaca ya lista (days_since_product >= production_interval).
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+
+    const WorldDayReport report = world.advance_day();
+
+    EXPECT_EQ(report.animals.ready_cows, 1u);
 }
 
 TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {

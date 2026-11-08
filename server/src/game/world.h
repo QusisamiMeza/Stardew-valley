@@ -1,6 +1,7 @@
 #ifndef WORLD_H
 #define WORLD_H
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -27,6 +28,19 @@
 #include "player.h"
 #include "player_registry.h"
 #include "portal_manager.h"
+
+// Reporte del avance de día: wrappea AnimalDayReport para que la firma de
+// advance_day() sea extensible sin romper a quien la llama.
+struct WorldDayReport {
+    AnimalDayReport animals;
+};
+
+// Resultado del tick de update(): indica si terminó el día y qué jugadores
+// cambiaron su inventario (semilla consumida de forma diferida).
+struct WorldUpdateResult {
+    bool                  day_ended = false;
+    std::vector<uint32_t> inventory_changed_players;
+};
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
 // colisiones y transiciones de los jugadores.
@@ -92,9 +106,10 @@ public:
     void apply_action(uint32_t id, const Action& action);
 
     // Actualiza el reloj, la posición de los jugadores, colisiones con celdas
-    // sólidas y portales. Devuelve true solo en el tick en que el reloj llega
-    // a las 2:00: qué hacer con el fin del día lo decide quien llama.
-    bool update(float delta_seconds);
+    // sólidas y portales. Aplica los efectos de herramienta diferidos cuando
+    // su trigger dispara. Devuelve si terminó el día y qué jugadores cambiaron
+    // inventario en este tick.
+    WorldUpdateResult update(float delta_seconds);
 
     // Estado del reloj, para el snapshot.
     uint16_t game_time_minutes() const;
@@ -104,8 +119,9 @@ public:
     // Arranca el día siguiente: vuelve el reloj a las 6:00 y suma un día.
     // Al avanzar el día, los jugadores que no llegaron a la cama (por ahora
     // todos porque aún no implementamos cabaña y cama) se les reestablece
-    // la energía y vida a la mitad. Devuelve qué animales quedaron listos.
-    AnimalDayReport advance_day();
+    // la energía y vida a la mitad. Devuelve WorldDayReport con los animales
+    // que pasaron a estar listos en este avance.
+    WorldDayReport advance_day();
 
     // Vuelca el estado actual de los jugadores en el snapshot.
     void fill_snapshot(WorldSnapshot& out) const;
@@ -138,13 +154,31 @@ private:
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 
-    // Accion visible que dispara un item al usarse. `std::nullopt` si el item
-    // no produce ninguna (minerales, productos animales, etc).
-    std::optional<PlayerAction> action_for_item(ItemType type) const;
+    // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
+    using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 
-    // Aplica la herramienta equipada sobre la celda que el jugador tiene
-    // enfrente. Cada herramienta decide que hace con ella.
+    struct ToolOption {
+        ItemType     item;
+        PlayerAction action;
+        ToolHandler  handler;
+        bool         changes_inventory;
+    };
+
+    // Busca la opción de herramienta para el ItemType dado. std::nullopt si no
+    // es una herramienta usable.
+    std::optional<ToolOption> tool_option_for(ItemType type) const;
+
+    // Inicia la animación y agenda el PendingToolUse. No aplica nada al mundo.
     void use_tool(Player& player_ref);
-};
 
+    // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
+    bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
+
+    // Handlers de herramienta (uno por herramienta / grupo de semillas).
+    void till_tile    (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void water_tile   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void plant_seed   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_sword  (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+};
 #endif  // WORLD_H

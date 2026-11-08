@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "farm/crop.h"
+#include "game_limits.h"
 #include "map/entity_spawn.h"
 #include "utils/interaction.h"
 #include "utils/tile_pos.h"
@@ -225,14 +226,20 @@ void World::apply_action(uint32_t id, const Action& action) {
     }
 }
 
-bool World::update(float delta_seconds) {
+WorldUpdateResult World::update(float delta_seconds) {
     // El reloj se detiene solo al llegar a las 2:00. Terminar el dia no es
     // decision del World: el enunciado pide el Ok de todos los jugadores
     // conectados, asi que esto solo avisa y el game loop resuelve.
-    const bool day_ended = clock.advance(delta_seconds);
+    WorldUpdateResult result;
+    result.day_ended = clock.advance(delta_seconds);
 
     for (auto& [id, current_player]: players.all()) {
-        current_player.update_action(delta_seconds);
+        // Si el trigger de herramienta disparó, aplicar el efecto al mundo.
+        if (const auto pending = current_player.update_action(delta_seconds)) {
+            if (apply_tool_use(current_player, *pending)) {
+                result.inventory_changed_players.push_back(id);
+            }
+        }
 
         const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
@@ -243,7 +250,7 @@ bool World::update(float delta_seconds) {
         portal_manager.check_portal(current_player, world_map);
     }
 
-    return day_ended;
+    return result;
 }
 
 uint16_t World::game_time_minutes() const { return clock.minute_of_day(); }
@@ -252,7 +259,7 @@ uint8_t World::current_day() const { return clock.day(); }
 
 bool World::is_day_ending() const { return clock.is_day_over(); }
 
-AnimalDayReport World::advance_day() {
+WorldDayReport World::advance_day() {
     clock.start_new_day();
 
     // El enunciado distingue dos despertares: a tope el que llego a su cama
@@ -263,17 +270,15 @@ AnimalDayReport World::advance_day() {
         player.restore_half();
     }
 
-    const AnimalDayReport report = farm.advance_animals_day();
+    WorldDayReport report;
+    report.animals = farm.advance_animals_day();
 
-    // TODO: aca van a colgar el crecimiento de los cultivos y el reseteo del
-    // riego diario, y el restore_full de los que si durmieron en su cama.
+    // TODO: aca van a colgar el restore_full de los que si durmieron en su cama.
     // Los cultivos que tomaron el agua que pedian crecen un dia, y la tierra
     // arada se seca: los riegos se cuentan por dia.
     farm.advance_day();
-  
-    return report;
 
-    // TODO: el restore_full de los que si durmieron en su cama.
+    return report;
 }
 
 const Zone* World::zone_of(const Player& player_ref) const {
@@ -288,30 +293,34 @@ Position World::spawn_point_in(const Zone& zone) const {
     return Position(spawn->x, spawn->y);
 }
 
-std::optional<PlayerAction> World::action_for_item(ItemType type) const {
-    constexpr std::array<std::pair<ItemType, PlayerAction>, 8> OPTIONS = {{
-            {ItemType::PICKAXE, PlayerAction::USE_TOOL},
-            {ItemType::WATERING_CAN, PlayerAction::USE_TOOL},
-            {ItemType::HOE, PlayerAction::USE_TOOL},
-            {ItemType::SWORD, PlayerAction::USE_TOOL},
-            {ItemType::STRAWBERRY_SEED, PlayerAction::USE_TOOL},
-            {ItemType::POTATO_SEED, PlayerAction::USE_TOOL},
-            {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL},
-            {ItemType::PUMPKIN_SEED, PlayerAction::USE_TOOL},
+std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
+    // Tabla declarada como static constexpr para que viva en el segmento de
+    // datos de solo lectura y no se reconstruya en cada llamada. No es
+    // estado mutable del objeto: es equivalente a una constante global con
+    // alcance de función.
+    static constexpr std::array<ToolOption, 8> TABLE = {{
+        {ItemType::HOE,              PlayerAction::USE_TOOL, &World::till_tile,     false},
+        {ItemType::WATERING_CAN,     PlayerAction::USE_TOOL, &World::water_tile,    false},
+        {ItemType::PICKAXE,          PlayerAction::USE_TOOL, &World::swing_pickaxe, false},
+        {ItemType::SWORD,            PlayerAction::USE_TOOL, &World::swing_sword,   false},
+        {ItemType::STRAWBERRY_SEED,  PlayerAction::USE_TOOL, &World::plant_seed,    true},
+        {ItemType::POTATO_SEED,      PlayerAction::USE_TOOL, &World::plant_seed,    true},
+        {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL, &World::plant_seed,    true},
+        {ItemType::PUMPKIN_SEED,     PlayerAction::USE_TOOL, &World::plant_seed,    true},
     }};
 
-    const auto option = std::find_if(OPTIONS.begin(), OPTIONS.end(), [type](const auto& candidate) {
-        return candidate.first == type;
-    });
-    if (option == OPTIONS.end()) {
-        return std::nullopt;
-    }
-    return option->second;
+    const auto it = std::find_if(TABLE.begin(), TABLE.end(),
+        [type](const ToolOption& o) { return o.item == type; });
+    return it == TABLE.end() ? std::nullopt : std::optional{*it};
 }
 
 void World::use_tool(Player& player_ref) {
     // Un jugador inconsciente no actua: su dia termino.
     if (player_ref.is_unconscious()) {
+        return;
+    }
+    // Si ya hay una accion en curso, el USE_TOOL se ignora.
+    if (player_ref.is_action_in_progress()) {
         return;
     }
 
@@ -325,50 +334,60 @@ void World::use_tool(Player& player_ref) {
         return;
     }
 
-    constexpr float TOOL_ACTION_DURATION_SECONDS = 0.30f;
-    if (const std::optional<PlayerAction> action = action_for_item(player_ref.get_current_tool())) {
-        player_ref.start_action(*action, TOOL_ACTION_DURATION_SECONDS);
+    const std::optional<ToolOption> option = tool_option_for(player_ref.get_current_tool());
+    if (!option) {
+        return;
     }
 
-    switch (player_ref.get_current_tool()) {
-        case ItemType::HOE:
-            farming_system.till(farm, player_ref, *zone, tile, config.player.tool_energy_cost);
-            break;
+    // Arrancar la animación y agendar el efecto diferido a la mitad.
+    player_ref.start_action(option->action, TOOL_ACTION_DURATION_SECONDS);
+    player_ref.schedule_tool_use(
+        PendingToolUse{option->item, tile, zone->id()},
+        TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO
+    );
+}
 
-        case ItemType::WATERING_CAN:
-            farming_system.water(farm, player_ref, *zone, tile, config.player.tool_energy_cost,
-                                 clock.elapsed());
-            break;
-
-        // Las cuatro semillas hacen lo mismo: lo que cambia es que se planta,
-        // y eso lo resuelve la tabla.
-        case ItemType::STRAWBERRY_SEED:
-        case ItemType::POTATO_SEED:
-        case ItemType::GREEN_ONION_SEED:
-        case ItemType::PUMPKIN_SEED:
-            farming_system.plant(farm, player_ref, *zone, tile,
-                                 crop_from_seed(player_ref.get_current_tool()),
-                                 config.player.tool_energy_cost);
-            break;
-
-        // TODO: placeholders hasta que existan las piedras de la mazmorra y
-        // los enemigos. No cobran energia ni tocan el mundo: solo avisan por
-        // consola que la accion llego hasta aca.
-        case ItemType::PICKAXE:
-            std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", "
-                      << tile.y << ")\n";
-            break;
-
-        case ItemType::SWORD:
-            std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x
-                      << ", " << tile.y << ")\n";
-            break;
-
-        // Lo que queda del ItemType no son herramientas (minerales, leche,
-        // huevos): usarlos no hace nada.
-        default:
-            break;
+bool World::apply_tool_use(Player& player_ref, const PendingToolUse& use) {
+    if (player_ref.is_unconscious()) {
+        return false;
     }
+
+    const Zone* zone = world_map.find_zone(use.zone_id);
+    if (zone == nullptr) {
+        return false;
+    }
+
+    const std::optional<ToolOption> option = tool_option_for(use.tool);
+    if (!option) {
+        return false;
+    }
+
+    (this->*(option->handler))(player_ref, *zone, use.tile, use.tool);
+    return option->changes_inventory;
+}
+
+void World::till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    farming_system.till(farm, player_ref, zone, tile, config.player.tool_energy_cost);
+}
+
+void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    farming_system.water(farm, player_ref, zone, tile, config.player.tool_energy_cost,
+                         clock.elapsed());
+}
+
+void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
+    farming_system.plant(farm, player_ref, zone, tile, crop_from_seed(item),
+                         config.player.tool_energy_cost);
+}
+
+void World::swing_pickaxe(Player& player_ref, const Zone&, TilePos tile, ItemType) {
+    std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", "
+              << tile.y << ")\n";
+}
+
+void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
+    std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x
+              << ", " << tile.y << ")\n";
 }
 
 void World::fill_snapshot(WorldSnapshot& out) const {
