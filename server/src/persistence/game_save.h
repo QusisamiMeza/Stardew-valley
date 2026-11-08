@@ -5,9 +5,9 @@
 #include <string>
 #include <vector>
 
-#include "../../common/game_types.h"
-#include "../../common/protocol/messages/inventory.h"
-#include "../../common/protocol/protocol_enums.h"
+#include "../../../common/game_types.h"
+#include "../../../common/protocol/messages/inventory.h"
+#include "../../../common/protocol/protocol_enums.h"
 
 struct PlayerSave {
     std::string name;
@@ -29,9 +29,9 @@ struct PlayerSave {
 struct FarmTileSave {
     uint16_t tile_x = 0;
     uint16_t tile_y = 0;
-    bool is_watered = false;
+    uint8_t waterings_today = 0;
     CropType crop = CropType::NONE;
-    uint8_t growth_stage = 0;
+    uint8_t days_growing = 0;
 };
 
 struct GameSave {

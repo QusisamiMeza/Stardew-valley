@@ -8,26 +8,16 @@
 #include "../../../../common/protocol/protocol_enums.h"
 #include "../game_clock.h"
 
-// Fases de crecimiento que viajan en el growth_stage del snapshot: 0 recien
-// plantada y GROWTH_STAGES - 1 lista para cosechar. El cliente elige el sprite
-// con esto, asi que las dos puntas tienen que coincidir en el numero.
-constexpr uint8_t GROWTH_STAGES = 5;
 struct CropData {
     // Lo que crece en la celda de la Farm.
     CropType type;
-
-    // Nombre en del cultivo, únicamente para hacer los prints xd,
-    // importante borrarlo después.
     const char* name;
 
     // Lo que el jugador lleva en el inventario: la semilla que planta y el
     // producto que cosecha.
     ItemType seed;
     ItemType product;
-
-    // Veces por dia que la planta pide agua.
     uint8_t waterings_per_day;
-    // Dias necesarios para poder cosechar
     uint8_t days_to_harvest;
 
     // Dias hasta la cosecha siguiente sin volver a plantar (la frutilla).
@@ -40,8 +30,6 @@ struct CropData {
     // Precio de venta antes del multiplicador de calidad.
     uint32_t base_price;
 
-    // Si con esa cantidad de riegos la planta tomo suficiente agua en el dia.
-    // El que decide si crece es el que llama: esto solo responde por el agua.
     constexpr bool was_watered_enough(uint8_t waterings_today) const {
         const uint8_t required = (tolerates_skipped_watering && waterings_per_day > 0) ?
                                          static_cast<uint8_t>(waterings_per_day - 1) :
@@ -51,13 +39,13 @@ struct CropData {
 
     constexpr bool is_ready(uint8_t days_growing) const { return days_growing >= days_to_harvest; }
 
-    // Fase para el sprite. Una planta lista siempre esta en la ultima, asi el
-    // cliente no tiene que saber cuantos dias tarda cada cultivo.
-    constexpr uint8_t growth_stage(uint8_t days_growing) const {
+    // Con este dato el cliente puede dibujar la fase de crecimiento del cultivo.
+    // Tengo entendido que un cultivo específico tiene distintas cantidades de sprites.
+    constexpr uint8_t growth_percent(uint8_t days_growing) const {
         if (days_to_harvest == 0 || is_ready(days_growing)) {
-            return GROWTH_STAGES - 1;
+            return 100;
         }
-        return static_cast<uint8_t>(days_growing * (GROWTH_STAGES - 1) / days_to_harvest);
+        return static_cast<uint8_t>(days_growing * 100 / days_to_harvest);
     }
 
     // El dia se parte en tantas ventanas como riegos pida la planta: la

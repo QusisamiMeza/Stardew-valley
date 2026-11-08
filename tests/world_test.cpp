@@ -237,7 +237,7 @@ TEST_F(WorldTest, HoeTillsTheTileInFront) {
     EXPECT_TRUE(tiles[0].is_tilled);
     EXPECT_FALSE(tiles[0].is_watered);
     EXPECT_EQ(tiles[0].crop_type, CropType::NONE);
-    EXPECT_EQ(tiles[0].growth_stage, 0u);
+    EXPECT_EQ(tiles[0].growth_percent, 0u);
 }
 
 // Arar cansa. Con 100 de energia y 2 por golpe queda en 98%.
@@ -389,6 +389,33 @@ TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
 }
 
+// Regar una planta lista no cuesta energia: la accion no hace nada, asi que no
+// cansa. Las semillas entran despues de las 4 herramientas, en el orden de la
+// tabla de cultivos, asi que la frutilla es el slot 4.
+TEST_F(WorldTest, WateringAReadyCropIsFree) {
+    World world = make_world();
+
+    equip(world, 1, 2);  // pala
+    use_tool(world, 1);
+    equip(world, 1, 4);  // semillas de frutilla
+    use_tool(world, 1);
+    ASSERT_EQ(tiles_of(world)[0].crop_type, CropType::STRAWBERRY);
+
+    // Cuatro dias regados con el cheat: la frutilla queda lista.
+    for (int day = 0; day < 4; ++day) {
+        world.water_all_farm();
+        world.advance_day();
+    }
+    ASSERT_EQ(tiles_of(world)[0].growth_percent, 100u);
+
+    equip(world, 1, 1);  // regadera
+    const uint8_t energy_before = world.player(1)->to_snapshot().energy_percent;
+    use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
+    EXPECT_FALSE(tiles_of(world)[0].is_watered);
+}
+
 // El mundo arranca el dia 1 a las 6:00.
 TEST_F(WorldTest, StartsAtDayOneAtSixAm) {
     World world = make_world();
@@ -485,7 +512,7 @@ TEST_F(WorldTest, SeedPlantsOnTilledSoil) {
     const std::vector<TileCropSnapshot> tiles = tiles_of(world);
     ASSERT_EQ(tiles.size(), 1u);
     EXPECT_EQ(tiles[0].crop_type, CropType::STRAWBERRY);
-    EXPECT_EQ(tiles[0].growth_stage, 0u);
+    EXPECT_EQ(tiles[0].growth_percent, 0u);
     // Se gasto una sola semilla.
     EXPECT_EQ(quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT), seeds_before - 1);
     // Arar y plantar cansan: 2 de energia cada uno sobre 100.

@@ -13,6 +13,7 @@ add_executable(run_tests
     server_flow_test.cpp
     map_test.cpp
     world_test.cpp
+    player_test.cpp
     farm_test.cpp
     cheat_test.cpp
     clock_test.cpp
