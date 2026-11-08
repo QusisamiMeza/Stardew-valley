@@ -237,6 +237,25 @@ bool Player::consume_equipped() {
 
 ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
 
+void Player::start_action(PlayerAction action, float duration_seconds) {
+    current_action = action;
+    action_time_left = duration_seconds;
+}
+
+void Player::update_action(float delta_seconds) {
+    if (current_action == PlayerAction::NONE) {
+        return;
+    }
+
+    action_time_left -= delta_seconds;
+    if (action_time_left > 0.0f) {
+        return;
+    }
+
+    current_action = PlayerAction::NONE;
+    action_time_left = 0.0f;
+}
+
 void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
 
 bool Player::is_unconscious() const { return vitals.is_unconscious(); }
@@ -261,7 +280,7 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.health_percent = vitals.health_percent();
     snapshot.energy_percent = vitals.energy_percent();
     snapshot.direction = body.facing;
-    snapshot.current_action = 0;
+    snapshot.current_action = static_cast<uint8_t>(current_action);
     snapshot.equipped_item_id = static_cast<uint8_t>(slots[equipped_slot].type);
     return snapshot;
 }

@@ -2,10 +2,10 @@
 #define MOVEMENT_SYSTEM_H
 
 #include "../../../common/map/map.h"
-
-#include "player_registry.h"
 #include "utils/body.h"
 #include "utils/position.h"
+
+#include "player_registry.h"
 
 // Resuelve el movimiento por eje y las colisiones. No guarda estado ni
 // referencias: recibe siempre el mapa/registro por parametro.

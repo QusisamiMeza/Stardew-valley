@@ -5,16 +5,16 @@
 
 class MapPainter;
 
-class BucketTool : public AreaTool {
+class BucketTool: public AreaTool {
 public:
-    BucketTool(MapScene &scene, MapPainter &painter);
+    BucketTool(MapScene& scene, MapPainter& painter);
 
 protected:
     void apply(int row, int col) override;
     QColor preview_color() const override;
 
 private:
-    MapPainter &painter;
+    MapPainter& painter;
 };
 
-#endif // BUCKET_TOOL_H
+#endif  // BUCKET_TOOL_H

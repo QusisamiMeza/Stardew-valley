@@ -1,29 +1,16 @@
 #ifndef ASSETS_INFO_H
 #define ASSETS_INFO_H
 
-#include <optional>
-
 #include <QString>
+#include <optional>
 
 #include "map/entity_spawn.h"
 
-enum class AssetType {
-    GROUND,
-    OBJECT,
-    ENTITY
-};
+enum class AssetType { GROUND, OBJECT, ENTITY };
 
-enum class LayerType {
-    BACKGROUND,
-    FOREGROUND
-};
+enum class LayerType { BACKGROUND, FOREGROUND };
 
-enum class Collision {
-    NONE,
-    CELL,
-    BASE,
-    FULL
-};
+enum class Collision { NONE, CELL, BASE, FULL };
 
 struct EntityInfo {
     EntityKind kind;
@@ -37,8 +24,8 @@ struct AssetInfo {
     std::optional<EntityInfo> entity;
 };
 
-AssetInfo get_asset_info(const QString &asset_type);
+AssetInfo get_asset_info(const QString& asset_type);
 
-QString npc_label(const QString &asset_id);
+QString npc_label(const QString& asset_id);
 
-#endif // ASSETS_INFO_H
+#endif  // ASSETS_INFO_H

@@ -1,10 +1,13 @@
 #include "world.h"
 
+#include <algorithm>
+#include <array>
 #include <iostream>
 #include <utility>
 #include <vector>
 
 #include "farm/crop.h"
+#include "map/entity_spawn.h"
 #include "utils/interaction.h"
 #include "utils/tile_pos.h"
 
@@ -18,7 +21,8 @@ constexpr uint8_t STARTING_SEEDS_PER_CROP = 5;
 World::World(Map world_map, GameConfig game_config):
         world_map(std::move(world_map)),
         config(std::move(game_config)),
-        town(config.economy),
+        farm(),
+        town(config.economy, farm),
         clock(config.time.day_speed),
         players() {}
 
@@ -55,6 +59,12 @@ std::vector<PlayerSave> World::save_players() const { return players.to_saves();
 std::vector<FarmTileSave> World::save_farm() const { return farm.to_save(); }
 
 void World::restore_farm(const std::vector<FarmTileSave>& tiles) { farm.restore(tiles); }
+
+std::vector<AnimalSave> World::save_animals() const { return farm.animals_to_save(); }
+
+void World::restore_animals(const std::vector<AnimalSave>& animals) {
+    farm.restore_animals(animals);
+}
 
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
@@ -108,6 +118,36 @@ std::optional<uint32_t> World::player_id_by_name(const std::string& name) const 
 std::size_t World::player_count() const { return players.size(); }
 
 const Player* World::player(uint32_t id) const { return players.find(id); }
+
+const EntitySpawn* World::find_npc_in_reach(uint32_t player_id, const std::string& label,
+                                            float reach) const {
+    const Player* player = players.find(player_id);
+    if (player == nullptr) {
+        return nullptr;
+    }
+
+    const Zone* zone = world_map.find_zone(player->zone_id());
+    if (zone == nullptr) {
+        return nullptr;
+    }
+
+    const EntitySpawn* npc = zone->find_entity_by_label(EntityKind::NPC, label);
+    if (npc == nullptr) {
+        return nullptr;
+    }
+
+    const Position player_pos = player->position();
+    const float dx = player_pos.x - npc->x;
+    const float dy = player_pos.y - npc->y;
+    const float square_distance = (dx * dx) + (dy * dy);
+    const float square_reach = reach * reach;
+
+    if (square_distance <= square_reach) {
+        return npc;
+    }
+
+    return nullptr;
+}
 
 void World::set_player_health(uint32_t id, uint16_t amount) {
     Player* target = players.find(id);
@@ -170,10 +210,17 @@ void World::apply_action(uint32_t id, const Action& action) {
             use_tool(actor);
             break;
 
-        case ActionType::INTERACT:
+        case ActionType::INTERACT: {
+            const Zone* zone = zone_of(actor);
+            if (zone != nullptr) {
+                animal_system.collect(farm, actor, *zone, config.player.animal_energy_cost);
+            }
+            break;
+        }
+
         case ActionType::GIVE_GIFT:
-            // TODO: necesitan el guard (consciente, no ocupado, al alcance)
-            // Por ahora se descartan.
+            // TODO: necesita el guard (consciente, no ocupado, al alcance).
+            // Por ahora se descarta.
             break;
     }
 }
@@ -185,12 +232,14 @@ bool World::update(float delta_seconds) {
     const bool day_ended = clock.advance(delta_seconds);
 
     for (auto& [id, current_player]: players.all()) {
+        current_player.update_action(delta_seconds);
+
         const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
             continue;
         }
         movement_system.move_player(*zone, current_player,
-                                     current_player.next_position(delta_seconds), players);
+                                    current_player.next_position(delta_seconds), players);
         portal_manager.check_portal(current_player, world_map);
     }
 
@@ -203,7 +252,7 @@ uint8_t World::current_day() const { return clock.day(); }
 
 bool World::is_day_ending() const { return clock.is_day_over(); }
 
-void World::advance_day() {
+AnimalDayReport World::advance_day() {
     clock.start_new_day();
 
     // El enunciado distingue dos despertares: a tope el que llego a su cama
@@ -214,8 +263,11 @@ void World::advance_day() {
         player.restore_half();
     }
 
+    const AnimalDayReport report = farm.advance_animals_day();
+
     // TODO: aca van a colgar el crecimiento de los cultivos y el reseteo del
     // riego diario, y el restore_full de los que si durmieron en su cama.
+    return report;
 }
 
 const Zone* World::zone_of(const Player& player_ref) const {
@@ -228,6 +280,27 @@ Position World::spawn_point_in(const Zone& zone) const {
         return DEFAULT_SPAWN_POSITION;
     }
     return Position(spawn->x, spawn->y);
+}
+
+std::optional<PlayerAction> World::action_for_item(ItemType type) const {
+    constexpr std::array<std::pair<ItemType, PlayerAction>, 8> OPTIONS = {{
+            {ItemType::PICKAXE, PlayerAction::USE_TOOL},
+            {ItemType::WATERING_CAN, PlayerAction::USE_TOOL},
+            {ItemType::HOE, PlayerAction::USE_TOOL},
+            {ItemType::SWORD, PlayerAction::USE_TOOL},
+            {ItemType::STRAWBERRY_SEED, PlayerAction::USE_TOOL},
+            {ItemType::POTATO_SEED, PlayerAction::USE_TOOL},
+            {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL},
+            {ItemType::PUMPKIN_SEED, PlayerAction::USE_TOOL},
+    }};
+
+    const auto option = std::find_if(OPTIONS.begin(), OPTIONS.end(), [type](const auto& candidate) {
+        return candidate.first == type;
+    });
+    if (option == OPTIONS.end()) {
+        return std::nullopt;
+    }
+    return option->second;
 }
 
 void World::use_tool(Player& player_ref) {
@@ -246,15 +319,18 @@ void World::use_tool(Player& player_ref) {
         return;
     }
 
+    constexpr float TOOL_ACTION_DURATION_SECONDS = 0.30f;
+    if (const std::optional<PlayerAction> action = action_for_item(player_ref.get_current_tool())) {
+        player_ref.start_action(*action, TOOL_ACTION_DURATION_SECONDS);
+    }
+
     switch (player_ref.get_current_tool()) {
         case ItemType::HOE:
-            farming_system.till(farm, player_ref, *zone, tile,
-                                config.player.tool_energy_cost);
+            farming_system.till(farm, player_ref, *zone, tile, config.player.tool_energy_cost);
             break;
 
         case ItemType::WATERING_CAN:
-            farming_system.water(farm, player_ref, *zone, tile,
-                                 config.player.tool_energy_cost);
+            farming_system.water(farm, player_ref, *zone, tile, config.player.tool_energy_cost);
             break;
 
         // Las cuatro semillas hacen lo mismo: lo que cambia es que se planta,

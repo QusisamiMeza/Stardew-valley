@@ -107,25 +107,16 @@ void ChatManager::handle_private(uint32_t sender_id, const Player& sender,
 void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
                                      const ChatMessage& message) {
     const std::string target_name = strip_at(message.target_name);
-    if (target_name.empty()) {
-        send_system_info(sender_id, "Falta el nombre del comerciante.");
-        return;
-    }
+    Merchant* merchant = target_name.empty() ? nullptr : world.find_merchant(target_name);
 
-    Merchant* merchant = world.find_merchant(target_name);
     if (merchant == nullptr) {
         send_system_info(sender_id, "El comerciante '" + target_name + "' no existe.");
         return;
     }
 
-    std::string command_name;
-    std::string arguments;
-    const std::size_t space_pos = message.message.find(' ');
-    if (space_pos != std::string::npos) {
-        command_name = message.message.substr(0, space_pos);
-        arguments = message.message.substr(space_pos + 1);
-    } else {
-        command_name = message.message;
+    if (!world.find_npc_in_reach(sender_id, merchant->get_name(), NPC_INTERACTION_REACH)) {
+        send_system_info(sender_id, "Estas demasiado lejos de " + merchant->get_name() + ".");
+        return;
     }
 
     Player* player = world.player(sender_id);
@@ -133,10 +124,10 @@ void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
         return;
     }
 
-    const std::string response_text = merchant->handle_command(*player, command_name, arguments);
+    const auto [command_name, arguments] = split_command(message.message);
+    const std::string response = merchant->handle_command(*player, command_name, arguments);
 
-    // Le devolvemos la respuesta al jugador a través del chat
-    ChatMessage reply{ChatMessageType::NPC_COMMAND, merchant->get_name(), sender.name(), response_text};
+    ChatMessage reply{ChatMessageType::NPC_COMMAND, merchant->get_name(), sender.name(), response};
     delegate.deliver_chat(sender_id, reply);
 }
 
@@ -144,4 +135,17 @@ void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
 void ChatManager::send_system_info(uint32_t client_id, const std::string& text) {
     ChatMessage out{ChatMessageType::SYSTEM_INFO, "Servidor", "", text};
     delegate.deliver_chat(client_id, out);
+}
+
+void ChatManager::broadcast_system_info(const std::string& text) {
+    ChatMessage out{ChatMessageType::SYSTEM_INFO, "Servidor", "", text};
+    delegate.broadcast_chat(out);
+}
+
+std::pair<std::string, std::string> ChatManager::split_command(const std::string& text) {
+    const std::size_t space_pos = text.find(' ');
+    if (space_pos == std::string::npos) {
+        return {text, ""};
+    }
+    return {text.substr(0, space_pos), text.substr(space_pos + 1)};
 }

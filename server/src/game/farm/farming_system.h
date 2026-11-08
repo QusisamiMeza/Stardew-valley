@@ -4,9 +4,9 @@
 #include <cstdint>
 
 #include "../../../../common/map/map.h"
-
 #include "../player.h"
 #include "../utils/tile_pos.h"
+
 #include "crop.h"
 #include "farm.h"
 

@@ -72,7 +72,8 @@ private:
 
     // Parsea y valida la paleta completa de celdas del mapa.
     void parse_palette(const toml::table& root, std::vector<Tile>& palette,
-                       std::map<std::string, uint16_t>& index_by_glyph, const std::string& context) const;
+                       std::map<std::string, uint16_t>& index_by_glyph,
+                       const std::string& context) const;
 
     // Parsea la grilla de símbolos de la clave indicada y asigna los índices de
     // celdas a esa capa de la zona.

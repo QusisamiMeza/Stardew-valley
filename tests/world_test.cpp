@@ -7,7 +7,9 @@
 
 #include <gtest/gtest.h>
 
+#include "game/game_loop_delegate.h"
 #include "game/player.h"
+#include "game/social/chat_manager.h"
 #include "game/utils/position.h"
 #include "map/map.h"
 #include "map/map_parser.h"
@@ -15,6 +17,45 @@
 #ifndef TEST_MAPS_DIR
 #define TEST_MAPS_DIR "tests/maps"
 #endif
+
+namespace {
+
+uint32_t count_inventory_item(const Player& player, ItemType type) {
+    uint32_t total = 0;
+    for (const InventorySlot& slot: player.to_inventory().slots) {
+        // cppcheck-suppress useStlAlgorithm
+        if (slot.type == type) {
+            // cppcheck-suppress useStlAlgorithm
+            total += slot.quantity;
+        }
+    }
+    return total;
+}
+
+Action interact_action() {
+    return Action{.type = ActionType::INTERACT,
+                  .target_x = 0.0f,
+                  .target_y = 0.0f,
+                  .target_entity_id = 0,
+                  .item_slot = 0};
+}
+
+
+class TestChatDelegate: public GameLoopDelegate {
+public:
+    std::vector<ChatMessage> delivered;
+    std::vector<ChatMessage> broadcasted;
+
+    void broadcast(const WorldSnapshot&) override {}
+    void respond_join(uint32_t, JoinStatus, const std::string&, const std::string&) override {}
+    void send_inventory(uint32_t, const Inventory&) override {}
+    void deliver_chat(uint32_t, const ChatMessage& message) override {
+        delivered.push_back(message);
+    }
+    void broadcast_chat(const ChatMessage& message) override { broadcasted.push_back(message); }
+    void on_tick() override {}
+};
+}  // namespace
 
 class WorldTest: public ::testing::Test {
 protected:
@@ -301,6 +342,58 @@ TEST_F(WorldTest, UsingTheWrongToolDoesNotTill) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
 }
 
+TEST_F(WorldTest, UseToolSetsActionForTool) {
+    World world = make_world();
+
+    use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+}
+
+TEST_F(WorldTest, UseToolSetsActionForSeed) {
+    World world = make_world();
+    equip(world, 1, 4);
+
+    use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+}
+
+TEST_F(WorldTest, UseToolWithNonToolDoesNotSetAction) {
+    World world = make_world();
+    world.player(1)->add_item(ItemType::COAL, 1);
+    equip(world, 1, 8);
+
+    use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::NONE));
+}
+
+TEST_F(WorldTest, UseToolActionExpires) {
+    World world = make_world();
+    use_tool(world, 1);
+    ASSERT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+
+    world.update(1.0f);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::NONE));
+}
+
+TEST_F(WorldTest, UnconsciousPlayerDoesNotSetAction) {
+    World world = make_world();
+    world.player(1)->set_energy(0);
+
+    use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::NONE));
+}
+
 // Sin direccion no hay celda de enfrente. El facing arranca en DOWN y solo
 // cambia al moverse, asi que para esto hay que mirar a un jugador recien
 // spawneado que nunca se movio: ya cubierto arriba. Aca se chequea que una
@@ -441,6 +534,143 @@ TEST_F(WorldTest, AdvanceDayWakesPlayersUpAtHalf) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 50u);
     // Y vuelve a poder actuar: su dia nuevo empezo.
     EXPECT_FALSE(world.player(1)->is_unconscious());
+}
+
+TEST_F(WorldTest, AdvanceDayAdvancesFarmAnimals) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 0}});
+
+    world.advance_day();
+
+    const std::vector<AnimalSave> saved = world.save_animals();
+    ASSERT_EQ(saved.size(), 1u);
+    EXPECT_EQ(saved[0].type, AnimalType::COW);
+    EXPECT_EQ(saved[0].days_since_product, 1u);
+}
+
+TEST_F(WorldTest, AdvanceDayReportsReadyAnimals) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 1}, AnimalSave{AnimalType::HEN, 0}});
+
+    const AnimalDayReport report = world.advance_day();
+
+    EXPECT_EQ(report.ready_cows, 1u);
+    EXPECT_EQ(report.ready_hens, 1u);
+}
+
+TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 2u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 2u);
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+    EXPECT_FALSE(world.get_farm().get_animals()[1].is_ready());
+}
+
+TEST_F(WorldTest, InteractCollectsReadyHenEggs) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::HEN, 1}});
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::EGG), 1u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    ASSERT_EQ(world.player(1)->add_item(ItemType::GOLD, 1), 0u);
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 1u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.player(1)->set_zone_id(1);
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+
+TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
+    World world(load_default_map());
+    // Zona 1 es el pueblo; Pierre esta en (3.5, 7.5)
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.player(1)->set_zone_id(1);
+
+    // Cerca de Pierre: (3.5, 6.5) -> distancia = 1.0 <= 2.0
+    world.player(1)->set_position(Position{3.5f, 6.5f});
+    const EntitySpawn* near_pierre = world.find_npc_in_reach(1, "pierre", 2.0f);
+    ASSERT_NE(near_pierre, nullptr);
+    EXPECT_EQ(near_pierre->label, "pierre");
+
+    // Lejos de Pierre: (10.0, 10.0) -> distancia > 2.0
+    world.player(1)->set_position(Position{10.0f, 10.0f});
+    EXPECT_EQ(world.find_npc_in_reach(1, "pierre", 2.0f), nullptr);
+
+    // En otra zona (zona 0 es granja), aunque las coordenadas coincidan
+    world.player(1)->set_zone_id(0);
+    world.player(1)->set_position(Position{3.5f, 6.5f});
+    EXPECT_EQ(world.find_npc_in_reach(1, "pierre", 2.0f), nullptr);
+}
+
+TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+
+    // Jugador en la granja (zona 0), Pierre esta en el pueblo (zona 1)
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "@pierre",
+                        .message = "/comprar papa 1"};
+    chat.handle(1, buy_cmd);
+
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
+    EXPECT_NE(delegate.delivered[0].message.find("Estas demasiado lejos"), std::string::npos)
+            << "Actual: " << delegate.delivered[0].message;
+    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+
+    // Movemos al jugador al pueblo (zona 1) junto a Pierre (3.5, 7.5)
+    delegate.delivered.clear();
+    world.player(1)->set_zone_id(1);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    chat.handle(1, buy_cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
+    EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
+    EXPECT_LT(world.player(1)->get_gold(), 500u);
+}
+
+TEST_F(WorldTest, TownHasMarnie) {
+    World world = make_world();
+
+    Merchant* marnie = world.find_merchant("marnie");
+    ASSERT_NE(marnie, nullptr);
+    EXPECT_EQ(marnie->get_name(), "marnie");
 }
 
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {

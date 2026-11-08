@@ -92,6 +92,11 @@ public:
 
     ItemType get_current_tool() const;
 
+    // Accion visible en el snapshot (por ejemplo, el swing de una herramienta).
+    // Se limpia sola cuando termina `duration_seconds`.
+    void start_action(PlayerAction action, float duration_seconds);
+    void update_action(float delta_seconds);
+
     // Gasta energia. El enunciado: toda accion cansa al jugador.
     void spend_energy(uint16_t amount);
 
@@ -135,6 +140,9 @@ private:
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;
+
+    PlayerAction current_action = PlayerAction::NONE;
+    float action_time_left = 0.0f;
 
     bool is_moving() const;
 

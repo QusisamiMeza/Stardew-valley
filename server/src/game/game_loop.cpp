@@ -36,6 +36,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_farm(metadata.farm_tiles);
     }
 
+    if (!metadata.animals.empty()) {
+        world.restore_animals(metadata.animals);
+    }
+
     for (auto& player_save: metadata.players) {
         pending_players.emplace(player_save.name, std::move(player_save));
     }
@@ -68,7 +72,10 @@ void GameLoop::run() {
         }
 
         if (world.update(delta_seconds)) {
-            world.advance_day();
+            const AnimalDayReport report = world.advance_day();
+            if (report.ready_cows > 0) {
+                chat_manager.broadcast_system_info("Hay vacas listas para ordeñar.");
+            }
         }
 
         WorldSnapshot snapshot;
@@ -92,9 +99,7 @@ void GameLoop::run() {
 
 void GameLoop::dispatch_command(const GameCommand& command) {
     std::visit(
-            [this, &command](const auto& payload) {
-                handle_payload(command.client_id, payload);
-            },
+            [this, &command](const auto& payload) { handle_payload(command.client_id, payload); },
             command.payload);
 }
 

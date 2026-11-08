@@ -7,9 +7,7 @@
 
 namespace {
 
-Player make_player() {
-    return Player(1, "ana", PlayerAppearance{}, 0, Position(0.0f, 0.0f));
-}
+Player make_player() { return Player(1, "ana", PlayerAppearance{}, 0, Position(0.0f, 0.0f)); }
 
 uint32_t count_item(const Player& player, ItemType type) {
     uint32_t total = 0;

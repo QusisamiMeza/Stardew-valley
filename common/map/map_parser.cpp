@@ -255,9 +255,9 @@ void MapParser::parse_layer(const toml::table& zone_node, const std::string& key
         if (row->size() != std::size_t(zone.width()) * GLYPH_WIDTH) {
             throw MapParseError(
                     context + ": la fila " + std::to_string(row_index) + " de '" + key +
-                    "' tiene " + std::to_string(row->size()) + " chars pero el mapa declaro width = " +
-                    std::to_string(zone.width()) + " (" + std::to_string(GLYPH_WIDTH) +
-                    " chars por celda)");
+                    "' tiene " + std::to_string(row->size()) +
+                    " chars pero el mapa declaro width = " + std::to_string(zone.width()) + " (" +
+                    std::to_string(GLYPH_WIDTH) + " chars por celda)");
         }
 
         for (std::size_t column_index = 0; column_index < zone.width(); ++column_index) {

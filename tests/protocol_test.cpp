@@ -647,6 +647,20 @@ TEST_F(ProtocolTest, WorldSnapshot_SinglePlayerRoundTrip) {
     expect_player_eq(received.players[0], sent.players[0]);
 }
 
+TEST_F(ProtocolTest, WorldSnapshot_PlayerUsingToolRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    sent.players.push_back(make_player(42, 10.5f, 20.0f, 100, 85, Direction::DOWN,
+                                       static_cast<uint8_t>(PlayerAction::USE_TOOL), 1, 0));
+
+    server_proto->send_world_snapshot(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_SNAPSHOT);
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.players.size(), 1u);
+    EXPECT_EQ(received.players[0].current_action, static_cast<uint8_t>(PlayerAction::USE_TOOL));
+}
+
 TEST_F(ProtocolTest, WorldSnapshot_MultiplePlayersRoundTrip) {
     WorldSnapshot sent{
             .current_tick = 10, .game_time_minutes = 400, .current_day = 1, .is_day_ending = false};

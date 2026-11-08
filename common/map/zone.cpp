@@ -6,6 +6,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "map/entity_spawn.h"
+
 // Tablas de conversión a scope de archivo (sin `static`, sin `inline`).
 const std::map<ZoneType, const char*> ZONE_TYPE_NAMES = {
         {ZoneType::FARM, "farm"},
@@ -173,7 +175,8 @@ void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entit
 const std::vector<EntitySpawn>& Zone::entities() const { return entity_spawns; }
 
 const EntitySpawn* Zone::find_entity(EntityKind kind) const {
-    for (const EntitySpawn& entity : entity_spawns) {
+    for (const EntitySpawn& entity: entity_spawns) {
+        // cppcheck-suppress useStlAlgorithm
         if (entity.kind == kind) {
             return &entity;
         }
@@ -183,12 +186,23 @@ const EntitySpawn* Zone::find_entity(EntityKind kind) const {
 }
 
 const EntitySpawn* Zone::find_entity_at(EntityKind kind, uint16_t x, uint16_t y) const {
-    for (const EntitySpawn& entity : entity_spawns) {
+    for (const EntitySpawn& entity: entity_spawns) {
+        // cppcheck-suppress useStlAlgorithm
         if (entity.kind == kind && is_entity_in_cell(entity, x, y)) {
             return &entity;
         }
     }
-    
+
+    return nullptr;
+}
+
+const EntitySpawn* Zone::find_entity_by_label(EntityKind kind, const std::string& label) const {
+    for (const EntitySpawn& entity: entity_spawns) {
+        // cppcheck-suppress useStlAlgorithm
+        if (entity.kind == kind && entity.label == label) {
+            return &entity;
+        }
+    }
     return nullptr;
 }
 
