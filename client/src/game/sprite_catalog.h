@@ -6,6 +6,7 @@
 
 #include "camera.h"
 #include "drawable.h"
+#include "protocol_enums.h"
 #include "sheet.h"
 #include "texture_manager.h"
 
@@ -22,6 +23,11 @@ struct SheetDef {
     Sheet::Layout layout;
 };
 
+struct CropDef {
+    std::string path;
+    int frames;
+};
+
 class SpriteCatalog {
 public:
     explicit SpriteCatalog(TextureManager& textures);
@@ -31,10 +37,18 @@ public:
     Layer frame(const std::string& id) const;
     Sheet sheet(const std::string& id) const;
 
+    Drawable make_crop(CropType type, uint8_t growth_percent, float feet_x, float feet_y,
+                       const Camera& camera) const;
+    Layer crop_frame(CropType type, uint8_t growth_percent) const;
+
 private:
     TextureManager& textures;
     std::unordered_map<std::string, SpriteDef> defs;
     std::unordered_map<std::string, SheetDef> sheets;
+    std::unordered_map<CropType, CropDef> crops;
+
+    Drawable make_drawable(const Layer& layer, float feet_x, float feet_y,
+                           const Camera& camera) const;
 
     const SpriteDef& find(const std::string& id) const;
 };

@@ -1,5 +1,7 @@
 #include "inventory_bar.h"
 
+#include <algorithm>
+#include <array>
 #include <string>
 #include <unordered_map>
 
@@ -16,7 +18,34 @@ const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::HOE, "icon_hoe"},
         {ItemType::PICKAXE, "icon_pickaxe"},
         {ItemType::WATERING_CAN, "icon_watering_can"},
+        {ItemType::STRAWBERRY_SEED, "strawberry_seed"},
+        {ItemType::GREEN_ONION_SEED, "green_onion_seed"},
+        {ItemType::POTATO_SEED, "potato_seed"},
+        {ItemType::PUMPKIN_SEED, "pumpkin_seed"},
 };
+
+const std::unordered_map<ItemType, std::string> PRODUCT_NAME{
+        {ItemType::STRAWBERRY, "strawberry"},
+        {ItemType::GREEN_ONION, "green_onion"},
+        {ItemType::POTATO, "potato"},
+        {ItemType::PUMPKIN, "pumpkin"},
+};
+
+const std::array<std::string, 5> QUALITY_NAME = {"base", "good", "excellent", "incredible",
+                                                 "perfect"};
+
+std::string icon_id_of(const InventorySlot& slot) {
+    const auto icon = ITEM_ICON.find(slot.type);
+    if (icon != ITEM_ICON.end()) {
+        return icon->second;
+    }
+    const auto product = PRODUCT_NAME.find(slot.type);
+    if (product != PRODUCT_NAME.end()) {
+        const size_t quality = std::min<size_t>(slot.quality, QUALITY_NAME.size() - 1);
+        return product->second + "_" + QUALITY_NAME[quality];
+    }
+    return "";
+}
 
 }  // namespace
 
@@ -38,9 +67,9 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory) 
         const Layer& sprite = (i == inventory.equipped_slot) ? selected : slot;
         renderer.Copy(*sprite.texture, sprite.src, dst);
 
-        const auto icon_id = ITEM_ICON.find(inventory.slots[i].type);
-        if (icon_id != ITEM_ICON.end()) {
-            const Layer icon = sprites.frame(icon_id->second);
+        const std::string icon_id = icon_id_of(inventory.slots[i]);
+        if (!icon_id.empty()) {
+            const Layer icon = sprites.frame(icon_id);
             const int icon_size = icon.src.w * ICON_SCALE;
             const int pad = (SLOT_ART_PX * SPRITE_SCALE - icon_size) / 2;
             const SDL2pp::Rect icon_dst(dst.x + pad, dst.y + pad, icon_size, icon_size);

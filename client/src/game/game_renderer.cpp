@@ -27,6 +27,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         renderer(renderer),
         textures(renderer),
         sprites(textures),
+        crop_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         inventory_bar(sprites, text),
         player_sprite(sprites),
@@ -71,13 +72,22 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     map_renderer.collect_objects(zone_id, camera, drawables);
 
+    std::vector<Drawable> overlays;
+    if (zone != nullptr && zone->type() == ZoneType::FARM) {
+        crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+    }
+
     std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
         if (a.on_ground != b.on_ground) {
             return a.on_ground;
         }
         return a.sort_y < b.sort_y;
     });
+
     for (const Drawable& d: drawables) {
+        draw(renderer, d);
+    }
+    for (const Drawable& d: overlays) {
         draw(renderer, d);
     }
 

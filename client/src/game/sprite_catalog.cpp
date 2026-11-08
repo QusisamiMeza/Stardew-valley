@@ -1,5 +1,6 @@
 #include "sprite_catalog.h"
 
+#include <array>
 #include <stdexcept>
 
 #include "../constants.h"
@@ -7,12 +8,16 @@
 SpriteCatalog::SpriteCatalog(TextureManager& textures):
         textures(textures),
         defs{
-                {"ground", {"sprites/tiles/empty.png", 16, 16, 0, 0}},  // (suelo por defecto del editor) TODO: eliminar con validación completa del editor
+                {"ground",
+                 {"sprites/tiles/empty.png", 16, 16, 0,
+                  0}},  // (suelo por defecto del editor) TODO: eliminar con validación completa del
+                        // editor
                 {"slot", {"sprites/menu_elements.png", 16, 16, 0, 5}},
                 {"slot_selected", {"sprites/menu_elements.png", 16, 16, 0, 4}},
                 {"icon_hoe", {"sprites/items/hoe.png"}},
                 {"icon_pickaxe", {"sprites/items/pickaxe.png"}},
-                {"icon_watering_can", {"sprites/items/watering_can.png"}},  // agregar mas sprites
+                {"icon_watering_can", {"sprites/items/watering_can.png"}},
+                {"emote_water", {"sprites/emotes/emote_water.png"}},  // agregar mas sprites
         },
         sheets{
                 {"player_body",
@@ -28,7 +33,24 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 // el sombrero tiene 4 filas: abajo, derecha, izquierda, arriba
                 {"player_hat",
                  {"characters/StardewValley_Character_Hats.png", {20, 20, 20, 20, {0, 1, 3}}}},
-        } {}
+        },
+        crops{
+                {CropType::STRAWBERRY, {"sprites/crops/crop_strawberry.png", 6}},
+                {CropType::GREEN_ONION, {"sprites/crops/crop_green_onion.png", 5}},
+                {CropType::POTATO, {"sprites/crops/crop_potato.png", 6}},
+                {CropType::PUMPKIN, {"sprites/crops/crop_pumpkin.png", 6}},
+        } {
+
+    const std::array<std::string, 5> qualities = {"base", "good", "excellent", "incredible",
+                                                  "perfect"};
+    for (const std::string name: {"strawberry", "green_onion", "potato", "pumpkin"}) {
+        defs[name + "_seed"] = {"sprites/items/seeds/" + name + "_seed.png"};
+        for (const std::string& quality: qualities) {
+            defs[name + "_" + quality] = {"sprites/items/products/" + name + "_" + quality +
+                                          ".png"};
+        }
+    }
+}
 
 const SpriteDef& SpriteCatalog::find(const std::string& id) const {
     const auto it = defs.find(id);
@@ -38,9 +60,8 @@ const SpriteDef& SpriteCatalog::find(const std::string& id) const {
     return it->second;
 }
 
-Drawable SpriteCatalog::make_static(const std::string& id, float feet_x, float feet_y,
-                                    const Camera& camera) const {
-    const Layer layer = frame(id);
+Drawable SpriteCatalog::make_drawable(const Layer& layer, float feet_x, float feet_y,
+                                      const Camera& camera) const {
     const int w = layer.src.w * SPRITE_SCALE;
     const int h = layer.src.h * SPRITE_SCALE;
     const SDL2pp::Point feet = camera.world_to_screen(feet_x, feet_y);
@@ -50,6 +71,11 @@ Drawable SpriteCatalog::make_static(const std::string& id, float feet_x, float f
     d.dst = SDL2pp::Rect(feet.x - w / 2, feet.y - h, w, h);
     d.layers.push_back(layer);
     return d;
+}
+
+Drawable SpriteCatalog::make_static(const std::string& id, float feet_x, float feet_y,
+                                    const Camera& camera) const {
+    return make_drawable(frame(id), feet_x, feet_y, camera);
 }
 
 Layer SpriteCatalog::frame(const std::string& id) const {
@@ -71,4 +97,22 @@ Sheet SpriteCatalog::sheet(const std::string& id) const {
         throw std::runtime_error("Hoja desconocida en el catalogo: " + id);
     }
     return Sheet(textures.load(it->second.path), it->second.layout);
+}
+
+Layer SpriteCatalog::crop_frame(CropType type, uint8_t growth_percent) const {
+    const auto it = crops.find(type);
+    if (it == crops.end()) {
+        throw std::runtime_error("Cultivo desconocido en el catalogo");
+    }
+    const CropDef& def = it->second;
+    SDL2pp::Texture& texture = textures.load(def.path);
+    const int phase = growth_percent * (def.frames - 1) / 100;
+    constexpr int CROP_W = 16;
+    constexpr int CROP_H = 32;
+    return {&texture, SDL2pp::Rect(phase * CROP_W, 0, CROP_W, CROP_H)};
+}
+
+Drawable SpriteCatalog::make_crop(CropType type, uint8_t growth_percent, float feet_x, float feet_y,
+                                  const Camera& camera) const {
+    return make_drawable(crop_frame(type, growth_percent), feet_x, feet_y, camera);
 }
