@@ -7,9 +7,9 @@
 
 class MapScene;
 
-class AreaTool : public PaintTool {
+class AreaTool: public PaintTool {
 public:
-    explicit AreaTool(MapScene &scene);
+    explicit AreaTool(MapScene& scene);
 
     void press(int row, int col, Qt::MouseButton button) override;
     void move(int row, int col, Qt::MouseButtons buttons) override;
@@ -20,7 +20,7 @@ protected:
     virtual QColor preview_color() const = 0;
 
 private:
-    MapScene &scene;
+    MapScene& scene;
     bool selecting = false;
     int start_row = 0;
     int start_col = 0;
@@ -31,4 +31,4 @@ private:
     void cancel();
 };
 
-#endif // AREA_TOOL_H
+#endif  // AREA_TOOL_H

@@ -33,8 +33,8 @@ public:
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_lobby_clients();
 
     // Crea una partida e intenta unir al cliente iniciador
-    JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload,
-                                     Map initial_map, const std::string& map_id);
+    JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload, Map initial_map,
+                                     const std::string& map_id);
 
     // Une al cliente a una partida actualmente activa en memoria
     // Devuelve nullopt si el cliente ya no está en el lobby.

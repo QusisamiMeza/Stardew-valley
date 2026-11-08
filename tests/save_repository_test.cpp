@@ -44,6 +44,11 @@ GameSave make_save(const std::string& game_name) {
     tile.crop = CropType::POTATO;
     tile.days_growing = 1;
     save.farm_tiles.push_back(tile);
+
+    AnimalSave animal;
+    animal.type = AnimalType::COW;
+    animal.days_since_product = 1;
+    save.animals.push_back(animal);
     return save;
 }
 
@@ -168,4 +173,8 @@ TEST_F(SaveRepositoryTest, RoundTripPreservesData) {
 
     ASSERT_EQ(restored->farm_tiles.size(), 1u);
     EXPECT_EQ(restored->farm_tiles[0].crop, CropType::POTATO);
+
+    ASSERT_EQ(restored->animals.size(), 1u);
+    EXPECT_EQ(restored->animals[0].type, AnimalType::COW);
+    EXPECT_EQ(restored->animals[0].days_since_product, 1u);
 }

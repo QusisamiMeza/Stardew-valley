@@ -3,8 +3,8 @@
 #include <algorithm>
 #include <cstdint>
 #include <filesystem>
-#include <set>
 #include <fstream>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -280,13 +280,14 @@ TEST_F(MapTest, ManyTilesSurviveWritingAndReadingBack) {
     Zone& farm = *map.find_zone(0);
     std::vector<uint16_t> indices;
     for (std::size_t i = 0; i < GLYPH_POOL.size() * 2; ++i) {
-        indices.push_back(
-                map.add_tile(Tile{"tile_" + std::to_string(i), TileLayer::BACKGROUND, false, "", ""}));
+        indices.push_back(map.add_tile(
+                Tile{"tile_" + std::to_string(i), TileLayer::BACKGROUND, false, "", ""}));
     }
     // Las ultimas celdas usan los tiles con indice mas alto, los que necesitan dos caracteres
     for (uint16_t y = 0; y < farm.height(); ++y) {
         for (uint16_t x = 0; x < farm.width(); ++x) {
-            farm.set_tile(x, y, TileLayer::BACKGROUND, indices[indices.size() - 1 - (y * farm.width() + x)]);
+            farm.set_tile(x, y, TileLayer::BACKGROUND,
+                          indices[indices.size() - 1 - (y * farm.width() + x)]);
         }
     }
 
@@ -770,7 +771,8 @@ TEST_F(MapTest, PaletteOverLimitThrows) {
     for (std::size_t i = 0; i < MAX_PALETTE_SIZE + 1; ++i) {
         contents += "[[palette]]\n";
         // Usamos glifos distintos para no caer en la validacion de duplicados.
-        contents += "char = '" + std::string(GLYPH_WIDTH, GLYPH_POOL[i % GLYPH_POOL.size()]) + "'\n";
+        contents +=
+                "char = '" + std::string(GLYPH_WIDTH, GLYPH_POOL[i % GLYPH_POOL.size()]) + "'\n";
         contents += "id = \"tile_" + std::to_string(i) + "\"\n";
     }
     contents += "[[zones]]\n";

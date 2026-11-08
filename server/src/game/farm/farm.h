@@ -1,6 +1,7 @@
 #ifndef FARM_H
 #define FARM_H
 
+#include <cstddef>
 #include <cstdint>
 #include <map>
 #include <vector>
@@ -9,20 +10,44 @@
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"
 
+#include "animal.h"
 #include "soil_tile.h"
 
-// Los surcos de la granja de una partida.
+struct AnimalDayReport {
+    uint32_t ready_cows = 0;
+    uint32_t ready_hens = 0;
+};
+
+// El estado de la granja de una partida.
 //
 // la Zone es el terreno tal como lo escribieron en el .toml
 // y no cambia nunca; la Farm es lo que los jugadores le hicieron encima.
 // Por eso vive en el server y el cliente no la tiene: la
 // recibe ya digerida en el snapshot.
 //
-// Solo guarda las celdas tratadas
+// Solo guarda las celdas tratadas y los animales.
 class Farm {
 public:
     std::vector<FarmTileSave> to_save() const;
     void restore(const std::vector<FarmTileSave>& tiles);
+
+    std::vector<AnimalSave> animals_to_save() const;
+    void restore_animals(const std::vector<AnimalSave>& animals);
+
+    bool add_animal(AnimalType type);
+    bool remove_animal(AnimalType type);
+
+    std::size_t animal_count(AnimalType type) const;
+    std::size_t animal_capacity(AnimalType type) const;
+    std::size_t ready_animal_count(AnimalType type) const;
+
+    // Recolecta hasta `quantity` productos del tipo indicado. Devuelve cuantos
+    // animales efectivamente pasaron a no estar listos.
+    std::size_t collect_ready(AnimalType type, std::size_t quantity);
+
+    const std::vector<Animal>& get_animals() const;
+
+    AnimalDayReport advance_animals_day();
 
     // Determina si la celda ya fue tratada.
     bool is_tilled(TilePos tile) const;
@@ -60,6 +85,7 @@ public:
 private:
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;
+    std::vector<Animal> animals;
 };
 
 #endif  // FARM_H

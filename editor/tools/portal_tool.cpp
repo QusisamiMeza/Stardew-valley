@@ -2,7 +2,7 @@
 
 #include "tools/portal_creator.h"
 
-PortalTool::PortalTool(PortalCreator &painter): painter(painter) {}
+PortalTool::PortalTool(PortalCreator& painter): painter(painter) {}
 
 void PortalTool::press(int row, int col, Qt::MouseButton button) {
     if (button != Qt::LeftButton) {
@@ -32,14 +32,15 @@ bool PortalTool::deactivate() {
     if (!painter.confirm_cancel_portal()) {
         return false;
     }
-    
+
     reset();
     return true;
 }
 
 void PortalTool::select_origin(int row, int col) {
     if (!painter.is_walkable(row, col) || painter.has_portal(row, col)) {
-        painter.show_warning("Error", "No se puede colocar un portal sobre un objeto o sobre otro portal.");
+        painter.show_warning("Error",
+                             "No se puede colocar un portal sobre un objeto o sobre otro portal.");
         painter.end_portal_creation();
         return;
     }

@@ -5,16 +5,16 @@
 
 class MapPainter;
 
-class EraserTool : public AreaTool {
+class EraserTool: public AreaTool {
 public:
-    EraserTool(MapScene &scene, MapPainter &painter);
+    EraserTool(MapScene& scene, MapPainter& painter);
 
 protected:
     void apply(int row, int col) override;
     QColor preview_color() const override;
 
 private:
-    MapPainter &painter;
+    MapPainter& painter;
 };
 
-#endif // ERASER_TOOL_H
+#endif  // ERASER_TOOL_H

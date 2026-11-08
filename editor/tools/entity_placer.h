@@ -12,4 +12,4 @@ public:
     virtual ~EntityPlacer() = default;
 };
 
-#endif // ENTITY_PLACER_H
+#endif  // ENTITY_PLACER_H

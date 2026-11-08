@@ -105,6 +105,16 @@ protected:
         return true;
     }
 
+    // Igual que el anterior, pero deja el snapshot en `snapshot` para poder
+    // inspeccionar su contenido.
+    bool read_world_snapshot(ClientProtocol& client, WorldSnapshot& snapshot) {
+        if (client.receive_event_type() != ServerEventType::WORLD_SNAPSHOT) {
+            return false;
+        }
+        snapshot = client.receive_world_snapshot();
+        return true;
+    }
+
     // Manda un MOVE_INPUT y espera un WORLD_SNAPSHOT. Devuelve false si el
     // servidor corto la conexion o si algo fallo en el camino.
     bool move_and_read_snapshot(ClientProtocol& client) {
@@ -315,6 +325,45 @@ TEST_F(ServerFlowTest, BroadcastReachesAllClients) {
     EXPECT_TRUE(read_world_snapshot(*client_a));
     EXPECT_TRUE(read_world_snapshot(*client_b));
 
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+// El uso de una herramienta tambien se broadcast: B ve el `current_action`
+// de A aunque no haya sido el que mando el comando.
+TEST_F(ServerFlowTest, UseToolActionIsBroadcastToOtherClients) {
+    const char* port = "48055";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    auto client_b = connect_client(port);
+
+    ASSERT_TRUE(create_client(*client_a, "cliente_a", "casa"));
+    ASSERT_TRUE(join_client(*client_b, "cliente_b", "casa"));
+
+    client_a->send_action(Action{.type = ActionType::USE_TOOL,
+                                 .target_x = 0.0f,
+                                 .target_y = 0.0f,
+                                 .target_entity_id = 0,
+                                 .item_slot = 0});
+
+    bool found = false;
+    for (int i = 0; i < 10 && !found; ++i) {
+        WorldSnapshot snapshot;
+        if (!read_world_snapshot(*client_b, snapshot)) {
+            continue;
+        }
+        for (const PlayerSnapshot& player: snapshot.players) {
+            // cppcheck-suppress useStlAlgorithm
+            if (player.current_action == static_cast<uint8_t>(PlayerAction::USE_TOOL)) {
+                found = true;
+                break;
+            }
+        }
+    }
+
+    EXPECT_TRUE(found);
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
