@@ -390,6 +390,23 @@ void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType)
               << ", " << tile.y << ")\n";
 }
 
+void World::interact(Player& player_ref) {
+    // Un jugador inconsciente no actua: su dia termino.
+    if (player_ref.is_unconscious()) {
+        return;
+    }
+
+    const Zone* zone = zone_of(player_ref);
+    if (zone == nullptr) {
+        return;
+    }
+
+    TilePos tile{0, 0};
+    if (!interaction::target_tile(*zone, player_ref, tile)) {
+        return;
+    }
+}
+
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());

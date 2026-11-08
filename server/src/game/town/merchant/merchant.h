@@ -2,8 +2,7 @@
 #define MERCHANT_H
 
 #include <string>
-
-#include "../../../../common/protocol/protocol_enums.h"
+#include "../../../../../common/protocol/protocol_enums.h"
 #include "../../player.h"
 
 struct CatalogItem {
