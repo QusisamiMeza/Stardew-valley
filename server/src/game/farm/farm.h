@@ -3,10 +3,12 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
+#include "../utils/position.h"
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"
 
@@ -35,6 +37,7 @@ public:
     void restore_animals(const std::vector<AnimalSave>& animals);
 
     bool add_animal(AnimalType type);
+    bool add_animal(AnimalType type, Position pos);
     bool remove_animal(AnimalType type);
 
     std::size_t animal_count(AnimalType type) const;
@@ -46,6 +49,10 @@ public:
     std::size_t collect_ready(AnimalType type, std::size_t quantity);
 
     const std::vector<Animal>& get_animals() const;
+
+    // Busca los animales dentro del radio de alcance del jugador (igual que con los NPCs)
+    std::vector<Animal*> find_animals_in_reach(Position player_pos, float reach);
+    std::vector<const Animal*> find_animals_in_reach(Position player_pos, float reach) const;
 
     AnimalDayReport advance_animals_day();
 
@@ -89,6 +96,8 @@ public:
     const std::map<TilePos, SoilTile>& soil() const;
 
 private:
+    Position default_spawn_position(AnimalType type, std::size_t index) const;
+
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;

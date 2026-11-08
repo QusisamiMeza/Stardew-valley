@@ -512,6 +512,31 @@ TEST(FarmAnimalsTest, RestoreSkipsInvalidAnimalTypes) {
     EXPECT_EQ(farm.get_animals()[0].get_days_since_product(), 2u);
 }
 
+TEST(FarmAnimalsTest, AddAnimalWithCustomPosition) {
+    Farm farm;
+    const Position custom_pos{12.5f, 7.5f};
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, custom_pos));
+
+    ASSERT_EQ(farm.get_animals().size(), 1u);
+    EXPECT_FLOAT_EQ(farm.get_animals()[0].get_position().x, custom_pos.x);
+    EXPECT_FLOAT_EQ(farm.get_animals()[0].get_position().y, custom_pos.y);
+}
+
+TEST(FarmAnimalsTest, FindAnimalsInReachFiltersByRadius) {
+    Farm farm;
+    // Vaca cerca de (10.0, 10.0) a distancia 1.0
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position{10.0f, 9.0f}));
+    // Vaca lejos de (10.0, 10.0) a distancia 5.0
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position{10.0f, 15.0f}));
+
+    const Position player_pos{10.0f, 10.0f};
+    const std::vector<Animal*> in_reach = farm.find_animals_in_reach(player_pos, 2.0f);
+
+    ASSERT_EQ(in_reach.size(), 1u);
+    ASSERT_NE(in_reach[0], nullptr);
+    EXPECT_FLOAT_EQ(in_reach[0]->get_position().y, 9.0f);
+}
+
 // Pide agua hasta que recibe el riego de la ventana en la que esta.
 TEST(CropRulesTest, NeedsWaterUntilTheWindowIsServed) {
     const CropData* strawberry = crop_data(CropType::STRAWBERRY);

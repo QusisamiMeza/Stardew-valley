@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../utils/position.h"
 
 struct AnimalData {
     AnimalType type;
@@ -28,7 +29,8 @@ const char* animal_name(AnimalType type);
 
 class Animal {
 public:
-    explicit Animal(AnimalType type, uint8_t days_since_product = 0);
+    explicit Animal(AnimalType type, Position pos = Position{0.0f, 0.0f},
+                    uint8_t days_since_product = 0);
 
     Animal(const Animal&) = default;
     Animal& operator=(const Animal&) = default;
@@ -46,11 +48,14 @@ public:
     ItemType collect();
 
     AnimalType get_type() const;
+    Position get_position() const;
+    void set_position(Position new_pos);
     uint8_t get_days_since_product() const;
     const AnimalData& get_animal_data() const;
 
 private:
     AnimalType type;
+    Position pos;
     uint8_t days_since_product;
 };
 

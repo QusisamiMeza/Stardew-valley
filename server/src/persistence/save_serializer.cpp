@@ -181,6 +181,8 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         a_tbl.insert_or_assign("type", static_cast<int64_t>(animal.type));
         a_tbl.insert_or_assign("days_since_product",
                                static_cast<int64_t>(animal.days_since_product));
+        a_tbl.insert_or_assign("pos_x", static_cast<double>(animal.pos_x));
+        a_tbl.insert_or_assign("pos_y", static_cast<double>(animal.pos_y));
         animals_arr.push_back(std::move(a_tbl));
     }
     tbl.insert_or_assign("animals", std::move(animals_arr));
@@ -291,6 +293,8 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             animal.type = parse_animal_type((*a_tbl)["type"].value_or<int64_t>(0));
             animal.days_since_product =
                     parse_uint8((*a_tbl)["days_since_product"].value_or<int64_t>(0));
+            animal.pos_x = static_cast<float>((*a_tbl)["pos_x"].value_or<double>(0.0));
+            animal.pos_y = static_cast<float>((*a_tbl)["pos_y"].value_or<double>(0.0));
             if (animal.type == AnimalType::NONE) {
                 continue;
             }

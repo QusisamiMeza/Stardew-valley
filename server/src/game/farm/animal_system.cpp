@@ -1,5 +1,7 @@
 #include "animal_system.h"
 
+#include "../game_limits.h"
+
 #include "animal.h"
 
 std::size_t AnimalSystem::collect(Farm& farm, Player& player_ref, const Zone& zone,
@@ -8,16 +10,23 @@ std::size_t AnimalSystem::collect(Farm& farm, Player& player_ref, const Zone& zo
         return 0;
     }
 
+    const Position player_pos = player_ref.position();
+    const std::vector<Animal*> nearby_animals =
+            farm.find_animals_in_reach(player_pos, ANIMAL_INTERACTION_REACH);
+
     std::size_t collected = 0;
-    for (const AnimalData& animal: all_animals()) {
-        std::size_t ready = farm.ready_animal_count(animal.type);
-        while (ready > 0 && player_ref.available_space_for(animal.product, 0) > 0) {
-            if (farm.collect_ready(animal.type, 1) == 0) {
-                break;
-            }
-            player_ref.add_item(animal.product, 1, 0);
+    for (Animal* animal: nearby_animals) {
+        if (animal == nullptr || !animal->is_ready()) {
+            continue;
+        }
+        const AnimalData& data = animal->get_animal_data();
+        if (player_ref.available_space_for(data.product, 0) == 0) {
+            continue;
+        }
+        const ItemType product = animal->collect();
+        if (product != ItemType::NONE) {
+            player_ref.add_item(product, 1, 0);
             ++collected;
-            --ready;
         }
     }
 
