@@ -10,6 +10,7 @@ struct Layer {
     SDL2pp::Rect src;
     SDL2pp::Point offset = SDL2pp::Point(
             0, 0);  // desplazamiento respecto a Drawable::dst, en pixeles del sprite (sin escalar
+    float scale = 1.0f;  // 1 = tamaño normal; solo lo usan capas que no van a escala del cuerpo
 };
 
 struct Drawable {

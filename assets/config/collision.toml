@@ -23,10 +23,8 @@ base_collision = [
 # Colisionan con todo el sprite
 full_collision = [
     "farm/objects/spr_deco_well.png",
-    "town/objects/green_car.png",
-    "town/objects/joja_car.png",
-    "town/objects/violet_car.png",
     "town/objects/fountain.png",
     "town/objects/left_bench.png",
     "town/objects/right_bench.png",
+    "town/objects/decoration_3.png",
 ]
