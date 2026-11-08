@@ -6,6 +6,7 @@
 #include <map>
 #include <vector>
 
+#include "../../../../common/protocol/messages/world_snapshot.h"
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"
 
@@ -55,15 +56,13 @@ public:
     // cultivo que pudiera estar creciendo encima.
     void till(TilePos tile);
 
-    // Determina si la celda esta arada y regada. Sobre tierra sin tratar es
-    // false: no existe regar el pasto.
+    // Determina si la celda esta arada y regada hoy.
     bool is_watered(TilePos tile) const;
 
-    // Riega la celda. Sobre tierra sin tratar no hace nada; el que llama
-    // pregunta antes con is_tilled si le importa la diferencia.
-    void water(TilePos tile);
+    // Riega la celda si esta pidiendo agua en ese momento del dia
+    bool water(TilePos tile, uint16_t elapsed_minutes);
 
-    // Riega todos los cultivos plantados (cheat)
+    // Deja la cuota de riego del dia cumplida en toda la granja (cheat).
     void water_all();
 
     // Lo que esta creciendo en la celda, o CropType::NONE si no hay nada (o si
@@ -73,6 +72,12 @@ public:
     // Planta en la celda. No hace nada si la celda no esta arada o si ya tiene
     // algo creciendo: una semilla no reemplaza al cultivo de otro.
     void plant(TilePos tile, CropType crop);
+
+    // Cierra el dia de la granja: los cultivos que tomaron el agua que pedian
+    // crecen un dia y despues la tierra se seca.
+    void advance_day();
+
+    void fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const;
 
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;

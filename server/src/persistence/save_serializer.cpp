@@ -168,9 +168,9 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         toml::table f_tbl;
         f_tbl.insert_or_assign("tile_x", static_cast<int64_t>(tile.tile_x));
         f_tbl.insert_or_assign("tile_y", static_cast<int64_t>(tile.tile_y));
-        f_tbl.insert_or_assign("is_watered", tile.is_watered);
+        f_tbl.insert_or_assign("waterings_today", static_cast<int64_t>(tile.waterings_today));
         f_tbl.insert_or_assign("crop", static_cast<int64_t>(tile.crop));
-        f_tbl.insert_or_assign("growth_stage", static_cast<int64_t>(tile.growth_stage));
+        f_tbl.insert_or_assign("days_growing", static_cast<int64_t>(tile.days_growing));
         farm_arr.push_back(std::move(f_tbl));
     }
     tbl.insert_or_assign("farm_tiles", std::move(farm_arr));
@@ -275,9 +275,9 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             FarmTileSave tile;
             tile.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
             tile.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
-            tile.is_watered = (*f_tbl)["is_watered"].value_or(false);
+            tile.waterings_today = parse_uint8((*f_tbl)["waterings_today"].value_or<int64_t>(0));
             tile.crop = parse_crop_type((*f_tbl)["crop"].value_or<int64_t>(0));
-            tile.growth_stage = parse_uint8((*f_tbl)["growth_stage"].value_or<int64_t>(0));
+            tile.days_growing = parse_uint8((*f_tbl)["days_growing"].value_or<int64_t>(0));
             save.farm_tiles.push_back(tile);
         }
     }

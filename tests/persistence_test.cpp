@@ -30,9 +30,9 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     FarmTileSave tile;
     tile.tile_x = 4;
     tile.tile_y = 5;
-    tile.is_watered = true;
+    tile.waterings_today = 2;
     tile.crop = CropType::STRAWBERRY;
-    tile.growth_stage = 2;
+    tile.days_growing = 2;
     save.farm_tiles.push_back(tile);
 
     AnimalSave animal;
@@ -70,13 +70,14 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     ASSERT_EQ(restored.farm_tiles.size(), 1u);
     EXPECT_EQ(restored.farm_tiles[0].tile_x, tile.tile_x);
     EXPECT_EQ(restored.farm_tiles[0].tile_y, tile.tile_y);
-    EXPECT_EQ(restored.farm_tiles[0].is_watered, tile.is_watered);
+    EXPECT_EQ(restored.farm_tiles[0].waterings_today, tile.waterings_today);
     EXPECT_EQ(restored.farm_tiles[0].crop, tile.crop);
     EXPECT_EQ(restored.farm_tiles[0].growth_stage, tile.growth_stage);
 
     ASSERT_EQ(restored.animals.size(), 1u);
     EXPECT_EQ(restored.animals[0].type, animal.type);
     EXPECT_EQ(restored.animals[0].days_since_product, animal.days_since_product);
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
 }
 
 TEST(SaveSerializerTest, PreservesGoldGreaterThanSignedInt32) {
@@ -126,13 +127,14 @@ quantity = 9999
 [[farm_tiles]]
 tile_x = 70000
 tile_y = 70000
-is_watered = false
+waterings_today = 400
 crop = 123
 growth_stage = 500
 
 [[animals]]
 type = 250
 days_since_product = 999
+days_growing = 500
 )";
 
     SaveSerializer serializer;
@@ -155,4 +157,6 @@ days_since_product = 999
     EXPECT_EQ(restored.farm_tiles[0].growth_stage, 0);       // uint8 fallback
 
     EXPECT_TRUE(restored.animals.empty());  // tipo invalido: se descarta
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);       // uint8 fallback
+    EXPECT_EQ(restored.farm_tiles[0].waterings_today, 0);
 }

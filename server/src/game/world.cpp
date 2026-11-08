@@ -267,7 +267,13 @@ AnimalDayReport World::advance_day() {
 
     // TODO: aca van a colgar el crecimiento de los cultivos y el reseteo del
     // riego diario, y el restore_full de los que si durmieron en su cama.
+    // Los cultivos que tomaron el agua que pedian crecen un dia, y la tierra
+    // arada se seca: los riegos se cuentan por dia.
+    farm.advance_day();
+  
     return report;
+
+    // TODO: el restore_full de los que si durmieron en su cama.
 }
 
 const Zone* World::zone_of(const Player& player_ref) const {
@@ -330,7 +336,8 @@ void World::use_tool(Player& player_ref) {
             break;
 
         case ItemType::WATERING_CAN:
-            farming_system.water(farm, player_ref, *zone, tile, config.player.tool_energy_cost);
+            farming_system.water(farm, player_ref, *zone, tile, config.player.tool_energy_cost,
+                                 clock.elapsed());
             break;
 
         // Las cuatro semillas hacen lo mismo: lo que cambia es que se planta,
@@ -366,19 +373,5 @@ void World::use_tool(Player& player_ref) {
 
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
-
-    // Los surcos de la granja. is_tilled va siempre en true: estar en la Farm
-    // es estar arado, no hay entradas de tierra sin tratar.
-    const std::map<TilePos, SoilTile>& soil = farm.soil();
-    out.modified_tiles.reserve(soil.size());
-    for (const auto& [tile, plot]: soil) {
-        out.modified_tiles.push_back(TileCropSnapshot{
-                .tile_x = tile.x,
-                .tile_y = tile.y,
-                .crop_type = plot.crop,
-                .growth_stage = plot.growth_stage,
-                .is_tilled = true,
-                .is_watered = plot.is_watered,
-        });
-    }
+    farm.fill_snapshot(out, clock.elapsed());
 }

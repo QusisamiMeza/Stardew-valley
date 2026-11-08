@@ -28,7 +28,7 @@ void FarmingSystem::till(Farm& farm, Player& player_ref, const Zone& zone, TileP
 }
 
 void FarmingSystem::water(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                          uint16_t energy_cost) const {
+                          uint16_t energy_cost, uint16_t elapsed_minutes) const {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -39,12 +39,10 @@ void FarmingSystem::water(Farm& farm, Player& player_ref, const Zone& zone, Tile
         return;
     }
 
-    // Ya estaba mojada: no se vuelve a cobrar.
-    if (farm.is_watered(tile)) {
+    if (!farm.water(tile, elapsed_minutes)) {
         return;
     }
 
-    farm.water(tile);
     player_ref.spend_energy(energy_cost);
 
     // Regar tierra arada sin nada plantado es valido, asi que el mensaje

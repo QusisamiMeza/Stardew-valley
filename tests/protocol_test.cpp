@@ -58,13 +58,15 @@ protected:
     }
 
     TileCropSnapshot make_tile(uint16_t x = 3, uint16_t y = 7, CropType crop = CropType::STRAWBERRY,
-                               uint8_t stage = 2, bool tilled = true, bool watered = true) {
+                               uint8_t percent = 50, bool tilled = true, bool watered = true,
+                               bool thirsty = true) {
         return TileCropSnapshot{.tile_x = x,
                                 .tile_y = y,
                                 .crop_type = crop,
-                                .growth_stage = stage,
+                                .growth_percent = percent,
                                 .is_tilled = tilled,
-                                .is_watered = watered};
+                                .is_watered = watered,
+                                .needs_water = thirsty};
     }
 
     DroppedItemSnapshot make_dropped_item(uint32_t id = 200, ItemType type = ItemType::GOLD,
@@ -703,7 +705,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
 TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {
     WorldSnapshot sent{
             .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
-    sent.modified_tiles.push_back(make_tile(3, 7, CropType::STRAWBERRY, 2, true, true));
+    sent.modified_tiles.push_back(make_tile(3, 7, CropType::STRAWBERRY, 50, true, true));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
@@ -713,9 +715,10 @@ TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {
     EXPECT_EQ(received.modified_tiles[0].tile_x, 3u);
     EXPECT_EQ(received.modified_tiles[0].tile_y, 7u);
     EXPECT_EQ(received.modified_tiles[0].crop_type, CropType::STRAWBERRY);
-    EXPECT_EQ(received.modified_tiles[0].growth_stage, 2u);
+    EXPECT_EQ(received.modified_tiles[0].growth_percent, 50u);
     EXPECT_TRUE(received.modified_tiles[0].is_tilled);
     EXPECT_TRUE(received.modified_tiles[0].is_watered);
+    EXPECT_TRUE(received.modified_tiles[0].needs_water);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_DroppedItemRoundTrip) {
@@ -789,7 +792,7 @@ TEST_F(ProtocolTest, WorldSnapshot_FullCompositeRoundTrip) {
                        .is_day_ending = false};
     sent.players.push_back(make_player(1, 10.0f, 10.0f));
     sent.enemies.push_back(make_enemy(5, EnemyType::ORC, 20.0f, 20.0f, 80));
-    sent.modified_tiles.push_back(make_tile(2, 2, CropType::PUMPKIN, 1, true, false));
+    sent.modified_tiles.push_back(make_tile(2, 2, CropType::PUMPKIN, 100, true, false, false));
     sent.dropped_items.push_back(make_dropped_item(10, ItemType::COAL, 15.0f, 15.0f));
 
     server_proto->send_world_snapshot(sent);

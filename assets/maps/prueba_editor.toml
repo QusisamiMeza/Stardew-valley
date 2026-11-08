@@ -8,69 +8,6 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'farm/ground/grass_set.png:10'
-char = 'aa'
-id = 'farm/ground/grass_set.png:10'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:4'
-char = 'ab'
-id = 'farm/ground/grass_set.png:4'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:5'
-char = 'ac'
-id = 'farm/ground/grass_set.png:5'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:3'
-char = 'ad'
-id = 'farm/ground/grass_set.png:3'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:9'
-char = 'ae'
-id = 'farm/ground/grass_set.png:9'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:11'
-char = 'af'
-id = 'farm/ground/grass_set.png:11'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:17'
-char = 'ag'
-id = 'farm/ground/grass_set.png:17'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:15'
-char = 'ah'
-id = 'farm/ground/grass_set.png:15'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:16'
-char = 'ai'
-id = 'farm/ground/grass_set.png:16'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'farm/house/cabin08.png'
 char = 'aj'
 footprint_h = 7
@@ -145,153 +82,6 @@ footprint_w = 5
 id = 'farm/house/cabin01.png'
 layer = 'object'
 solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:10"
-char = 'at'
-id = "farm/objects/Fence's_set.png:10"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:3"
-char = 'au'
-id = "farm/objects/Fence's_set.png:3"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:6"
-char = 'av'
-id = "farm/objects/Fence's_set.png:6"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:7"
-char = 'aw'
-id = "farm/objects/Fence's_set.png:7"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:8"
-char = 'ax'
-id = "farm/objects/Fence's_set.png:8"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:13"
-char = 'ay'
-id = "farm/objects/Fence's_set.png:13"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:5"
-char = 'az'
-id = "farm/objects/Fence's_set.png:5"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:2"
-char = 'aA'
-id = "farm/objects/Fence's_set.png:2"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:0"
-char = 'aB'
-id = "farm/objects/Fence's_set.png:0"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = "farm/objects/Fence's_set.png:11"
-char = 'aC'
-id = "farm/objects/Fence's_set.png:11"
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:6'
-char = 'aD'
-id = 'farm/ground/land_set.png:6'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:8'
-char = 'aE'
-id = 'farm/ground/land_set.png:8'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:1'
-char = 'aF'
-id = 'farm/ground/land_set.png:1'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:7'
-char = 'aG'
-id = 'farm/ground/land_set.png:7'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:13'
-char = 'aH'
-id = 'farm/ground/land_set.png:13'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:12'
-char = 'aI'
-id = 'farm/ground/land_set.png:12'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:14'
-char = 'aJ'
-id = 'farm/ground/land_set.png:14'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:0'
-char = 'aK'
-id = 'farm/ground/land_set.png:0'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/land_set.png:2'
-char = 'aL'
-id = 'farm/ground/land_set.png:2'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'ground/grass_1.png'
-char = 'aM'
-id = 'ground/grass_1.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'ground/grass_10.png'
-char = 'aN'
-id = 'ground/grass_10.png'
-layer = 'ground'
-solid = false
 
 [[palette]]
 asset_path = 'town/buildings/pierre_store.png'
@@ -394,6 +184,8 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/decoration_3.png'
 char = 'a0'
+footprint_h = 3
+footprint_w = 3
 id = 'town/objects/decoration_3.png'
 layer = 'object'
 solid = true
@@ -412,122 +204,6 @@ footprint_w = 4
 id = 'town/objects/tree.png'
 layer = 'object'
 solid = true
-
-[[palette]]
-asset_path = 'farm/objects/objects_01_set.png:114'
-char = 'a3'
-id = 'farm/objects/objects_01_set.png:114'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/objects/objects_01_set.png:115'
-char = 'a4'
-id = 'farm/objects/objects_01_set.png:115'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/objects/objects_01_set.png:35'
-char = 'a5'
-id = 'farm/objects/objects_01_set.png:35'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/objects/objects_01_set.png:16'
-char = 'a6'
-id = 'farm/objects/objects_01_set.png:16'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/objects/objects_01_set.png:162'
-char = 'a7'
-id = 'farm/objects/objects_01_set.png:162'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/objects/objects_01_set.png:161'
-char = 'a8'
-id = 'farm/objects/objects_01_set.png:161'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/violet_car.png'
-char = 'a9'
-footprint_h = 7
-footprint_w = 4
-id = 'town/objects/violet_car.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/house/cabins_set.png:cabana_17'
-char = 'a_'
-footprint_h = 5
-footprint_w = 5
-id = 'farm/house/cabins_set.png:cabana_17'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:6'
-char = 'a-'
-id = 'farm/ground/grass_set.png:6'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:8'
-char = 'a~'
-id = 'farm/ground/grass_set.png:8'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:1'
-char = 'a^'
-id = 'farm/ground/grass_set.png:1'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:7'
-char = 'a*'
-id = 'farm/ground/grass_set.png:7'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:13'
-char = 'a!'
-id = 'farm/ground/grass_set.png:13'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:12'
-char = 'a:'
-id = 'farm/ground/grass_set.png:12'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:0'
-char = 'a;'
-id = 'farm/ground/grass_set.png:0'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'farm/ground/grass_set.png:14'
-char = 'a+'
-id = 'farm/ground/grass_set.png:14'
-layer = 'ground'
-solid = false
 
 [[palette]]
 asset_path = 'ground/ground1.png'
@@ -680,6 +356,13 @@ id = 'farm/objects/flowers.png'
 layer = 'object'
 solid = true
 
+[[palette]]
+asset_path = 'ground/ground27.png'
+char = 'bp'
+id = 'ground/ground27.png'
+layer = 'ground'
+solid = false
+
 [[zones]]
 ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
@@ -807,15 +490,15 @@ ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a@a@a@a@a@a(a(a(a(a(a@a@',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
     'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
-    'aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
-    'a@a@a@a@a@a@a@a@a@a@a@a@a@aSaSaSaSaSaSa@a@a@a@a@a@a@a@a@a@a@a@a@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aWaWaWaWaWaWaWaWa@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'aSaSaSaSaSaSaSa1a1a1a1a1aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaS',
+    'bpbpbpbpbpbpbpbpbpbpbpbpbpaSaSaSaSaSaSa@a@a@a@a@a@a@a@a@a@a@a@a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpaSaSaSaSaSaSa@a&a&a&aWaWaWaWaWaWaWaWa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpaSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpaSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
     'a(a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSaSa@',
     'a(a(a(a(a(a(a(a(a(a(a(a(a(aSaSaSaSaSaSa1aSaSaSaSaSaSaSaSaSaSaSa@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a@aSaSaSaSaSaSa@a@a@a@aSaSaSaSaSaSaSaSa@'
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpaSaSaSaSaSaSa@a&a&a&aSaSaSaSaSaSaSaSa@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpaSaSaSaSaSaSa@a@a@a@aSaSaSaSaSaSaSaSa@'
 ]
 height = 32
 id = 1
@@ -846,23 +529,16 @@ objects = [
     '                                                                ',
     '                                                                ',
     '                                                                ',
-    '        a8a5a6a5a6a5a7                                          ',
-    'a3                                              aT              ',
-    '    a0                                                      aX  ',
+    '  a0                                                            ',
+    '                                                aT              ',
+    '                                                            aX  ',
     '                                                                ',
-    '                ap                                              ',
-    'a4                                                              ',
-    '    a0                                                          '
+    '  a0          ap                                                ',
+    '                                                                ',
+    '                                                                '
 ]
 type = 'town'
 width = 32
-
-    [[zones.entities]]
-    asset_path = 'town/NPCs/NPC_Marnie.png'
-    kind = 'npc'
-    label = 'marnie'
-    x = 6.5
-    y = 27.5
 
     [[zones.entities]]
     kind = 'portal'
@@ -900,6 +576,13 @@ width = 32
     label = 'robin'
     x = 9.5
     y = 21.5
+
+    [[zones.entities]]
+    asset_path = 'town/NPCs/NPC_Marnie.png'
+    kind = 'npc'
+    label = 'marnie'
+    x = 6.5
+    y = 26.5
 
 [[zones]]
 entities = []

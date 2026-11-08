@@ -1,7 +1,10 @@
 #include "farm.h"
 
 #include <algorithm>
+#include <iostream>
 #include <vector>
+
+#include "crop.h"
 
 std::vector<FarmTileSave> Farm::to_save() const {
     std::vector<FarmTileSave> result;
@@ -10,9 +13,9 @@ std::vector<FarmTileSave> Farm::to_save() const {
         FarmTileSave tile;
         tile.tile_x = pos.x;
         tile.tile_y = pos.y;
-        tile.is_watered = soil.is_watered;
+        tile.waterings_today = soil.waterings_today;
         tile.crop = soil.crop;
-        tile.growth_stage = soil.growth_stage;
+        tile.days_growing = soil.days_growing;
         result.push_back(tile);
     }
     return result;
@@ -23,9 +26,9 @@ void Farm::restore(const std::vector<FarmTileSave>& tiles) {
     for (const auto& tile: tiles) {
         TilePos pos(tile.tile_x, tile.tile_y);
         SoilTile soil;
-        soil.is_watered = tile.is_watered;
         soil.crop = tile.crop;
-        soil.growth_stage = tile.growth_stage;
+        soil.days_growing = tile.days_growing;
+        soil.waterings_today = tile.waterings_today;
         tilled_soil[pos] = soil;
     }
 }
@@ -138,20 +141,31 @@ bool Farm::is_watered(TilePos tile) const {
     if (it == tilled_soil.end()) {
         return false;
     }
-    return it->second.is_watered;
+    return it->second.is_watered();
 }
 
-void Farm::water(TilePos tile) {
+bool Farm::water(TilePos tile, uint16_t elapsed_minutes) {
     auto it = tilled_soil.find(tile);
     if (it == tilled_soil.end()) {
-        return;
+        return false;
     }
-    it->second.is_watered = true;
+
+    return it->second.water(crop_data(it->second.crop), elapsed_minutes);
 }
 
 void Farm::water_all() {
     for (auto& entry: tilled_soil) {
-        entry.second.is_watered = true;
+        const CropData* data = crop_data(entry.second.crop);
+        if (data == nullptr) {
+            entry.second.waterings_today = 1;
+            continue;
+        }
+
+        if (data->is_ready(entry.second.days_growing)) {
+            continue;
+        }
+
+        entry.second.waterings_today = data->waterings_per_day;
     }
 }
 
@@ -168,8 +182,44 @@ void Farm::plant(TilePos tile, CropType crop) {
     if (it == tilled_soil.end() || it->second.crop != CropType::NONE) {
         return;
     }
-    it->second.crop = crop;
-    it->second.growth_stage = 0;
+    it->second.plant(crop);
+}
+
+void Farm::advance_day() {
+    for (auto& [pos, soil]: tilled_soil) {
+        const CropData* data = crop_data(soil.crop);
+        if (!soil.advance_day(data) || data == nullptr) {
+            continue;
+        }
+
+        // TODO: print temporal para seguir el crecimiento desde la consola del
+        // server, hasta que el cliente dibuje las fases del cultivo. Se va
+        // junto con el crop_name.
+        std::cout << "La " << crop_name(soil.crop) << " de la celda (" << pos.x << ", " << pos.y
+                  << ") crece: dia " << static_cast<int>(soil.days_growing) << "/"
+                  << static_cast<int>(data->days_to_harvest) << " ("
+                  << static_cast<int>(data->growth_percent(soil.days_growing)) << "%)";
+        if (data->is_ready(soil.days_growing)) {
+            std::cout << " - lista para cosechar";
+        }
+        std::cout << "\n";
+    }
+}
+
+void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
+    out.modified_tiles.reserve(tilled_soil.size());
+    for (const auto& [tile, plot]: tilled_soil) {
+        const CropData* data = crop_data(plot.crop);
+        out.modified_tiles.push_back(TileCropSnapshot{
+                .tile_x = tile.x,
+                .tile_y = tile.y,
+                .crop_type = plot.crop,
+                .growth_percent = plot.growth_percent(data),
+                .is_tilled = true,
+                .is_watered = plot.is_watered(),
+                .needs_water = data != nullptr && plot.needs_water(data, elapsed_minutes),
+        });
+    }
 }
 
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }

@@ -7,14 +7,7 @@
 SpriteCatalog::SpriteCatalog(TextureManager& textures):
         textures(textures),
         defs{
-                {"tree", {"sprites/tiles/tree.png"}},
-                {"rock", {"sprites/tiles/rock.png"}},
-                {"fence", {"sprites/tiles/fence.png", 16, 16, 0, 0}},
-                {"grass", {"sprites/tiles/grass.png", 16, 16, 0, 0}},
-                {"dirt", {"sprites/tiles/dirt.png", 16, 16, 1, 2}},
-                {"path", {"sprites/tiles/path.png", 16, 16, 1, 1}},
-                {"water", {"sprites/tiles/water.png", 16, 16, 1, 0}},
-                {"sand", {"sprites/tiles/sand.png", 16, 16, 0, 0}},
+                {"ground", {"sprites/tiles/empty.png", 16, 16, 0, 0}},  // (suelo por defecto del editor) TODO: eliminar con validación completa del editor
                 {"slot", {"sprites/menu_elements.png", 16, 16, 0, 5}},
                 {"slot_selected", {"sprites/menu_elements.png", 16, 16, 0, 4}},
                 {"icon_hoe", {"sprites/items/hoe.png"}},
@@ -60,6 +53,11 @@ Drawable SpriteCatalog::make_static(const std::string& id, float feet_x, float f
 }
 
 Layer SpriteCatalog::frame(const std::string& id) const {
+    if (defs.find(id) == defs.end()) {  // tile de un mapa: el id es la ruta del PNG en assets/world
+        SDL2pp::Texture& texture = textures.load("world/" + id);
+        return {&texture, SDL2pp::Rect(0, 0, texture.GetWidth(), texture.GetHeight())};
+    }
+
     const SpriteDef& def = find(id);
     SDL2pp::Texture& texture = textures.load(def.path);
     const int fw = def.frame_w > 0 ? def.frame_w : texture.GetWidth();

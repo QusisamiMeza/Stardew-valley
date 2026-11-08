@@ -17,8 +17,8 @@ public:
     void till(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
               uint16_t energy_cost) const;
 
-    void water(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-               uint16_t energy_cost) const;
+    void water(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile, uint16_t energy_cost,
+               uint16_t elapsed_minutes) const;
 
     void plant(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile, CropType crop,
                uint16_t energy_cost) const;
