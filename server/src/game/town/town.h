@@ -2,25 +2,33 @@
 #define TOWN_H
 
 #include <memory>
+#include <string>
 #include <unordered_map>
+
 #include "../../config/economy_config.h"
 #include "merchant/merchant.h"
 
+class Farm;
+
 class Town {
-    public:
-        explicit Town(const EconomyConfig& economy);
-        // Busca un NPC por su nombre
-        Merchant* find_merchant(const std::string& merchant_name);
+public:
+    Town(const EconomyConfig& economy, Farm& farm);
+    // Busca un NPC por su nombre
+    Merchant* find_merchant(const std::string& merchant_name);
 
-        Town(const Town&) = delete;
-        Town& operator=(Town&) = delete;
-        Town(Town&&) = default;
-        Town& operator=(Town&&) = default;
+    // Vuelve a atar los comerciantes que dependen de la granja. Se usa
+    // cuando la Town se mueve junto con su World.
+    void rebind_farm(Farm& farm);
 
-    private:
-        std::unordered_map<std::string, std::unique_ptr<Merchant>> merchants;
+    Town(const Town&) = delete;
+    Town& operator=(Town&) = delete;
+    Town(Town&&) = default;
+    Town& operator=(Town&&) = default;
 
-        void initialize_merchants(const EconomyConfig& economy);
+private:
+    std::unordered_map<std::string, std::unique_ptr<Merchant>> merchants;
+
+    void initialize_merchants(const EconomyConfig& economy, Farm& farm);
 };
 
-#endif // TOWN_H
+#endif  // TOWN_H

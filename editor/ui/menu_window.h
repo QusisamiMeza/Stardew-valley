@@ -5,17 +5,18 @@
 #include <memory>
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class EditorMenu; }
+namespace Ui {
+class EditorMenu;
+}
 QT_END_NAMESPACE
 
 class MapEditor;
 
-class EditorMenu : public QDialog
-{
+class EditorMenu: public QDialog {
     Q_OBJECT
 
 public:
-    EditorMenu(QWidget *parent = nullptr);
+    EditorMenu(QWidget* parent = nullptr);
 
     ~EditorMenu();
 
@@ -25,9 +26,9 @@ private slots:
     void on_btnEditarMapa_clicked();
 
 private:
-    Ui::EditorMenu *ui;
+    Ui::EditorMenu* ui;
     std::unique_ptr<MapEditor> windowEditor;
 
-    void start_map_editor(const QString &map_path);
+    void start_map_editor(const QString& map_path);
 };
-#endif // EDITORMENU_H
+#endif  // EDITORMENU_H

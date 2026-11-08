@@ -19,6 +19,9 @@ public:
     // Procesa un mensaje de chat enviado por `sender_id`.
     void handle(uint32_t sender_id, const ChatMessage& message);
 
+    // Envia un aviso del servidor a todos los jugadores conectados.
+    void broadcast_system_info(const std::string& text);
+
     ChatManager(const ChatManager&) = delete;
     ChatManager& operator=(const ChatManager&) = delete;
 
@@ -36,6 +39,7 @@ private:
     void handle_npc_command(uint32_t sender_id, const Player& sender, const ChatMessage& message);
 
     void send_system_info(uint32_t client_id, const std::string& text);
+    std::pair<std::string, std::string> split_command(const std::string& text);
 };
 
 #endif  // CHAT_MANAGER_H

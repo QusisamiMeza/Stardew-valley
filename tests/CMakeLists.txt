@@ -21,6 +21,7 @@ add_executable(run_tests
     save_repository_test.cpp
     inventory_test.cpp
     merchant_test.cpp
+    animal_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE

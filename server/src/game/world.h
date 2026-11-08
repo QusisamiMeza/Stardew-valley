@@ -1,6 +1,7 @@
 #ifndef WORLD_H
 #define WORLD_H
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <map>
@@ -14,18 +15,32 @@
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../game_config.h"
+#include "farm/animal_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
-#include "movement_system.h"
-#include "portal_manager.h"
-#include "town/town.h"
 #include "persistence/game_save.h"
+#include "town/town.h"
 #include "utils/position.h"
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
+#include "movement_system.h"
 #include "player.h"
 #include "player_registry.h"
+#include "portal_manager.h"
+
+// Reporte del avance de día: wrappea AnimalDayReport para que la firma de
+// advance_day() sea extensible sin romper a quien la llama.
+struct WorldDayReport {
+    AnimalDayReport animals;
+};
+
+// Resultado del tick de update(): indica si terminó el día y qué jugadores
+// cambiaron su inventario (semilla consumida de forma diferida).
+struct WorldUpdateResult {
+    bool                  day_ended = false;
+    std::vector<uint32_t> inventory_changed_players;
+};
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
 // colisiones y transiciones de los jugadores.
@@ -33,10 +48,14 @@ class World {
 public:
     explicit World(Map world_map, GameConfig game_config = {});
 
+    // Metodos de persistencia
+
     bool add_player_from_save(uint32_t id, const PlayerSave& save);
     std::vector<PlayerSave> save_players() const;
     std::vector<FarmTileSave> save_farm() const;
     void restore_farm(const std::vector<FarmTileSave>& tiles);
+    std::vector<AnimalSave> save_animals() const;
+    void restore_animals(const std::vector<AnimalSave>& animals);
 
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
@@ -63,6 +82,10 @@ public:
     // Retorna un puntero al jugador indicado, o nullptr si no existe.
     const Player* player(uint32_t id) const;
 
+    // Busca un NPC con el label dado dentro de la zona del jugador en el radio especificado
+    const EntitySpawn* find_npc_in_reach(uint32_t player_id, const std::string& label,
+                                         float reach) const;
+
     void set_player_health(uint32_t id, uint16_t amount);
     void set_player_energy(uint32_t id, uint16_t amount);
     void add_player_gold(uint32_t id, uint32_t amount);
@@ -83,9 +106,10 @@ public:
     void apply_action(uint32_t id, const Action& action);
 
     // Actualiza el reloj, la posición de los jugadores, colisiones con celdas
-    // sólidas y portales. Devuelve true solo en el tick en que el reloj llega
-    // a las 2:00: qué hacer con el fin del día lo decide quien llama.
-    bool update(float delta_seconds);
+    // sólidas y portales. Aplica los efectos de herramienta diferidos cuando
+    // su trigger dispara. Devuelve si terminó el día y qué jugadores cambiaron
+    // inventario en este tick.
+    WorldUpdateResult update(float delta_seconds);
 
     // Estado del reloj, para el snapshot.
     uint16_t game_time_minutes() const;
@@ -95,8 +119,9 @@ public:
     // Arranca el día siguiente: vuelve el reloj a las 6:00 y suma un día.
     // Al avanzar el día, los jugadores que no llegaron a la cama (por ahora
     // todos porque aún no implementamos cabaña y cama) se les reestablece
-    // la energía y vida a la mitad.
-    void advance_day();
+    // la energía y vida a la mitad. Devuelve WorldDayReport con los animales
+    // que pasaron a estar listos en este avance.
+    WorldDayReport advance_day();
 
     // Vuelca el estado actual de los jugadores en el snapshot.
     void fill_snapshot(WorldSnapshot& out) const;
@@ -109,17 +134,19 @@ public:
 private:
     Map world_map;
     GameConfig config;
+    // Los surcos de la granja. Son estado de la partida, no del mapa: la
+    // Zone de la granja no cambia cuando alguien ara. Se declara antes que
+    // Town porque Town guarda una referencia a la Farm.
+    Farm farm;
     Town town;
     GameClock clock;
     PlayerRegistry players;
-    // Los surcos de la granja. Son estado de la partida, no del mapa: la
-    // Zone de la granja no cambia cuando alguien ara.
-    Farm farm;
 
     // Sistemas sin estado propio: reciben todo lo que necesitan por parametro.
     MovementSystem movement_system;
     PortalManager portal_manager;
     FarmingSystem farming_system;
+    AnimalSystem animal_system;
 
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
@@ -127,9 +154,31 @@ private:
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 
-    // Aplica la herramienta equipada sobre la celda que el jugador tiene
-    // enfrente. Cada herramienta decide que hace con ella.
-    void use_tool(Player& player_ref);
-};
+    // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
+    using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 
+    struct ToolOption {
+        ItemType     item;
+        PlayerAction action;
+        ToolHandler  handler;
+        bool         changes_inventory;
+    };
+
+    // Busca la opción de herramienta para el ItemType dado. std::nullopt si no
+    // es una herramienta usable.
+    std::optional<ToolOption> tool_option_for(ItemType type) const;
+
+    // Inicia la animación y agenda el PendingToolUse. No aplica nada al mundo.
+    void use_tool(Player& player_ref);
+
+    // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
+    bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
+
+    // Handlers de herramienta (uno por herramienta / grupo de semillas).
+    void till_tile    (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void water_tile   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void plant_seed   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_sword  (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+};
 #endif  // WORLD_H

@@ -18,6 +18,13 @@ enum class Direction : uint8_t {
     NONE = 0xFF
 };
 
+// Accion visible de un jugador en el snapshot. Los valores coinciden con el
+// wire para no tener que traducir al serializar.
+enum class PlayerAction : uint8_t {
+    NONE = 0x00,
+    USE_TOOL = 0x01,
+};
+
 struct MoveInput {
     float dir_x = 0.0f;
     float dir_y = 0.0f;

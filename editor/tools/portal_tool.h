@@ -7,9 +7,9 @@
 
 class PortalCreator;
 
-class PortalTool : public PaintTool {
+class PortalTool: public PaintTool {
 public:
-    explicit PortalTool(PortalCreator &painter);
+    explicit PortalTool(PortalCreator& painter);
 
     void press(int row, int col, Qt::MouseButton button) override;
     void move(int row, int col, Qt::MouseButtons buttons) override;
@@ -19,12 +19,9 @@ public:
     bool deactivate() override;
 
 private:
-    enum class State {
-        WAITING_ORIGIN,
-        WAITING_DESTINATION
-    };
+    enum class State { WAITING_ORIGIN, WAITING_DESTINATION };
 
-    PortalCreator &painter;
+    PortalCreator& painter;
     State state = State::WAITING_ORIGIN;
     uint16_t origin_zone = 0;
     int origin_row = 0;
@@ -35,4 +32,4 @@ private:
     void reset();
 };
 
-#endif // PORTAL_TOOL_H
+#endif  // PORTAL_TOOL_H

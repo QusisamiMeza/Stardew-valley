@@ -74,9 +74,7 @@ void LobbyManager::stop() {
 
 void LobbyManager::dispatch_command(const LobbyCommand& command) {
     std::visit(
-            [this, &command](const auto& payload) {
-                handle_payload(command.client_id, payload);
-            },
+            [this, &command](const auto& payload) { handle_payload(command.client_id, payload); },
             command.payload);
 }
 
@@ -122,8 +120,7 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
         return;
     }
 
-    JoinStatus status =
-            monitor.create_match_and_join(client_id, payload, *initial_map, wanted_map);
+    JoinStatus status = monitor.create_match_and_join(client_id, payload, *initial_map, wanted_map);
     if (status != JoinStatus::SUCCESS) {
         send_join_response(client_id, status, payload.game_name, "");
     }
@@ -156,8 +153,8 @@ void LobbyManager::handle_join_game(uint32_t client_id, const JoinGame& payload)
             return;
         }
 
-        status = monitor.join_loaded_match(
-                client_id, payload, std::move(*loaded_save), *map, token_hash);
+        status = monitor.join_loaded_match(client_id, payload, std::move(*loaded_save), *map,
+                                           token_hash);
     }
 
     if (*status != JoinStatus::SUCCESS) {

@@ -2,15 +2,11 @@
 
 #include "tools/map_painter.h"
 
-BrushTool::BrushTool(MapPainter &painter): painter(painter) {}
+BrushTool::BrushTool(MapPainter& painter): painter(painter) {}
 
-void BrushTool::press(int row, int col, Qt::MouseButton button) {
-    apply(row, col, button);
-}
+void BrushTool::press(int row, int col, Qt::MouseButton button) { apply(row, col, button); }
 
-void BrushTool::move(int row, int col, Qt::MouseButtons buttons) {
-    apply(row, col, buttons);
-}
+void BrushTool::move(int row, int col, Qt::MouseButtons buttons) { apply(row, col, buttons); }
 
 void BrushTool::release(Qt::MouseButton) {
     last_row = -1;
