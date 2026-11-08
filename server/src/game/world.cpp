@@ -7,10 +7,11 @@
 #include <vector>
 
 #include "farm/crop.h"
-#include "game_limits.h"
 #include "map/entity_spawn.h"
 #include "utils/interaction.h"
 #include "utils/tile_pos.h"
+
+#include "game_limits.h"
 
 const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 
@@ -299,18 +300,18 @@ std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
     // estado mutable del objeto: es equivalente a una constante global con
     // alcance de función.
     static constexpr std::array<ToolOption, 8> TABLE = {{
-        {ItemType::HOE,              PlayerAction::USE_TOOL, &World::till_tile,     false},
-        {ItemType::WATERING_CAN,     PlayerAction::USE_TOOL, &World::water_tile,    false},
-        {ItemType::PICKAXE,          PlayerAction::USE_TOOL, &World::swing_pickaxe, false},
-        {ItemType::SWORD,            PlayerAction::USE_TOOL, &World::swing_sword,   false},
-        {ItemType::STRAWBERRY_SEED,  PlayerAction::USE_TOOL, &World::plant_seed,    true},
-        {ItemType::POTATO_SEED,      PlayerAction::USE_TOOL, &World::plant_seed,    true},
-        {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL, &World::plant_seed,    true},
-        {ItemType::PUMPKIN_SEED,     PlayerAction::USE_TOOL, &World::plant_seed,    true},
+            {ItemType::HOE, PlayerAction::USE_TOOL, &World::till_tile, false},
+            {ItemType::WATERING_CAN, PlayerAction::USE_TOOL, &World::water_tile, false},
+            {ItemType::PICKAXE, PlayerAction::USE_TOOL, &World::swing_pickaxe, false},
+            {ItemType::SWORD, PlayerAction::USE_TOOL, &World::swing_sword, false},
+            {ItemType::STRAWBERRY_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
+            {ItemType::POTATO_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
+            {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
+            {ItemType::PUMPKIN_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
     }};
 
     const auto it = std::find_if(TABLE.begin(), TABLE.end(),
-        [type](const ToolOption& o) { return o.item == type; });
+                                 [type](const ToolOption& o) { return o.item == type; });
     return it == TABLE.end() ? std::nullopt : std::optional{*it};
 }
 
@@ -341,10 +342,8 @@ void World::use_tool(Player& player_ref) {
 
     // Arrancar la animación y agendar el efecto diferido a la mitad.
     player_ref.start_action(option->action, TOOL_ACTION_DURATION_SECONDS);
-    player_ref.schedule_tool_use(
-        PendingToolUse{option->item, tile, zone->id()},
-        TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO
-    );
+    player_ref.schedule_tool_use(PendingToolUse{option->item, tile, zone->id()},
+                                 TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO);
 }
 
 bool World::apply_tool_use(Player& player_ref, const PendingToolUse& use) {
@@ -381,16 +380,16 @@ void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemT
 }
 
 void World::swing_pickaxe(Player& player_ref, const Zone&, TilePos tile, ItemType) {
-    std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", "
-              << tile.y << ")\n";
+    std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", " << tile.y
+              << ")\n";
 }
 
 void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
-    std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x
-              << ", " << tile.y << ")\n";
+    std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
+              << tile.y << ")\n";
 }
 
-void World::interact(Player& player_ref) {
+/*void World::interact(Player& player_ref) {
     // Un jugador inconsciente no actua: su dia termino.
     if (player_ref.is_unconscious()) {
         return;
@@ -406,7 +405,7 @@ void World::interact(Player& player_ref) {
         return;
     }
 }
-
+*/
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());
