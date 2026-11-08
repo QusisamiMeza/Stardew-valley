@@ -37,6 +37,8 @@ struct FarmTileSave {
 struct AnimalSave {
     AnimalType type = AnimalType::NONE;
     uint8_t days_since_product = 0;
+    float pos_x = 0.0f;
+    float pos_y = 0.0f;
 };
 
 struct GameSave {
