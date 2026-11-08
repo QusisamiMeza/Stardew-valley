@@ -46,6 +46,22 @@ struct SoilTile {
         days_growing = 0;
     }
 
+    // Cosecha la celda: la deja vacia, o lista para rebrotar si el cultivo
+    // vuelve a dar sin replantar (la frutilla). No toca waterings_today: el
+    // agua es de la tierra, no de la planta, igual que en plant().
+    //
+    // Precondicion de la tabla de cultivos: un rebrote es mas corto que el
+    // ciclo completo (regrow_days < days_to_harvest).
+    void harvest(const CropData* data) {
+        if (data == nullptr || data->regrow_days == 0) {
+            crop = CropType::NONE;
+            days_growing = 0;
+            return;
+        }
+
+        days_growing = static_cast<uint8_t>(data->days_to_harvest - data->regrow_days);
+    }
+
     // Devuelve true si la planta sumo un dia de crecimiento.
     bool advance_day(const CropData* data) {
         const bool grew = data != nullptr && !data->is_ready(days_growing) &&
@@ -57,6 +73,10 @@ struct SoilTile {
         waterings_today = 0;
 
         return grew;
+    }
+
+    bool is_ready(const CropData* data) const {
+        return data != nullptr && data->is_ready(days_growing);
     }
 };
 

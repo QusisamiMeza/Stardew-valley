@@ -47,6 +47,15 @@ bool Farm::is_watered(TilePos tile) const {
     return it->second.is_watered();
 }
 
+bool Farm::is_ready_to_harvest(TilePos tile) const {
+    auto it = tilled_soil.find(tile);
+    if (it == tilled_soil.end()) {
+        return false;
+    }
+    const CropData* data = crop_data(it->second.crop);
+    return it->second.is_ready(data);
+}
+
 bool Farm::water(TilePos tile, uint16_t elapsed_minutes) {
     auto it = tilled_soil.find(tile);
     if (it == tilled_soil.end()) {
@@ -86,6 +95,14 @@ void Farm::plant(TilePos tile, CropType crop) {
         return;
     }
     it->second.plant(crop);
+}
+
+void Farm::harvest(TilePos tile) {
+    auto it = tilled_soil.find(tile);
+    if (it == tilled_soil.end()) {
+        return;
+    }
+    it->second.harvest(crop_data(it->second.crop));
 }
 
 void Farm::advance_day() {

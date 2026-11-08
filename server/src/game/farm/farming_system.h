@@ -22,6 +22,9 @@ public:
 
     void plant(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile, CropType crop,
                uint16_t energy_cost) const;
+
+    void harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
+                 uint16_t energy_cost) const;
 };
 
 #endif  // FARMING_SYSTEM_H

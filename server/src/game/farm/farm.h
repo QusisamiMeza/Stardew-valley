@@ -34,6 +34,8 @@ public:
     // Determina si la celda esta arada y regada hoy.
     bool is_watered(TilePos tile) const;
 
+    bool is_ready_to_harvest(TilePos tile) const;
+
     // Riega la celda si esta pidiendo agua en ese momento del dia
     bool water(TilePos tile, uint16_t elapsed_minutes);
 
@@ -47,6 +49,10 @@ public:
     // Planta en la celda. No hace nada si la celda no esta arada o si ya tiene
     // algo creciendo: una semilla no reemplaza al cultivo de otro.
     void plant(TilePos tile, CropType crop);
+
+    // Levanta la cosecha de la celda: la deja vacia o lista para rebrotar. No
+    // valida que este lista, eso lo pregunta is_ready_to_harvest.
+    void harvest(TilePos tile);
 
     // Cierra el dia de la granja: los cultivos que tomaron el agua que pedian
     // crecen un dia y despues la tierra se seca.
