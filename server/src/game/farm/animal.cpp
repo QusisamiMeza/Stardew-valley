@@ -28,8 +28,8 @@ const char* animal_name(AnimalType type) {
     return data != nullptr ? data->name : "desconocido";
 }
 
-Animal::Animal(AnimalType type, uint8_t days_since_product):
-        type(type), days_since_product(days_since_product) {}
+Animal::Animal(AnimalType type, Position pos, uint8_t days_since_product):
+        type(type), pos(pos), days_since_product(days_since_product) {}
 
 bool Animal::advance_day() {
     const AnimalData& data = get_animal_data();
@@ -58,6 +58,10 @@ ItemType Animal::collect() {
 }
 
 AnimalType Animal::get_type() const { return type; }
+
+Position Animal::get_position() const { return pos; }
+
+void Animal::set_position(Position new_pos) { pos = new_pos; }
 
 uint8_t Animal::get_days_since_product() const { return days_since_product; }
 

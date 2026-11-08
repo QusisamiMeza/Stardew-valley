@@ -722,6 +722,37 @@ TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
 }
 
+TEST_F(WorldTest, InteractWithAnimalTooFarDoesNotCollectAndDoesNotSpendEnergy) {
+    World world = make_world();
+    // Vaca lista lejos del jugador (jugador está en (8.5, 8.5), vaca en (1.0, 1.0))
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f}});
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 1u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractCollectsOnlyFromNearbyAnimalsNotFromAllFarm) {
+    World world = make_world();
+    // Dos vacas listas: una cerca de (8.5, 8.5) y otra lejos en (1.0, 1.0)
+    world.restore_animals({
+            AnimalSave{AnimalType::COW, 2, 8.5f, 7.5f},
+            AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f},
+    });
+
+    world.apply_action(1, interact_action());
+
+    // Solo se ordeño la vaca cercana
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 1u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 2u);
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+    EXPECT_TRUE(world.get_farm().get_animals()[1].is_ready());
+}
+
 
 TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
     World world(load_default_map());
