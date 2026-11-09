@@ -22,12 +22,13 @@
 // Representa una partida activa con su ciclo de juego, clientes y queue de comandos.
 class Match: public GameLoopDelegate {
 public:
-    // Inicializa la partida con el mapa base, código de acceso e ID del mapa.
-    Match(Map initial_map, std::string code, std::string map_id,
+    // Inicializa la partida con el mapa base, nombre, código de invitación e ID del mapa.
+    Match(Map initial_map, std::string game_name, std::string invite_code, std::string map_id,
           std::shared_ptr<SaveRepository> saves = nullptr, GameSave initial_save = {},
           std::string owner_token_hash = "", GameConfig game_config = {});
 
     GameInfo get_game_info() const;
+    const std::string& get_invite_code() const;
     bool is_multiplayer() const;
     std::string owner_name() const;
     std::string owner_token_hash() const;
@@ -71,7 +72,8 @@ public:
     Match& operator=(const Match&) = delete;
 
 private:
-    std::string game_code;
+    std::string game_name;
+    std::string invite_code;
     std::string map_id;
     GameInfo game_info;
     GameConfig config;
@@ -95,6 +97,8 @@ private:
     void deliver_chat(uint32_t client_id, const ChatMessage& message) override;
 
     void broadcast_chat(const ChatMessage& message) override;
+
+    bool enable_multiplayer(uint32_t client_id) override;
 };
 
 #endif  // MATCH_H

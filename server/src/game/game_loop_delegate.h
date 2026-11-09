@@ -27,6 +27,8 @@ public:
 
     virtual void broadcast_chat(const ChatMessage& message) = 0;
 
+    virtual bool enable_multiplayer(uint32_t client_id) = 0;
+
     // Notifica la finalización del procesamiento de un tick.
     virtual void on_tick() = 0;
 

@@ -224,6 +224,20 @@ bool ClientsMonitor::is_multiplayer() const {
     return multiplayer_mode;
 }
 
+bool ClientsMonitor::is_owner(uint32_t client_id) const {
+    std::lock_guard<std::mutex> lock(mtx);
+    auto it = name_by_client.find(client_id);
+    if (it == name_by_client.end()) {
+        return false;
+    }
+    return it->second == owner_name_val;
+}
+
+void ClientsMonitor::enable_multiplayer() {
+    std::lock_guard<std::mutex> lock(mtx);
+    multiplayer_mode = true;
+}
+
 std::string ClientsMonitor::owner_name() const {
     std::lock_guard<std::mutex> lock(mtx);
     return owner_name_val;

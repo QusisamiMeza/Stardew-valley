@@ -47,6 +47,7 @@ private:
     void handle_list_worlds();
     void handle_list_games();
     void handle_end_day_ok();
+    void handle_enable_multiplayer();
 };
 
 #endif  // SERVER_RECEIVER_H
