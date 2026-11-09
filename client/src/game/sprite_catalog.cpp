@@ -17,7 +17,10 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"icon_hoe", {"sprites/items/shovel_sheet.png", 16, 16, 5, 0}},
                 {"icon_pickaxe", {"sprites/items/pickaxe_sheet.png", 16, 16, 5, 0}},
                 {"icon_watering_can", {"sprites/items/watering_can_sheet.png", 16, 16, 5, 0}},
-                {"emote_water", {"sprites/emotes/emote_water.png"}},  // agregar mas sprites
+                {"emote_water",{"sprites/emotes/emote_water.png"}},  // agregar mas sprites
+                // tile generico del tile set arado y regado (columna 2, fila 1)
+                {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
+                {"soil_watered", {"sprites/tiles/watered.png", 16, 16, 0, 0}},
         },
         sheets{
                 {"player_body",
