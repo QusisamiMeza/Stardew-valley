@@ -9,8 +9,6 @@
 
 #include "model/assets_info.h"
 
-const int SOURCE_TILE_SIZE = 16;
-
 class AssetsSet: public QTabWidget {
     Q_OBJECT
 
