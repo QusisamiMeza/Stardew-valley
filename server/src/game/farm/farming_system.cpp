@@ -90,7 +90,7 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
 
 
 void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                            uint16_t energy_cost) const {
+                            uint16_t energy_cost, Rng& rng) const {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -104,15 +104,20 @@ void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, Ti
         return;
     }
 
-    if (player_ref.available_space_for(data->product) == 0) {
+
+    const Quality level = farm.product_quality_at(tile, rng.roll(quality::LUCK_SIDES));
+    const auto raw_level = static_cast<uint8_t>(level);
+
+    if (player_ref.available_space_for(data->product, raw_level) == 0) {
         return;
     }
 
-    player_ref.add_item(data->product, 1);
+    player_ref.add_item(data->product, 1, raw_level);
     farm.harvest(tile);
     // La energia se cobra al final y solo si la accion se hizo.
     player_ref.spend_energy(energy_cost);
 
     std::cout << "Jugador " << player_ref.get_id() << " cosecha " << crop_name(data->type)
-              << " de la celda (" << tile.x << ", " << tile.y << ")\n";
+              << " de calidad " << quality::name_of(level) << " en la celda (" << tile.x << ", "
+              << tile.y << ")\n";
 }

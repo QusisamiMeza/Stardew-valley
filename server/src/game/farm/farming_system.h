@@ -5,6 +5,7 @@
 
 #include "../../../../common/map/map.h"
 #include "../player.h"
+#include "../utils/rng.h"
 #include "../utils/tile_pos.h"
 
 #include "crop.h"
@@ -23,8 +24,9 @@ public:
     void plant(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile, CropType crop,
                uint16_t energy_cost) const;
 
+    // rng para el factor de suerte de la calidad del producto cosechado.
     void harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                 uint16_t energy_cost) const;
+                 uint16_t energy_cost, Rng& rng) const;
 };
 
 #endif  // FARMING_SYSTEM_H
