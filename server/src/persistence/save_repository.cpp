@@ -1,5 +1,6 @@
 #include "save_repository.h"
 
+#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <fstream>
@@ -123,6 +124,27 @@ bool SaveRepository::exists(const std::string& game_name) const {
 
     std::error_code ec;
     return std::filesystem::exists(file_path_for(game_name), ec) && !ec;
+}
+
+// TODO: indexar invite_code -> path para evitar leer todos los saves en cada join
+// Es discutible porque es costoso y no se si valga la pena
+std::optional<GameSave> SaveRepository::find_by_invite_code(
+        const std::string& invite_code) const {
+    if (!enabled || invite_code.empty())
+        return std::nullopt;
+
+    std::vector<GameSave> saved = list();
+    auto it = std::find_if(saved.begin(), saved.end(), [&invite_code](const GameSave& save) {
+        return save.invite_code == invite_code;
+    });
+    if (it == saved.end())
+        return std::nullopt;
+
+    return std::move(*it);
+}
+
+bool SaveRepository::has_invite_code(const std::string& invite_code) const {
+    return find_by_invite_code(invite_code).has_value();
 }
 
 std::vector<GameSave> SaveRepository::list() const {

@@ -4,6 +4,7 @@
 #include <filesystem>
 #include <future>
 #include <iomanip>
+#include <map>
 #include <memory>
 #include <optional>
 #include <sstream>
@@ -43,6 +44,8 @@ std::string hex_of(const std::string& input) {
 // (CREATE crea partidas nuevas; JOIN entra a las existentes).
 class ServerFlowTest: public ::testing::Test {
 protected:
+    std::map<std::string, std::string> invite_codes;
+
     // Corre stop()+join() con un limite de tiempo para detectar cuelgues.
     // Si expira, se desliga el worker para no colgar el runner y se devuelve false.
     bool stop_and_join_within(ServerApp& server, std::chrono::milliseconds timeout) {
@@ -142,10 +145,20 @@ protected:
             return false;
         }
         const JoinResponse response = client.receive_join_response();
-        if (response.status != JoinStatus::SUCCESS || response.game_code != game_code) {
+        if (response.status != JoinStatus::SUCCESS) {
             return false;
         }
+        invite_codes[game_code] = response.game_code;
         return read_inventory(client);
+    }
+
+    std::string invite_code_for(const std::string& game_name) const {
+        auto it = invite_codes.find(game_name);
+        if (it == invite_codes.end()) {
+            ADD_FAILURE() << "No hay invite_code registrado para '" << game_name << "'";
+            return "";
+        }
+        return it->second;
     }
 
     // Une a un cliente a una partida YA existente (handshake con JOIN_GAME).
@@ -161,7 +174,7 @@ protected:
         }
         client.send_join_game(JoinGame{
                 .player_name = player_name,
-                .game_code = game_code,
+                .game_code = invite_code_for(game_code),
                 .token = token,
         });
         if (client.receive_event_type() != ServerEventType::JOIN_RESPONSE) {
@@ -485,7 +498,7 @@ TEST_F(ServerFlowTest, DisconnectedClientIsReaped) {
     MapRegistry maps(TEST_MAPS_DIR);
     const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
     ASSERT_NE(initial_map, nullptr);
-    Match match(*initial_map, "codigo", DEFAULT_MAP_NAME);
+    Match match(*initial_map, "codigo", "COD123", DEFAULT_MAP_NAME);
     match.start();
 
     Queue<LobbyCommand> test_queue;
@@ -514,7 +527,7 @@ TEST_F(ServerFlowTest, UnknownCommandDisconnectsClient) {
     MapRegistry maps(TEST_MAPS_DIR);
     const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
     ASSERT_NE(initial_map, nullptr);
-    Match match(*initial_map, "codigo", DEFAULT_MAP_NAME);
+    Match match(*initial_map, "codigo", "COD123", DEFAULT_MAP_NAME);
     match.start();
 
     Queue<LobbyCommand> test_queue;
@@ -755,8 +768,9 @@ TEST_F(ServerFlowTest, JoinWithEmptyNameIsRejected) {
     auto client_b = connect_client(port);
     ASSERT_TRUE(create_client(*client_a, "ana", "granja"));
 
-    client_b->send_join_game(
-            JoinGame{.player_name = "", .game_code = "granja", .token = FLOW_TEST_TOKEN_B});
+    client_b->send_join_game(JoinGame{.player_name = "",
+                                      .game_code = invite_code_for("granja"),
+                                      .token = FLOW_TEST_TOKEN_B});
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::INVALID_NAME);
 
@@ -819,8 +833,9 @@ TEST_F(ServerFlowTest, ActivePlayerNameIsTakenEvenWithSameToken) {
             create_client(*client_a, "ana", "granja", DEFAULT_MAP_NAME, true, FLOW_TEST_TOKEN_A));
 
     for (const char* token: {FLOW_TEST_TOKEN_A, FLOW_TEST_TOKEN_B}) {
-        client_b->send_join_game(
-                JoinGame{.player_name = "ana", .game_code = "granja", .token = token});
+        client_b->send_join_game(JoinGame{.player_name = "ana",
+                                          .game_code = invite_code_for("granja"),
+                                          .token = token});
         ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
         EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
     }
@@ -954,7 +969,7 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     // Nombre activo con su mismo token: la sesion ya esta ocupada.
     extra->send_join_game(JoinGame{
             .player_name = "p0",
-            .game_code = "partida-llena",
+            .game_code = invite_code_for("partida-llena"),
             .token = FLOW_TEST_TOKEN_A,
     });
     ASSERT_EQ(extra->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -963,7 +978,7 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     // Nombre nuevo: recien ahora importa que no haya lugar.
     extra->send_join_game(JoinGame{
             .player_name = "recien-llegado",
-            .game_code = "partida-llena",
+            .game_code = invite_code_for("partida-llena"),
             .token = FLOW_TEST_TOKEN_B,
     });
     ASSERT_EQ(extra->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -978,7 +993,7 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     while (std::chrono::steady_clock::now() < deadline) {
         extra->send_join_game(JoinGame{
                 .player_name = "p1",
-                .game_code = "partida-llena",
+                .game_code = invite_code_for("partida-llena"),
                 .token = FLOW_TEST_TOKEN_B,
         });
         ASSERT_EQ(extra->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -1255,7 +1270,7 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     // Client B intenta unirse con otro nombre
     client_b->send_join_game(JoinGame{
             .player_name = "bob",
-            .game_code = "singleplayer-a",
+            .game_code = invite_code_for("singleplayer-a"),
             .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -1265,7 +1280,7 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     // Client B intenta unirse con el nombre del duenio pero token ajeno
     client_b->send_join_game(JoinGame{
             .player_name = "alice",
-            .game_code = "singleplayer-a",
+            .game_code = invite_code_for("singleplayer-a"),
             .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -1293,6 +1308,7 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
 
     GameSave saved;
     saved.game_name = "guardada-single";
+    saved.invite_code = "LOAD01";
     saved.map_id = DEFAULT_MAP_NAME;
     saved.owner_name = "alice";
     saved.multiplayer = false;
@@ -1303,12 +1319,13 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
 
     const std::string intruder_token = FLOW_TEST_TOKEN_B;
     const JoinGame payload{
-            .player_name = "bob", .game_code = saved.game_name, .token = intruder_token};
+            .player_name = "bob", .game_code = saved.invite_code, .token = intruder_token};
 
     const JoinStatus status = monitor.join_loaded_match(1, payload, saved, *initial_map,
                                                         compute_token_hash(intruder_token));
     EXPECT_EQ(status, JoinStatus::NOT_AUTHORIZED);
     EXPECT_FALSE(monitor.has_match(saved.game_name));
+    EXPECT_FALSE(monitor.has_invite_code(saved.invite_code));
 
     client_side.close();
     monitor.stop_all();
@@ -1337,7 +1354,7 @@ TEST_F(ServerFlowTest, TokenBCannotImpersonatePlayerA) {
     auto client_b = connect_client(port);
     client_b->send_join_game(JoinGame{
             .player_name = "alice",
-            .game_code = "multiplayer-a",
+            .game_code = invite_code_for("multiplayer-a"),
             .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -1366,6 +1383,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
 
     const std::string token = FLOW_TEST_TOKEN_A;
     const std::string game_name = "mi-granja";
+    std::string saved_invite_code;
 
     {
         const char* port1 = "48030";
@@ -1374,6 +1392,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
 
         auto client = connect_client(port1);
         ASSERT_TRUE(create_client(*client, "alice", game_name, DEFAULT_MAP_NAME, false, token));
+        saved_invite_code = invite_code_for(game_name);
         ASSERT_TRUE(move_and_read_snapshot(*client));
 
         ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
@@ -1397,13 +1416,14 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     EXPECT_EQ(list.games[0].game_name, game_name);
     EXPECT_EQ(list.games[0].owner_name, "alice");
 
-    // Y se puede reanudar: la respuesta trae el codigo y mapa correctos.
+    // Retomar (Load Game): se usa game_name y solo funciona porque el token ya
+    // pertenece al save; el codigo de invitacion es el de la partida original.
     client->send_join_game(
             JoinGame{.player_name = "alice", .game_code = game_name, .token = token});
     ASSERT_EQ(client->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res = client->receive_join_response();
     EXPECT_EQ(res.status, JoinStatus::SUCCESS);
-    EXPECT_EQ(res.game_code, game_name);
+    EXPECT_EQ(res.game_code, saved_invite_code);
     EXPECT_EQ(res.map_name, DEFAULT_MAP_NAME);
 
     ASSERT_TRUE(read_inventory(*client));

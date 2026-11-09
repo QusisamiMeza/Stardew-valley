@@ -5,6 +5,7 @@
 TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     GameSave save;
     save.game_name = "PelicanFarm";
+    save.invite_code = "K8X2P9";
     save.map_id = "default";
     save.owner_name = "FarmerJohn";
     save.owner_appearance = PlayerAppearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
@@ -46,6 +47,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     GameSave restored = serializer.deserialize(serializer.serialize(save));
 
     EXPECT_EQ(restored.game_name, save.game_name);
+    EXPECT_EQ(restored.invite_code, save.invite_code);
     EXPECT_EQ(restored.map_id, save.map_id);
     EXPECT_EQ(restored.owner_name, save.owner_name);
     EXPECT_EQ(restored.owner_appearance.hat, save.owner_appearance.hat);

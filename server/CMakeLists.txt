@@ -1,5 +1,6 @@
 add_library(server_core STATIC
     src/acceptor.cpp
+    src/invite_code_generator.cpp
     src/lobby_manager.cpp
     src/map_registry.cpp
     src/matches_monitor.cpp

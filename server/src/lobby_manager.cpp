@@ -24,7 +24,8 @@ LobbyManager::LobbyManager(const MapRegistry& maps, std::shared_ptr<SaveReposito
         maps(maps),
         saves(saves ? std::move(saves) : std::make_shared<SaveRepository>("")),
         monitor(monitor),
-        lobby_queue() {
+        lobby_queue(),
+        invite_codes() {
     if (maps.find(DEFAULT_MAP_NAME) == nullptr) {
         throw std::runtime_error(std::string("LobbyManager: falta el mapa por defecto: ") +
                                  DEFAULT_MAP_NAME);
@@ -107,6 +108,7 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
         return;
     }
 
+    // TODO: validar que game_name tampoco colisione con un invite_code existente.
     if (monitor.has_match(payload.game_name) || saves->exists(payload.game_name)) {
         send_join_response(client_id, JoinStatus::GAME_ALREADY_EXISTS, payload.game_name, "");
         return;
@@ -120,7 +122,8 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
         return;
     }
 
-    JoinStatus status = monitor.create_match_and_join(client_id, payload, *initial_map, wanted_map);
+    JoinStatus status = monitor.create_match_and_join(client_id, payload, generate_invite_code(),
+                                                      *initial_map, wanted_map);
     if (status != JoinStatus::SUCCESS) {
         send_join_response(client_id, status, payload.game_name, "");
     }
@@ -133,33 +136,80 @@ void LobbyManager::handle_join_game(uint32_t client_id, const JoinGame& payload)
         return;
     }
 
-    std::string token_hash = compute_token_hash(payload.token);
-
-    auto status = monitor.join_active_match(client_id, payload, token_hash);
-    if (!status.has_value()) {
-        return;
-    }
-
-    if (*status == JoinStatus::GAME_NOT_FOUND) {
-        auto loaded_save = saves->load(payload.game_code);
-        if (!loaded_save.has_value() || loaded_save->game_name != payload.game_code) {
-            send_join_response(client_id, JoinStatus::GAME_NOT_FOUND, payload.game_code, "");
-            return;
-        }
-
-        const Map* map = maps.find(loaded_save->map_id);
-        if (map == nullptr) {
-            send_join_response(client_id, JoinStatus::GAME_NOT_FOUND, payload.game_code, "");
-            return;
-        }
-
-        status = monitor.join_loaded_match(client_id, payload, std::move(*loaded_save), *map,
-                                           token_hash);
-    }
-
-    if (*status != JoinStatus::SUCCESS) {
+    const std::string token_hash = compute_token_hash(payload.token);
+    const std::optional<JoinStatus> status = resolve_join(client_id, payload, token_hash);
+    if (status.has_value() && *status != JoinStatus::SUCCESS) {
         send_join_response(client_id, *status, payload.game_code, "");
     }
+}
+
+std::optional<JoinStatus> LobbyManager::resolve_join(uint32_t client_id, const JoinGame& payload,
+                                                     const std::string& token_hash) {
+    std::optional<JoinStatus> status = monitor.join_active_match(client_id, payload, token_hash);
+    if (!status.has_value() || *status != JoinStatus::GAME_NOT_FOUND) {
+        return status;
+    }
+
+    status = monitor.resume_active_match_by_name(client_id, payload, token_hash);
+    if (!status.has_value() || *status != JoinStatus::GAME_NOT_FOUND) {
+        return status;
+    }
+    if (monitor.has_match(payload.game_code)) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+
+    return resolve_saved_join(client_id, payload, token_hash);
+}
+
+std::optional<JoinStatus> LobbyManager::resolve_saved_join(uint32_t client_id,
+                                                           const JoinGame& payload,
+                                                           const std::string& token_hash) {
+    std::optional<GameSave> loaded_save = saves->find_by_invite_code(payload.game_code);
+    if (loaded_save.has_value()) {
+        return join_loaded_save(client_id, payload, std::move(*loaded_save), token_hash);
+    }
+
+    loaded_save = saves->load(payload.game_code);
+    if (!loaded_save.has_value() || !save_has_token(*loaded_save, token_hash)) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+
+    return join_loaded_save(client_id, payload, std::move(*loaded_save), token_hash);
+}
+
+JoinStatus LobbyManager::join_loaded_save(uint32_t client_id, const JoinGame& payload,
+                                          GameSave loaded_save,
+                                          const std::string& token_hash) {
+    const Map* map = maps.find(loaded_save.map_id);
+    if (map == nullptr) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+
+    return monitor.join_loaded_match(client_id, payload, std::move(loaded_save), *map, token_hash);
+}
+
+bool LobbyManager::save_has_token(const GameSave& save, const std::string& token_hash) const {
+    if (token_hash.empty()) {
+        return false;
+    }
+
+    return std::any_of(save.players.begin(), save.players.end(),
+                       [&token_hash](const PlayerSave& player) {
+                           return player.token_hash == token_hash;
+                       });
+}
+
+std::string LobbyManager::generate_invite_code() {
+    std::string code = invite_codes.generate();
+    while (is_invite_code_taken(code)) {
+        code = invite_codes.generate();
+    }
+    return code;
+}
+
+bool LobbyManager::is_invite_code_taken(const std::string& invite_code) const {
+    return monitor.has_match(invite_code) || monitor.has_invite_code(invite_code) ||
+           saves->exists(invite_code) || saves->has_invite_code(invite_code);
 }
 
 void LobbyManager::handle_list_worlds(uint32_t client_id, const ListWorlds&) {
