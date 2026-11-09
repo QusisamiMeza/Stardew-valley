@@ -54,8 +54,6 @@ solid = true
 [[palette]]
 asset_path = 'farm/objects/spr_deco_well.png'
 char = 'ap'
-footprint_h = 2
-footprint_w = 2
 id = 'farm/objects/spr_deco_well.png'
 layer = 'object'
 solid = true
@@ -363,6 +361,85 @@ id = 'ground/ground27.png'
 layer = 'ground'
 solid = false
 
+[[palette]]
+asset_path = 'town/objects/fence_4.png'
+char = 'aa'
+id = 'town/objects/fence_4.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fence_2.png'
+char = 'ab'
+footprint_w = 2
+id = 'town/objects/fence_2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fence_1.png'
+char = 'ac'
+footprint_w = 2
+id = 'town/objects/fence_1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fence_3.png'
+char = 'ad'
+footprint_w = 2
+id = 'town/objects/fence_3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fence_5.png'
+char = 'ae'
+id = 'town/objects/fence_5.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fence_7.png'
+char = 'af'
+footprint_w = 2
+id = 'town/objects/fence_7.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/fence_6.png'
+char = 'ag'
+footprint_w = 2
+id = 'town/objects/fence_6.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/buildings/barn_2.png'
+char = 'ah'
+id = 'farm/buildings/barn_2.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'farm/buildings/cabin08.png'
+char = 'ai'
+footprint_h = 5
+footprint_w = 5
+id = 'farm/buildings/cabin08.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'farm/buildings/barn_1.png'
+char = 'at'
+footprint_h = 5
+footprint_w = 7
+id = 'farm/buildings/barn_1.png'
+layer = 'object'
+solid = true
+
 [[zones]]
 ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
@@ -404,8 +481,8 @@ level = 0
 objects = [
     'arararararararararararararararararararararararararararararararar',
     'ar                                                            ar',
-    'ar                                        a?                  ar',
-    'ar          ap                                                ar',
+    'ar                at                      ai                  ar',
+    'ar                                                            ar',
     'ar                                                            ar',
     'ar    ao                            ak                        ar',
     'ar                                                            ar',
@@ -464,6 +541,22 @@ width = 32
     target_zone = 1
     x = 22.5
     y = 31.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 8.5
+    target_y = 1.5
+    target_zone = 12
+    x = 13.5
+    y = 6.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 9.5
+    target_y = 1.5
+    target_zone = 12
+    x = 14.5
+    y = 6.5
 
 [[zones]]
 ground = [
@@ -1343,3 +1436,94 @@ objects = [
 ]
 type = 'dungeon'
 width = 32
+
+[[zones]]
+ground = [
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
+    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc'
+]
+height = 32
+id = 12
+level = 0
+objects = [
+    'ac  ab  ab  ab      ab  ab  ab  ab  ab  ab  ab  ab  ab  ab  ad  ',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'aa                                                            ae',
+    'ag  af  af  af  af  af  af  af  af  af  af  af  af  af  af  af  '
+]
+type = 'barn'
+width = 32
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 13.5
+    target_y = 7.5
+    target_zone = 0
+    x = 8.5
+    y = 0.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 14.5
+    target_y = 7.5
+    target_zone = 0
+    x = 9.5
+    y = 0.5

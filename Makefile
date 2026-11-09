@@ -1,4 +1,5 @@
 BUILD_DIR := build
+VALGRIND  := valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes
 PORT      := 8080
 HOST      := localhost
 
@@ -31,6 +32,9 @@ run-server: server
 
 run-client: client
 	./$(BUILD_DIR)/client/client $(HOST) $(PORT)
+
+valgrind-server: server
+	$(VALGRIND) ./$(BUILD_DIR)/server/server $(PORT)
 
 test: build
 	ctest --test-dir $(BUILD_DIR) --output-on-failure
