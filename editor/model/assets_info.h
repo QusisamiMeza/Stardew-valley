@@ -5,6 +5,7 @@
 #include <optional>
 
 #include "map/entity_spawn.h"
+#include "map/zone.h"
 
 enum class AssetType { GROUND, OBJECT, ENTITY };
 
@@ -27,5 +28,7 @@ struct AssetInfo {
 AssetInfo get_asset_info(const QString& asset_type);
 
 QString npc_label(const QString& asset_id);
+
+bool belongs_to_zone(const QString& asset_path, ZoneType zone);
 
 #endif  // ASSETS_INFO_H

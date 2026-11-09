@@ -295,6 +295,7 @@ int MapEditor::tool_index(const PaintTool* tool) const {
 
 void MapEditor::create_assets_set() {
     assetsSet = new AssetsSet(ASSETS_DIR, MAP_TILE_SIZE, this);
+    assetsSet->show_zone_assets(current_zone().type());
 
     auto* panel = new QWidget(this);
     auto* layout = new QVBoxLayout(panel);
@@ -325,6 +326,11 @@ void MapEditor::select_zone(uint16_t zone_id) {
 
     width_spin->setValue(zone.width());
     height_spin->setValue(zone.height());
+
+    assetsSet->show_zone_assets(zone.type());
+    if (selected_asset && !belongs_to_zone(selected_asset->id, zone.type())) {
+        selected_asset.reset();
+    }
 
     map_scene->clear_tiles();
     map_scene->clear_portals();

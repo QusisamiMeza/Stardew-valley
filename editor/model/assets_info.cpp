@@ -1,11 +1,17 @@
 #include "model/assets_info.h"
 
 #include <QList>
+#include <QMap>
 #include <QPair>
 
-static const QString NPC_FILE_PREFIX = "NPC_";
+const QString NPC_FILE_PREFIX = "NPC_";
 
-static const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
+const QMap<ZoneType, QString> ZONE_ASSET_FOLDERS = {
+        {ZoneType::FARM, "farm"},   {ZoneType::HOUSE, "cabin"},     {ZoneType::BARN, "barn"},
+        {ZoneType::TOWN, "town"},   {ZoneType::DUNGEON, "dungeon"},
+};
+
+const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
         {"farm/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
         {"farm/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
@@ -40,4 +46,9 @@ QString npc_label(const QString& asset_id) {
     }
 
     return name.toLower();
+}
+
+bool belongs_to_zone(const QString& asset_path, ZoneType zone) {
+    const QString folder = asset_path.section('/', 0, 0);
+    return folder == ZONE_ASSET_FOLDERS.value(zone) || !ZONE_ASSET_FOLDERS.values().contains(folder);
 }
