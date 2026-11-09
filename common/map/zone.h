@@ -16,6 +16,8 @@ enum class ZoneType : uint8_t {
     FARM = 0,
     TOWN,
     DUNGEON,
+    BARN,
+    HOUSE,
 };
 
 // Conversiones enum <-> string para el .toml.
@@ -90,6 +92,9 @@ public:
 
     // Devuelve true si la posicion cae adentro de la zona
     bool contains(float x, float y) const;
+
+    // Determina si la zona puede tener un portal hacia la zona objetivo.
+    bool can_connect_to(const Zone& target) const;
 
     void add_entity(const EntitySpawn& entity);
     const std::vector<EntitySpawn>& entities() const;

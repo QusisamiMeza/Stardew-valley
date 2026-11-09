@@ -38,9 +38,11 @@ bool PortalTool::deactivate() {
 }
 
 void PortalTool::select_origin(int row, int col) {
-    if (!painter.is_walkable(row, col) || painter.has_portal(row, col)) {
+    const bool valid_cell = painter.is_walkable(row, col) || painter.is_object_base(row, col);
+    if (!valid_cell || painter.has_portal(row, col)) {
         painter.show_warning("Error",
-                             "No se puede colocar un portal sobre un objeto o sobre otro portal.");
+                             "El portal tiene que ir en una celda transitable o en la base de un "
+                             "objeto.");
         painter.end_portal_creation();
         return;
     }

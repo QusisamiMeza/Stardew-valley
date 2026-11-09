@@ -822,3 +822,23 @@ TEST_F(ProtocolTest, Chat_UTF8AndSpecialCharactersRoundTrip) {
     EXPECT_EQ(received.sender_name, "Ramón");
     EXPECT_EQ(received.message, "¡Hola! ¿Vamos a la mazmorra de día? #1");
 }
+
+
+TEST_F(ProtocolTest, EnableMultiplayer_CommandTypeRoundTrip) {
+    client_proto->send_enable_multiplayer();
+    EXPECT_EQ(server_proto->receive_command_type(), CommandType::ENABLE_MULTIPLAYER);
+
+    EnableMultiplayer received = server_proto->receive_enable_multiplayer();
+    (void)received;
+}
+
+TEST_F(ProtocolTest, MultiplayerStatus_AllFieldsRoundTrip) {
+    MultiplayerStatus sent{.status = JoinStatus::SUCCESS, .invite_code = "ABC123XYZ"};
+
+    server_proto->send_multiplayer_status(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::MULTIPLAYER_STATUS);
+
+    MultiplayerStatus received = client_proto->receive_multiplayer_status();
+    EXPECT_EQ(received.status, sent.status);
+    EXPECT_EQ(received.invite_code, sent.invite_code);
+}

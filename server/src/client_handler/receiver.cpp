@@ -66,6 +66,7 @@ void Receiver::register_handlers() {
     handlers[CommandType::LIST_WORLDS] = [this]() { handle_list_worlds(); };
     handlers[CommandType::LIST_GAMES] = [this]() { handle_list_games(); };
     handlers[CommandType::END_DAY_OK] = [this]() { handle_end_day_ok(); };
+    handlers[CommandType::ENABLE_MULTIPLAYER] = [this]() { handle_enable_multiplayer(); };
 }
 
 void Receiver::handle_move_input() {
@@ -188,4 +189,12 @@ void Receiver::handle_end_day_ok() {
     if (protocol.is_connection_closed())
         return;
     router.route_game(GameCommand{client_id, EndDayOk{}});
+}
+
+void Receiver::handle_enable_multiplayer() {
+    EnableMultiplayer payload = protocol.receive_enable_multiplayer();
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+    router.route_game(GameCommand{client_id, payload});
 }

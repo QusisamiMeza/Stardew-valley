@@ -115,6 +115,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     toml::table tbl;
     tbl.insert_or_assign("version", static_cast<int64_t>(save.version));
     tbl.insert_or_assign("game_name", save.game_name);
+    tbl.insert_or_assign("invite_code", save.invite_code);
     tbl.insert_or_assign("map_id", save.map_id);
     tbl.insert_or_assign("owner_name", save.owner_name);
     tbl.insert_or_assign("multiplayer", save.multiplayer);
@@ -205,6 +206,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
     GameSave save;
     save.version = static_cast<uint32_t>(version);
     save.game_name = tbl["game_name"].value_or("");
+    save.invite_code = tbl["invite_code"].value_or("");
     save.map_id = tbl["map_id"].value_or("");
     save.owner_name = tbl["owner_name"].value_or("");
     save.multiplayer = tbl["multiplayer"].value_or(false);

@@ -35,6 +35,7 @@ public:
     ChatMessage receive_chat_message();
     Cheat receive_cheat();
     ListGames receive_list_games();
+    EnableMultiplayer receive_enable_multiplayer();
 
     // true si el stream de envio o de recepcion fue cerrado, ya sea por un
     // shutdown propio o porque el peer cerro la conexion.
@@ -50,7 +51,7 @@ public:
     void send_game_list(const GameList& dto);
     void send_day_ended();
     void send_game_over();
-
+    void send_multiplayer_status(const MultiplayerStatus& dto);
 
     ServerProtocol(const ServerProtocol&) = delete;
     ServerProtocol& operator=(const ServerProtocol&) = delete;

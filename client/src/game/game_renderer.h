@@ -10,6 +10,7 @@
 #include "messages/world_snapshot.h"
 
 #include "camera.h"
+#include "crop_renderer.h"
 #include "drawable.h"
 #include "inventory_bar.h"
 #include "map_renderer.h"
@@ -27,6 +28,7 @@ private:
     SDL2pp::Renderer& renderer;
     TextureManager textures;
     SpriteCatalog sprites;
+    CropRenderer crop_renderer;
     TextRenderer text;
     InventoryBar inventory_bar;
     PlayerSprite player_sprite;

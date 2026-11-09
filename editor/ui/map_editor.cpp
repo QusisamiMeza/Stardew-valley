@@ -35,8 +35,8 @@
 
 static constexpr uint16_t MAX_MAP_SIZE = 1024;
 static constexpr uint8_t MAP_TILE_SIZE = 24;
-static constexpr uint16_t MAP_HEIGHT = 32;
-static constexpr uint16_t MAP_WIDTH = 32;
+static constexpr uint16_t MAP_HEIGHT = 24;
+static constexpr uint16_t MAP_WIDTH = 24;
 
 static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
 static constexpr uint8_t DUNGEON_LEVELS = 10;
@@ -62,6 +62,10 @@ static QString zone_name(const Zone& zone) {
             return "Pueblo";
         case ZoneType::DUNGEON:
             return QString("Mazmorra %1").arg(zone.dungeon_level());
+        case ZoneType::BARN:
+            return "Granero";
+        case ZoneType::HOUSE:
+            return "Casa";
     }
     return "Zona";
 }
@@ -119,6 +123,8 @@ void MapEditor::load_map(const QString& map_path) {
 void MapEditor::create_zones() {
     uint16_t id = 0;
     map.add_zone(Zone(id++, ZoneType::FARM, 0, MAP_WIDTH, MAP_HEIGHT));
+    map.add_zone(Zone(id++, ZoneType::HOUSE, 0, MAP_WIDTH, MAP_HEIGHT));
+    map.add_zone(Zone(id++, ZoneType::BARN, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::TOWN, 0, MAP_WIDTH, MAP_HEIGHT));
     for (uint8_t level = 1; level <= DUNGEON_LEVELS; ++level) {
         map.add_zone(Zone(id++, ZoneType::DUNGEON, level, MAP_WIDTH, MAP_HEIGHT));
@@ -633,7 +639,7 @@ std::optional<uint16_t> MapEditor::ask_destination_zone() {
     std::vector<uint16_t> ids;
 
     for (const Zone& zone: map.zones()) {
-        if (zone.id() == current_zone_id) {
+        if (zone.id() == current_zone_id || !current_zone().can_connect_to(zone)) {
             continue;
         }
         names << zone_name(zone);
@@ -657,6 +663,18 @@ void MapEditor::show_zone(uint16_t zone_id) {
 
 bool MapEditor::is_walkable(int row, int col) const {
     return !current_zone().is_solid_at(uint16_t(col), uint16_t(row));
+}
+
+bool MapEditor::is_object_base(int row, int col) const {
+    const Zone& zone = current_zone();
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+    if (!zone.object_covers(uint16_t(col), uint16_t(row), anchor_x, anchor_y)) {
+        return false;
+    }
+
+    const Tile& object = zone.tile_at(anchor_x, anchor_y, TileLayer::FOREGROUND);
+    return row == anchor_y + object.footprint_h - 1;
 }
 
 bool MapEditor::has_portal(int row, int col) const {

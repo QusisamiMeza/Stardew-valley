@@ -214,6 +214,10 @@ Cheat ServerProtocol::receive_cheat() {
     return dto;
 }
 
+EnableMultiplayer ServerProtocol::receive_enable_multiplayer() {
+    return EnableMultiplayer{};
+}
+
 // Metodos para envios (s->c)
 
 void ServerProtocol::send_join_response(const JoinResponse& dto) {
@@ -314,4 +318,14 @@ void ServerProtocol::send_day_ended() {
 void ServerProtocol::send_game_over() {
     uint8_t opcode = static_cast<uint8_t>(ServerEventType::GAME_OVER);
     socket.sendall(&opcode, sizeof(opcode));
+}
+
+void ServerProtocol::send_multiplayer_status(const MultiplayerStatus& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::MULTIPLAYER_STATUS);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint8_t status_raw = static_cast<uint8_t>(dto.status);
+    socket.sendall(&status_raw, sizeof(status_raw));
+
+    send_string(dto.invite_code);
 }

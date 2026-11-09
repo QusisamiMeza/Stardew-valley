@@ -47,7 +47,8 @@ std::vector<std::unique_ptr<ClientHandler>> MatchesMonitor::reap_dead_lobby_clie
 }
 
 JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const CreateGame& payload,
-                                                 Map initial_map, const std::string& map_id) {
+                                                 const std::string& invite_code, Map initial_map,
+                                                 const std::string& map_id) {
     std::lock_guard<std::mutex> lock(mtx);
     auto it = lobby_clients.find(client_id);
     if (it == lobby_clients.end()) {
@@ -63,6 +64,7 @@ JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const Creat
 
     GameSave initial_save;
     initial_save.game_name = payload.game_name;
+    initial_save.invite_code = invite_code;
     initial_save.map_id = map_id;
     initial_save.owner_name = payload.player_name;
     initial_save.owner_appearance = payload.appearance;
@@ -70,9 +72,9 @@ JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const Creat
 
     std::string owner_token_hash = compute_token_hash(payload.token);
 
-    auto new_match =
-            std::make_unique<Match>(std::move(initial_map), payload.game_name, map_id, saves,
-                                    std::move(initial_save), owner_token_hash, config);
+    auto new_match = std::make_unique<Match>(std::move(initial_map), payload.game_name, invite_code,
+                                             map_id, saves, std::move(initial_save),
+                                             owner_token_hash, config);
     Match* match = new_match.get();
 
     JoinStatus status = match->reserve_client(handler, payload.player_name, owner_token_hash);
@@ -121,12 +123,34 @@ std::optional<JoinStatus> MatchesMonitor::join_active_match(uint32_t client_id,
         return std::nullopt;
     }
 
+    Match* match = find_match_by_invite_code_locked(payload.game_code);
+    if (match == nullptr) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+    if (!match->is_multiplayer()) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+
+    return transfer_client_to_match_locked(client_id, *match, payload, token_hash);
+}
+
+std::optional<JoinStatus> MatchesMonitor::resume_active_match_by_name(
+        uint32_t client_id, const JoinGame& payload, const std::string& token_hash) {
+    std::lock_guard<std::mutex> lock(mtx);
+    if (lobby_clients.count(client_id) == 0) {
+        return std::nullopt;
+    }
+
     auto match_it = matches.find(payload.game_code);
     if (match_it == matches.end()) {
         return JoinStatus::GAME_NOT_FOUND;
     }
 
     Match& match = *match_it->second;
+    if (!match.has_player_token(token_hash)) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+
     return transfer_client_to_match_locked(client_id, match, payload, token_hash);
 }
 
@@ -138,16 +162,20 @@ JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame&
         return JoinStatus::GAME_NOT_FOUND;
     }
 
-    auto match_it = matches.find(payload.game_code);
-    if (match_it != matches.end()) {
-        Match& match = *match_it->second;
-        return transfer_client_to_match_locked(client_id, match, payload, token_hash);
+    Match* active_match = find_match_by_invite_code_locked(payload.game_code);
+    if (active_match != nullptr && !active_match->is_multiplayer()) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
+    if (active_match != nullptr) {
+        return transfer_client_to_match_locked(client_id, *active_match, payload, token_hash);
     }
 
     const std::string loaded_code = loaded_save.game_name;
+    const std::string loaded_invite_code = loaded_save.invite_code;
     const std::string loaded_map_id = loaded_save.map_id;
-    auto loaded_match = std::make_unique<Match>(map, loaded_code, loaded_map_id, saves,
-                                                std::move(loaded_save), std::string(), config);
+    auto loaded_match =
+            std::make_unique<Match>(map, loaded_code, loaded_invite_code, loaded_map_id, saves,
+                                    std::move(loaded_save), std::string(), config);
     Match& match = *loaded_match;
 
     const JoinStatus status =
@@ -156,7 +184,7 @@ JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame&
         return status;
     }
 
-    matches.emplace(payload.game_code, std::move(loaded_match));
+    matches.emplace(loaded_code, std::move(loaded_match));
     match.start();
     return JoinStatus::SUCCESS;
 }
@@ -196,9 +224,25 @@ std::vector<GameInfo> MatchesMonitor::list(const std::string& token_hash,
     return result;
 }
 
+Match* MatchesMonitor::find_match_by_invite_code_locked(const std::string& invite_code) const {
+    if (invite_code.empty()) {
+        return nullptr;
+    }
+
+    auto it = std::find_if(matches.begin(), matches.end(), [&invite_code](const auto& entry) {
+        return entry.second->get_invite_code() == invite_code;
+    });
+    return it == matches.end() ? nullptr : it->second.get();
+}
+
 bool MatchesMonitor::has_match(const std::string& code) const {
     std::lock_guard<std::mutex> lock(mtx);
     return matches.count(code) != 0;
+}
+
+bool MatchesMonitor::has_invite_code(const std::string& invite_code) const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return find_match_by_invite_code_locked(invite_code) != nullptr;
 }
 
 void MatchesMonitor::stop_all() {

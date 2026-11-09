@@ -17,6 +17,8 @@ public:
     void save(const GameSave& save) const;
     std::optional<GameSave> load(const std::string& game_name) const;
     bool exists(const std::string& game_name) const;
+    std::optional<GameSave> find_by_invite_code(const std::string& invite_code) const;
+    bool has_invite_code(const std::string& invite_code) const;
     std::vector<GameSave> list() const;
 
     SaveRepository(const SaveRepository&) = delete;

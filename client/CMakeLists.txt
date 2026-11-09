@@ -40,6 +40,7 @@ add_executable(client
       src/launcher/characterscreen.cpp
       assets/launcher/resources.qrc
       src/game/map_renderer.cpp
+      src/game/crop_renderer.cpp
       src/game/camera.cpp
       src/game/texture_manager.cpp
       src/game/sprite_catalog.cpp

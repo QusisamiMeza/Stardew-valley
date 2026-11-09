@@ -4,8 +4,9 @@
 #include <variant>
 
 #include "messages/action.h"
+#include "messages/enable_multiplayer.h"
 #include "messages/move_input.h"
 
-using OutgoingCommand = std::variant<MoveInput, Action>;
+using OutgoingCommand = std::variant<MoveInput, Action, EnableMultiplayer>;
 
 #endif

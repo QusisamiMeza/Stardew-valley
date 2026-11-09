@@ -17,6 +17,7 @@ enum class CommandType : uint8_t {
     CHEAT = 0x07,
     LIST_WORLDS = 0x08,
     LIST_GAMES = 0x09,
+    ENABLE_MULTIPLAYER = 0x0A,
 };
 
 enum class ServerEventType : uint8_t {
@@ -27,8 +28,8 @@ enum class ServerEventType : uint8_t {
     GAME_OVER = 0x05,
     INVENTORY_UPDATE = 0x06,
     WORLD_LIST = 0x07,
-    GAME_LIST = 0x08
-
+    GAME_LIST = 0x08,
+    MULTIPLAYER_STATUS = 0x09
 };
 
 enum class JoinStatus : uint8_t {
