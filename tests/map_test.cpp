@@ -701,13 +701,30 @@ TEST_F(MapTest, PortalToOutOfBoundsTargetIsInvalid) {
 // Un portal cuyo destino cae sobre un tile solido (pared) es invalido.
 TEST_F(MapTest, PortalToSolidTargetIsInvalid) {
     Map map = make_minimal_valid_map();
-    // El pueblo (id 1) es 4x4: marco el tile (2, 2) como pared.
+    // El pueblo (id 1) es 4x4: marco el tile (3, 3) como pared (la (2, 2) tiene un portal).
     const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
-    map.zones()[1].set_tile(2, 2, TileLayer::FOREGROUND, wall);
-    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 2.0f, 2.0f, "", ""});
+    map.zones()[1].set_tile(3, 3, TileLayer::FOREGROUND, wall);
+    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 3.0f, 3.0f, "", ""});
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "no caminable"));
+}
+
+// Un portal hace transitable su celda aunque esté sobre un objeto sólido (ej. una puerta).
+TEST_F(MapTest, PortalMakesSolidCellWalkable) {
+    Map map = make_minimal_valid_map();
+    Tile house{"house", TileLayer::FOREGROUND, true, "", "HH"};
+    house.footprint_w = 2;
+    house.footprint_h = 2;
+    const uint16_t index = map.add_tile(house);
+    Zone& town = map.zones()[1];
+    town.set_tile(0, 2, TileLayer::FOREGROUND, index);  // huella (0..1, 2..3)
+    ASSERT_TRUE(town.is_solid_at(0, 3));
+
+    town.add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 3.5f, 0, 1.5f, 2.5f, "", ""});
+
+    EXPECT_FALSE(town.is_solid_at(0, 3));
+    EXPECT_TRUE(town.is_solid_at(1, 3));
 }
 
 // El registry indexa por nombre de archivo sin extension (stem), no por el

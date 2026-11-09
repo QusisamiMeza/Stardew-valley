@@ -662,6 +662,18 @@ bool MapEditor::is_walkable(int row, int col) const {
     return !current_zone().is_solid_at(uint16_t(col), uint16_t(row));
 }
 
+bool MapEditor::is_object_base(int row, int col) const {
+    const Zone& zone = current_zone();
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+    if (!zone.object_covers(uint16_t(col), uint16_t(row), anchor_x, anchor_y)) {
+        return false;
+    }
+
+    const Tile& object = zone.tile_at(anchor_x, anchor_y, TileLayer::FOREGROUND);
+    return row == anchor_y + object.footprint_h - 1;
+}
+
 bool MapEditor::has_portal(int row, int col) const {
     return current_zone().find_entity_at(EntityKind::PORTAL, uint16_t(col), uint16_t(row)) !=
            nullptr;

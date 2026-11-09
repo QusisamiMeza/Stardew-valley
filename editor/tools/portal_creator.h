@@ -14,6 +14,7 @@ public:
     virtual void show_zone(uint16_t zone_id) = 0;
 
     virtual bool is_walkable(int row, int col) const = 0;
+    virtual bool is_object_base(int row, int col) const = 0;
     virtual bool has_portal(int row, int col) const = 0;
     // Crea un portal en la celda de origen que lleva a (row, col) de la zona actual
     virtual void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row,
