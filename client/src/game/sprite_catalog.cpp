@@ -17,7 +17,8 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"icon_hoe", {"sprites/items/shovel_sheet.png", 16, 16, 5, 0}},
                 {"icon_pickaxe", {"sprites/items/pickaxe_sheet.png", 16, 16, 5, 0}},
                 {"icon_watering_can", {"sprites/items/watering_can_sheet.png", 16, 16, 5, 0}},
-                {"emote_water", {"sprites/emotes/emote_water.png"}},  // agregar mas sprites
+                {"emote_water", {"sprites/emotes/emote_water.png"}},
+                {"emote_npc", {"sprites/emotes/emote_npc.png"}},  // agregar mas sprites
         },
         sheets{
                 {"player_body",
