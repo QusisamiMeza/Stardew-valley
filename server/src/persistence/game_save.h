@@ -44,6 +44,7 @@ struct AnimalSave {
 struct GameSave {
     uint32_t version = 1;
     std::string game_name;
+    std::string invite_code;
     std::string map_id;
     std::string owner_name;
     PlayerAppearance owner_appearance;
