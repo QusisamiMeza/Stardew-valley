@@ -40,7 +40,7 @@ int ClientApp::run(const LauncherResult& result) {
 
         InputRouter router(network);
         router.add_layer(std::make_unique<SlotInput>(network));
-        router.add_layer(std::make_unique<WorldInput>(network));
+        router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
         while (is_running) {
             if (router.process() == InputRouter::Result::quit_application) {
