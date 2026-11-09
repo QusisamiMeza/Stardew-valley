@@ -16,6 +16,8 @@ std::vector<FarmTileSave> Farm::to_save() const {
         tile.waterings_today = soil.waterings_today;
         tile.crop = soil.crop;
         tile.days_growing = soil.days_growing;
+        tile.late_waterings = soil.late_waterings;
+        tile.days_ready = soil.days_ready;
         result.push_back(tile);
     }
     return result;
@@ -29,6 +31,8 @@ void Farm::restore(const std::vector<FarmTileSave>& tiles) {
         soil.crop = tile.crop;
         soil.days_growing = tile.days_growing;
         soil.waterings_today = tile.waterings_today;
+        soil.late_waterings = tile.late_waterings;
+        soil.days_ready = tile.days_ready;
         tilled_soil[pos] = soil;
     }
 }
@@ -256,6 +260,14 @@ void Farm::harvest(TilePos tile) {
         return;
     }
     it->second.harvest(crop_data(it->second.crop));
+}
+
+Quality Farm::product_quality_at(TilePos tile, uint8_t luck_roll) const {
+    auto it = tilled_soil.find(tile);
+    if (it == tilled_soil.end()) {
+        return Quality::BASE;
+    }
+    return it->second.product_quality(luck_roll);
 }
 
 void Farm::advance_day() {

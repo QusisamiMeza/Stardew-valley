@@ -86,6 +86,10 @@ public:
     // valida que este lista, eso lo pregunta is_ready_to_harvest.
     void harvest(TilePos tile);
 
+    // La calidad con la que saldria el producto de esa celda con la tirada de
+    // suerte dada
+    Quality product_quality_at(TilePos tile, uint8_t luck_roll) const;
+
     // Cierra el dia de la granja: los cultivos que tomaron el agua que pedian
     // crecen un dia y despues la tierra se seca.
     void advance_day();
