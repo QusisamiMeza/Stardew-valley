@@ -158,6 +158,14 @@ void GameLoop::handle_payload(uint32_t, const EndDayOk&) {
     persistence.persist(metadata, world, pending_players, match_code);
 }
 
+void GameLoop::handle_payload(uint32_t client_id, const EnableMultiplayer& /*payload*/) {
+    if (!delegate.enable_multiplayer(client_id)) {
+        return;
+    }
+    metadata.multiplayer = true;
+    persistence.persist(metadata, world, pending_players, match_code);
+}
+
 JoinStatus GameLoop::validate_player_admission(const std::string& player_name,
                                                const std::string& token_hash) const {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {

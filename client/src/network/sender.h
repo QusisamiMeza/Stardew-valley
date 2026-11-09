@@ -5,14 +5,15 @@
 #include "outgoing_command.h"
 #include "queue.h"
 #include "thread.h"
+
 struct CommandSender {
     ClientProtocol& protocol;
 
-    explicit CommandSender(ClientProtocol& p): protocol(p) {}
+    explicit CommandSender(ClientProtocol& p);
 
-    void operator()(MoveInput& input) { protocol.send_move_input(input); }
-
-    void operator()(Action& action) { protocol.send_action(action); }
+    void operator()(MoveInput& input);
+    void operator()(Action& action);
+    void operator()(EnableMultiplayer& command);
 };
 
 class SenderThread: public Thread {

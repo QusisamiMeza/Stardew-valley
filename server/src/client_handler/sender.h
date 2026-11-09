@@ -2,6 +2,7 @@
 #define SERVER_SENDER_H
 
 #include "../../../common/protocol/messages/join_response.h"
+#include "../../../common/protocol/messages/multiplayer_status.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/server_protocol.h"
 #include "../../../common/queue.h"
@@ -32,6 +33,7 @@ private:
     void send_payload(const ChatMessage& message);
     void send_payload(const WorldList& payload);
     void send_payload(const GameList& payload);
+    void send_payload(const MultiplayerStatus& status);
 };
 
 #endif  // SERVER_SENDER_H

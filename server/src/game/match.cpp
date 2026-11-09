@@ -27,6 +27,7 @@ Match::Match(Map initial_map, std::string game_name, std::string invite_code, st
 GameInfo Match::get_game_info() const {
     GameInfo info = game_info;
     info.game_name = game_name;
+    info.multiplayer = clients.is_multiplayer();
     return info;
 }
 
@@ -116,4 +117,20 @@ void Match::deliver_chat(uint32_t client_id, const ChatMessage& message) {
 
 void Match::broadcast_chat(const ChatMessage& message) {
     clients.broadcast_to_playing(ServerMessage(message));
+}
+
+bool Match::enable_multiplayer(uint32_t client_id) {
+    if (!clients.is_owner(client_id)) {
+        clients.send(client_id, ServerMessage(MultiplayerStatus{JoinStatus::NOT_AUTHORIZED, ""}));
+        return false;
+    }
+
+    if (clients.is_multiplayer()) {
+        clients.send(client_id, ServerMessage(MultiplayerStatus{JoinStatus::SUCCESS, invite_code}));
+        return false;
+    }
+
+    clients.enable_multiplayer();
+    clients.send(client_id, ServerMessage(MultiplayerStatus{JoinStatus::SUCCESS, invite_code}));
+    return true;
 }
