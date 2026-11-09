@@ -1,9 +1,8 @@
-#include "game_input_handler.h"
+#include "movement_input.h"
 
 #include <algorithm>
-#include <utility>
 
-GameInputHandler::GameInputHandler():
+MovementInput::MovementInput():
         move_keys{
                 {SDL_SCANCODE_W, {0.0f, -1.0f}}, {SDL_SCANCODE_UP, {0.0f, -1.0f}},
                 {SDL_SCANCODE_S, {0.0f, 1.0f}},  {SDL_SCANCODE_DOWN, {0.0f, 1.0f}},
@@ -11,35 +10,7 @@ GameInputHandler::GameInputHandler():
                 {SDL_SCANCODE_D, {1.0f, 0.0f}},  {SDL_SCANCODE_RIGHT, {1.0f, 0.0f}},
         } {}
 
-// provisional, capaz se puede hardcodear aca las func(?)
-void GameInputHandler::bind_action(SDL_Keycode key, std::function<void()> action) {
-    action_keys[key] = std::move(action);
-}
-
-void GameInputHandler::bind_mouse_action(Uint8 button, std::function<void()> action) {
-    mouse_actions[button] = std::move(action);
-}
-
-void GameInputHandler::handle_event(const SDL_Event& event) {
-    if (event.type == SDL_MOUSEBUTTONDOWN) {
-        auto it = mouse_actions.find(event.button.button);
-        if (it != mouse_actions.end()) {
-            it->second();
-        }
-        return;
-    }
-
-    if (event.type != SDL_KEYDOWN || event.key.repeat) {
-        return;
-    }
-
-    auto it = action_keys.find(event.key.keysym.sym);
-    if (it != action_keys.end()) {
-        it->second();
-    }
-}
-
-bool GameInputHandler::move_changed(MoveInput& out) {
+bool MovementInput::changed(MoveInput& out) {
     const Uint8* keys = SDL_GetKeyboardState(nullptr);
 
     MoveInput current{0.0f, 0.0f};
