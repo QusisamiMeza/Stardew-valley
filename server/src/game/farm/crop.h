@@ -62,6 +62,17 @@ struct CropData {
                                              static_cast<uint8_t>(window);
     }
 
+    // Si el riego numero n, dado en ese momento, llego despues de la primera
+    // mitad de su ventana.
+    bool is_watering_late(uint16_t elapsed_minutes, uint8_t watering_index) const {
+        if (waterings_per_day == 0) {
+            return false;
+        }
+        const uint16_t window_length = DAY_LENGTH_MINUTES / waterings_per_day;
+        const uint16_t opens = static_cast<uint16_t>(watering_index * window_length);
+        return elapsed_minutes >= opens + window_length / 2;
+    }
+
     // Si la planta esta pidiendo agua en ese momento del dia: le falta el
     // riego de la ventana en la que esta. Regar de mas no adelanta nada, pero
     // regar temprano deja la ventana servida.
