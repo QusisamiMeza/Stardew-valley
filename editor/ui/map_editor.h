@@ -96,6 +96,7 @@ private:
     std::optional<uint16_t> ask_destination_zone() override;
     void show_zone(uint16_t zone_id) override;
     bool is_walkable(int row, int col) const override;
+    bool is_object_base(int row, int col) const override;
     bool has_portal(int row, int col) const override;
     void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row,
                     int col) override;

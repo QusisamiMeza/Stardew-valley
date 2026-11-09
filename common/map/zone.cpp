@@ -166,6 +166,10 @@ bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
         return true;
     }
 
+    if (find_entity_at(EntityKind::PORTAL, x, y) != nullptr) {
+        return false;
+    }
+
     if (tile_at(x, y, TileLayer::BACKGROUND).is_solid) {
         return true;
     }
