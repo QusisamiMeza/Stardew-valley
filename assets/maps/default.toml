@@ -137,12 +137,6 @@ objects = [
 ]
 
 [[zones.entities]]
-kind = "bed"
-asset_path = "farm/house_interior/bed.png"
-x = 5.5
-y = 5.5
-
-[[zones.entities]]
 kind = "spawn"
 x = 8.5
 y = 8.5
@@ -163,6 +157,15 @@ y = 6.5
 target_zone = 12
 target_x = 3.5
 target_y = 3.5
+
+# Entrada a la casa
+[[zones.entities]]
+kind = "portal"
+x = 5.5
+y = 5.5
+target_zone = 13
+target_x = 3.5
+target_y = 4.5
 
 # ---------------------------------------------------------------------------
 # Pueblo: mercado (NPCs) y edificio del centro comunitario (bloque de paredes).
@@ -726,3 +729,46 @@ y = 1.5
 target_zone = 0
 target_x = 12.5
 target_y = 7.5
+
+# ---------------------------------------------------------------------------
+# Casa: interior de la cabaña con la cama del jugador. Solo se conecta con la granja.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 13
+type = "house"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "bed"
+asset_path = "cabin/bed/bed.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 0
+target_x = 5.5
+target_y = 6.5
