@@ -1,40 +1,54 @@
 #include "interaction.h"
 
+#include <cmath>
+
 namespace interaction {
 
-bool target_tile(const Zone& zone, const Player& player_ref, TilePos& tile) {
+std::optional<Direction> facing_towards(Position from, TilePos tile) {
+    // La celda en la que esta parado: no hay direccion que mirar.
+    if (tile_coord(from.x) == tile.x && tile_coord(from.y) == tile.y) {
+        return std::nullopt;
+    }
+
+    const float dx = (static_cast<float>(tile.x) + 0.5f) - from.x;
+    const float dy = (static_cast<float>(tile.y) + 0.5f) - from.y;
+
+    // Eje dominante. El empate exacto va al vertical, que es el default del
+    // facing, asi una diagonal perfecta no depende del orden de los if.
+    if (std::fabs(dx) > std::fabs(dy)) {
+        return dx > 0.0f ? Direction::RIGHT : Direction::LEFT;
+    }
+    return dy > 0.0f ? Direction::DOWN : Direction::UP;
+}
+
+bool is_in_reach(const Player& player_ref, TilePos tile, float reach) {
     const Position player_pos = player_ref.position();
-    const Direction player_facing = player_ref.get_body().facing;
+    const float center_x = static_cast<float>(tile.x) + 0.5f;
+    const float center_y = static_cast<float>(tile.y) + 0.5f;
 
-    tile.x = tile_coord(player_pos.x);
-    tile.y = tile_coord(player_pos.y);
+    const float dx = center_x - player_pos.x;
+    const float dy = center_y - player_pos.y;
+    return dx * dx + dy * dy <= reach * reach;
+}
 
-    if (tile.x == UINT16_MAX || tile.y == UINT16_MAX) {
-        return false;
+std::optional<TilePos> requested_tile(const Zone& zone, const Player& player_ref, float x, float y,
+                                      float reach) {
+    const uint16_t tile_x = tile_coord(x);
+    const uint16_t tile_y = tile_coord(y);
+    if (tile_x == UINT16_MAX || tile_y == UINT16_MAX) {
+        return std::nullopt;
     }
 
-    switch (player_facing) {
-        case Direction::UP:
-            tile.y -= 1;
-            break;
-        case Direction::DOWN:
-            tile.y += 1;
-            break;
-        case Direction::LEFT:
-            tile.x -= 1;
-            break;
-        case Direction::RIGHT:
-            tile.x += 1;
-            break;
-        case Direction::NONE:
-            return false;
-    }
-
+    const TilePos tile{tile_x, tile_y};
     if (!zone.in_bounds(tile.x, tile.y)) {
-        return false;
+        return std::nullopt;
     }
 
-    return true;
+    if (!is_in_reach(player_ref, tile, reach)) {
+        return std::nullopt;
+    }
+
+    return tile;
 }
 
 }  // namespace interaction
