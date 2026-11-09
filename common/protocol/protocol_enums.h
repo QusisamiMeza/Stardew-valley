@@ -107,6 +107,14 @@ enum class ItemType : uint8_t {
     PUMPKIN = 0x12
 };
 
+enum class Quality : uint8_t {
+    BASE = 0x00,       // sin particularidad visual, x1
+    GOOD = 0x01,       // simbolo plateado, x1,25
+    EXCELLENT = 0x02,  // simbolo dorado, x2
+    AMAZING = 0x03,    // simbolo violeta, x4
+    PERFECT = 0x04     // contorno blanco, x8
+};
+
 enum class ActionType : uint8_t {
     USE_TOOL = 0x01,
     INTERACT = 0x02,
