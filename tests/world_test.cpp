@@ -785,6 +785,9 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.add_player_gold(1, 500);
+    // El oro inicial es aleatorio, asi que lo que se verifica es si Pierre cobro
+    // o no, no un monto absoluto.
+    const uint32_t gold_before = world.player(1)->get_gold();
 
     // Jugador en la granja (zona 0), Pierre esta en el pueblo (zona 1)
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
@@ -797,7 +800,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("Estas demasiado lejos"), std::string::npos)
             << "Actual: " << delegate.delivered[0].message;
-    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+    EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 
     // Movemos al jugador al pueblo (zona 1) junto a Pierre (3.5, 7.5)
     delegate.delivered.clear();
@@ -808,7 +811,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
     EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
-    EXPECT_LT(world.player(1)->get_gold(), 500u);
+    EXPECT_LT(world.player(1)->get_gold(), gold_before);
 }
 
 TEST_F(WorldTest, TownHasMarnie) {

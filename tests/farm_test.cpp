@@ -8,6 +8,7 @@
 #include <gtest/gtest.h>
 
 #include "game/farm/crop.h"
+#include "game/farm/quality.h"
 
 // Una celda que nadie toco no esta en la Farm, y por lo tanto no esta arada.
 TEST(FarmTest, VirginTileIsNotTilled) {
@@ -339,6 +340,61 @@ TEST(CropRulesTest, GrowthPercentReachesTheHundredOnlyWhenReady) {
     for (const CropData& crop: all_crops()) {
         const uint8_t last_day = static_cast<uint8_t>(crop.days_to_harvest - 1);
         EXPECT_LT(crop.growth_percent(last_day), 100u) << "cultivo " << static_cast<int>(crop.type);
+    }
+}
+
+// La gracia para regar puntual es la primera mitad de la ventana, y es la misma
+// fraccion para los cuatro cultivos: la calabaza, que pide agua una vez al dia,
+// tiene diez horas; la cebolla, que pide tres veces, tiene tres y veinte.
+TEST(CropRulesTest, ThePunctualGraceIsHalfOfEachWindow) {
+    for (const CropData& crop: all_crops()) {
+        const uint16_t window_length = DAY_LENGTH_MINUTES / crop.waterings_per_day;
+        const uint16_t half = window_length / 2;
+
+        for (uint8_t n = 0; n < crop.waterings_per_day; ++n) {
+            const uint16_t opens = static_cast<uint16_t>(n * window_length);
+            const int riego = static_cast<int>(n);
+            // Al abrir la ventana y hasta la mitad, puntual.
+            EXPECT_FALSE(crop.is_watering_late(opens, n)) << crop.name << " riego " << riego;
+            EXPECT_FALSE(crop.is_watering_late(opens + half - 1, n))
+                    << crop.name << " riego " << riego;
+            // Pasada la mitad, tarde.
+            EXPECT_TRUE(crop.is_watering_late(opens + half, n)) << crop.name << " riego " << riego;
+        }
+    }
+}
+
+// Ningun riego puede llegar antes de su ventana: needs_water_at no acepta agua
+// adelantada, asi que is_watering_late solo distingue puntual de tarde.
+TEST(CropRulesTest, AWateringCanNeverArriveBeforeItsWindow) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+
+    const uint16_t window_length = DAY_LENGTH_MINUTES / green_onion->waterings_per_day;
+    for (uint8_t n = 1; n < green_onion->waterings_per_day; ++n) {
+        const uint16_t opens = static_cast<uint16_t>(n * window_length);
+        // Un minuto antes de que abra su ventana, la planta no pide ese riego.
+        EXPECT_FALSE(green_onion->needs_water_at(opens - 1, n)) << "riego " << static_cast<int>(n);
+    }
+}
+
+// Lo que motivo medir contra la media ventana: los cuatro cultivos tienen que
+// poder llegar tarde. Con la ventana entera como vara, la calabaza no podia.
+TEST(CropRulesTest, EveryCropCanBeWateredLate) {
+    for (const CropData& crop: all_crops()) {
+        EXPECT_FALSE(crop.is_watering_late(0, 0)) << crop.name;
+        EXPECT_TRUE(crop.is_watering_late(DAY_LENGTH_MINUTES, 0)) << crop.name;
+    }
+}
+
+// Y ningun cultivo puede acumular mas deuda de riego que la cantidad de riegos
+// que pide en todo su ciclo: las cuatro escalas quedan comparables, que es lo
+// que permite que los umbrales de calidad sean los mismos para todos.
+TEST(CropRulesTest, TheWateringDebtOfACycleIsBoundedByItsWaterings) {
+    for (const CropData& crop: all_crops()) {
+        const int max_debt = crop.waterings_per_day * crop.days_to_harvest;
+        EXPECT_LE(max_debt, 8) << crop.name;
+        EXPECT_GE(max_debt, 6) << crop.name;
     }
 }
 
@@ -791,6 +847,221 @@ TEST_F(SoilGrowthTest, WaterAllSkipsAReadyCrop) {
     EXPECT_FALSE(farm.is_watered(tile));
 }
 
+// --- Deuda de cuidado acumulada en la celda ---
+//
+// El enunciado hace depender la calidad del producto de que tan rapido se rego
+// la planta cuando lo pedia y de que tan rapido se cosecho una vez lista. La
+// celda guarda las dos deudas; la calidad se deriva de ahi al cosechar.
+
+// Regar cada ventana dentro de su propia ventana no deja deuda: es el cuidado
+// impecable, y el dia en que la planta queda lista todavia no cuenta atraso.
+TEST_F(SoilGrowthTest, PunctualWateringLeavesNoDebt) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        live_a_watered_day(*strawberry);
+    }
+
+    ASSERT_TRUE(strawberry->is_ready(plot().days_growing));
+    EXPECT_EQ(plot().late_waterings, 0u);
+    EXPECT_EQ(plot().days_ready, 0u);
+}
+
+// El riego que llega en una ventana posterior a la que viene a servir paga la
+// diferencia. La frutilla pide dos: si el primero llega a la tarde, llego una
+// ventana tarde.
+TEST_F(SoilGrowthTest, ALateWateringPaysTheWindowsItMissed) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    // Los dos riegos del dia, los dos en la segunda ventana.
+    const uint16_t afternoon = window_start(*strawberry, 1);
+    EXPECT_TRUE(farm.water(tile, afternoon));
+    EXPECT_TRUE(farm.water(tile, afternoon));
+
+    EXPECT_EQ(plot().late_waterings, 1u);
+
+    // El dia cierra habiendo cumplido la cuota: crecio igual, pero con deuda.
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 1u);
+    EXPECT_EQ(plot().late_waterings, 1u);
+}
+
+// La deuda se acumula riego por riego: la cebolla pide tres y los tres llegaron
+// en la ultima ventana. Cada riego que no llega en su segmento cuenta uno, y de
+// los tres solo el ultimo cae en el segmento que le tocaba.
+TEST_F(SoilGrowthTest, TheDebtAddsUpWateringByWatering) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+    ASSERT_EQ(green_onion->waterings_per_day, 3u);
+    farm.till(tile);
+    farm.plant(tile, CropType::GREEN_ONION);
+
+    const uint16_t last_window = window_start(*green_onion, 2);
+    for (uint8_t i = 0; i < green_onion->waterings_per_day; ++i) {
+        EXPECT_TRUE(farm.water(tile, last_window)) << "riego " << static_cast<int>(i);
+    }
+
+    EXPECT_EQ(plot().late_waterings, 2u);
+}
+
+// La papa crece con un riego de dos, pero el que falto se le cobra: la
+// tolerancia la salva del dia perdido, no de la deuda.
+TEST_F(SoilGrowthTest, ThePotatoPaysForTheWateringItSkipped) {
+    const CropData* potato = crop_data(CropType::POTATO);
+    ASSERT_NE(potato, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::POTATO);
+
+    // Un solo riego, y puntual: en el momento de regar no hay atraso.
+    EXPECT_TRUE(farm.water(tile, window_start(*potato, 0)));
+    EXPECT_EQ(plot().late_waterings, 0u);
+
+    // El cierre del dia es el que cobra el riego que nunca llego.
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 1u);
+    EXPECT_EQ(plot().late_waterings, 1u);
+}
+
+// La tierra arada sin plantar no acumula deuda: no hay planta cuya calidad
+// medir, y sin fila de la tabla water() no toca los contadores.
+TEST_F(SoilGrowthTest, BareSoilAccumulatesNoDebt) {
+    farm.till(tile);
+
+    EXPECT_TRUE(farm.water(tile, DAY_LENGTH_MINUTES));
+    farm.advance_day();
+
+    EXPECT_EQ(plot().late_waterings, 0u);
+    EXPECT_EQ(plot().days_ready, 0u);
+}
+
+// El cheat de riego cumple la cuota sin pasar por water(), asi que riega
+// perfecto por definicion y no deja deuda.
+TEST_F(SoilGrowthTest, WaterAllLeavesNoDebt) {
+    const CropData* green_onion = crop_data(CropType::GREEN_ONION);
+    ASSERT_NE(green_onion, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::GREEN_ONION);
+
+    farm.water_all();
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 1u);
+    EXPECT_EQ(plot().late_waterings, 0u);
+}
+
+// La calabaza pide un solo riego por dia, asi que tiene una sola ventana de 20
+// horas. Por eso la puntualidad se mide en segmentos fijos del dia y no en
+// ventanas de riego: con ventanas, el unico indice posible era el 0 y la
+// calabaza no podia llegar tarde nunca, quedando fuera de uno de los tres
+// factores de calidad que pide el enunciado.
+TEST_F(SoilGrowthTest, ThePumpkinCanBeWateredLate) {
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(pumpkin, nullptr);
+    ASSERT_EQ(pumpkin->waterings_per_day, 1u);
+    farm.till(tile);
+    farm.plant(tile, CropType::PUMPKIN);
+
+    // El ultimo minuto del dia: el riego mas tardio que se puede dar.
+    EXPECT_TRUE(farm.water(tile, DAY_LENGTH_MINUTES));
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 1u);
+    EXPECT_EQ(plot().late_waterings, 1u);
+}
+
+// Y regada en el primer segmento del dia no debe nada, que es la otra mitad de
+// lo mismo: ahora la calidad de la calabaza si depende de cuando se la riega.
+TEST_F(SoilGrowthTest, ThePumpkinWateredEarlyOwesNothing) {
+    farm.till(tile);
+    farm.plant(tile, CropType::PUMPKIN);
+
+    EXPECT_TRUE(farm.water(tile, 0));
+    farm.advance_day();
+
+    EXPECT_EQ(plot().days_growing, 1u);
+    EXPECT_EQ(plot().late_waterings, 0u);
+}
+
+// Los dias que la planta pasa lista sin que nadie la coseche se cuentan. El dia
+// en que queda lista no: recien cierra el dia, nadie pudo levantarla.
+TEST_F(SoilGrowthTest, AReadyCropCountsTheDaysNobodyHarvestsIt) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        live_a_watered_day(*strawberry);
+    }
+    ASSERT_TRUE(strawberry->is_ready(plot().days_growing));
+    EXPECT_EQ(plot().days_ready, 0u);
+
+    farm.advance_day();
+    EXPECT_EQ(plot().days_ready, 1u);
+
+    farm.advance_day();
+    EXPECT_EQ(plot().days_ready, 2u);
+}
+
+// El contador satura en vez de dar la vuelta: si desbordara, la calabaza
+// olvidada 256 dias saldria con la calidad de una cosechada a tiempo.
+TEST_F(SoilGrowthTest, TheReadyDaysSaturateInsteadOfWrapping) {
+    const CropData* pumpkin = crop_data(CropType::PUMPKIN);
+    ASSERT_NE(pumpkin, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::PUMPKIN);
+
+    for (uint8_t day = 0; day < pumpkin->days_to_harvest; ++day) {
+        live_a_watered_day(*pumpkin);
+    }
+    ASSERT_TRUE(pumpkin->is_ready(plot().days_growing));
+
+    for (int day = 0; day < 300; ++day) {
+        farm.advance_day();
+    }
+
+    EXPECT_EQ(plot().days_ready, 255u);
+}
+
+// La cosecha cierra el ciclo: la frutilla que rebrota arranca sin la deuda de
+// la fruta anterior, porque su calidad depende de como la cuiden ahora.
+TEST_F(SoilGrowthTest, HarvestClearsTheDebtOfTheCycle) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    ASSERT_NE(strawberry->regrow_days, 0u);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    // Un ciclo mal cuidado: los dos riegos de cada dia, siempre a la tarde.
+    const uint16_t afternoon = window_start(*strawberry, 1);
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        EXPECT_TRUE(farm.water(tile, afternoon)) << "dia " << static_cast<int>(day);
+        EXPECT_TRUE(farm.water(tile, afternoon)) << "dia " << static_cast<int>(day);
+        farm.advance_day();
+    }
+    // Y un dia mas lista sin que nadie la levante.
+    farm.advance_day();
+    ASSERT_GT(plot().late_waterings, 0u);
+    ASSERT_GT(plot().days_ready, 0u);
+
+    farm.harvest(tile);
+
+    // Quedo lista para rebrotar, y sin deuda.
+    EXPECT_EQ(plot().crop, CropType::STRAWBERRY);
+    EXPECT_EQ(plot().days_growing,
+              static_cast<uint8_t>(strawberry->days_to_harvest - strawberry->regrow_days));
+    EXPECT_EQ(plot().late_waterings, 0u);
+    EXPECT_EQ(plot().days_ready, 0u);
+}
+
 // El aviso de "pide agua" es para la planta: la tierra arada sin plantar no lo
 // pide nunca, por seca que este.
 TEST(FarmTest, SnapshotOnlyAsksForWaterOnPlantedTiles) {
@@ -885,6 +1156,80 @@ TEST(SoilTileTest, PlantingResetsTheGrowthOfThePreviousCrop) {
 
     EXPECT_EQ(soil.crop, CropType::PUMPKIN);
     EXPECT_EQ(soil.days_growing, 0u);
+}
+
+// Plantar tampoco hereda la deuda de cuidado: la celda que se reusa arranca de
+// cero, asi la calidad del cultivo nuevo no paga por el anterior.
+TEST(SoilTileTest, PlantingClearsTheDebtOfThePreviousCrop) {
+    SoilTile soil;
+    soil.plant(CropType::STRAWBERRY);
+    soil.late_waterings = 7;
+    soil.days_ready = 3;
+
+    soil.plant(CropType::PUMPKIN);
+
+    EXPECT_EQ(soil.late_waterings, 0u);
+    EXPECT_EQ(soil.days_ready, 0u);
+}
+
+// --- La calidad del producto, derivada de las dos deudas ---
+
+// product_quality no guarda nada: es la regla aplicada a los dos campos de la
+// celda, igual que growth_percent sobre days_growing.
+TEST(SoilTileTest, ProductQualityIsAViewOfTheTwoDebts) {
+    SoilTile soil;
+    soil.plant(CropType::STRAWBERRY);
+    soil.late_waterings = 1;
+    soil.days_ready = 2;
+
+    const uint8_t unlucky = quality::LUCK_CHANCE;
+    EXPECT_EQ(soil.product_quality(unlucky), quality::from_debt(3, unlucky));
+    // Y la tirada solo entra por parametro: la celda no la conoce.
+    EXPECT_EQ(soil.product_quality(0), quality::next_level(soil.product_quality(unlucky)));
+}
+
+// El ciclo bien cuidado de punta a punta: riego puntual todos los dias y
+// cosecha el dia que quedo lista. Sin suerte llega a increible.
+TEST_F(SoilGrowthTest, AnImpeccableCycleYieldsAmazing) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        live_a_watered_day(*strawberry);
+    }
+    ASSERT_TRUE(strawberry->is_ready(plot().days_growing));
+
+    EXPECT_EQ(plot().product_quality(quality::LUCK_CHANCE), Quality::AMAZING);
+    // Y con suerte, la perfecta: es el unico camino al x8.
+    EXPECT_EQ(plot().product_quality(0), Quality::PERFECT);
+}
+
+// El ciclo descuidado: los dos riegos de cada dia siempre a la tarde, y despues
+// la planta abandonada varios dias sin cosechar. Toca fondo.
+TEST_F(SoilGrowthTest, ASloppyCycleYieldsBase) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+
+    const uint16_t afternoon = window_start(*strawberry, 1);
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        EXPECT_TRUE(farm.water(tile, afternoon)) << "dia " << static_cast<int>(day);
+        EXPECT_TRUE(farm.water(tile, afternoon)) << "dia " << static_cast<int>(day);
+        farm.advance_day();
+    }
+    // Tres dias lista sin que nadie la levante.
+    for (int day = 0; day < 3; ++day) {
+        farm.advance_day();
+    }
+
+    ASSERT_EQ(plot().late_waterings, strawberry->days_to_harvest);
+    ASSERT_EQ(plot().days_ready, 3u);
+    // Ni la suerte la salva de tan abajo.
+    EXPECT_EQ(plot().product_quality(quality::LUCK_CHANCE), Quality::BASE);
+    EXPECT_EQ(plot().product_quality(0), Quality::GOOD);
 }
 
 // El cheat cumple la cuota del dia de cada cultivo, no un riego y listo: si
@@ -987,6 +1332,56 @@ TEST(FarmTest, SaveAndRestoreKeepsTheWateringsOfTheDay) {
 
     loaded.advance_day();
     EXPECT_EQ(loaded.soil().at(tile).days_growing, 1u);
+}
+
+// Las deudas de cuidado cruzan el save: si se perdieran, guardar y recargar
+// convertiria una planta mal cuidada en una impecable y la calidad saldria
+// increible. Un save/load no puede ser un lavadero de calidad.
+TEST(FarmTest, SaveAndRestoreKeepsTheCareDebt) {
+    const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+    ASSERT_NE(strawberry, nullptr);
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+    farm.plant(tile, CropType::STRAWBERRY);
+    // Los dos riegos de cada dia a la tarde, y despues abandonada dos dias.
+    const uint16_t afternoon = static_cast<uint16_t>(DAY_LENGTH_MINUTES / 2);
+    for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+        EXPECT_TRUE(farm.water(tile, afternoon)) << "dia " << static_cast<int>(day);
+        EXPECT_TRUE(farm.water(tile, afternoon)) << "dia " << static_cast<int>(day);
+        farm.advance_day();
+    }
+    farm.advance_day();
+    farm.advance_day();
+    const SoilTile& original = farm.soil().at(tile);
+    ASSERT_EQ(original.late_waterings, strawberry->days_to_harvest);
+    ASSERT_EQ(original.days_ready, 2u);
+
+    Farm loaded;
+    loaded.restore(farm.to_save());
+
+    const SoilTile& restored = loaded.soil().at(tile);
+    EXPECT_EQ(restored.late_waterings, original.late_waterings);
+    EXPECT_EQ(restored.days_ready, original.days_ready);
+    // Y la calidad derivada sigue siendo la misma, que es lo que importa.
+    EXPECT_EQ(loaded.product_quality_at(tile, quality::LUCK_CHANCE),
+              farm.product_quality_at(tile, quality::LUCK_CHANCE));
+    EXPECT_EQ(loaded.product_quality_at(tile, quality::LUCK_CHANCE), Quality::BASE);
+}
+
+// La tierra recien arada no trae deuda de ningun lado.
+TEST(FarmTest, SaveAndRestoreOfBareSoilHasNoCareDebt) {
+    const TilePos tile{3, 5};
+
+    Farm farm;
+    farm.till(tile);
+
+    Farm loaded;
+    loaded.restore(farm.to_save());
+
+    EXPECT_EQ(loaded.soil().at(tile).late_waterings, 0u);
+    EXPECT_EQ(loaded.soil().at(tile).days_ready, 0u);
 }
 
 TEST(FarmTest, SaveAndRestoreKeepsAPartialWatering) {
