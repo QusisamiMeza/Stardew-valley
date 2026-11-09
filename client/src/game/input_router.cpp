@@ -4,6 +4,8 @@
 
 #include <SDL2/SDL.h>
 
+InputRouter::InputRouter(ClientNetwork& network): network(network) {}
+
 void InputRouter::add_layer(std::unique_ptr<InputLayer> layer) {
     layers.push_back(std::move(layer));
 }
@@ -25,5 +27,11 @@ InputRouter::Result InputRouter::process() {
             }
         }
     }
+
+    MoveInput move;
+    if (movement.changed(move)) {
+        network.send_command_move(move);
+    }
+
     return result;
 }

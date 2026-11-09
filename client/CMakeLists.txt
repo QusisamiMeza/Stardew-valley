@@ -30,7 +30,6 @@ add_executable(client
       src/network/sender.cpp
       src/game/game_renderer.cpp
       src/game/player_sprite.cpp
-      src/game/game_input_handler.cpp
       src/launcher/launcher.cpp
       src/launcher/mainwindow.cpp
       src/launcher/startscreen.cpp
@@ -50,6 +49,9 @@ add_executable(client
       src/game/inventory_bar.cpp
       src/game/text_renderer.cpp
       src/game/input_router.cpp
+      src/game/movement_input.cpp
+      src/game/slot_input.cpp
+      src/game/world_input.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
