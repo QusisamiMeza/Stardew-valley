@@ -47,10 +47,15 @@ private:
     // Verifica la estructura y los niveles requeridos de la mazmorra.
     void check_dungeon(const Map& map, std::vector<std::string>& errors) const;
 
-    // Verifica que haya un único granero y que solo se conecte con la granja.
-    void check_barn(const Map& map, std::vector<std::string>& errors) const;
+    // Verifica que haya una única zona del tipo (granero, casa) y que la granja tenga al menos
+    // un portal hacia ella.
+    void check_farm_interior(const Map& map, ZoneType type, std::vector<std::string>& errors) const;
 
-    // Verifica que los portales apunten a zonas existentes y celdas transitables.
+    // Verifica que la casa tenga la cama del jugador y que no haya camas fuera de ella.
+    void check_beds(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que los portales apunten a zonas existentes y celdas transitables, y que se
+    // puedan conectar las zonas que unen (Zone::can_connect_to).
     void check_portals(const Map& map, std::vector<std::string>& errors) const;
 
     // Verifica que todos los NPCs tengan un nombre asignado.
