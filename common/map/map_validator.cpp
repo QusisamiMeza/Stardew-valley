@@ -18,6 +18,7 @@ const std::map<ZoneType, std::string> ZONE_TYPE_LABELS = {
         {ZoneType::FARM, "granja"},
         {ZoneType::TOWN, "pueblo"},
         {ZoneType::DUNGEON, "mazmorra"},
+        {ZoneType::BARN, "granero"},
 };
 
 MapValidator::MapValidator() {}
@@ -192,6 +193,50 @@ void MapValidator::check_dungeon(const Map& map, std::vector<std::string>& error
     }
 }
 
+void MapValidator::check_barn(const Map& map, std::vector<std::string>& errors) const {
+    const std::vector<Zone>& zones = map.zones();
+    const std::size_t barn_count = static_cast<std::size_t>(std::count_if(
+            zones.begin(), zones.end(), [](const Zone& zone) { return zone.type() == ZoneType::BARN; }));
+
+    if (barn_count == 0) {
+        errors.push_back("el mapa no tiene un granero");
+        return;
+    }
+    if (barn_count > 1) {
+        errors.push_back("el mapa tiene " + std::to_string(barn_count) +
+                         " graneros pero deberia tener uno");
+    }
+
+    // Portales de la granja que llevan a cada granero
+    std::map<uint16_t, std::size_t> entrances_by_barn;
+    for (const Zone& zone: zones) {
+        const std::vector<EntitySpawn>& entities = zone.entities();
+        for (std::size_t j = 0; j < entities.size(); ++j) {
+            if (entities[j].kind != EntityKind::PORTAL) {
+                continue;
+            }
+            const Zone* target = map.find_zone(entities[j].target_zone);
+            if (target == nullptr) {
+                continue;  // lo reporta check_portals
+            }
+
+            if (!zone.can_connect_to(*target)) {
+                errors.push_back(zone_label(zone) + ": el portal " + std::to_string(j) + " lleva a " +
+                                 zone_label(*target) +
+                                 " pero el granero solo se conecta con la granja");
+            } else if (target->type() == ZoneType::BARN) {
+                ++entrances_by_barn[target->id()];
+            }
+        }
+    }
+
+    for (const Zone& zone: zones) {
+        if (zone.type() == ZoneType::BARN && entrances_by_barn[zone.id()] == 0) {
+            errors.push_back(zone_label(zone) + ": ningun portal de la granja lleva a el");
+        }
+    }
+}
+
 void MapValidator::check_portals(const Map& map, std::vector<std::string>& errors) const {
     const std::vector<Zone>& zones = map.zones();
     for (std::size_t i = 0; i < zones.size(); ++i) {
@@ -278,6 +323,7 @@ std::vector<std::string> MapValidator::validate(const Map& map) const {
     check_farm(map, errors);
     check_town(map, errors);
     check_dungeon(map, errors);
+    check_barn(map, errors);
     check_portals(map, errors);
     check_npc_names(map, errors);
     check_walkable_entities(map, errors);

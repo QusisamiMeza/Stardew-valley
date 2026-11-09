@@ -9,7 +9,7 @@ static const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
         {"farm/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
         {"farm/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
-        {"farm/house", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
+        {"farm/buildings", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
         {"farm/house_interior",
          {AssetType::ENTITY, Collision::FULL, LayerType::FOREGROUND,
           EntityInfo{EntityKind::BED, ""}}},

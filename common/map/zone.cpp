@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <map>
+#include <set>
 #include <stdexcept>
 #include <utility>
 
@@ -13,12 +14,22 @@ const std::map<ZoneType, const char*> ZONE_TYPE_NAMES = {
         {ZoneType::FARM, "farm"},
         {ZoneType::TOWN, "town"},
         {ZoneType::DUNGEON, "dungeon"},
+        {ZoneType::BARN, "barn"},
 };
 
 const std::map<std::string, ZoneType> ZONE_TYPE_BY_NAME = {
         {"farm", ZoneType::FARM},
         {"town", ZoneType::TOWN},
         {"dungeon", ZoneType::DUNGEON},
+        {"barn", ZoneType::BARN},
+};
+
+// Tipos de zona a los que puede llevar un portal desde cada tipo de zona.
+const std::map<ZoneType, std::set<ZoneType>> CONNECTABLE_ZONES = {
+        {ZoneType::FARM, {ZoneType::FARM, ZoneType::TOWN, ZoneType::BARN}},
+        {ZoneType::TOWN, {ZoneType::FARM, ZoneType::TOWN, ZoneType::DUNGEON}},
+        {ZoneType::DUNGEON, {ZoneType::TOWN, ZoneType::DUNGEON}},
+        {ZoneType::BARN, {ZoneType::FARM}},
 };
 
 // Definición de celda por defecto para índices fuera de la paleta.
@@ -155,6 +166,10 @@ bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
         return true;
     }
 
+    if (find_entity_at(EntityKind::PORTAL, x, y) != nullptr) {
+        return false;
+    }
+
     if (tile_at(x, y, TileLayer::BACKGROUND).is_solid) {
         return true;
     }
@@ -168,6 +183,11 @@ bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
 bool Zone::contains(float x, float y) const {
     return x >= 0.0f && y >= 0.0f && x < static_cast<float>(zone_width) &&
            y < static_cast<float>(zone_height);
+}
+
+bool Zone::can_connect_to(const Zone& target) const {
+    const auto it = CONNECTABLE_ZONES.find(zone_type);
+    return it != CONNECTABLE_ZONES.end() && it->second.count(target.type()) > 0;
 }
 
 void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entity); }

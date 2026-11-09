@@ -37,8 +37,8 @@ protected:
         return path;
     }
 
-    // Mapa minimo valido: granja con cama y spawn, pueblo con un NPC y
-    // mazmorra de 10 niveles enlazados por portales.
+    // Mapa minimo valido: granja con cama y spawn, pueblo con un NPC,
+    // mazmorra de 10 niveles enlazados por portales y granero conectado con la granja.
     Map make_minimal_valid_map() const {
         Map map("test");
 
@@ -46,6 +46,7 @@ protected:
         farm.add_entity(EntitySpawn{EntityKind::BED, 1.5f, 1.5f, 0, 0.0f, 0.0f, "", ""});
         farm.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, 2.5f, 2.5f, 0, 0.0f, 0.0f, "", ""});
         farm.add_entity(EntitySpawn{EntityKind::PORTAL, 3.5f, 3.5f, 1, 1.5f, 1.5f, "", ""});
+        farm.add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 0.5f, 12, 1.5f, 1.5f, "", ""});
         map.add_zone(farm);
 
         Zone town(1, ZoneType::TOWN, 0, 4, 4);
@@ -66,6 +67,10 @@ protected:
             }
             map.add_zone(dungeon);
         }
+
+        Zone barn(12, ZoneType::BARN, 0, 4, 4);
+        barn.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 0.5f, 3.5f, "", ""});
+        map.add_zone(barn);
         return map;
     }
 
@@ -118,7 +123,7 @@ TEST_F(MapTest, PaletteDeclaresEveryTile) {
     EXPECT_EQ(grass.id, "grass");
     EXPECT_EQ(grass.layer, TileLayer::BACKGROUND);
     EXPECT_FALSE(grass.is_solid);
-    EXPECT_EQ(grass.asset_path, "sprites/tiles/grass.png");
+    EXPECT_EQ(grass.asset_path, "ground/ground1.png");
 
     const Tile& tree = palette[8];
     EXPECT_EQ(tree.id, "tree");
@@ -149,7 +154,7 @@ TEST_F(MapTest, EntityAssetPathIsParsed) {
     for (std::size_t i = 0; i < entities.size(); ++i) {
         if (entities[i].kind == EntityKind::NPC && entities[i].label == "pierre") {
             found_pierre = true;
-            EXPECT_EQ(entities[i].asset_path, "sprites/npcs/pierre.png");
+            EXPECT_EQ(entities[i].asset_path, "town/NPCs/NPC_Pierre.png");
         }
     }
     EXPECT_TRUE(found_pierre);
@@ -326,7 +331,7 @@ TEST_F(MapTest, LoadsDefaultMap) {
     const Map map = parser.load(default_map_path());
 
     EXPECT_EQ(map.name(), "Valle por defecto");
-    ASSERT_EQ(map.zones().size(), 12u);
+    ASSERT_EQ(map.zones().size(), 13u);
 
     const Zone* farm = map.farm_zone();
     ASSERT_NE(farm, nullptr);
@@ -597,7 +602,7 @@ TEST_F(MapTest, TownWithoutNpcsIsInvalid) {
 
 TEST_F(MapTest, WrongDungeonLevelCountIsInvalid) {
     Map map = make_minimal_valid_map();
-    map.zones().pop_back();  // 9 niveles en vez de 10
+    map.zones().erase(map.zones().end() - 2);  // 9 niveles en vez de 10
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "9 niveles"));
@@ -618,6 +623,61 @@ TEST_F(MapTest, RepeatedDungeonLevelIsInvalid) {
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "repiten el nivel 3"));
+}
+
+TEST_F(MapTest, MissingBarnIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones().pop_back();
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "no tiene un granero"));
+}
+
+TEST_F(MapTest, TwoBarnsAreInvalid) {
+    Map map = make_minimal_valid_map();
+    Zone second_barn(13, ZoneType::BARN, 0, 4, 4);
+    second_barn.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 0.5f, 3.5f, "", ""});
+    map.add_zone(second_barn);
+    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 1.5f, 13, 1.5f, 1.5f, "", ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "2 graneros"));
+}
+
+TEST_F(MapTest, BarnPortalToTownIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones().back().add_entity(EntitySpawn{EntityKind::PORTAL, 1.5f, 1.5f, 1, 1.5f, 2.5f, "", ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "lleva a pueblo 1 pero el granero solo se conecta"));
+}
+
+TEST_F(MapTest, TownPortalToBarnIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[1].add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 0.5f, 12, 1.5f, 1.5f, "", ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "lleva a granero 12 pero el granero solo se conecta"));
+}
+
+TEST_F(MapTest, BarnWithoutEntranceFromFarmIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[0].remove_entity_at(EntityKind::PORTAL, 0, 0);
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "ningun portal de la granja"));
+}
+
+TEST_F(MapTest, BarnZoneTypeSurvivesWritingAndReadingBack) {
+    const std::filesystem::path path =
+            std::filesystem::temp_directory_path() / "stardew_test_barn.toml";
+    writer.write(make_minimal_valid_map(), path.string());
+    const Map reloaded = parser.load(path.string());
+
+    const Zone* barn = reloaded.find_zone(12);
+    ASSERT_NE(barn, nullptr);
+    EXPECT_EQ(barn->type(), ZoneType::BARN);
+    EXPECT_TRUE(validator.validate(reloaded).empty());
 }
 
 TEST_F(MapTest, PortalToUnknownZoneIsInvalid) {
@@ -641,13 +701,30 @@ TEST_F(MapTest, PortalToOutOfBoundsTargetIsInvalid) {
 // Un portal cuyo destino cae sobre un tile solido (pared) es invalido.
 TEST_F(MapTest, PortalToSolidTargetIsInvalid) {
     Map map = make_minimal_valid_map();
-    // El pueblo (id 1) es 4x4: marco el tile (2, 2) como pared.
+    // El pueblo (id 1) es 4x4: marco el tile (3, 3) como pared (la (2, 2) tiene un portal).
     const uint16_t wall = map.add_tile(Tile{"wall", TileLayer::FOREGROUND, true, "", "##"});
-    map.zones()[1].set_tile(2, 2, TileLayer::FOREGROUND, wall);
-    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 2.0f, 2.0f, "", ""});
+    map.zones()[1].set_tile(3, 3, TileLayer::FOREGROUND, wall);
+    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 1.0f, 1.0f, 1, 3.0f, 3.0f, "", ""});
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "no caminable"));
+}
+
+// Un portal hace transitable su celda aunque esté sobre un objeto sólido (ej. una puerta).
+TEST_F(MapTest, PortalMakesSolidCellWalkable) {
+    Map map = make_minimal_valid_map();
+    Tile house{"house", TileLayer::FOREGROUND, true, "", "HH"};
+    house.footprint_w = 2;
+    house.footprint_h = 2;
+    const uint16_t index = map.add_tile(house);
+    Zone& town = map.zones()[1];
+    town.set_tile(0, 2, TileLayer::FOREGROUND, index);  // huella (0..1, 2..3)
+    ASSERT_TRUE(town.is_solid_at(0, 3));
+
+    town.add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 3.5f, 0, 1.5f, 2.5f, "", ""});
+
+    EXPECT_FALSE(town.is_solid_at(0, 3));
+    EXPECT_TRUE(town.is_solid_at(1, 3));
 }
 
 // El registry indexa por nombre de archivo sin extension (stem), no por el
