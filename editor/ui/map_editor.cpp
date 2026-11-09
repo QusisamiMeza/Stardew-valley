@@ -35,8 +35,8 @@
 
 static constexpr uint16_t MAX_MAP_SIZE = 1024;
 static constexpr uint8_t MAP_TILE_SIZE = 24;
-static constexpr uint16_t MAP_HEIGHT = 32;
-static constexpr uint16_t MAP_WIDTH = 32;
+static constexpr uint16_t MAP_HEIGHT = 24;
+static constexpr uint16_t MAP_WIDTH = 24;
 
 static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
 static constexpr uint8_t DUNGEON_LEVELS = 10;

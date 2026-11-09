@@ -761,7 +761,7 @@ objects = [
 
 [[zones.entities]]
 kind = "bed"
-asset_path = "farm/house_interior/bed.png"
+asset_path = "cabin/bed/bed.png"
 x = 5.5
 y = 2.5
 

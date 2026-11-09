@@ -18,6 +18,7 @@ base_collision = [
     "town/objects/statue.png",
     "town/objects/tickets_sign.png",
     "town/objects/tree.png",
+    "barn/objects/bebedero"
 ]
 
 # Colisionan con todo el sprite
@@ -27,4 +28,5 @@ full_collision = [
     "town/objects/left_bench.png",
     "town/objects/right_bench.png",
     "town/objects/decoration_3.png",
+    "cabin/objects/bed",
 ]
