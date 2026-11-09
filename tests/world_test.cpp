@@ -1,6 +1,7 @@
 #include "game/world.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
@@ -12,6 +13,7 @@
 #include "game/player.h"
 #include "game/social/chat_manager.h"
 #include "game/utils/position.h"
+#include "game/utils/tile_pos.h"
 #include "map/map.h"
 #include "map/map_parser.h"
 
@@ -89,18 +91,50 @@ protected:
 
     // Inicia la animación de herramienta sin esperar a que el efecto se aplique.
     // Útil para verificar el estado de animación sin avanzar el tiempo.
-    void start_use_tool(World& world, uint32_t id) {
+
+    TilePos facing_tile(const World& world, uint32_t id) const {
+        const Player* player = world.player(id);
+        // Hay tests que mandan acciones de un id inexistente: la celda da igual
+        // porque apply_action descarta la accion, pero no se puede derefenciar.
+        if (player == nullptr) {
+            return TilePos{0, 0};
+        }
+        const Position pos = player->position();
+        uint16_t x = tile_coord(pos.x);
+        uint16_t y = tile_coord(pos.y);
+        switch (player->get_body().facing) {
+            case Direction::UP:
+                y -= 1;
+                break;
+            case Direction::DOWN:
+                y += 1;
+                break;
+            case Direction::LEFT:
+                x -= 1;
+                break;
+            case Direction::RIGHT:
+                x += 1;
+                break;
+            case Direction::NONE:
+                break;
+        }
+        return TilePos{x, y};
+    }
+
+    void start_use_tool(World& world, uint32_t id, std::optional<TilePos> tile = std::nullopt) {
+        const TilePos target = tile.value_or(facing_tile(world, id));
+        // El centro de la celda: es donde cae el click del cliente.
         world.apply_action(id, Action{.type = ActionType::USE_TOOL,
-                                      .target_x = 0.0f,
-                                      .target_y = 0.0f,
+                                      .target_x = static_cast<float>(target.x) + 0.5f,
+                                      .target_y = static_cast<float>(target.y) + 0.5f,
                                       .target_entity_id = 0,
                                       .item_slot = 0});
     }
 
     // Inicia la animación y avanza el tiempo hasta que el efecto se aplica al
     // mundo (trigger a la mitad de la duración + margen).
-    void use_tool(World& world, uint32_t id) {
-        start_use_tool(world, id);
+    void use_tool(World& world, uint32_t id, std::optional<TilePos> tile = std::nullopt) {
+        start_use_tool(world, id, tile);
         world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
     }
 
@@ -470,10 +504,7 @@ TEST_F(WorldTest, SelectSlotIgnoredDuringAction) {
               static_cast<uint8_t>(ItemType::PICKAXE));
 }
 
-// Sin direccion no hay celda de enfrente. El facing arranca en DOWN y solo
-// cambia al moverse, asi que para esto hay que mirar a un jugador recien
-// spawneado que nunca se movio: ya cubierto arriba. Aca se chequea que una
-// accion de un id que no existe no toca la granja.
+// Una accion de un id que no existe no toca la granja.
 TEST_F(WorldTest, UseToolFromUnknownPlayerDoesNotTouchTheFarm) {
     World world = make_world();
 
