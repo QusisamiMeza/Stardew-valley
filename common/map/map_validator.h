@@ -47,6 +47,9 @@ private:
     // Verifica la estructura y los niveles requeridos de la mazmorra.
     void check_dungeon(const Map& map, std::vector<std::string>& errors) const;
 
+    // Verifica que haya un único granero y que solo se conecte con la granja.
+    void check_barn(const Map& map, std::vector<std::string>& errors) const;
+
     // Verifica que los portales apunten a zonas existentes y celdas transitables.
     void check_portals(const Map& map, std::vector<std::string>& errors) const;
 
