@@ -54,6 +54,10 @@ public:
 
     bool is_multiplayer() const;
 
+    bool is_owner(uint32_t client_id) const;
+
+    void enable_multiplayer();
+
     std::string owner_name() const;
 
     std::string owner_token_hash() const;

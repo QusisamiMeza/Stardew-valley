@@ -8,6 +8,7 @@
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/chat_message.h"
 #include "../../../common/protocol/messages/cheat.h"
+#include "../../../common/protocol/messages/enable_multiplayer.h"
 
 #include "command.h"
 
@@ -26,7 +27,7 @@ struct PlayerJoinRequest {
 };
 
 using GamePayload = std::variant<MoveInput, Action, PlayerLeft, ChatMessage, Cheat, EndDayOk,
-                                 PlayerJoinRequest>;
+                                 PlayerJoinRequest, EnableMultiplayer>;
 using GameCommand = Command<GamePayload>;
 
 #endif  // GAME_COMMAND_H

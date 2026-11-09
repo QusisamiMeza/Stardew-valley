@@ -1264,7 +1264,7 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     ASSERT_TRUE(
             create_client(*client_a, "alice", "singleplayer-a", DEFAULT_MAP_NAME, false, token_a));
 
-    // Client B intenta unirse con otro nombre
+    // Client B intenta unirse con otro nombre por codigo a singleplayer -> GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
             .player_name = "bob",
             .game_code = invite_code_for("singleplayer-a"),
@@ -1272,9 +1272,9 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res_bob = client_b->receive_join_response();
-    EXPECT_EQ(res_bob.status, JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(res_bob.status, JoinStatus::GAME_NOT_FOUND);
 
-    // Client B intenta unirse con el nombre del duenio pero token ajeno
+    // Client B intenta unirse con el nombre del duenio pero por codigo a singleplayer -> GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
             .player_name = "alice",
             .game_code = invite_code_for("singleplayer-a"),
@@ -1282,7 +1282,7 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res_alice = client_b->receive_join_response();
-    EXPECT_EQ(res_alice.status, JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(res_alice.status, JoinStatus::GAME_NOT_FOUND);
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
@@ -1427,6 +1427,185 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     ASSERT_TRUE(move_and_read_snapshot(*client));
 
     EXPECT_TRUE(stop_and_join_within(server2, std::chrono::seconds(5)));
+
+    std::filesystem::remove_all(saves_dir);
+}
+
+TEST_F(ServerFlowTest, NewGameDefaultsToSingleplayerAndCanBeEnabled) {
+    const char* port = "48045";
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    auto client_b = connect_client(port);
+
+    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string game_name = "single-to-multi";
+
+    // Client A crea la partida por defecto (CreateGame.multiplayer es false)
+    CreateGame create_dto{
+            .player_name = "alice",
+            .appearance = {},
+            .game_name = game_name,
+            .map_name = DEFAULT_MAP_NAME,
+            .token = token_a,
+    };
+    EXPECT_FALSE(create_dto.multiplayer);
+    client_a->send_create_game(create_dto);
+    ASSERT_EQ(client_a->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    JoinResponse create_res = client_a->receive_join_response();
+    EXPECT_EQ(create_res.status, JoinStatus::SUCCESS);
+    const std::string invite_code = create_res.game_code;
+    ASSERT_TRUE(read_inventory(*client_a));
+
+    // Client B intenta unirse por invite_code mientras es single -> GAME_NOT_FOUND
+    client_b->send_join_game(JoinGame{
+            .player_name = "bob",
+            .game_code = invite_code,
+            .token = token_b,
+    });
+    ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    JoinResponse res_b = client_b->receive_join_response();
+    EXPECT_EQ(res_b.status, JoinStatus::GAME_NOT_FOUND);
+
+    // Owner habilita multiplayer
+    client_a->send_enable_multiplayer();
+
+    // Drenamos snapshots hasta recibir MULTIPLAYER_STATUS
+    MultiplayerStatus status;
+    while (true) {
+        ServerEventType evt = client_a->receive_event_type();
+        if (evt == ServerEventType::WORLD_SNAPSHOT) {
+            client_a->receive_world_snapshot();
+            continue;
+        }
+        if (evt == ServerEventType::MULTIPLAYER_STATUS) {
+            status = client_a->receive_multiplayer_status();
+            break;
+        }
+    }
+    EXPECT_EQ(status.status, JoinStatus::SUCCESS);
+    EXPECT_EQ(status.invite_code, invite_code);
+
+    // Habilitar de nuevo es idempotente
+    client_a->send_enable_multiplayer();
+    while (true) {
+        ServerEventType evt = client_a->receive_event_type();
+        if (evt == ServerEventType::WORLD_SNAPSHOT) {
+            client_a->receive_world_snapshot();
+            continue;
+        }
+        if (evt == ServerEventType::MULTIPLAYER_STATUS) {
+            status = client_a->receive_multiplayer_status();
+            break;
+        }
+    }
+    EXPECT_EQ(status.status, JoinStatus::SUCCESS);
+    EXPECT_EQ(status.invite_code, invite_code);
+
+    // Ahora Client B puede unirse exitosamente por invite_code
+    client_b->send_join_game(JoinGame{
+            .player_name = "bob",
+            .game_code = invite_code,
+            .token = token_b,
+    });
+    ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    JoinResponse res_b_multi = client_b->receive_join_response();
+    EXPECT_EQ(res_b_multi.status, JoinStatus::SUCCESS);
+    ASSERT_TRUE(read_inventory(*client_b));
+
+    // Client B (no owner) intenta habilitar multiplayer -> NOT_AUTHORIZED
+    client_b->send_enable_multiplayer();
+    while (true) {
+        ServerEventType evt = client_b->receive_event_type();
+        if (evt == ServerEventType::WORLD_SNAPSHOT) {
+            client_b->receive_world_snapshot();
+            continue;
+        }
+        if (evt == ServerEventType::MULTIPLAYER_STATUS) {
+            status = client_b->receive_multiplayer_status();
+            break;
+        }
+    }
+    EXPECT_EQ(status.status, JoinStatus::NOT_AUTHORIZED);
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}
+
+TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
+    const std::filesystem::path saves_dir =
+            std::filesystem::temp_directory_path() / "stardew_test_mp_persist";
+    std::filesystem::remove_all(saves_dir);
+    std::filesystem::create_directories(saves_dir);
+
+    const char* port1 = "48046";
+    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string game_name = "mp-persist-game";
+    std::string saved_code;
+
+    {
+        ServerApp server(port1, TEST_MAPS_DIR, saves_dir.string());
+        server.start();
+
+        auto client_a = connect_client(port1);
+        CreateGame create_dto{
+                .player_name = "alice",
+                .appearance = {},
+                .game_name = game_name,
+                .map_name = DEFAULT_MAP_NAME,
+                .token = token_a,
+        };
+        client_a->send_create_game(create_dto);
+        ASSERT_EQ(client_a->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+        JoinResponse create_res = client_a->receive_join_response();
+        EXPECT_EQ(create_res.status, JoinStatus::SUCCESS);
+        saved_code = create_res.game_code;
+        ASSERT_TRUE(read_inventory(*client_a));
+
+        // Habilita multiplayer
+        client_a->send_enable_multiplayer();
+        while (true) {
+            ServerEventType evt = client_a->receive_event_type();
+            if (evt == ServerEventType::WORLD_SNAPSHOT) {
+                client_a->receive_world_snapshot();
+                continue;
+            }
+            if (evt == ServerEventType::MULTIPLAYER_STATUS) {
+                MultiplayerStatus status = client_a->receive_multiplayer_status();
+                EXPECT_EQ(status.status, JoinStatus::SUCCESS);
+                break;
+            }
+        }
+
+        ASSERT_TRUE(move_and_read_snapshot(*client_a));
+        ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+    }
+
+    const char* port2 = "48047";
+    {
+        ServerApp server2(port2, TEST_MAPS_DIR, saves_dir.string());
+        server2.start();
+
+        auto client_b = connect_client(port2);
+
+        // Bob se une directamente por invite_code a la partida guardada
+        client_b->send_join_game(JoinGame{
+                .player_name = "bob",
+                .game_code = saved_code,
+                .token = token_b,
+        });
+        ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+        JoinResponse res_b = client_b->receive_join_response();
+        EXPECT_EQ(res_b.status, JoinStatus::SUCCESS);
+        EXPECT_EQ(res_b.game_code, saved_code);
+
+        ASSERT_TRUE(read_inventory(*client_b));
+        ASSERT_TRUE(move_and_read_snapshot(*client_b));
+
+        ASSERT_TRUE(stop_and_join_within(server2, std::chrono::seconds(5)));
+    }
 
     std::filesystem::remove_all(saves_dir);
 }

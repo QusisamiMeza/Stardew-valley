@@ -97,6 +97,8 @@ private:
     void deliver_chat(uint32_t client_id, const ChatMessage& message) override;
 
     void broadcast_chat(const ChatMessage& message) override;
+
+    bool enable_multiplayer(uint32_t client_id) override;
 };
 
 #endif  // MATCH_H

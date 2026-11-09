@@ -38,6 +38,7 @@ public:
     void send_end_day_ok();
     void send_list_worlds();
     void send_list_games(const std::string& token = "");
+    void send_enable_multiplayer();
 
     // Recepciones (s->c)
 
@@ -48,6 +49,7 @@ public:
     Inventory receive_inventory();
     WorldList receive_world_list();
     GameList receive_game_list();
+    MultiplayerStatus receive_multiplayer_status();
 
     ClientProtocol(const ClientProtocol&) = delete;
     ClientProtocol& operator=(const ClientProtocol&) = delete;
