@@ -26,70 +26,70 @@ char = '..'
 id = "grass"
 layer = "ground"
 solid = false
-asset_path = "sprites/tiles/grass.png"
+asset_path = "ground/ground1.png"
 
 [[palette]]
 char = ',,'
 id = "dirt"
 layer = "ground"
 solid = false
-asset_path = "sprites/tiles/dirt.png"
+asset_path = "town/ground/23.png"
 
 [[palette]]
 char = '--'
 id = "path"
 layer = "ground"
 solid = false
-asset_path = "sprites/tiles/path.png"
+asset_path = "town/ground/1.png"
 
 [[palette]]
 char = 'ss'
 id = "sand"
 layer = "ground"
 solid = false
-asset_path = "sprites/tiles/sand.png"
+asset_path = "ground/ground2.png"
 
 [[palette]]
 char = '~~'
 id = "water"
 layer = "ground"
 solid = true
-asset_path = "sprites/tiles/water.png"
+asset_path = "ground/ground30.png"
 
 [[palette]]
 char = '=='
 id = "floor"
 layer = "ground"
 solid = false
-asset_path = "sprites/tiles/floor.png"
+asset_path = "town/ground/20.png"
 
 [[palette]]
 char = '##'
 id = "wall"
 layer = "object"
 solid = true
-asset_path = "sprites/tiles/wall.png"
+asset_path = "town/objects/shrub_1.png"
 
 [[palette]]
 char = '**'
 id = "rock"
 layer = "object"
 solid = true
-asset_path = "sprites/tiles/rock.png"
+asset_path = "farm/objects/rock.png"
 
 [[palette]]
 char = 'TT'
 id = "tree"
 layer = "object"
 solid = true
-asset_path = "sprites/tiles/tree.png"
+asset_path = "farm/objects/arbol_1.png"
 
 [[palette]]
 char = 'FF'
 id = "fence"
 layer = "object"
 solid = true
-asset_path = "sprites/tiles/fence.png"
+asset_path = "town/objects/fence_1.png"
 
 # ---------------------------------------------------------------------------
 # Granja: donde vive el jugador. Contiene su cama y el punto de aparicion.
@@ -138,6 +138,7 @@ objects = [
 
 [[zones.entities]]
 kind = "bed"
+asset_path = "farm/house_interior/bed.png"
 x = 5.5
 y = 5.5
 
@@ -153,6 +154,15 @@ y = 14.0
 target_zone = 1
 target_x = 6.5
 target_y = 2.5
+
+# Entrada al granero
+[[zones.entities]]
+kind = "portal"
+x = 12.5
+y = 6.5
+target_zone = 12
+target_x = 3.5
+target_y = 3.5
 
 # ---------------------------------------------------------------------------
 # Pueblo: mercado (NPCs) y edificio del centro comunitario (bloque de paredes).
@@ -212,28 +222,28 @@ kind = "npc"
 label = "pierre"
 x = 3.5
 y = 7.5
-asset_path = "sprites/npcs/pierre.png"
+asset_path = "town/NPCs/NPC_Pierre.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "clint"
 x = 8.5
 y = 7.5
-asset_path = "sprites/npcs/clint.png"
+asset_path = "town/NPCs/NPC_Clint.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "marnie"
 x = 3.5
 y = 9.5
-asset_path = "sprites/npcs/marnie.png"
+asset_path = "town/NPCs/NPC_Marnie.png"
 
 [[zones.entities]]
 kind = "npc"
 label = "robin"
 x = 8.5
 y = 9.5
-asset_path = "sprites/npcs/robin.png"
+asset_path = "town/NPCs/NPC_Robin.png"
 
 # ---------------------------------------------------------------------------
 # Mazmorra: 10 niveles encadenados por portales. Cada nivel entra en el
@@ -679,3 +689,40 @@ y = 1.5
 target_zone = 10
 target_x = 6.0
 target_y = 6.0
+
+# ---------------------------------------------------------------------------
+# Granero: donde viven los animales. Solo se conecta con la granja.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 12
+type = "barn"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 0
+target_x = 12.5
+target_y = 7.5
