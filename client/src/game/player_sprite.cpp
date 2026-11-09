@@ -33,7 +33,15 @@ const std::unordered_map<Direction, SDL2pp::Point> TOOL_OFFSET{
         {Direction::UP, {-3, 5}},
 };
 
+const std::unordered_map<Direction, SDL2pp::Point> SEED_OFFSET{
+        {Direction::DOWN, {9, 16}},
+        {Direction::RIGHT, {10, 16}},
+        {Direction::LEFT, {10, 16}},
+        {Direction::UP, {-2, 16}},
+};
+
 constexpr float TOOL_SCALE = 0.60f;
+constexpr float SEED_SCALE = 0.50f;
 
 }  // namespace
 
@@ -47,6 +55,12 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {ItemType::HOE, sprites.sheet("tool_hoe")},
                 {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
                 {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
+        },
+        held_seeds{
+                {ItemType::STRAWBERRY_SEED, sprites.frame("strawberry_seed")},
+                {ItemType::GREEN_ONION_SEED, sprites.frame("green_onion_seed")},
+                {ItemType::POTATO_SEED, sprites.frame("potato_seed")},
+                {ItemType::PUMPKIN_SEED, sprites.frame("pumpkin_seed")},
         },
         animations{
                 {"idle", Animation({0}, 1000)},
@@ -106,12 +120,23 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
                                     SDL2pp::Point(SHIRT_OFFSET.x, SHIRT_OFFSET.y + bob)));
     d.layers.push_back(body.layer(ARMS_ORIGIN, dir, col));
 
-    const auto tool = tools.find(static_cast<ItemType>(player.equipped_item_id));
+    const ItemType item = static_cast<ItemType>(player.equipped_item_id);
+    const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
+
+    const auto tool = tools.find(item);
     if (tool != tools.end()) {
-        const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
         Layer held = tool->second.layer(SDL2pp::Point(0, 0), dir, TOOL_CELL.at(dir),
                                         SDL2pp::Point(hand.x, hand.y + bob));
         held.scale = TOOL_SCALE;
+        d.layers.push_back(held);
+    }
+
+    const auto seed = held_seeds.find(item);
+    if (seed != held_seeds.end()) {
+        const SDL2pp::Point seed_hand = SEED_OFFSET.at(dir);
+        Layer held = seed->second;
+        held.offset = SDL2pp::Point(seed_hand.x, seed_hand.y + bob);
+        held.scale = SEED_SCALE;
         d.layers.push_back(held);
     }
 
