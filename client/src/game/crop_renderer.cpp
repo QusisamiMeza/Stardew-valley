@@ -15,7 +15,7 @@ void CropRenderer::collect(const std::vector<TileCropSnapshot>& tiles, const Cam
                 sprites.make_crop(tile.crop_type, tile.growth_percent, feet_x, feet_y, camera));
 
         if (tile.needs_water) {
-            overlays.push_back(sprites.make_static("emote_water", feet_x, feet_y - 1.5f, camera));
+            overlays.push_back(sprites.make_static("emote_water", feet_x, feet_y - 1.0f, camera));
         }
     }
 }
