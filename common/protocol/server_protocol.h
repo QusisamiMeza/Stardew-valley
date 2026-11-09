@@ -14,6 +14,7 @@ private:
     void send_player_appearance(const PlayerAppearance& appearance);
     PlayerAppearance receive_player_appearance();
     void send_enemy_snapshot(const EnemySnapshot& enemy);
+    void send_animal_snapshot(const AnimalSnapshot& animal);
     void send_tile_crop_snapshot(const TileCropSnapshot& tile);
     void send_dropped_item_snapshot(const DroppedItemSnapshot& item);
     void send_world_object_snapshot(const WorldObjectSnapshot& obj);

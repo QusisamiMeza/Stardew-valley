@@ -27,6 +27,9 @@ public:
     MineralCatalog(const MineralCatalog&) = delete;
     MineralCatalog& operator=(const MineralCatalog&) = delete;
 
+    MineralCatalog(MineralCatalog&&) noexcept = default;
+    MineralCatalog& operator=(MineralCatalog&&) noexcept = default;
+
 private:
     std::unordered_map<ItemType, MineralData> minerals_by_type;
 
