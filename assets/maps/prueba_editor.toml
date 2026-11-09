@@ -8,15 +8,6 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'farm/house/cabin08.png'
-char = 'aj'
-footprint_h = 7
-footprint_w = 5
-id = 'farm/house/cabin08.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'farm/objects/arbol_1.png'
 char = 'ak'
 id = 'farm/objects/arbol_1.png'
@@ -69,15 +60,6 @@ solid = true
 asset_path = 'farm/objects/arbusto_2.png'
 char = 'ar'
 id = 'farm/objects/arbusto_2.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/house/cabin01.png'
-char = 'as'
-footprint_h = 5
-footprint_w = 5
-id = 'farm/house/cabin01.png'
 layer = 'object'
 solid = true
 
@@ -211,15 +193,6 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'farm/house/cabin02.png'
-char = 'a)'
-footprint_h = 5
-footprint_w = 5
-id = 'farm/house/cabin02.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'ground/ground26.png'
 char = 'a@'
 id = 'ground/ground26.png'
@@ -239,15 +212,6 @@ char = 'a&'
 id = 'ground/ground22.png'
 layer = 'ground'
 solid = false
-
-[[palette]]
-asset_path = 'farm/house/cabin16.png'
-char = 'a?'
-footprint_h = 5
-footprint_w = 5
-id = 'farm/house/cabin16.png'
-layer = 'object'
-solid = true
 
 [[palette]]
 asset_path = 'ground/ground11.png'
@@ -440,6 +404,321 @@ id = 'farm/buildings/barn_1.png'
 layer = 'object'
 solid = true
 
+[[palette]]
+asset_path = 'cabin/wall/tile_03.png'
+char = 'au'
+id = 'cabin/wall/tile_03.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_13.png'
+char = 'av'
+id = 'cabin/wall/tile_13.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_07.png'
+char = 'aw'
+id = 'cabin/wall/tile_07.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_24.png'
+char = 'ax'
+id = 'cabin/wall/tile_24.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_43.png'
+char = 'ay'
+id = 'cabin/wall/tile_43.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_01.png'
+char = 'az'
+id = 'cabin/wall/tile_01.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_05.png'
+char = 'aA'
+id = 'cabin/wall/tile_05.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_09.png'
+char = 'aB'
+id = 'cabin/wall/tile_09.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_02.png'
+char = 'aC'
+id = 'cabin/wall/tile_02.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_06.png'
+char = 'aD'
+id = 'cabin/wall/tile_06.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_10.png'
+char = 'aE'
+id = 'cabin/wall/tile_10.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_04.png'
+char = 'aF'
+id = 'cabin/wall/tile_04.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_08.png'
+char = 'aG'
+id = 'cabin/wall/tile_08.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_15.png'
+char = 'aH'
+id = 'cabin/wall/tile_15.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_38.png'
+char = 'aI'
+id = 'cabin/wall/tile_38.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_26.png'
+char = 'aJ'
+id = 'cabin/wall/tile_26.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_14.png'
+char = 'aK'
+id = 'cabin/wall/tile_14.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/wall/tile_30.png'
+char = 'aL'
+id = 'cabin/wall/tile_30.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/floor/tile_02.png'
+char = 'aM'
+id = 'cabin/floor/tile_02.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/wall/wall2.png'
+char = 'a3'
+id = 'barn/wall/wall2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall3.png'
+char = 'a4'
+id = 'barn/wall/wall3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall1.png'
+char = 'a5'
+id = 'barn/wall/wall1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall4.png'
+char = 'a6'
+id = 'barn/wall/wall4.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall5.png'
+char = 'a7'
+id = 'barn/wall/wall5.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/4.png'
+char = 'a8'
+id = 'barn/wall/4.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/2.png'
+char = 'a9'
+id = 'barn/wall/2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall8.png'
+char = 'a_'
+id = 'barn/wall/wall8.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall7.png'
+char = 'a-'
+id = 'barn/wall/wall7.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall6.png'
+char = 'a~'
+id = 'barn/wall/wall6.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall9.png'
+char = 'a^'
+id = 'barn/wall/wall9.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall10.png'
+char = 'a*'
+id = 'barn/wall/wall10.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall11.png'
+char = 'a!'
+id = 'barn/wall/wall11.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/wall/wall12.png'
+char = 'a:'
+id = 'barn/wall/wall12.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/floor/floor1.png'
+char = 'a;'
+id = 'barn/floor/floor1.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor6.png'
+char = 'a+'
+id = 'barn/floor/floor6.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor2.png'
+char = 'bq'
+id = 'barn/floor/floor2.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor3.png'
+char = 'br'
+id = 'barn/floor/floor3.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor7.png'
+char = 'bs'
+id = 'barn/floor/floor7.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor9.png'
+char = 'bt'
+id = 'barn/floor/floor9.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor8.png'
+char = 'bu'
+id = 'barn/floor/floor8.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/floor/floor10.png'
+char = 'bv'
+id = 'barn/floor/floor10.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'barn/objects/bebedero.png'
+char = 'bw'
+id = 'barn/objects/bebedero.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/objects/balde_agua.png'
+char = 'bx'
+id = 'barn/objects/balde_agua.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'barn/objects/barril.png'
+char = 'by'
+id = 'barn/objects/barril.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'cabin/bed/bed.png'
+char = 'bz'
+id = 'cabin/bed/bed.png'
+layer = 'ground'
+solid = false
+
 [[zones]]
 ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
@@ -538,27 +817,27 @@ width = 32
 
     [[zones.entities]]
     kind = 'portal'
-    target_x = 8.5
-    target_y = 1.5
+    target_x = 4.5
+    target_y = 13.5
+    target_zone = 13
+    x = 23.5
+    y = 6.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 15.5
+    target_y = 22.5
     target_zone = 12
     x = 13.5
     y = 6.5
 
     [[zones.entities]]
     kind = 'portal'
-    target_x = 9.5
-    target_y = 1.5
+    target_x = 16.5
+    target_y = 22.5
     target_zone = 12
     x = 14.5
     y = 6.5
-
-    [[zones.entities]]
-    kind = 'portal'
-    target_x = 2.5
-    target_y = 2.5
-    target_zone = 13
-    x = 1.5
-    y = 1.5
 
 [[zones]]
 ground = [
@@ -1441,180 +1720,156 @@ width = 32
 
 [[zones]]
 ground = [
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc',
-    'bcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbcbc'
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '........aMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
+    '......aMaM......................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................',
+    '................................................'
 ]
-height = 32
+height = 24
+id = 13
+level = 0
+objects = [
+    '                                                ',
+    '      awauauauauauauauauauauauauauauauaD        ',
+    '    awavaHaHaHaHaHaHaHaHaHaHaHaHaHaHaHaC        ',
+    '    azaxaHaHaHaKaHaHaHaHaHaHaHaKaHaHaHaC        ',
+    '    azaxaHaHaHaJaHaHaHaHaHaHaHaJaHaHaHaC        ',
+    '    azaxaIaIaIaIaIaIaIaIaIaIaIaIaIaIaIaC        ',
+    '    azay                              aC        ',
+    '    az                                aC        ',
+    '    az                                aC        ',
+    '    az                                aC        ',
+    '    az                                aC        ',
+    '    az                                aC        ',
+    '    az                                aC        ',
+    '    az                                aC        ',
+    '    aAaBaEaFaFaFaFaFaFaFaFaFaFaFaFaFaF          ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                '
+]
+type = 'house'
+width = 24
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 7.5
+    target_zone = 0
+    x = 4.5
+    y = 14.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 7.5
+    target_zone = 0
+    x = 3.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'cabin/bed/bed.png'
+    kind = 'bed'
+    x = 17.5
+    y = 8.5
+
+[[zones]]
+ground = [
+    '................................................',
+    '................................................',
+    '................................................',
+    '..bqbrbrbrbrbrbrbrbrbrbrbrbrbrbra;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bqa+a+a+a+a+a+a+a+a+a+a+a+a+bsa;a;a;a;a;a;a;..',
+    '..bubtbtbtbtbtbtbtbtbtbtbtbtbtbva;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..',
+    '..a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;a;..'
+]
+height = 24
 id = 12
 level = 0
 objects = [
-    'ac  ab  ab  ab      ab  ab  ab  ab  ab  ab  ab  ab  ab  ab  ad  ',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'aa                                                            ae',
-    'ag  af  af  af  af  af  af  af  af  af  af  af  af  af  af  af  '
+    'a5a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a4',
+    'a6a^a^a^a!a^a^a^a^a^a^a:a^a^a^a^a^a^a^a!a^a^a^a7',
+    'a6a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a*a7',
+    'a6                                    by  by  a7',
+    'a6      bw                    bx              a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a~a-a-a-a-a-a-a-a-a-a-a-a-a-a-    a-a-a-a-a-a-a_'
 ]
 type = 'barn'
-width = 32
+width = 24
 
     [[zones.entities]]
     kind = 'portal'
     target_x = 13.5
     target_y = 7.5
     target_zone = 0
-    x = 8.5
-    y = 0.5
+    x = 15.5
+    y = 23.5
 
     [[zones.entities]]
     kind = 'portal'
     target_x = 14.5
     target_y = 7.5
     target_zone = 0
-    x = 9.5
-    y = 0.5
-
-[[zones]]
-ground = [
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................',
-    '................................................................'
-]
-height = 32
-id = 13
-level = 0
-objects = [
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                ',
-    '                                                                '
-]
-type = 'house'
-width = 32
-
-    [[zones.entities]]
-    asset_path = 'farm/house_interior/bed.png'
-    kind = 'bed'
-    x = 27.5
-    y = 5.5
-
-    [[zones.entities]]
-    kind = 'portal'
-    target_x = 1.5
-    target_y = 2.5
-    target_zone = 0
-    x = 1.5
-    y = 1.5
+    x = 16.5
+    y = 23.5
