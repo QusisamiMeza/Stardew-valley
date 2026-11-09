@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 #include "../../../common/game_types.h"
@@ -21,6 +22,7 @@
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
+#include "utils/rng.h"
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
@@ -38,7 +40,7 @@ struct WorldDayReport {
 // Resultado del tick de update(): indica si terminó el día y qué jugadores
 // cambiaron su inventario (semilla consumida de forma diferida).
 struct WorldUpdateResult {
-    bool                  day_ended = false;
+    bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
 };
 
@@ -148,6 +150,10 @@ private:
     FarmingSystem farming_system;
     AnimalSystem animal_system;
 
+    // El azar de la partida, que sale de la semilla del config. Lo consume la
+    // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
+    Rng rng;
+
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
 
@@ -158,10 +164,10 @@ private:
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 
     struct ToolOption {
-        ItemType     item;
+        ItemType item;
         PlayerAction action;
-        ToolHandler  handler;
-        bool         changes_inventory;
+        ToolHandler handler;
+        bool changes_inventory;
     };
 
     // Busca la opción de herramienta para el ItemType dado. std::nullopt si no
@@ -175,10 +181,10 @@ private:
     bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
 
     // Handlers de herramienta (uno por herramienta / grupo de semillas).
-    void till_tile    (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void water_tile   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void plant_seed   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void swing_sword  (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H

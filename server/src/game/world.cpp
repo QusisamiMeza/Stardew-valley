@@ -103,6 +103,8 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     for (const CropData& crop: all_crops()) {
         new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
+
+    new_player.add_gold(rng.roll(101));
     players.add(std::move(new_player));
     return true;
 }
