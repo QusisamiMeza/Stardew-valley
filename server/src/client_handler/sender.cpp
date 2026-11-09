@@ -32,3 +32,7 @@ void Sender::send_payload(const ChatMessage& message) { protocol.send_chat_messa
 void Sender::send_payload(const WorldList& payload) { protocol.send_world_list(payload); }
 
 void Sender::send_payload(const GameList& payload) { protocol.send_game_list(payload); }
+
+void Sender::send_payload(const MultiplayerStatus& status) {
+    protocol.send_multiplayer_status(status);
+}

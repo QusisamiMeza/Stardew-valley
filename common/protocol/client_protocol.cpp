@@ -260,6 +260,11 @@ void ClientProtocol::send_list_games(const std::string& token) {
     send_string(token);
 }
 
+void ClientProtocol::send_enable_multiplayer() {
+    uint8_t opcode = static_cast<uint8_t>(CommandType::ENABLE_MULTIPLAYER);
+    socket.sendall(&opcode, sizeof(opcode));
+}
+
 // Metodos de recepcion (s->c)
 
 ServerEventType ClientProtocol::receive_event_type() {
@@ -365,4 +370,13 @@ GameInfo ClientProtocol::receive_game_info() {
 
 GameList ClientProtocol::receive_game_list() {
     return GameList{receive_vector<GameInfo>([this]() { return receive_game_info(); })};
+}
+
+MultiplayerStatus ClientProtocol::receive_multiplayer_status() {
+    MultiplayerStatus dto;
+    uint8_t status_raw = 0;
+    socket.recvall(&status_raw, sizeof(status_raw));
+    dto.status = static_cast<JoinStatus>(status_raw);
+    dto.invite_code = receive_string();
+    return dto;
 }

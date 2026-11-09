@@ -56,6 +56,7 @@ public:
         delivered.push_back(message);
     }
     void broadcast_chat(const ChatMessage& message) override { broadcasted.push_back(message); }
+    bool enable_multiplayer(uint32_t) override { return false; }
     void on_tick() override {}
 };
 }  // namespace

@@ -127,6 +127,9 @@ std::optional<JoinStatus> MatchesMonitor::join_active_match(uint32_t client_id,
     if (match == nullptr) {
         return JoinStatus::GAME_NOT_FOUND;
     }
+    if (!match->is_multiplayer()) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
 
     return transfer_client_to_match_locked(client_id, *match, payload, token_hash);
 }
@@ -160,6 +163,9 @@ JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame&
     }
 
     Match* active_match = find_match_by_invite_code_locked(payload.game_code);
+    if (active_match != nullptr && !active_match->is_multiplayer()) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
     if (active_match != nullptr) {
         return transfer_client_to_match_locked(client_id, *active_match, payload, token_hash);
     }

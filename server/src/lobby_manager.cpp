@@ -165,6 +165,9 @@ std::optional<JoinStatus> LobbyManager::resolve_saved_join(uint32_t client_id,
                                                            const JoinGame& payload,
                                                            const std::string& token_hash) {
     std::optional<GameSave> loaded_save = saves->find_by_invite_code(payload.game_code);
+    if (loaded_save.has_value() && !loaded_save->multiplayer) {
+        return JoinStatus::GAME_NOT_FOUND;
+    }
     if (loaded_save.has_value()) {
         return join_loaded_save(client_id, payload, std::move(*loaded_save), token_hash);
     }
@@ -172,6 +175,10 @@ std::optional<JoinStatus> LobbyManager::resolve_saved_join(uint32_t client_id,
     loaded_save = saves->load(payload.game_code);
     if (!loaded_save.has_value() || !save_has_token(*loaded_save, token_hash)) {
         return JoinStatus::GAME_NOT_FOUND;
+    }
+
+    if (loaded_save->invite_code.empty()) {
+        loaded_save->invite_code = generate_invite_code();
     }
 
     return join_loaded_save(client_id, payload, std::move(*loaded_save), token_hash);

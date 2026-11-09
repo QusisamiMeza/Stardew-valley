@@ -66,6 +66,8 @@ private:
 
     void handle_payload(uint32_t client_id, const EndDayOk& payload);
 
+    void handle_payload(uint32_t client_id, const EnableMultiplayer& payload);
+
     JoinStatus validate_player_admission(const std::string& player_name,
                                          const std::string& token_hash) const;
 
