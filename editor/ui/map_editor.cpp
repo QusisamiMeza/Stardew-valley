@@ -64,6 +64,8 @@ static QString zone_name(const Zone& zone) {
             return QString("Mazmorra %1").arg(zone.dungeon_level());
         case ZoneType::BARN:
             return "Granero";
+        case ZoneType::HOUSE:
+            return "Casa";
     }
     return "Zona";
 }
@@ -121,6 +123,7 @@ void MapEditor::load_map(const QString& map_path) {
 void MapEditor::create_zones() {
     uint16_t id = 0;
     map.add_zone(Zone(id++, ZoneType::FARM, 0, MAP_WIDTH, MAP_HEIGHT));
+    map.add_zone(Zone(id++, ZoneType::HOUSE, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::BARN, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::TOWN, 0, MAP_WIDTH, MAP_HEIGHT));
     for (uint8_t level = 1; level <= DUNGEON_LEVELS; ++level) {
