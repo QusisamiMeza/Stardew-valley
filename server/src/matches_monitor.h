@@ -33,13 +33,19 @@ public:
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_lobby_clients();
 
     // Crea una partida e intenta unir al cliente iniciador
-    JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload, Map initial_map,
+    JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload,
+                                     const std::string& invite_code, Map initial_map,
                                      const std::string& map_id);
 
     // Une al cliente a una partida actualmente activa en memoria
     // Devuelve nullopt si el cliente ya no está en el lobby.
     std::optional<JoinStatus> join_active_match(uint32_t client_id, const JoinGame& payload,
                                                 const std::string& token_hash);
+
+    // Retoma una partida activa por nombre solo si el token ya pertenece a ella.
+    std::optional<JoinStatus> resume_active_match_by_name(uint32_t client_id,
+                                                          const JoinGame& payload,
+                                                          const std::string& token_hash);
 
     // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente
     JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
@@ -52,6 +58,9 @@ public:
 
     // Retorna true si hay una partida activa en memoria con dicho código.
     bool has_match(const std::string& code) const;
+
+    // Retorna true si hay una partida activa con ese código de invitación.
+    bool has_invite_code(const std::string& invite_code) const;
 
     // Detiene todas las partidas y clientes conectados.
     void stop_all();
@@ -69,6 +78,8 @@ private:
     mutable std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
     std::map<std::string, std::unique_ptr<Match>> matches;
+
+    Match* find_match_by_invite_code_locked(const std::string& invite_code) const;
 
     JoinStatus transfer_client_to_match_locked(uint32_t client_id, Match& match,
                                                const JoinGame& payload,

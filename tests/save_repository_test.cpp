@@ -154,6 +154,21 @@ TEST_F(SaveRepositoryTest, ListIsEmptyWhenDirectoryWasDeleted) {
     EXPECT_TRUE(saves.empty());
 }
 
+TEST_F(SaveRepositoryTest, FindsSaveByInviteCode) {
+    SaveRepository repo(dir.string());
+    GameSave save = make_save("granja");
+    save.invite_code = "K8X2P9";
+
+    ASSERT_NO_THROW(repo.save(save));
+
+    const auto found = repo.find_by_invite_code("K8X2P9");
+    ASSERT_TRUE(found.has_value());
+    EXPECT_EQ(found->game_name, "granja");
+    EXPECT_TRUE(repo.has_invite_code("K8X2P9"));
+    EXPECT_FALSE(repo.has_invite_code("OTRO01"));
+    EXPECT_FALSE(repo.find_by_invite_code("").has_value());
+}
+
 TEST_F(SaveRepositoryTest, RoundTripPreservesData) {
     SaveRepository repo(dir.string());
     const GameSave original = make_save("granja");

@@ -8,6 +8,7 @@
 
 namespace {
 const char* const TEST_TOKEN = "0123456789abcdef0123456789abcdef";
+const char* const OTHER_TOKEN = "fedcba9876543210fedcba9876543210";
 }  // namespace
 
 // El cliente crea una partida con CREATE_GAME (mapa por defecto) y recibe
@@ -34,8 +35,9 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     const JoinResponse response = client.receive_join_response();
     ASSERT_EQ(response.status, JoinStatus::SUCCESS);
-    // El JoinResponse confirma el codigo de la partida creada.
-    EXPECT_EQ(response.game_code, "partida de prueba");
+    // El JoinResponse trae el codigo de invitacion generado, no el nombre.
+    EXPECT_EQ(response.game_code.size(), 6u);
+    EXPECT_NE(response.game_code, "partida de prueba");
     // Y trae el ID de red del mapa (stem del archivo) para que el cliente
     // sepa que asset cargar.
     EXPECT_EQ(response.map_name, DEFAULT_MAP_NAME);
@@ -138,6 +140,54 @@ TEST(ServerIntegrationTest, CreateGameWithInvalidPlayerNameIsRejected) {
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::SUCCESS);
+
+    server.stop();
+    server_thread.join();
+}
+
+// Un jugador nuevo no puede unirse usando el nombre: necesita el codigo de
+// invitacion generado por el servidor.
+TEST(ServerIntegrationTest, JoinGameRequiresInviteCode) {
+    const char* port = "47996";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    std::thread server_thread([&server]() {
+        server.start();
+        server.join();
+    });
+
+    ClientProtocol creator(Socket("127.0.0.1", port));
+    creator.send_create_game(CreateGame{
+            .player_name = "ana",
+            .game_name = "partida-estricta",
+            .map_name = "",
+            .multiplayer = true,
+            .token = TEST_TOKEN,
+    });
+    ASSERT_EQ(creator.receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    const JoinResponse created = creator.receive_join_response();
+    ASSERT_EQ(created.status, JoinStatus::SUCCESS);
+    ASSERT_EQ(creator.receive_event_type(), ServerEventType::INVENTORY_UPDATE);
+    creator.receive_inventory();
+
+    ClientProtocol joiner(Socket("127.0.0.1", port));
+    joiner.send_join_game(JoinGame{
+            .player_name = "beto",
+            .game_code = "partida-estricta",
+            .token = OTHER_TOKEN,
+    });
+    ASSERT_EQ(joiner.receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(joiner.receive_join_response().status, JoinStatus::GAME_NOT_FOUND);
+
+    joiner.send_join_game(JoinGame{
+            .player_name = "beto",
+            .game_code = created.game_code,
+            .token = OTHER_TOKEN,
+    });
+    ASSERT_EQ(joiner.receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(joiner.receive_join_response().status, JoinStatus::SUCCESS);
+    ASSERT_EQ(joiner.receive_event_type(), ServerEventType::INVENTORY_UPDATE);
+    joiner.receive_inventory();
 
     server.stop();
     server_thread.join();

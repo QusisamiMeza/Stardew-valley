@@ -8,26 +8,29 @@
 
 #include "clients_monitor.h"
 
-Match::Match(Map initial_map, std::string code, std::string map_id,
+Match::Match(Map initial_map, std::string game_name, std::string invite_code, std::string map_id,
              std::shared_ptr<SaveRepository> saves, GameSave initial_save,
              std::string owner_token_hash, GameConfig game_config):
-        game_code(std::move(code)),
+        game_name(std::move(game_name)),
+        invite_code(std::move(invite_code)),
         map_id(std::move(map_id)),
-        game_info{game_code, initial_save.owner_name, initial_save.owner_appearance,
+        game_info{this->game_name, initial_save.owner_name, initial_save.owner_appearance,
                   initial_save.multiplayer},
         config(std::move(game_config)),
         input_queue(),
         clients(input_queue, initial_save, std::move(owner_token_hash), config),
-        game_loop(input_queue, std::move(initial_map), game_code, *this, std::move(saves),
+        game_loop(input_queue, std::move(initial_map), this->game_name, *this, std::move(saves),
                   std::move(initial_save), config) {
-    game_info.game_name = game_code;
+    game_info.game_name = this->game_name;
 }
 
 GameInfo Match::get_game_info() const {
     GameInfo info = game_info;
-    info.game_name = game_code;
+    info.game_name = game_name;
     return info;
 }
+
+const std::string& Match::get_invite_code() const { return invite_code; }
 
 bool Match::is_multiplayer() const { return clients.is_multiplayer(); }
 
@@ -96,7 +99,7 @@ void Match::send_inventory(uint32_t client_id, const Inventory& inventory) {
 void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
                          const std::string& token_hash) {
     clients.respond_join(client_id, status, player_name, token_hash,
-                         ServerMessage(JoinResponse{status, client_id, game_code, map_id}));
+                         ServerMessage(JoinResponse{status, client_id, invite_code, map_id}));
 }
 
 void Match::notify_player_left(uint32_t client_id) {
