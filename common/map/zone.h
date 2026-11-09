@@ -100,6 +100,8 @@ public:
     // Retorna la entidad del tipo solicitado cuya posicion cae en la celda (x, y), o nullptr.
     const EntitySpawn* find_entity_at(EntityKind kind, uint16_t x, uint16_t y) const;
 
+    const EntitySpawn* find_entity_by_label(EntityKind kind, const std::string& label) const;
+
     // Quita la entidad del tipo solicitado cuya posicion cae en la celda (x, y).
     // Retorna false si no habia ninguna.
     bool remove_entity_at(EntityKind kind, uint16_t x, uint16_t y);

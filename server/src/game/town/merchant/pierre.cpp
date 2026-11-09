@@ -11,29 +11,24 @@ const std::vector<CatalogItem> Pierre::catalog = {
 };
 
 Pierre::Pierre(const EconomyConfig& economy):
-        merchant_name("pierre"),
-        prices(economy.prices),
-        command_handlers() {
+        merchant_name("pierre"), prices(economy.prices), command_handlers() {
     register_handlers();
 }
 
 void Pierre::register_handlers() {
-    command_handlers["/consultar_catalogo"] =
-            [this](Player& player, const std::string& arguments) {
-                return handle_catalog_query(player, arguments);
-            };
+    command_handlers["/consultar_catalogo"] = [this](Player& player, const std::string& arguments) {
+        return handle_catalog_query(player, arguments);
+    };
     command_handlers["/comprar"] = [this](Player& player, const std::string& arguments) {
         return handle_buy(player, arguments);
     };
 }
 
-const std::string& Pierre::get_name() const {
-    return merchant_name;
-}
+const std::string& Pierre::get_name() const { return merchant_name; }
 
 std::string Pierre::greeting() const {
     return "¡Hola! Soy Pierre, dueño de la tienda de semillas. Comanmdos disponibles: "
-        "/consultar_catalogo";
+           "/consultar_catalogo";
 }
 
 std::string Pierre::handle_command(Player& player, const std::string& command_name,
@@ -47,7 +42,7 @@ std::string Pierre::handle_command(Player& player, const std::string& command_na
     return iterator->second(player, arguments);
 }
 
-std::string Pierre::handle_catalog_query(Player &player, const std::string &arguments) {
+std::string Pierre::handle_catalog_query(Player& player, const std::string& arguments) {
     return generate_catalog_text();
 }
 
@@ -60,7 +55,7 @@ uint32_t Pierre::get_seed_price(ItemType seed_type) const {
 }
 
 std::optional<ItemType> Pierre::find_seed(const std::string& alias) {
-    for (const CatalogItem& item : catalog) {
+    for (const CatalogItem& item: catalog) {
         if (item.command_alias == alias) {
             return item.type;
         }
@@ -72,7 +67,7 @@ std::string Pierre::generate_catalog_text() const {
     std::ostringstream stream;
     stream << "Catalogo de semillas de Pierre:\n";
 
-    for (const CatalogItem& item : catalog) {
+    for (const CatalogItem& item: catalog) {
         stream << "- " << item.name << ": " << get_seed_price(item.type) << " oro\n";
     }
 
@@ -122,6 +117,6 @@ std::string Pierre::handle_buy(Player& player, const std::string& arguments) {
     // Si entraron todas, recién ahí cobramos.
     player.remove_gold(static_cast<uint32_t>(total_cost));
 
-    return "Compraste " + std::to_string(quantity) + " semillas por " +
-           std::to_string(total_cost) + " de oro.";
+    return "Compraste " + std::to_string(quantity) + " semillas por " + std::to_string(total_cost) +
+           " de oro.";
 }

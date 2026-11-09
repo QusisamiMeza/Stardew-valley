@@ -2,8 +2,8 @@
 #define INTERACTION_H
 
 #include "../../../../common/map/map.h"
-
 #include "../player.h"
+
 #include "tile_pos.h"
 
 namespace interaction {

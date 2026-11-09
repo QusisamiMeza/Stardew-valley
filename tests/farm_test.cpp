@@ -361,6 +361,182 @@ TEST(CropRulesTest, WateringWindowsSplitTheDay) {
     EXPECT_EQ(pumpkin->watering_window(DAY_LENGTH_MINUTES), 0u);
 }
 
+// --- Animales en la granja ---
+
+TEST(FarmAnimalsTest, StartsEmpty) {
+    Farm farm;
+
+    EXPECT_TRUE(farm.get_animals().empty());
+    EXPECT_EQ(farm.animal_count(AnimalType::COW), 0u);
+    EXPECT_EQ(farm.animal_capacity(AnimalType::COW), 5u);
+    EXPECT_EQ(farm.animal_capacity(AnimalType::HEN), 10u);
+}
+
+TEST(FarmAnimalsTest, AddsAnimalsAndRespectsPerFarmCap) {
+    Farm farm;
+
+    for (int i = 0; i < 5; ++i) {
+        EXPECT_TRUE(farm.add_animal(AnimalType::COW));
+    }
+    EXPECT_FALSE(farm.add_animal(AnimalType::COW));
+    EXPECT_EQ(farm.animal_count(AnimalType::COW), 5u);
+    EXPECT_EQ(farm.animal_capacity(AnimalType::COW), 0u);
+
+    EXPECT_TRUE(farm.add_animal(AnimalType::HEN));
+    EXPECT_EQ(farm.animal_count(AnimalType::HEN), 1u);
+    EXPECT_EQ(farm.animal_capacity(AnimalType::HEN), 9u);
+    EXPECT_EQ(farm.get_animals().size(), 6u);
+}
+
+TEST(FarmAnimalsTest, RejectsInvalidAnimalType) {
+    Farm farm;
+
+    EXPECT_FALSE(farm.add_animal(AnimalType::NONE));
+    EXPECT_EQ(farm.animal_count(AnimalType::NONE), 0u);
+    EXPECT_EQ(farm.animal_capacity(AnimalType::NONE), 0u);
+    EXPECT_TRUE(farm.get_animals().empty());
+}
+
+TEST(FarmAnimalsTest, AdvancingTheDayAdvancesEveryAnimal) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
+
+    farm.advance_animals_day();
+
+    ASSERT_EQ(farm.get_animals().size(), 2u);
+    EXPECT_EQ(farm.get_animals()[0].get_days_since_product(), 1u);
+    EXPECT_FALSE(farm.get_animals()[0].is_ready());
+    EXPECT_EQ(farm.get_animals()[1].get_days_since_product(), 1u);
+    EXPECT_TRUE(farm.get_animals()[1].is_ready());
+
+    farm.advance_animals_day();
+
+    EXPECT_TRUE(farm.get_animals()[0].is_ready());
+    EXPECT_EQ(farm.get_animals()[1].get_days_since_product(), 1u);
+}
+
+TEST(FarmAnimalsTest, RemoveAnimalRemovesOneOfTheRequestedType) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW));
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
+
+    EXPECT_TRUE(farm.remove_animal(AnimalType::COW));
+
+    EXPECT_EQ(farm.animal_count(AnimalType::COW), 1u);
+    EXPECT_EQ(farm.animal_count(AnimalType::HEN), 1u);
+
+    EXPECT_TRUE(farm.remove_animal(AnimalType::HEN));
+    EXPECT_FALSE(farm.remove_animal(AnimalType::HEN));
+    EXPECT_FALSE(farm.remove_animal(AnimalType::NONE));
+    EXPECT_EQ(farm.get_animals().size(), 1u);
+}
+
+TEST(FarmAnimalsTest, CollectsOnlyReadyAnimalsOfTheRequestedType) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
+    farm.advance_animals_day();
+
+    EXPECT_EQ(farm.ready_animal_count(AnimalType::COW), 0u);
+    EXPECT_EQ(farm.ready_animal_count(AnimalType::HEN), 1u);
+
+    EXPECT_EQ(farm.collect_ready(AnimalType::COW, 1), 0u);
+    EXPECT_EQ(farm.collect_ready(AnimalType::HEN, 1), 1u);
+    EXPECT_EQ(farm.ready_animal_count(AnimalType::HEN), 0u);
+
+    EXPECT_EQ(farm.collect_ready(AnimalType::HEN, 1), 0u);
+}
+
+TEST(FarmAnimalsTest, CollectsReadyAnimalsUpToTheRequestedQuantity) {
+    Farm farm;
+    for (int i = 0; i < 3; ++i) {
+        ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
+    }
+    farm.advance_animals_day();
+
+    EXPECT_EQ(farm.collect_ready(AnimalType::HEN, 2), 2u);
+    EXPECT_EQ(farm.ready_animal_count(AnimalType::HEN), 1u);
+}
+
+TEST(FarmAnimalsTest, AdvanceDayReportCountsReadyAnimals) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
+
+    const AnimalDayReport first = farm.advance_animals_day();
+
+    EXPECT_EQ(first.ready_cows, 0u);
+    EXPECT_EQ(first.ready_hens, 1u);
+
+    const AnimalDayReport second = farm.advance_animals_day();
+
+    EXPECT_EQ(second.ready_cows, 1u);
+    EXPECT_EQ(second.ready_hens, 1u);
+}
+
+TEST(FarmAnimalsTest, SaveAndRestorePreservesAnimals) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
+    farm.advance_animals_day();
+
+    const std::vector<AnimalSave> saved = farm.animals_to_save();
+    ASSERT_EQ(saved.size(), 2u);
+    EXPECT_EQ(saved[0].type, AnimalType::COW);
+    EXPECT_EQ(saved[0].days_since_product, 1u);
+    EXPECT_EQ(saved[1].type, AnimalType::HEN);
+    EXPECT_EQ(saved[1].days_since_product, 1u);
+
+    Farm restored;
+    restored.restore_animals(saved);
+    ASSERT_EQ(restored.get_animals().size(), 2u);
+    EXPECT_EQ(restored.get_animals()[0].get_type(), AnimalType::COW);
+    EXPECT_EQ(restored.get_animals()[0].get_days_since_product(), 1u);
+    EXPECT_EQ(restored.get_animals()[1].get_type(), AnimalType::HEN);
+    EXPECT_EQ(restored.get_animals()[1].get_days_since_product(), 1u);
+}
+
+TEST(FarmAnimalsTest, RestoreSkipsInvalidAnimalTypes) {
+    Farm farm;
+    const std::vector<AnimalSave> saved = {
+            AnimalSave{AnimalType::NONE, 3},
+            AnimalSave{AnimalType::COW, 2},
+    };
+
+    farm.restore_animals(saved);
+
+    ASSERT_EQ(farm.get_animals().size(), 1u);
+    EXPECT_EQ(farm.get_animals()[0].get_type(), AnimalType::COW);
+    EXPECT_EQ(farm.get_animals()[0].get_days_since_product(), 2u);
+}
+
+TEST(FarmAnimalsTest, AddAnimalWithCustomPosition) {
+    Farm farm;
+    const Position custom_pos{12.5f, 7.5f};
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, custom_pos));
+
+    ASSERT_EQ(farm.get_animals().size(), 1u);
+    EXPECT_FLOAT_EQ(farm.get_animals()[0].get_position().x, custom_pos.x);
+    EXPECT_FLOAT_EQ(farm.get_animals()[0].get_position().y, custom_pos.y);
+}
+
+TEST(FarmAnimalsTest, FindAnimalsInReachFiltersByRadius) {
+    Farm farm;
+    // Vaca cerca de (10.0, 10.0) a distancia 1.0
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position{10.0f, 9.0f}));
+    // Vaca lejos de (10.0, 10.0) a distancia 5.0
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position{10.0f, 15.0f}));
+
+    const Position player_pos{10.0f, 10.0f};
+    const std::vector<Animal*> in_reach = farm.find_animals_in_reach(player_pos, 2.0f);
+
+    ASSERT_EQ(in_reach.size(), 1u);
+    ASSERT_NE(in_reach[0], nullptr);
+    EXPECT_FLOAT_EQ(in_reach[0]->get_position().y, 9.0f);
+}
+
 // Pide agua hasta que recibe el riego de la ventana en la que esta.
 TEST(CropRulesTest, NeedsWaterUntilTheWindowIsServed) {
     const CropData* strawberry = crop_data(CropType::STRAWBERRY);

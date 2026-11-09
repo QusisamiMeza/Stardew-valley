@@ -9,8 +9,8 @@
 namespace {
 void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
     for (const Layer& layer: d.layers) {
-        const int w = layer.src.w * SPRITE_SCALE;
-        const int h = layer.src.h * SPRITE_SCALE;
+        const int w = static_cast<int>(layer.src.w * SPRITE_SCALE * layer.scale);
+        const int h = static_cast<int>(layer.src.h * SPRITE_SCALE * layer.scale);
         int x = layer.offset.x * SPRITE_SCALE;
         const int y = layer.offset.y * SPRITE_SCALE;
         if (d.flip == SDL_FLIP_HORIZONTAL) {

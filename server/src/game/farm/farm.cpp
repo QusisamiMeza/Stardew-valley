@@ -1,5 +1,6 @@
 #include "farm.h"
 
+#include <algorithm>
 #include <iostream>
 #include <vector>
 
@@ -30,6 +31,158 @@ void Farm::restore(const std::vector<FarmTileSave>& tiles) {
         soil.waterings_today = tile.waterings_today;
         tilled_soil[pos] = soil;
     }
+}
+
+std::vector<AnimalSave> Farm::animals_to_save() const {
+    std::vector<AnimalSave> result;
+    result.reserve(animals.size());
+    for (const Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
+        const Position p = animal.get_position();
+        result.push_back(AnimalSave{animal.get_type(), animal.get_days_since_product(), p.x, p.y});
+    }
+    return result;
+}
+
+void Farm::restore_animals(const std::vector<AnimalSave>& saved_animals) {
+    animals.clear();
+    for (const AnimalSave& saved: saved_animals) {
+        if (animal_data(saved.type) == nullptr) {
+            continue;
+        }
+        Position pos{saved.pos_x, saved.pos_y};
+        if (pos.x == 0.0f && pos.y == 0.0f) {
+            pos = default_spawn_position(saved.type, animals.size());
+        }
+        animals.emplace_back(saved.type, pos, saved.days_since_product);
+    }
+}
+
+Position Farm::default_spawn_position(AnimalType type, std::size_t index) const {
+    const float offset = static_cast<float>(index) * 0.5f;
+    const std::map<AnimalType, Position> base_positions = {
+            {AnimalType::COW, Position{8.5f, 7.5f}},
+            {AnimalType::HEN, Position{7.5f, 8.5f}},
+    };
+    const auto it = base_positions.find(type);
+    if (it != base_positions.end()) {
+        return Position{it->second.x + offset, it->second.y};
+    }
+    return Position{0.0f, 0.0f};
+}
+
+bool Farm::add_animal(AnimalType type) {
+    if (animal_capacity(type) == 0) {
+        return false;
+    }
+    const Position pos = default_spawn_position(type, animal_count(type));
+    return add_animal(type, pos);
+}
+
+bool Farm::add_animal(AnimalType type, Position pos) {
+    if (animal_capacity(type) == 0) {
+        return false;
+    }
+    animals.emplace_back(type, pos);
+    return true;
+}
+
+bool Farm::remove_animal(AnimalType type) {
+    for (auto it = animals.begin(); it != animals.end(); ++it) {
+        // cppcheck-suppress useStlAlgorithm
+        if (it->get_type() == type) {
+            animals.erase(it);
+            return true;
+        }
+    }
+    return false;
+}
+
+std::size_t Farm::animal_count(AnimalType type) const {
+    return static_cast<std::size_t>(
+            std::count_if(animals.begin(), animals.end(),
+                          [type](const Animal& animal) { return animal.get_type() == type; }));
+}
+
+std::size_t Farm::ready_animal_count(AnimalType type) const {
+    return static_cast<std::size_t>(
+            std::count_if(animals.begin(), animals.end(), [type](const Animal& animal) {
+                return animal.get_type() == type && animal.is_ready();
+            }));
+}
+
+std::size_t Farm::collect_ready(AnimalType type, std::size_t quantity) {
+    std::size_t collected = 0;
+    for (Animal& animal: animals) {
+        if (collected >= quantity) {
+            break;
+        }
+        if (animal.get_type() != type || !animal.is_ready()) {
+            continue;
+        }
+        if (animal.collect() != ItemType::NONE) {
+            ++collected;
+        }
+    }
+    return collected;
+}
+
+std::size_t Farm::animal_capacity(AnimalType type) const {
+    const AnimalData* data = animal_data(type);
+    if (data == nullptr) {
+        return 0;
+    }
+    const std::size_t maximum = data->max_per_farm;
+    const std::size_t count = animal_count(type);
+    return count >= maximum ? 0 : maximum - count;
+}
+
+const std::vector<Animal>& Farm::get_animals() const { return animals; }
+
+std::vector<Animal*> Farm::find_animals_in_reach(Position player_pos, float reach) {
+    std::vector<Animal*> nearby;
+    const float square_reach = reach * reach;
+    for (Animal& animal: animals) {
+        const Position animal_pos = animal.get_position();
+        const float dx = player_pos.x - animal_pos.x;
+        const float dy = player_pos.y - animal_pos.y;
+        const float square_dist = (dx * dx) + (dy * dy);
+        if (square_dist <= square_reach) {
+            nearby.push_back(&animal);
+        }
+    }
+    return nearby;
+}
+
+std::vector<const Animal*> Farm::find_animals_in_reach(Position player_pos, float reach) const {
+    std::vector<const Animal*> nearby;
+    const float square_reach = reach * reach;
+    for (const Animal& animal: animals) {
+        const Position animal_pos = animal.get_position();
+        const float dx = player_pos.x - animal_pos.x;
+        const float dy = player_pos.y - animal_pos.y;
+        const float square_dist = (dx * dx) + (dy * dy);
+        if (square_dist <= square_reach) {
+            nearby.push_back(&animal);
+        }
+    }
+    return nearby;
+}
+
+AnimalDayReport Farm::advance_animals_day() {
+    AnimalDayReport report;
+    for (Animal& animal: animals) {
+        animal.advance_day();
+        if (!animal.is_ready()) {
+            continue;
+        }
+        if (animal.get_type() == AnimalType::COW) {
+            ++report.ready_cows;
+        } else if (animal.get_type() == AnimalType::HEN) {
+            ++report.ready_hens;
+        }
+    }
+    return report;
 }
 
 bool Farm::is_tilled(TilePos tile) const { return tilled_soil.count(tile) != 0; }

@@ -7,7 +7,10 @@
 
 #include <gtest/gtest.h>
 
+#include "game/game_limits.h"
+#include "game/game_loop_delegate.h"
 #include "game/player.h"
+#include "game/social/chat_manager.h"
 #include "game/utils/position.h"
 #include "map/map.h"
 #include "map/map_parser.h"
@@ -15,6 +18,45 @@
 #ifndef TEST_MAPS_DIR
 #define TEST_MAPS_DIR "tests/maps"
 #endif
+
+namespace {
+
+uint32_t count_inventory_item(const Player& player, ItemType type) {
+    uint32_t total = 0;
+    for (const InventorySlot& slot: player.to_inventory().slots) {
+        // cppcheck-suppress useStlAlgorithm
+        if (slot.type == type) {
+            // cppcheck-suppress useStlAlgorithm
+            total += slot.quantity;
+        }
+    }
+    return total;
+}
+
+Action interact_action() {
+    return Action{.type = ActionType::INTERACT,
+                  .target_x = 0.0f,
+                  .target_y = 0.0f,
+                  .target_entity_id = 0,
+                  .item_slot = 0};
+}
+
+
+class TestChatDelegate: public GameLoopDelegate {
+public:
+    std::vector<ChatMessage> delivered;
+    std::vector<ChatMessage> broadcasted;
+
+    void broadcast(const WorldSnapshot&) override {}
+    void respond_join(uint32_t, JoinStatus, const std::string&, const std::string&) override {}
+    void send_inventory(uint32_t, const Inventory&) override {}
+    void deliver_chat(uint32_t, const ChatMessage& message) override {
+        delivered.push_back(message);
+    }
+    void broadcast_chat(const ChatMessage& message) override { broadcasted.push_back(message); }
+    void on_tick() override {}
+};
+}  // namespace
 
 class WorldTest: public ::testing::Test {
 protected:
@@ -45,12 +87,21 @@ protected:
                                       .item_slot = slot});
     }
 
-    void use_tool(World& world, uint32_t id) {
+    // Inicia la animación de herramienta sin esperar a que el efecto se aplique.
+    // Útil para verificar el estado de animación sin avanzar el tiempo.
+    void start_use_tool(World& world, uint32_t id) {
         world.apply_action(id, Action{.type = ActionType::USE_TOOL,
                                       .target_x = 0.0f,
                                       .target_y = 0.0f,
                                       .target_entity_id = 0,
                                       .item_slot = 0});
+    }
+
+    // Inicia la animación y avanza el tiempo hasta que el efecto se aplica al
+    // mundo (trigger a la mitad de la duración + margen).
+    void use_tool(World& world, uint32_t id) {
+        start_use_tool(world, id);
+        world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
     }
 
     // El estado de la granja se mira por el snapshot, igual que hace el
@@ -301,6 +352,124 @@ TEST_F(WorldTest, UsingTheWrongToolDoesNotTill) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
 }
 
+// Solo verifica que la animación se inicia (no que el efecto se aplique).
+TEST_F(WorldTest, UseToolSetsActionForTool) {
+    World world = make_world();
+
+    start_use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+}
+
+// Las semillas también activan la animación.
+TEST_F(WorldTest, UseToolSetsActionForSeed) {
+    World world = make_world();
+    equip(world, 1, 4);
+
+    start_use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+}
+
+// Un item que no es herramienta no activa la animación.
+TEST_F(WorldTest, UseToolWithNonToolDoesNotSetAction) {
+    World world = make_world();
+    world.player(1)->add_item(ItemType::COAL, 1);
+    equip(world, 1, 8);
+
+    start_use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::NONE));
+}
+
+// La animación expira sola.
+TEST_F(WorldTest, UseToolActionExpires) {
+    World world = make_world();
+    start_use_tool(world, 1);
+    ASSERT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+
+    world.update(1.0f);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::NONE));
+}
+
+// Un jugador sin energía no puede iniciar la animación.
+TEST_F(WorldTest, UnconsciousPlayerDoesNotSetAction) {
+    World world = make_world();
+    world.player(1)->set_energy(0);
+
+    start_use_tool(world, 1);
+
+    EXPECT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::NONE));
+}
+
+// El efecto NO se aplica antes del trigger (mitad de la animación).
+TEST_F(WorldTest, UseToolEffectNotImmediate) {
+    World world = make_world();
+    equip(world, 1, 2);  // pala
+
+    start_use_tool(world, 1);
+    // Avanzar justo antes del trigger (trigger = 50% de la duración).
+    const float just_before = TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO - 0.001f;
+    world.update(just_before);
+
+    // La celda todavía no fue arada.
+    EXPECT_TRUE(tiles_of(world).empty());
+}
+
+// El efecto SÍ se aplica cuando el trigger dispara.
+TEST_F(WorldTest, UseToolEffectAtTrigger) {
+    World world = make_world();
+    equip(world, 1, 2);  // pala
+
+    start_use_tool(world, 1);
+    // Avanzar justo después del trigger.
+    const float just_after = TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO + 0.001f;
+    world.update(just_after);
+
+    // La celda ya fue arada.
+    ASSERT_EQ(tiles_of(world).size(), 1u);
+    EXPECT_TRUE(tiles_of(world)[0].is_tilled);
+}
+
+// Un segundo USE_TOOL mientras la animación está en curso se ignora.
+TEST_F(WorldTest, UseToolIgnoredDuringAction) {
+    World world = make_world();
+    equip(world, 1, 2);  // pala
+
+    start_use_tool(world, 1);
+    // Intentar un segundo use_tool antes de que termine la animación.
+    start_use_tool(world, 1);
+    // Ahora avanzar hasta que el trigger dispare.
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    // Solo se aplicó una vez (una sola celda arada).
+    EXPECT_EQ(tiles_of(world).size(), 1u);
+}
+
+// SELECT_SLOT se ignora mientras hay una animación en curso, para que el slot
+// equipado no cambie entre el inicio y el consumo de la semilla.
+TEST_F(WorldTest, SelectSlotIgnoredDuringAction) {
+    World world = make_world();
+    // Slot 0 = pico (herramienta que sí inicia animación).
+    start_use_tool(world, 1);
+    ASSERT_EQ(world.player(1)->to_snapshot().current_action,
+              static_cast<uint8_t>(PlayerAction::USE_TOOL));
+
+    // Intentar cambiar al slot 1 (regadera) mientras la animación corre.
+    equip(world, 1, 1);
+
+    // El slot equipado debe seguir siendo el pico (slot 0).
+    EXPECT_EQ(world.player(1)->to_snapshot().equipped_item_id,
+              static_cast<uint8_t>(ItemType::PICKAXE));
+}
+
 // Sin direccion no hay celda de enfrente. El facing arranca en DOWN y solo
 // cambia al moverse, asi que para esto hay que mirar a un jugador recien
 // spawneado que nunca se movio: ya cubierto arriba. Aca se chequea que una
@@ -430,19 +599,19 @@ TEST_F(WorldTest, UpdateSignalsTheEndOfTheDayOnce) {
     World world = make_world();
 
     // De a un dia entero por delta: el primero cruza las 2:00.
-    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
     EXPECT_TRUE(world.is_day_ending());
     EXPECT_EQ(world.game_time_minutes(), 2u * 60u);
 
     // Ya aviso: no vuelve a avisar ni mueve el reloj.
-    EXPECT_FALSE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_FALSE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
     EXPECT_EQ(world.current_day(), 1u);
 }
 
 // advance_day deja el reloj listo para el dia siguiente.
 TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
     World world = make_world();
-    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    ASSERT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
 
     world.advance_day();
 
@@ -451,7 +620,7 @@ TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
     EXPECT_FALSE(world.is_day_ending());
 
     // Y vuelve a contar: el dia 2 tambien llega a su fin.
-    EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f));
+    EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
 }
 
 // Sin cabaña ni cama, todos despiertan como el que no durmio en la suya: con la
@@ -468,6 +637,186 @@ TEST_F(WorldTest, AdvanceDayWakesPlayersUpAtHalf) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 50u);
     // Y vuelve a poder actuar: su dia nuevo empezo.
     EXPECT_FALSE(world.player(1)->is_unconscious());
+}
+
+TEST_F(WorldTest, AdvanceDayAdvancesFarmAnimals) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 0}});
+
+    world.advance_day();
+
+    const std::vector<AnimalSave> saved = world.save_animals();
+    ASSERT_EQ(saved.size(), 1u);
+    EXPECT_EQ(saved[0].type, AnimalType::COW);
+    EXPECT_EQ(saved[0].days_since_product, 1u);
+}
+
+TEST_F(WorldTest, AdvanceDayReportsReadyAnimals) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 1}, AnimalSave{AnimalType::HEN, 0}});
+
+    const WorldDayReport report = world.advance_day();
+
+    EXPECT_EQ(report.animals.ready_cows, 1u);
+    EXPECT_EQ(report.animals.ready_hens, 1u);
+}
+
+// Si un animal ya estaba listo y no fue ordeñado/cosechado, el día siguiente
+// se VUELVE a notificar (comportamiento pedido por el reviewer).
+TEST_F(WorldTest, AdvanceDayRenotifiesIfAnimalStillReady) {
+    World world = make_world();
+    // Vaca ya lista (days_since_product >= production_interval).
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+
+    const WorldDayReport report = world.advance_day();
+
+    EXPECT_EQ(report.animals.ready_cows, 1u);
+}
+
+TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 2u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 2u);
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+    EXPECT_FALSE(world.get_farm().get_animals()[1].is_ready());
+}
+
+TEST_F(WorldTest, InteractCollectsReadyHenEggs) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::HEN, 1}});
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::EGG), 1u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    ASSERT_EQ(world.player(1)->add_item(ItemType::GOLD, 1), 0u);
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 1u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.player(1)->set_zone_id(1);
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractWithAnimalTooFarDoesNotCollectAndDoesNotSpendEnergy) {
+    World world = make_world();
+    // Vaca lista lejos del jugador (jugador está en (8.5, 8.5), vaca en (1.0, 1.0))
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f}});
+
+    world.apply_action(1, interact_action());
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 1u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, InteractCollectsOnlyFromNearbyAnimalsNotFromAllFarm) {
+    World world = make_world();
+    // Dos vacas listas: una cerca de (8.5, 8.5) y otra lejos en (1.0, 1.0)
+    world.restore_animals({
+            AnimalSave{AnimalType::COW, 2, 8.5f, 7.5f},
+            AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f},
+    });
+
+    world.apply_action(1, interact_action());
+
+    // Solo se ordeño la vaca cercana
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 1u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
+    ASSERT_EQ(world.get_farm().get_animals().size(), 2u);
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+    EXPECT_TRUE(world.get_farm().get_animals()[1].is_ready());
+}
+
+
+TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
+    World world(load_default_map());
+    // Zona 1 es el pueblo; Pierre esta en (3.5, 7.5)
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.player(1)->set_zone_id(1);
+
+    // Cerca de Pierre: (3.5, 6.5) -> distancia = 1.0 <= 2.0
+    world.player(1)->set_position(Position{3.5f, 6.5f});
+    const EntitySpawn* near_pierre = world.find_npc_in_reach(1, "pierre", 2.0f);
+    ASSERT_NE(near_pierre, nullptr);
+    EXPECT_EQ(near_pierre->label, "pierre");
+
+    // Lejos de Pierre: (10.0, 10.0) -> distancia > 2.0
+    world.player(1)->set_position(Position{10.0f, 10.0f});
+    EXPECT_EQ(world.find_npc_in_reach(1, "pierre", 2.0f), nullptr);
+
+    // En otra zona (zona 0 es granja), aunque las coordenadas coincidan
+    world.player(1)->set_zone_id(0);
+    world.player(1)->set_position(Position{3.5f, 6.5f});
+    EXPECT_EQ(world.find_npc_in_reach(1, "pierre", 2.0f), nullptr);
+}
+
+TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+
+    // Jugador en la granja (zona 0), Pierre esta en el pueblo (zona 1)
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "@pierre",
+                        .message = "/comprar papa 1"};
+    chat.handle(1, buy_cmd);
+
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
+    EXPECT_NE(delegate.delivered[0].message.find("Estas demasiado lejos"), std::string::npos)
+            << "Actual: " << delegate.delivered[0].message;
+    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+
+    // Movemos al jugador al pueblo (zona 1) junto a Pierre (3.5, 7.5)
+    delegate.delivered.clear();
+    world.player(1)->set_zone_id(1);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    chat.handle(1, buy_cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
+    EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
+    EXPECT_LT(world.player(1)->get_gold(), 500u);
+}
+
+TEST_F(WorldTest, TownHasMarnie) {
+    World world = make_world();
+
+    Merchant* marnie = world.find_merchant("marnie");
+    ASSERT_NE(marnie, nullptr);
+    EXPECT_EQ(marnie->get_name(), "marnie");
 }
 
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {

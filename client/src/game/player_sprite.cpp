@@ -18,6 +18,31 @@ const SDL2pp::Point ARMS_ORIGIN(96, 672);  // los brazos son otra capa, misma gr
 const SDL2pp::Point SHIRT_OFFSET(4, 16);
 const SDL2pp::Point HAIR_OFFSET(0, 1);
 const SDL2pp::Point HAT_OFFSET(-2, -4);
+
+const std::unordered_map<Direction, int> TOOL_CELL{
+        {Direction::DOWN, 1},
+        {Direction::RIGHT, 2},
+        {Direction::LEFT, 2},
+        {Direction::UP, 3},
+};
+
+const std::unordered_map<Direction, SDL2pp::Point> TOOL_OFFSET{
+        {Direction::DOWN, {8, 9}},
+        {Direction::RIGHT, {8, 5}},
+        {Direction::LEFT, {8, 5}},
+        {Direction::UP, {-3, 5}},
+};
+
+const std::unordered_map<Direction, SDL2pp::Point> SEED_OFFSET{
+        {Direction::DOWN, {9, 16}},
+        {Direction::RIGHT, {10, 16}},
+        {Direction::LEFT, {10, 16}},
+        {Direction::UP, {-2, 16}},
+};
+
+constexpr float TOOL_SCALE = 0.60f;
+constexpr float SEED_SCALE = 0.50f;
+
 }  // namespace
 
 PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
@@ -26,6 +51,17 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         shirts(sprites.sheet("player_shirt")),
         hairs(sprites.sheet("player_hair")),
         hats(sprites.sheet("player_hat")),
+        tools{
+                {ItemType::HOE, sprites.sheet("tool_hoe")},
+                {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
+                {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
+        },
+        held_seeds{
+                {ItemType::STRAWBERRY_SEED, sprites.frame("strawberry_seed")},
+                {ItemType::GREEN_ONION_SEED, sprites.frame("green_onion_seed")},
+                {ItemType::POTATO_SEED, sprites.frame("potato_seed")},
+                {ItemType::PUMPKIN_SEED, sprites.frame("pumpkin_seed")},
+        },
         animations{
                 {"idle", Animation({0}, 1000)},
                 {"walk", Animation({0, 1, 0, 2}, WALK_FRAME_MS)},
@@ -83,6 +119,27 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
                                     SDL2pp::Point(SHIRT_OFFSET.x, SHIRT_OFFSET.y + bob)));
     d.layers.push_back(body.layer(ARMS_ORIGIN, dir, col));
+
+    const ItemType item = static_cast<ItemType>(player.equipped_item_id);
+    const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
+
+    const auto tool = tools.find(item);
+    if (tool != tools.end()) {
+        Layer held = tool->second.layer(SDL2pp::Point(0, 0), dir, TOOL_CELL.at(dir),
+                                        SDL2pp::Point(hand.x, hand.y + bob));
+        held.scale = TOOL_SCALE;
+        d.layers.push_back(held);
+    }
+
+    const auto seed = held_seeds.find(item);
+    if (seed != held_seeds.end()) {
+        const SDL2pp::Point seed_hand = SEED_OFFSET.at(dir);
+        Layer held = seed->second;
+        held.offset = SDL2pp::Point(seed_hand.x, seed_hand.y + bob);
+        held.scale = SEED_SCALE;
+        d.layers.push_back(held);
+    }
+
     d.layers.push_back(hairs.layer(SDL2pp::Point((a.hair % 16) * 16, (a.hair / 16) * 96), dir, 0,
                                    SDL2pp::Point(HAIR_OFFSET.x, HAIR_OFFSET.y + bob)));
     if (a.hat > 0) {

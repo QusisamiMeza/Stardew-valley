@@ -10,4 +10,4 @@ public:
     virtual ~MapPainter() = default;
 };
 
-#endif // MAP_PAINTER_H
+#endif  // MAP_PAINTER_H

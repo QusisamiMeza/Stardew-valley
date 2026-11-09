@@ -16,7 +16,8 @@ enum class TileLayer : uint8_t {
 // Índice reservado para una celda vacía. Solo es válido en FOREGROUND.
 constexpr uint16_t NO_TILE = 0xFFFF;
 
-// Cantidad de caracteres de cada glifo: cada celda ocupa GLYPH_WIDTH caracteres en las filas del .toml.
+// Cantidad de caracteres de cada glifo: cada celda ocupa GLYPH_WIDTH caracteres en las filas del
+// .toml.
 constexpr std::size_t GLYPH_WIDTH = 2;
 
 // Glifo de celda vacía en las filas del .toml. No puede usarse como glifo de paleta.

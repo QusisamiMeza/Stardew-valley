@@ -2,7 +2,7 @@
 
 #include "tools/entity_placer.h"
 
-EntityTool::EntityTool(EntityPlacer &placer): placer(placer) {}
+EntityTool::EntityTool(EntityPlacer& placer): placer(placer) {}
 
 void EntityTool::press(int row, int col, Qt::MouseButton button) {
     if (button == Qt::LeftButton) {

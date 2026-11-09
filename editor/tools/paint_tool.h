@@ -15,4 +15,4 @@ public:
     virtual ~PaintTool() = default;
 };
 
-#endif // PAINT_TOOL_H
+#endif  // PAINT_TOOL_H

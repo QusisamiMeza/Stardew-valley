@@ -4,15 +4,21 @@
 #include <cctype>
 #include <memory>
 
+#include "merchant/marnie.h"
 #include "merchant/pierre.h"
 
-Town::Town(const EconomyConfig& economy): merchants() { initialize_merchants(economy); }
-
-void Town::initialize_merchants(const EconomyConfig& economy) {
-    merchants["pierre"] = std::make_unique<Pierre>(economy);
+Town::Town(const EconomyConfig& economy, Farm& farm): merchants() {
+    initialize_merchants(economy, farm);
 }
 
-Merchant* Town::find_merchant(const std::string &merchant_name) {
+void Town::initialize_merchants(const EconomyConfig& economy, Farm& farm) {
+    merchants["pierre"] = std::make_unique<Pierre>(economy);
+    merchants["marnie"] = std::make_unique<Marnie>(farm);
+}
+
+void Town::rebind_farm(Farm& farm) { merchants["marnie"] = std::make_unique<Marnie>(farm); }
+
+Merchant* Town::find_merchant(const std::string& merchant_name) {
     const auto iterator = merchants.find(merchant_name);
     if (iterator == merchants.end()) {
         return nullptr;

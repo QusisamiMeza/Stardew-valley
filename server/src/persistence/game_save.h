@@ -34,6 +34,13 @@ struct FarmTileSave {
     uint8_t days_growing = 0;
 };
 
+struct AnimalSave {
+    AnimalType type = AnimalType::NONE;
+    uint8_t days_since_product = 0;
+    float pos_x = 0.0f;
+    float pos_y = 0.0f;
+};
+
 struct GameSave {
     uint32_t version = 1;
     std::string game_name;
@@ -43,6 +50,7 @@ struct GameSave {
     bool multiplayer = false;
     std::vector<PlayerSave> players;
     std::vector<FarmTileSave> farm_tiles;
+    std::vector<AnimalSave> animals;
 };
 
 #endif  // GAME_SAVE_H

@@ -14,9 +14,9 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                         // editor
                 {"slot", {"sprites/menu_elements.png", 16, 16, 0, 5}},
                 {"slot_selected", {"sprites/menu_elements.png", 16, 16, 0, 4}},
-                {"icon_hoe", {"sprites/items/hoe.png"}},
-                {"icon_pickaxe", {"sprites/items/pickaxe.png"}},
-                {"icon_watering_can", {"sprites/items/watering_can.png"}},
+                {"icon_hoe", {"sprites/items/shovel_sheet.png", 16, 16, 5, 0}},
+                {"icon_pickaxe", {"sprites/items/pickaxe_sheet.png", 16, 16, 5, 0}},
+                {"icon_watering_can", {"sprites/items/watering_can_sheet.png", 16, 16, 5, 0}},
                 {"emote_water", {"sprites/emotes/emote_water.png"}},  // agregar mas sprites
         },
         sheets{
@@ -33,6 +33,10 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 // el sombrero tiene 4 filas: abajo, derecha, izquierda, arriba
                 {"player_hat",
                  {"characters/StardewValley_Character_Hats.png", {20, 20, 20, 20, {0, 1, 3}}}},
+                {"tool_hoe", {"sprites/items/shovel_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"tool_pickaxe", {"sprites/items/pickaxe_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"tool_watering_can",
+                 {"sprites/items/watering_can_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
         },
         crops{
                 {CropType::STRAWBERRY, {"sprites/crops/crop_strawberry.png", 6}},
@@ -40,7 +44,6 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {CropType::POTATO, {"sprites/crops/crop_potato.png", 6}},
                 {CropType::PUMPKIN, {"sprites/crops/crop_pumpkin.png", 6}},
         } {
-
     const std::array<std::string, 5> qualities = {"base", "good", "excellent", "incredible",
                                                   "perfect"};
     for (const std::string name: {"strawberry", "green_onion", "potato", "pumpkin"}) {

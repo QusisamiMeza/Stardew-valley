@@ -35,6 +35,13 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     tile.days_growing = 2;
     save.farm_tiles.push_back(tile);
 
+    AnimalSave animal;
+    animal.type = AnimalType::COW;
+    animal.days_since_product = 1;
+    animal.pos_x = 10.5f;
+    animal.pos_y = 6.25f;
+    save.animals.push_back(animal);
+
     SaveSerializer serializer;
     GameSave restored = serializer.deserialize(serializer.serialize(save));
 
@@ -67,6 +74,13 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.farm_tiles[0].tile_y, tile.tile_y);
     EXPECT_EQ(restored.farm_tiles[0].waterings_today, tile.waterings_today);
     EXPECT_EQ(restored.farm_tiles[0].crop, tile.crop);
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
+
+    ASSERT_EQ(restored.animals.size(), 1u);
+    EXPECT_EQ(restored.animals[0].type, animal.type);
+    EXPECT_EQ(restored.animals[0].days_since_product, animal.days_since_product);
+    EXPECT_FLOAT_EQ(restored.animals[0].pos_x, animal.pos_x);
+    EXPECT_FLOAT_EQ(restored.animals[0].pos_y, animal.pos_y);
     EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
 }
 
@@ -120,6 +134,11 @@ tile_y = 70000
 waterings_today = 400
 crop = 123
 days_growing = 500
+
+[[animals]]
+type = 250
+days_since_product = 999
+days_growing = 500
 )";
 
     SaveSerializer serializer;
@@ -140,5 +159,8 @@ days_growing = 500
     ASSERT_EQ(restored.farm_tiles.size(), 1u);
     EXPECT_EQ(restored.farm_tiles[0].crop, CropType::NONE);  // enum fallback
     EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);       // uint8 fallback
+
+    EXPECT_TRUE(restored.animals.empty());              // tipo invalido: se descarta
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);  // uint8 fallback
     EXPECT_EQ(restored.farm_tiles[0].waterings_today, 0);
 }

@@ -6,6 +6,7 @@
 #include <string>
 
 #include "../game/world.h"
+
 #include "game_save.h"
 #include "save_repository.h"
 

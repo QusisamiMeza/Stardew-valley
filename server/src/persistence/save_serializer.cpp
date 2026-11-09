@@ -69,6 +69,17 @@ CropType parse_crop_type(int64_t val) {
     }
 }
 
+AnimalType parse_animal_type(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(AnimalType::COW):
+            return AnimalType::COW;
+        case static_cast<int64_t>(AnimalType::HEN):
+            return AnimalType::HEN;
+        default:
+            return AnimalType::NONE;
+    }
+}
+
 ItemType parse_item_type(int64_t val) {
     switch (val) {
         case static_cast<int64_t>(ItemType::NONE):
@@ -164,6 +175,18 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     }
     tbl.insert_or_assign("farm_tiles", std::move(farm_arr));
 
+    toml::array animals_arr;
+    for (const auto& animal: save.animals) {
+        toml::table a_tbl;
+        a_tbl.insert_or_assign("type", static_cast<int64_t>(animal.type));
+        a_tbl.insert_or_assign("days_since_product",
+                               static_cast<int64_t>(animal.days_since_product));
+        a_tbl.insert_or_assign("pos_x", static_cast<double>(animal.pos_x));
+        a_tbl.insert_or_assign("pos_y", static_cast<double>(animal.pos_y));
+        animals_arr.push_back(std::move(a_tbl));
+    }
+    tbl.insert_or_assign("animals", std::move(animals_arr));
+
     std::ostringstream ss;
     ss << tbl;
     return ss.str();
@@ -258,6 +281,24 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             tile.crop = parse_crop_type((*f_tbl)["crop"].value_or<int64_t>(0));
             tile.days_growing = parse_uint8((*f_tbl)["days_growing"].value_or<int64_t>(0));
             save.farm_tiles.push_back(tile);
+        }
+    }
+
+    if (const auto* animals_arr = tbl["animals"].as_array()) {
+        for (const auto& node: *animals_arr) {
+            const auto* a_tbl = node.as_table();
+            if (!a_tbl)
+                continue;
+            AnimalSave animal;
+            animal.type = parse_animal_type((*a_tbl)["type"].value_or<int64_t>(0));
+            animal.days_since_product =
+                    parse_uint8((*a_tbl)["days_since_product"].value_or<int64_t>(0));
+            animal.pos_x = static_cast<float>((*a_tbl)["pos_x"].value_or<double>(0.0));
+            animal.pos_y = static_cast<float>((*a_tbl)["pos_y"].value_or<double>(0.0));
+            if (animal.type == AnimalType::NONE) {
+                continue;
+            }
+            save.animals.push_back(animal);
         }
     }
 

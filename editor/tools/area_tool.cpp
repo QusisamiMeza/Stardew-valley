@@ -4,7 +4,7 @@
 
 #include "ui/map_scene.h"
 
-AreaTool::AreaTool(MapScene &scene): scene(scene) {}
+AreaTool::AreaTool(MapScene& scene): scene(scene) {}
 
 void AreaTool::press(int row, int col, Qt::MouseButton button) {
     if (button == Qt::RightButton) {
