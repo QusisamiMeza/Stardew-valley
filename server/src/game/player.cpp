@@ -124,7 +124,10 @@ void Player::set_portal_latched(bool latched) { portal_latched = latched; }
 void Player::set_move_input(const MoveInput& input) {
     // Siempre se pisa, incluso con (0, 0): ese es el "stop".
     move_dir = sanitize_move_input(input);
+    refresh_facing();
+}
 
+void Player::refresh_facing() {
     // Si esta quieto, facing no se toca y sigue mirando hacia donde miraba.
     if (is_moving()) {
         body.facing = direction_from_vector(move_dir);
@@ -238,14 +241,14 @@ bool Player::consume_equipped() {
 ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
 
 void Player::start_action(PlayerAction action, float duration_seconds) {
-    current_action         = action;
-    action_time_left       = duration_seconds;
-    pending_tool_use       = std::nullopt;
+    current_action = action;
+    action_time_left = duration_seconds;
+    pending_tool_use = std::nullopt;
     tool_trigger_time_left = 0.0f;
 }
 
 void Player::schedule_tool_use(PendingToolUse use, float trigger_seconds) {
-    pending_tool_use       = std::move(use);
+    pending_tool_use = std::move(use);
     tool_trigger_time_left = trigger_seconds;
 }
 
@@ -260,7 +263,7 @@ std::optional<PendingToolUse> Player::update_action(float delta_seconds) {
     if (pending_tool_use && tool_trigger_time_left > 0.0f) {
         tool_trigger_time_left -= delta_seconds;
         if (tool_trigger_time_left <= 0.0f) {
-            fired            = std::move(pending_tool_use);
+            fired = std::move(pending_tool_use);
             pending_tool_use = std::nullopt;
         }
     }
@@ -268,16 +271,14 @@ std::optional<PendingToolUse> Player::update_action(float delta_seconds) {
     // Fin de animación: limpiar acción.
     action_time_left -= delta_seconds;
     if (action_time_left <= 0.0f) {
-        current_action   = PlayerAction::NONE;
+        current_action = PlayerAction::NONE;
         action_time_left = 0.0f;
     }
 
     return fired;
 }
 
-bool Player::is_action_in_progress() const {
-    return current_action != PlayerAction::NONE;
-}
+bool Player::is_action_in_progress() const { return current_action != PlayerAction::NONE; }
 
 void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
 

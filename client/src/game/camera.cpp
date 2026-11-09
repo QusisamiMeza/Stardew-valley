@@ -25,3 +25,8 @@ void Camera::center_on(float tile_x, float tile_y, int view_w, int view_h, int m
 SDL2pp::Point Camera::world_to_screen(float tile_x, float tile_y) const {
     return SDL2pp::Point(to_world_px(tile_x) - offset_x, to_world_px(tile_y) - offset_y);
 }
+
+WorldPoint Camera::screen_to_world(int screen_x, int screen_y) const {
+    return WorldPoint{static_cast<float>(screen_x + offset_x) / TILE_SCREEN_PX,
+                      static_cast<float>(screen_y + offset_y) / TILE_SCREEN_PX};
+}

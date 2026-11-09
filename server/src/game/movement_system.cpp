@@ -4,6 +4,9 @@
 
 void MovementSystem::move_player(const Zone& zone, Player& player_ref, Position target,
                                  const PlayerRegistry& registry) const {
+
+    player_ref.refresh_facing();
+
     Position current = player_ref.position();
 
     // Se prueba eje por eje: aunque X no entre, se prueba Y sobre la X que

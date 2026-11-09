@@ -174,8 +174,9 @@ private:
     // es una herramienta usable.
     std::optional<ToolOption> tool_option_for(ItemType type) const;
 
-    // Inicia la animación y agenda el PendingToolUse. No aplica nada al mundo.
-    void use_tool(Player& player_ref);
+    // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
+    // cliente, ya validada. No aplica nada al mundo.
+    void use_tool(Player& player_ref, const Zone& zone, TilePos tile);
 
     // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
     bool apply_tool_use(Player& player_ref, const PendingToolUse& use);

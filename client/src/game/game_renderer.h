@@ -23,6 +23,7 @@ public:
     explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
 
     void render(const WorldSnapshot& snapshot, const Inventory& inventory);
+    const Camera& get_camera() const;
 
 private:
     SDL2pp::Renderer& renderer;

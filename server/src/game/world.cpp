@@ -210,10 +210,20 @@ void World::apply_action(uint32_t id, const Action& action) {
             actor.select_slot(action.item_slot);
             break;
 
-        case ActionType::USE_TOOL:
-            use_tool(actor);
+        case ActionType::USE_TOOL: {
+            const Zone* zone = zone_of(actor);
+            if (zone == nullptr) {
+                break;
+            }
+            const std::optional<TilePos> tile = interaction::requested_tile(
+                    *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+            if (!tile) {
+                break;
+            }
+            use_tool(actor, *zone, *tile);
             break;
-
+        }
+        // Cuando tenga la parte de cosechar también habría que sacar la celda del cliente.
         case ActionType::INTERACT: {
             const Zone* zone = zone_of(actor);
             if (zone != nullptr) {
@@ -317,7 +327,7 @@ std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
     return it == TABLE.end() ? std::nullopt : std::optional{*it};
 }
 
-void World::use_tool(Player& player_ref) {
+void World::use_tool(Player& player_ref, const Zone& zone, TilePos tile) {
     // Un jugador inconsciente no actua: su dia termino.
     if (player_ref.is_unconscious()) {
         return;
@@ -327,14 +337,11 @@ void World::use_tool(Player& player_ref) {
         return;
     }
 
-    const Zone* zone = zone_of(player_ref);
-    if (zone == nullptr) {
-        return;
-    }
-
-    TilePos tile{0, 0};
-    if (!interaction::target_tile(*zone, player_ref, tile)) {
-        return;
+    // Girarse hacia la celda clickeada. Va despues del guard de accion en curso
+    // para no rotar el sprite en medio del golpe, y antes de buscar la
+    // herramienta porque mirar no depende de tener algo util en la mano.
+    if (const auto dir = interaction::facing_towards(player_ref.position(), tile)) {
+        player_ref.set_facing(*dir);
     }
 
     const std::optional<ToolOption> option = tool_option_for(player_ref.get_current_tool());
@@ -344,7 +351,7 @@ void World::use_tool(Player& player_ref) {
 
     // Arrancar la animación y agendar el efecto diferido a la mitad.
     player_ref.start_action(option->action, TOOL_ACTION_DURATION_SECONDS);
-    player_ref.schedule_tool_use(PendingToolUse{option->item, tile, zone->id()},
+    player_ref.schedule_tool_use(PendingToolUse{option->item, tile, zone.id()},
                                  TOOL_ACTION_DURATION_SECONDS * TOOL_ACTION_TRIGGER_RATIO);
 }
 

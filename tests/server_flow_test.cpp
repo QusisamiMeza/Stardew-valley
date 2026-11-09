@@ -355,9 +355,12 @@ TEST_F(ServerFlowTest, UseToolActionIsBroadcastToOtherClients) {
     ASSERT_TRUE(create_client(*client_a, "cliente_a", "casa"));
     ASSERT_TRUE(join_client(*client_b, "cliente_b", "casa"));
 
+    // El server valida la celda que pide el cliente contra INTERACTION_REACH, asi
+    // que la accion tiene que apuntar a algo alcanzable: el jugador spawnea en
+    // (8.5, 8.5), de modo que el centro de la celda de abajo esta a un tile.
     client_a->send_action(Action{.type = ActionType::USE_TOOL,
-                                 .target_x = 0.0f,
-                                 .target_y = 0.0f,
+                                 .target_x = 8.5f,
+                                 .target_y = 9.5f,
                                  .target_entity_id = 0,
                                  .item_slot = 0});
 
