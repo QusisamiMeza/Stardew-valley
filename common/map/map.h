@@ -22,6 +22,9 @@ public:
     // Retorna el nombre del mapa.
     const std::string& name() const;
 
+    // Cambia el nombre del mapa.
+    void set_name(const std::string& name);
+
     // Retorna la paleta de celdas compartida por todas las zonas.
     const std::vector<Tile>& palette() const;
 

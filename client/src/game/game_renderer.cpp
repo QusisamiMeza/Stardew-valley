@@ -63,6 +63,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     map_renderer.draw_background(zone_id, camera);
 
     std::vector<Drawable> drawables;
+    std::vector<Drawable> overlays;
     for (const PlayerSnapshot& player: snapshot.players) {
         if (player.zone_id != zone_id) {
             continue;
@@ -71,8 +72,8 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);
+    map_renderer.collect_npcs(zone_id, camera, drawables, overlays);
 
-    std::vector<Drawable> overlays;
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
     }

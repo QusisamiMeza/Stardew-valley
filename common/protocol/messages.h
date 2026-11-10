@@ -3,6 +3,7 @@
 
 #include "../game_types.h"  // tipos de dominio (Direction, MoveInput, ...)
 #include "messages/action.h"
+#include "messages/animal_snapshot.h"
 #include "messages/chat_message.h"
 #include "messages/cheat.h"
 #include "messages/create_game.h"

@@ -322,6 +322,19 @@ void Farm::advance_day() {
 }
 
 void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
+    out.animals.reserve(animals.size());
+    for (std::size_t i = 0; i < animals.size(); ++i) {
+        const Animal& animal = animals[i];
+        const Position pos = animal.get_position();
+        out.animals.push_back(AnimalSnapshot{
+                .animal_id = static_cast<uint32_t>(i + 1),
+                .type = animal.get_type(),
+                .pos_x = pos.x,
+                .pos_y = pos.y,
+                .is_ready = animal.is_ready(),
+        });
+    }
+
     out.modified_tiles.reserve(tilled_soil.size());
     for (const auto& [tile, plot]: tilled_soil) {
         const CropData* data = crop_data(plot.crop);

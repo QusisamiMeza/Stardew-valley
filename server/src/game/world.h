@@ -99,6 +99,9 @@ public:
     // Encuentra a un NPC en el mundo
     Merchant* find_merchant(const std::string& name);
 
+    // Encuentra al comerciante más cercano al jugador dentro del radio especificado
+    Merchant* find_merchant_in_reach(uint32_t player_id, float reach);
+
     Player* player(uint32_t id);
 
     // Aplica una orden de movimiento al jugador correspondiente.
@@ -160,6 +163,10 @@ private:
 
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
+
+    // Retorna el NPC más cercano en la zona dentro del radio reach, o nullptr si no hay ninguno.
+    const EntitySpawn* find_closest_npc_in_reach(const Player& player, const Zone& zone,
+                                                 float reach) const;
 
     // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);

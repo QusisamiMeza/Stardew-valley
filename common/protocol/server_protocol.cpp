@@ -66,6 +66,20 @@ void ServerProtocol::send_enemy_snapshot(const EnemySnapshot& enemy) {
     socket.sendall(&state, sizeof(state));
 }
 
+void ServerProtocol::send_animal_snapshot(const AnimalSnapshot& animal) {
+    uint32_t animal_id_net = htonl(animal.animal_id);
+    socket.sendall(&animal_id_net, sizeof(animal_id_net));
+
+    uint8_t type = static_cast<uint8_t>(animal.type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&animal.pos_x, sizeof(animal.pos_x));
+    socket.sendall(&animal.pos_y, sizeof(animal.pos_y));
+
+    uint8_t ready = animal.is_ready ? 1 : 0;
+    socket.sendall(&ready, sizeof(ready));
+}
+
 void ServerProtocol::send_tile_crop_snapshot(const TileCropSnapshot& tile) {
     uint16_t tile_x_net = htons(tile.tile_x);
     uint16_t tile_y_net = htons(tile.tile_y);
@@ -250,6 +264,7 @@ void ServerProtocol::send_world_snapshot(const WorldSnapshot& dto) {
     send_vector(dto.players,
                 [this](const PlayerSnapshot& player) { send_player_snapshot(player); });
     send_vector(dto.enemies, [this](const EnemySnapshot& enemy) { send_enemy_snapshot(enemy); });
+    send_vector(dto.animals, [this](const AnimalSnapshot& animal) { send_animal_snapshot(animal); });
     send_vector(dto.modified_tiles,
                 [this](const TileCropSnapshot& tile) { send_tile_crop_snapshot(tile); });
     send_vector(dto.dropped_items,

@@ -4,6 +4,7 @@
 #include <cctype>
 #include <memory>
 
+#include "merchant/clint.h"
 #include "merchant/marnie.h"
 #include "merchant/pierre.h"
 
@@ -14,6 +15,7 @@ Town::Town(const EconomyConfig& economy, Farm& farm): merchants() {
 void Town::initialize_merchants(const EconomyConfig& economy, Farm& farm) {
     merchants["pierre"] = std::make_unique<Pierre>(economy);
     merchants["marnie"] = std::make_unique<Marnie>(farm);
+    merchants["clint"] = std::make_unique<Clint>();
 }
 
 void Town::rebind_farm(Farm& farm) { merchants["marnie"] = std::make_unique<Marnie>(farm); }

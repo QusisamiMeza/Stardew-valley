@@ -76,3 +76,23 @@ void MapRenderer::collect_objects(uint16_t zone_id, const Camera& camera,
         }
     }
 }
+
+void MapRenderer::collect_npcs(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out,
+                               std::vector<Drawable>& overlays) {
+    const Zone* zone = map.find_zone(zone_id);
+    if (zone == nullptr) {
+        return;
+    }
+
+    for (const EntitySpawn& entity: zone->entities()) {
+        if (entity.kind != EntityKind::NPC) {
+            continue;
+        }
+
+        out.push_back(sprites.make_static(entity.asset_path, entity.x, entity.y + 0.5f, camera));
+
+        const float feet_y = entity.y + 0.5f;
+        out.push_back(sprites.make_static(entity.asset_path, entity.x, feet_y, camera));
+        overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
+    }
+}
