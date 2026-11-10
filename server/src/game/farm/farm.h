@@ -37,7 +37,7 @@ public:
     void restore_animals(const std::vector<AnimalSave>& animals);
 
     bool add_animal(AnimalType type);
-    bool add_animal(AnimalType type, Position pos);
+    bool add_animal(AnimalType type, TilePos pos);
     bool remove_animal(AnimalType type);
 
     std::size_t animal_count(AnimalType type) const;
@@ -55,6 +55,9 @@ public:
     std::vector<const Animal*> find_animals_in_reach(Position player_pos, float reach) const;
 
     AnimalDayReport advance_animals_day();
+
+    Animal* animal_at(TilePos tile);
+    const Animal* animal_at(TilePos tile) const;
 
     // Determina si la celda ya fue tratada.
     bool is_tilled(TilePos tile) const;
@@ -100,7 +103,7 @@ public:
     const std::map<TilePos, SoilTile>& soil() const;
 
 private:
-    Position default_spawn_position(AnimalType type, std::size_t index) const;
+    TilePos default_spawn_position(AnimalType type, std::size_t index) const;
 
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;

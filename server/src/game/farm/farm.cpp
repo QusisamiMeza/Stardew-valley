@@ -42,8 +42,9 @@ std::vector<AnimalSave> Farm::animals_to_save() const {
     result.reserve(animals.size());
     for (const Animal& animal: animals) {
         // cppcheck-suppress useStlAlgorithm
-        const Position p = animal.get_position();
-        result.push_back(AnimalSave{animal.get_type(), animal.get_days_since_product(), p.x, p.y});
+        const TilePos p = animal.get_position();
+        result.push_back(AnimalSave{animal.get_type(), animal.get_days_since_product(),
+                                    static_cast<float>(p.x), static_cast<float>(p.y)});
     }
     return result;
 }
@@ -54,39 +55,44 @@ void Farm::restore_animals(const std::vector<AnimalSave>& saved_animals) {
         if (animal_data(saved.type) == nullptr) {
             continue;
         }
-        Position pos{saved.pos_x, saved.pos_y};
-        if (pos.x == 0.0f && pos.y == 0.0f) {
+        TilePos pos(tile_coord(saved.pos_x), tile_coord(saved.pos_y));
+        if (pos.x == 0 && pos.y == 0) {
             pos = default_spawn_position(saved.type, animals.size());
         }
         animals.emplace_back(saved.type, pos, saved.days_since_product);
     }
 }
 
-Position Farm::default_spawn_position(AnimalType type, std::size_t index) const {
-    const float offset = static_cast<float>(index) * 0.5f;
-    const std::map<AnimalType, Position> base_positions = {
-            {AnimalType::COW, Position{8.5f, 7.5f}},
-            {AnimalType::HEN, Position{7.5f, 8.5f}},
+TilePos Farm::default_spawn_position(AnimalType type, std::size_t index) const {
+    const uint16_t offset = static_cast<uint16_t>(index);
+    const std::map<AnimalType, TilePos> base_positions = {
+            {AnimalType::COW, TilePos(8, 7)},
+            {AnimalType::HEN, TilePos(7, 8)},
     };
     const auto it = base_positions.find(type);
     if (it != base_positions.end()) {
-        return Position{it->second.x + offset, it->second.y};
+        return TilePos{static_cast<uint16_t>(it->second.x + offset), it->second.y};
     }
-    return Position{0.0f, 0.0f};
+    return TilePos(0, 0);
 }
 
 bool Farm::add_animal(AnimalType type) {
     if (animal_capacity(type) == 0) {
         return false;
     }
-    const Position pos = default_spawn_position(type, animal_count(type));
+    const TilePos pos = default_spawn_position(type, animal_count(type));
     return add_animal(type, pos);
 }
 
-bool Farm::add_animal(AnimalType type, Position pos) {
+bool Farm::add_animal(AnimalType type, TilePos pos) {
     if (animal_capacity(type) == 0) {
         return false;
     }
+
+    if (animal_at(pos) != nullptr) {
+        return false;
+    }
+
     animals.emplace_back(type, pos);
     return true;
 }
@@ -147,9 +153,12 @@ std::vector<Animal*> Farm::find_animals_in_reach(Position player_pos, float reac
     std::vector<Animal*> nearby;
     const float square_reach = reach * reach;
     for (Animal& animal: animals) {
-        const Position animal_pos = animal.get_position();
-        const float dx = player_pos.x - animal_pos.x;
-        const float dy = player_pos.y - animal_pos.y;
+        const TilePos animal_pos = animal.get_position();
+        // Al centro de la celda del animal, la misma vara que usa
+        // interaction::is_in_reach para las celdas y la que usaban estas
+        // cuentas cuando el animal guardaba un Position centrado.
+        const float dx = player_pos.x - (static_cast<float>(animal_pos.x) + 0.5f);
+        const float dy = player_pos.y - (static_cast<float>(animal_pos.y) + 0.5f);
         const float square_dist = (dx * dx) + (dy * dy);
         if (square_dist <= square_reach) {
             nearby.push_back(&animal);
@@ -162,9 +171,9 @@ std::vector<const Animal*> Farm::find_animals_in_reach(Position player_pos, floa
     std::vector<const Animal*> nearby;
     const float square_reach = reach * reach;
     for (const Animal& animal: animals) {
-        const Position animal_pos = animal.get_position();
-        const float dx = player_pos.x - animal_pos.x;
-        const float dy = player_pos.y - animal_pos.y;
+        const TilePos animal_pos = animal.get_position();
+        const float dx = player_pos.x - (static_cast<float>(animal_pos.x) + 0.5f);
+        const float dy = player_pos.y - (static_cast<float>(animal_pos.y) + 0.5f);
         const float square_dist = (dx * dx) + (dy * dy);
         if (square_dist <= square_reach) {
             nearby.push_back(&animal);
@@ -188,6 +197,27 @@ AnimalDayReport Farm::advance_animals_day() {
     }
     return report;
 }
+
+const Animal* Farm::animal_at(TilePos tile) const {
+    for (const Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
+        if (animal.get_position() == tile) {
+            return &animal;
+        }
+    }
+    return nullptr;
+}
+
+Animal* Farm::animal_at(TilePos tile) {
+    for (Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
+        if (animal.get_position() == tile) {
+            return &animal;
+        }
+    }
+    return nullptr;
+}
+
 
 bool Farm::is_tilled(TilePos tile) const { return tilled_soil.count(tile) != 0; }
 
