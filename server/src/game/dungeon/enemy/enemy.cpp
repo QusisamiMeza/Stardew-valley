@@ -4,6 +4,8 @@
 
 EnemyType Enemy::get_type() const { return type; }
 
+uint16_t Enemy::get_damage() const { return damage; }
+
 uint16_t Enemy::get_zone_id() const { return body.player_zone_id; }
 
 void Enemy::set_zone_id(uint16_t new_zone) { body.player_zone_id = new_zone; }
@@ -50,6 +52,29 @@ Position Enemy::next_position(float delta_seconds) const {
 bool Enemy::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
 
 bool Enemy::is_alive() const { return !vitals.is_unconscious(); }
+
+void Enemy::chase(Position new_prey) {
+    prey = new_prey;
+    prey_set = true;
+}
+
+void Enemy::forget_prey() {
+    prey_set = false;
+    stop();
+}
+
+bool Enemy::has_prey() const { return prey_set; }
+
+Position Enemy::get_prey() const { return prey; }
+
+bool Enemy::is_prey_within(float reach) const {
+    if (!prey_set) {
+        return false;
+    }
+    const float dx = prey.x - body.pos.x;
+    const float dy = prey.y - body.pos.y;
+    return (dx * dx) + (dy * dy) <= reach * reach;
+}
 
 float Enemy::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
