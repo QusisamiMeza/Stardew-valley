@@ -34,7 +34,7 @@
 #include "ui/assets_set.h"
 #include "ui/map_scene.h"
 
-const uint16_t MAX_MAP_SIZE = 1024;
+const uint16_t MAX_MAP_SIZE = 128;
 const uint8_t MAP_TILE_SIZE = 24;
 const uint16_t MAP_HEIGHT = 24;
 const uint16_t MAP_WIDTH = 24;
@@ -208,7 +208,7 @@ QWidget* MapEditor::create_mode_toolbar() {
 void MapEditor::switch_tool_for_asset(const AssetInfo& info, QToolButton* brush,
                                       QToolButton* eraser, QButtonGroup* group,
                                       PaintTool* entity_tool) {
-    if (info.type == AssetType::ENTITY) {
+    if (info.entity) {
         if (active_tool != entity_tool && active_tool->deactivate()) {
             active_tool = entity_tool;
             active_tool->activate();

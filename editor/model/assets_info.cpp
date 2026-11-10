@@ -13,20 +13,20 @@ const QMap<ZoneType, QString> ZONE_ASSET_FOLDERS = {
 };
 
 const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
-        {"ground", {AssetType::GROUND, Collision::NONE, TileLayer::BACKGROUND}},
-        {"farm/ground", {AssetType::GROUND, Collision::NONE, TileLayer::BACKGROUND}},
-        {"farm/objects", {AssetType::OBJECT, Collision::CELL, TileLayer::FOREGROUND}},
-        {"farm/buildings", {AssetType::OBJECT, Collision::FULL, TileLayer::FOREGROUND}},
-        {"barn/wall", {AssetType::OBJECT, Collision::FULL, TileLayer::FOREGROUND}},
-        {"barn/floor", {AssetType::GROUND, Collision::NONE, TileLayer::BACKGROUND}},
-        {"barn/objects", {AssetType::OBJECT, Collision::CELL, TileLayer::FOREGROUND}},
-        {"cabin/wall", {AssetType::OBJECT, Collision::FULL, TileLayer::FOREGROUND}},
-        {"cabin/floor", {AssetType::GROUND, Collision::NONE, TileLayer::BACKGROUND}},
-        {"cabin/bed", {AssetType::ENTITY, Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
-        {"town/ground", {AssetType::GROUND, Collision::NONE, TileLayer::BACKGROUND}},
-        {"town/objects", {AssetType::OBJECT, Collision::CELL, TileLayer::FOREGROUND}},
+        {"ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"farm/ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"farm/objects", {Collision::CELL, TileLayer::FOREGROUND}},
+        {"farm/buildings", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"barn/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"barn/floor", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"barn/objects", {Collision::CELL, TileLayer::FOREGROUND}},
+        {"cabin/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"cabin/floor", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"cabin/bed", {Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
+        {"town/ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"town/objects", {Collision::CELL, TileLayer::FOREGROUND}},
         {"town/NPCs",
-         {AssetType::ENTITY, Collision::CELL, TileLayer::FOREGROUND,
+         {Collision::CELL, TileLayer::FOREGROUND,
           EntityInfo{EntityKind::NPC, ""}}},
 };
 
@@ -37,7 +37,7 @@ AssetInfo get_asset_info(const QString& asset_type) {
         }
     }
 
-    return {AssetType::GROUND, Collision::NONE, TileLayer::BACKGROUND};
+    return {Collision::NONE, TileLayer::BACKGROUND};
 }
 
 QString npc_label(const QString& asset_id) {

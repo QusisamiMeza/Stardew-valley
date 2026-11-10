@@ -9,8 +9,6 @@
 
 const int SOURCE_TILE_SIZE = 16;
 
-enum class AssetType { GROUND, OBJECT, ENTITY };
-
 enum class Collision { NONE, CELL, BASE, FULL };
 
 struct EntityInfo {
@@ -19,7 +17,6 @@ struct EntityInfo {
 };
 
 struct AssetInfo {
-    AssetType type;
     Collision collision = Collision::NONE;
     TileLayer layer = TileLayer::FOREGROUND;
     std::optional<EntityInfo> entity;
