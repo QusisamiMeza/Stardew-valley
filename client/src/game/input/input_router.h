@@ -5,7 +5,7 @@
 #include <memory>
 #include <vector>
 
-#include "../network/client_network.h"
+#include "../../network/client_network.h"
 
 #include "input_layer.h"
 #include "movement_input.h"

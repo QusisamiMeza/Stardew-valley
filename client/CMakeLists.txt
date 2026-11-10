@@ -28,8 +28,8 @@ add_executable(client
       src/network/client_network.cpp
       src/network/receiver.cpp
       src/network/sender.cpp
-      src/game/game_renderer.cpp
-      src/game/player_sprite.cpp
+      src/game/render/game_renderer.cpp
+      src/game/sprites/player_sprite.cpp
       src/launcher/launcher.cpp
       src/launcher/mainwindow.cpp
       src/launcher/startscreen.cpp
@@ -38,24 +38,24 @@ add_executable(client
       src/launcher/loadgamescreen.cpp
       src/launcher/characterscreen.cpp
       assets/launcher/resources.qrc
-      src/game/map_renderer.cpp
-      src/game/crop_renderer.cpp
-      src/game/camera.cpp
-      src/game/texture_manager.cpp
-      src/game/sprite_catalog.cpp
-      src/game/animator.cpp
-      src/game/animation.cpp
-      src/game/sheet.cpp
-      src/game/inventory_bar.cpp
-      src/game/text_renderer.cpp
-      src/game/input_router.cpp
-      src/game/movement_input.cpp
-      src/game/slot_input.cpp
-      src/game/world_input.cpp
-      src/game/chat_box.cpp
-      src/game/chat_input.cpp
-      src/game/chat_parser.cpp
-      src/game/npc_input.cpp
+      src/game/render/map_renderer.cpp
+      src/game/render/crop_renderer.cpp
+      src/game/render/camera.cpp
+      src/game/sprites/texture_manager.cpp
+      src/game/sprites/sprite_catalog.cpp
+      src/game/sprites/animator.cpp
+      src/game/sprites/animation.cpp
+      src/game/sprites/sheet.cpp
+      src/game/render/inventory_bar.cpp
+      src/game/render/text_renderer.cpp
+      src/game/input/input_router.cpp
+      src/game/input/movement_input.cpp
+      src/game/input/slot_input.cpp
+      src/game/input/world_input.cpp
+      src/game/chat/chat_box.cpp
+      src/game/input/chat_input.cpp
+      src/game/chat/chat_parser.cpp
+      src/game/input/npc_input.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

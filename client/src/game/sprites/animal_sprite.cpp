@@ -1,6 +1,6 @@
 #include "animal_sprite.h"
 
-#include "../constants.h"
+#include "../../constants.h"
 
 namespace {
 constexpr uint32_t ANIMAL_FRAME_MS = 180;

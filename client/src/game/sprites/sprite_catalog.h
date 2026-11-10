@@ -4,8 +4,9 @@
 #include <string>
 #include <unordered_map>
 
-#include "camera.h"
-#include "drawable.h"
+#include "../render/camera.h"
+#include "../render/drawable.h"
+
 #include "protocol_enums.h"
 #include "sheet.h"
 #include "texture_manager.h"

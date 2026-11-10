@@ -1,9 +1,9 @@
 #ifndef WORLD_INPUT_H
 #define WORLD_INPUT_H
 
-#include "../network/client_network.h"
+#include "../../network/client_network.h"
+#include "../render/camera.h"
 
-#include "camera.h"
 #include "input_layer.h"
 
 class WorldInput: public InputLayer {

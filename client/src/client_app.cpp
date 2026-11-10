@@ -7,12 +7,12 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "game/chat_input.h"
-#include "game/game_renderer.h"
-#include "game/input_router.h"
-#include "game/npc_input.h"
-#include "game/slot_input.h"
-#include "game/world_input.h"
+#include "game/input/chat_input.h"
+#include "game/input/input_router.h"
+#include "game/input/npc_input.h"
+#include "game/input/slot_input.h"
+#include "game/input/world_input.h"
+#include "game/render/game_renderer.h"
 #include "map/map_parser.h"
 
 ClientApp::ClientApp(ClientNetwork& network): network(network) {}

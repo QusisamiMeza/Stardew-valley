@@ -5,10 +5,10 @@
 #include <map>
 #include <optional>
 
-#include "../network/client_network.h"
+#include "../../network/client_network.h"
+#include "../chat/chat_box.h"
+#include "../chat/chat_parser.h"
 
-#include "chat_box.h"
-#include "chat_parser.h"
 #include "input_layer.h"
 
 class ChatInput: public InputLayer {

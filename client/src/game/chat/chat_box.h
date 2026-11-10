@@ -6,9 +6,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../render/text_renderer.h"
 #include "messages/chat_message.h"
-
-#include "text_renderer.h"
 
 class ChatBox {
 public:

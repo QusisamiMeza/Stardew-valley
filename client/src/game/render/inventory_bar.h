@@ -5,9 +5,9 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../sprites/sprite_catalog.h"
 #include "messages/inventory.h"
 
-#include "sprite_catalog.h"
 #include "text_renderer.h"
 
 class InventoryBar {

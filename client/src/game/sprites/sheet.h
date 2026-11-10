@@ -5,9 +5,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../render/drawable.h"
 #include "messages/player_snapshot.h"
-
-#include "drawable.h"
 
 
 class Sheet {

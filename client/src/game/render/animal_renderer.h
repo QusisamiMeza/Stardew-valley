@@ -4,11 +4,12 @@
 #include <cstdint>
 #include <vector>
 
+#include "../sprites/animal_sprite.h"
+#include "../sprites/sprite_catalog.h"
+
 #include "animal_snapshot.h"
-#include "animal_sprite.h"
 #include "camera.h"
 #include "drawable.h"
-#include "sprite_catalog.h"
 
 class AnimalRenderer {
 public:

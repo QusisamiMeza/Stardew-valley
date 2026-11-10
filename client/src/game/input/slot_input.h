@@ -1,7 +1,7 @@
 #ifndef SLOT_INPUT_H
 #define SLOT_INPUT_H
 
-#include "../network/client_network.h"
+#include "../../network/client_network.h"
 
 #include "input_layer.h"
 

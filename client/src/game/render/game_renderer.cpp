@@ -4,7 +4,7 @@
 #include <string>
 #include <vector>
 
-#include "../constants.h"
+#include "../../constants.h"
 
 namespace {
 void draw(SDL2pp::Renderer& renderer, const Drawable& d) {

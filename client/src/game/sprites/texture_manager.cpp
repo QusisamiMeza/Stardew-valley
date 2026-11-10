@@ -1,6 +1,6 @@
 #include "texture_manager.h"
 
-#include "../constants.h"
+#include "../../constants.h"
 
 TextureManager::TextureManager(SDL2pp::Renderer& renderer): renderer(renderer) {}
 

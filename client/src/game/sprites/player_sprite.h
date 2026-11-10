@@ -5,12 +5,12 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../render/camera.h"
+#include "../render/drawable.h"
 #include "messages/inventory.h"
 #include "messages/player_snapshot.h"
 
 #include "animator.h"
-#include "camera.h"
-#include "drawable.h"
 #include "sheet.h"
 #include "sprite_catalog.h"
 #include "texture_manager.h"

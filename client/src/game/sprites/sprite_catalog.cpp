@@ -3,7 +3,7 @@
 #include <array>
 #include <stdexcept>
 
-#include "../constants.h"
+#include "../../constants.h"
 
 SpriteCatalog::SpriteCatalog(TextureManager& textures):
         textures(textures),

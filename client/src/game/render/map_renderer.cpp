@@ -5,7 +5,7 @@
 #include <iostream>
 #include <utility>
 
-#include "../constants.h"
+#include "../../constants.h"
 
 namespace {
 constexpr float NPC_HALF_WIDTH = 0.5f;

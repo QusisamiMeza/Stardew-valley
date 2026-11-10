@@ -8,13 +8,13 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../sprites/sprite_catalog.h"
 #include "map/map.h"
 #include "map/tile.h"
 #include "map/zone.h"
 
 #include "camera.h"
 #include "drawable.h"
-#include "sprite_catalog.h"
 
 class MapRenderer {
 public:

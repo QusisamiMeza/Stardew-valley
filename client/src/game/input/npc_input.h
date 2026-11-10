@@ -1,10 +1,10 @@
 #ifndef NPC_INPUT_H
 #define NPC_INPUT_H
 
-#include "../network/client_network.h"
+#include "../../network/client_network.h"
+#include "../render/game_renderer.h"
 #include "messages/world_snapshot.h"
 
-#include "game_renderer.h"
 #include "input_layer.h"
 
 class NpcInput: public InputLayer {

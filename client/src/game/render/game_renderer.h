@@ -6,18 +6,18 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../chat/chat_box.h"
+#include "../sprites/player_sprite.h"
+#include "../sprites/texture_manager.h"
 #include "map/map.h"
 #include "messages/world_snapshot.h"
 
 #include "camera.h"
-#include "chat_box.h"
 #include "crop_renderer.h"
 #include "drawable.h"
 #include "inventory_bar.h"
 #include "map_renderer.h"
-#include "player_sprite.h"
 #include "text_renderer.h"
-#include "texture_manager.h"
 
 class GameRenderer {
 public:

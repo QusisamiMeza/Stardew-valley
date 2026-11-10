@@ -4,10 +4,11 @@
 #include <cstdint>
 #include <unordered_map>
 
+#include "../render/camera.h"
+#include "../render/drawable.h"
+
 #include "animal_snapshot.h"  //CAUNDO ESTE EL PROTOCOLO
 #include "animator.h"
-#include "camera.h"
-#include "drawable.h"
 #include "sheet.h"
 #include "sprite_catalog.h"
 

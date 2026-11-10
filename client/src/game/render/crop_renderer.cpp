@@ -8,12 +8,13 @@ void CropRenderer::collect(const std::vector<TileCropSnapshot>& tiles, const Cam
         const float feet_x = tile.tile_x + 0.5f;
         const float feet_y = static_cast<float>(tile.tile_y + 1);
 
-        //renderizado de la tierra arada y regada 
-        //TODO: no es correcto que vaya acá, puede ser necesario un FarmRenderer o algo similar (matias)
+        // renderizado de la tierra arada y regada
+        // TODO: no es correcto que vaya acá, puede ser necesario un FarmRenderer o algo similar
+        // (matias)
         Drawable soil = sprites.make_static("soil_hoed", feet_x, feet_y, camera);
         soil.on_ground = true;
         world.push_back(soil);
-       
+
         if (tile.is_watered) {
             Drawable watered_soil = sprites.make_static("soil_watered", feet_x, feet_y, camera);
             watered_soil.on_ground = true;

@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "../constants.h"
+#include "../../constants.h"
 
 namespace {
 int to_world_px(float tiles) { return static_cast<int>(std::lround(tiles * TILE_SCREEN_PX)); }

@@ -3,11 +3,11 @@
 
 #include <vector>
 
+#include "../sprites/sprite_catalog.h"
 #include "messages/tile_crop_snapshot.h"
 
 #include "camera.h"
 #include "drawable.h"
-#include "sprite_catalog.h"
 
 class CropRenderer {
 public:
