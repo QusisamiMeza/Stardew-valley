@@ -20,7 +20,9 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"emote_water", {"sprites/emotes/emote_water.png"}},
                 {"emote_npc", {"sprites/emotes/emote_npc.png"}},
                 {"product_egg", {"sprites/animals/egg.png"}},
-                {"product_milk", {"sprites/animals/milk.png"}},  // agregar mas sprites
+                {"product_milk", {"sprites/animals/milk.png"}},
+                {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
+                {"soil_watered", {"sprites/tiles/watered.png", 16, 16, 0, 0}},
         },
         sheets{
                 {"player_body",
