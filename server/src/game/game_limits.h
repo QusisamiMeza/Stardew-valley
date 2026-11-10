@@ -11,11 +11,9 @@ constexpr std::size_t MAX_MATCH_CODE_LENGTH = 32;
 
 constexpr std::size_t MAX_CHAT_MESSAGE_LENGTH = 200;
 
-// Distancia para hablar con un NPC
-constexpr float NPC_INTERACTION_REACH = 2.0f;
-
-// Distancia para interactuar con un animal en la granja
-const float ANIMAL_INTERACTION_REACH = 2.0f;
+// Distancia maxima a la que el jugador puede actuar: sobre una celda, sobre un
+// animal o hablandole a un NPC.
+const float INTERACTION_REACH = 2.0f;
 
 // Duración de la animación de herramienta y momento en que el efecto
 // se aplica al mundo (a la mitad de la animación).

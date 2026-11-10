@@ -94,3 +94,5 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     inventory_bar.draw(renderer, inventory);
     renderer.Present();
 }
+
+const Camera& GameRenderer::get_camera() const { return camera; }

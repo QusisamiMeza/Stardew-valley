@@ -114,7 +114,7 @@ void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
         return;
     }
 
-    if (!world.find_npc_in_reach(sender_id, merchant->get_name(), NPC_INTERACTION_REACH)) {
+    if (!world.find_npc_in_reach(sender_id, merchant->get_name(), INTERACTION_REACH)) {
         send_system_info(sender_id, "Estas demasiado lejos de " + merchant->get_name() + ".");
         return;
     }
