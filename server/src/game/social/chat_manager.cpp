@@ -106,7 +106,7 @@ void ChatManager::handle_private(uint32_t sender_id, const Player& sender,
 
 Merchant* ChatManager::resolve_merchant(uint32_t sender_id, const std::string& target_name) {
     if (target_name.empty()) {
-        Merchant* nearby_merchant = world.find_merchant_in_reach(sender_id, NPC_INTERACTION_REACH);
+        Merchant* nearby_merchant = world.find_merchant_in_reach(sender_id, INTERACTION_REACH);
         if (nearby_merchant == nullptr) {
             send_system_info(sender_id, "No hay ningun comerciante cerca.");
             return nullptr;
@@ -120,7 +120,7 @@ Merchant* ChatManager::resolve_merchant(uint32_t sender_id, const std::string& t
         return nullptr;
     }
 
-    if (!world.find_npc_in_reach(sender_id, named_merchant->get_name(), NPC_INTERACTION_REACH)) {
+    if (!world.find_npc_in_reach(sender_id, named_merchant->get_name(), INTERACTION_REACH)) {
         send_system_info(sender_id, "Estas demasiado lejos de " + named_merchant->get_name() + ".");
         return nullptr;
     }

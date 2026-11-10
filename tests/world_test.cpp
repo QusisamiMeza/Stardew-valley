@@ -894,6 +894,21 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     EXPECT_EQ(world.player(1)->get_gold(), 500u);
 }
 
+TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {
+    World world(load_default_map());
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    // Jugador en el pueblo (zona 1) al lado de Pierre (3.5, 7.5)
+    world.player(1)->set_zone_id(1);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    Merchant* merchant = world.find_merchant_in_reach(1, INTERACTION_REACH);
+    ASSERT_NE(merchant, nullptr);
+    EXPECT_EQ(merchant->get_name(), "pierre");
+    EXPECT_NE(merchant->greeting().find("Pierre"), std::string::npos);
+    EXPECT_NE(merchant->greeting().find("/consultar_catalogo"), std::string::npos);
+}
+
 TEST_F(WorldTest, TownHasMarnie) {
     World world = make_world();
 

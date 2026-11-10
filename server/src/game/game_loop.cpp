@@ -120,12 +120,30 @@ void GameLoop::handle_payload(uint32_t client_id, const MoveInput& payload) {
 
 void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
+
+    if (payload.type == ActionType::INTERACT) {
+        try_greet_merchant(client_id);
+    }
+
     // USE_TOOL no envía inventario de forma inmediata: si consume una semilla,
     // lo hace de forma diferida (en update()) y el inventario se manda ahí.
     // INTERACT y SELECT_SLOT sí modifican el inventario al instante.
     if (payload.type != ActionType::USE_TOOL) {
         send_inventory_to(client_id);
     }
+}
+
+void GameLoop::try_greet_merchant(uint32_t client_id) {
+    Merchant* merchant = world.find_merchant_in_reach(client_id, INTERACTION_REACH);
+    if (merchant == nullptr) {
+        return;
+    }
+
+    const Player* player = world.player(client_id);
+    const std::string recipient = player != nullptr ? player->name() : "";
+    ChatMessage greeting_msg{ChatMessageType::NPC_COMMAND, merchant->get_name(), recipient,
+                             merchant->greeting()};
+    delegate.deliver_chat(client_id, greeting_msg);
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
