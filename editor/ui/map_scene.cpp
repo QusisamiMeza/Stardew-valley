@@ -9,15 +9,15 @@
 
 #include "ui/assets_set.h"
 
-static constexpr qreal GRID_LINES_Z = 10;
-static constexpr qreal EMPTY_MAP_Z = 0;
-static constexpr qreal BACKGROUND_Z = 1;
-static constexpr qreal FOREGROUND_Z = 2;
-static constexpr qreal PORTAL_Z = 3;
-static constexpr qreal AREA_PREVIEW_Z = 5;
+const qreal GRID_LINES_Z = 10;
+const qreal EMPTY_MAP_Z = 0;
+const qreal BACKGROUND_Z = 1;
+const qreal FOREGROUND_Z = 2;
+const qreal PORTAL_Z = 3;
+const qreal AREA_PREVIEW_Z = 5;
 
-static const QColor EMPTY_MAP_COLOR(210, 210, 210);
-static const QColor PORTAL_COLOR(150, 60, 200, 110);
+const QColor EMPTY_MAP_COLOR(210, 210, 210);
+const QColor PORTAL_COLOR(150, 60, 200, 110);
 
 MapScene::MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject* parent, bool with_grid):
         QGraphicsScene(parent),
@@ -80,8 +80,8 @@ void MapScene::resize(uint16_t rows, uint16_t cols) {
 
     for (int row = 0; row < map_rows; ++row) {
         for (int col = 0; col < map_cols; ++col) {
-            QGraphicsPixmapItem* ground = item_at(row, col, LayerType::BACKGROUND);
-            QGraphicsPixmapItem* object = item_at(row, col, LayerType::FOREGROUND);
+            QGraphicsPixmapItem* ground = item_at(row, col, TileLayer::BACKGROUND);
+            QGraphicsPixmapItem* object = item_at(row, col, TileLayer::FOREGROUND);
             QGraphicsRectItem* portal = portal_items[row * map_cols + col];
             QGraphicsPixmapItem* entity = entity_items[row * map_cols + col];
             if (row < rows && col < cols) {
@@ -111,17 +111,17 @@ void MapScene::resize(uint16_t rows, uint16_t cols) {
     setSceneRect(0, 0, cols * map_tileSize, rows * map_tileSize);
 }
 
-QGraphicsPixmapItem*& MapScene::item_at(int row, int col, LayerType layer) {
-    auto& items = (layer == LayerType::BACKGROUND) ? ground_items : object_items;
+QGraphicsPixmapItem*& MapScene::item_at(int row, int col, TileLayer layer) {
+    auto& items = (layer == TileLayer::BACKGROUND) ? ground_items : object_items;
     return items[row * map_cols + col];
 }
 
-void MapScene::set_tile(int row, int col, LayerType layer, const QPixmap& pixmap,
+void MapScene::set_tile(int row, int col, TileLayer layer, const QPixmap& pixmap,
                         uint8_t footprint_w, uint8_t footprint_h) {
     clear_tile(row, col, layer);
 
     QGraphicsPixmapItem* item = add_asset_item(row, col, pixmap, footprint_w, footprint_h);
-    item->setZValue(layer == LayerType::BACKGROUND ? BACKGROUND_Z : FOREGROUND_Z);
+    item->setZValue(layer == TileLayer::BACKGROUND ? BACKGROUND_Z : FOREGROUND_Z);
     item_at(row, col, layer) = item;
 }
 
@@ -139,7 +139,7 @@ QGraphicsPixmapItem* MapScene::add_asset_item(int row, int col, const QPixmap& p
     return item;
 }
 
-void MapScene::clear_tile(int row, int col, LayerType layer) {
+void MapScene::clear_tile(int row, int col, TileLayer layer) {
     QGraphicsPixmapItem*& item = item_at(row, col, layer);
     delete item;
     item = nullptr;

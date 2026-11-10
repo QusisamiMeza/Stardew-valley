@@ -39,7 +39,8 @@ void EditorMenu::on_btnCrearMapa_clicked() { start_map_editor(""); }
 
 void EditorMenu::on_btnEditarMapa_clicked() {
     QString map_path =
-            QFileDialog::getOpenFileName(this, "Seleccionar Mapa para Editar", "",
+            QFileDialog::getOpenFileName(this, "Seleccionar Mapa para Editar",
+                                         QString(ASSETS_DIR) + "/maps",
                                          "Archivos de Mapa (*.toml);;Todos los archivos (*.*)");
 
     if (map_path.isEmpty()) {

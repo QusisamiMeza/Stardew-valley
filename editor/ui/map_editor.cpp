@@ -15,6 +15,7 @@
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
+#include <QRegularExpression>
 #include <QSpinBox>
 #include <QToolBar>
 #include <QToolButton>
@@ -33,47 +34,18 @@
 #include "ui/assets_set.h"
 #include "ui/map_scene.h"
 
-static constexpr uint16_t MAX_MAP_SIZE = 1024;
-static constexpr uint8_t MAP_TILE_SIZE = 24;
-static constexpr uint16_t MAP_HEIGHT = 24;
-static constexpr uint16_t MAP_WIDTH = 24;
+const uint16_t MAX_MAP_SIZE = 128;
+const uint8_t MAP_TILE_SIZE = 24;
+const uint16_t MAP_HEIGHT = 24;
+const uint16_t MAP_WIDTH = 24;
 
-static constexpr uint16_t DEFAULT_GROUND_INDEX = 0;
-static constexpr uint8_t DUNGEON_LEVELS = 10;
-static constexpr uint8_t ZONE_IMAGE_TILE_SIZE = 16;
-static constexpr uint8_t MAX_FULL_COLLISION_HEIGHT = 5;
+const uint16_t DEFAULT_GROUND_INDEX = 0;
+const uint8_t DUNGEON_LEVELS = 10;
+const uint8_t ZONE_IMAGE_TILE_SIZE = 16;
+const uint8_t MAX_FULL_COLLISION_HEIGHT = 5;
 
-static const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
-static const QString MAP_FILE_FILTER = "Mapas (*.toml)";
-
-static TileLayer to_tile_layer(LayerType layer) {
-    return layer == LayerType::BACKGROUND ? TileLayer::BACKGROUND : TileLayer::FOREGROUND;
-}
-
-static LayerType to_layer_type(TileLayer layer) {
-    return layer == TileLayer::BACKGROUND ? LayerType::BACKGROUND : LayerType::FOREGROUND;
-}
-
-static QString zone_name(const Zone& zone) {
-    switch (zone.type()) {
-        case ZoneType::FARM:
-            return "Granja";
-        case ZoneType::TOWN:
-            return "Pueblo";
-        case ZoneType::DUNGEON:
-            return QString("Mazmorra %1").arg(zone.dungeon_level());
-        case ZoneType::BARN:
-            return "Granero";
-        case ZoneType::HOUSE:
-            return "Casa";
-    }
-    return "Zona";
-}
-
-static uint8_t footprint_of(int pixels) {
-    const int cells = (pixels + SOURCE_TILE_SIZE - 1) / SOURCE_TILE_SIZE;
-    return uint8_t(std::clamp(cells, 1, int(MAX_FOOTPRINT)));
-}
+const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
+const QString MAP_FILE_FILTER = "Mapas (*.toml)";
 
 MapEditor::MapEditor(const QString& map_path, QWidget* parent):
         QMainWindow(parent), map("Nuevo mapa") {
@@ -236,7 +208,7 @@ QWidget* MapEditor::create_mode_toolbar() {
 void MapEditor::switch_tool_for_asset(const AssetInfo& info, QToolButton* brush,
                                       QToolButton* eraser, QButtonGroup* group,
                                       PaintTool* entity_tool) {
-    if (info.type == AssetType::ENTITY) {
+    if (info.entity) {
         if (active_tool != entity_tool && active_tool->deactivate()) {
             active_tool = entity_tool;
             active_tool->activate();
@@ -295,6 +267,7 @@ int MapEditor::tool_index(const PaintTool* tool) const {
 
 void MapEditor::create_assets_set() {
     assetsSet = new AssetsSet(ASSETS_DIR, MAP_TILE_SIZE, this);
+    assetsSet->show_zone_assets(current_zone().type());
 
     auto* panel = new QWidget(this);
     auto* layout = new QVBoxLayout(panel);
@@ -306,7 +279,7 @@ void MapEditor::create_assets_set() {
     auto* dock = new QDockWidget(this);
     dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
     dock->setTitleBarWidget(new QWidget(dock));
-    dock->setMinimumWidth(400);
+    dock->setMinimumWidth(450);
     dock->setWidget(panel);
     addDockWidget(Qt::RightDockWidgetArea, dock);
 }
@@ -325,6 +298,11 @@ void MapEditor::select_zone(uint16_t zone_id) {
 
     width_spin->setValue(zone.width());
     height_spin->setValue(zone.height());
+
+    assetsSet->show_zone_assets(zone.type());
+    if (selected_asset && !belongs_to_zone(selected_asset->id, zone.type())) {
+        selected_asset.reset();
+    }
 
     map_scene->clear_tiles();
     map_scene->clear_portals();
@@ -349,7 +327,7 @@ void MapEditor::draw_zone(MapScene& scene, const Zone& zone) const {
                 const Tile& tile = zone.tile_at(x, y, layer);
                 const auto asset = assetsSet->find_asset(QString::fromStdString(tile.asset_path));
                 if (asset) {
-                    scene.set_tile(y, x, to_layer_type(layer), asset->pixmap, tile.footprint_w,
+                    scene.set_tile(y, x, layer, asset->pixmap, tile.footprint_w,
                                    tile.footprint_h);
                 }
             }
@@ -466,7 +444,7 @@ void MapEditor::on_resize_clicked() {
             // Un objeto multi-tile cuya ancla sigue entrando pero el resto no, se descarta
             const Tile& object = old_zone.tile_at(x, y, TileLayer::FOREGROUND);
             if (x + object.footprint_w > width || y + object.footprint_h > height) {
-                map_scene->clear_tile(y, x, LayerType::FOREGROUND);
+                map_scene->clear_tile(y, x, TileLayer::FOREGROUND);
                 continue;
             }
 
@@ -502,6 +480,7 @@ void MapEditor::on_save_clicked() {
     if (!path.endsWith(".toml")) {
         path += ".toml";
     }
+    map.set_name(map_name_from_file(path).toStdString());
 
     try {
         MapWriter().write(map, path.toStdString());
@@ -533,6 +512,32 @@ bool MapEditor::confirm_invalid_save(const std::vector<std::string>& errors) {
     return box.exec() == QMessageBox::Yes;
 }
 
+QString MapEditor::zone_name(const Zone& zone) const {
+    switch (zone.type()) {
+        case ZoneType::FARM:
+            return "Granja";
+        case ZoneType::TOWN:
+            return "Pueblo";
+        case ZoneType::DUNGEON:
+            return QString("Mazmorra %1").arg(zone.dungeon_level());
+        case ZoneType::BARN:
+            return "Granero";
+        case ZoneType::HOUSE:
+            return "Casa";
+    }
+    return "Zona";
+}
+
+QString MapEditor::map_name_from_file(const QString& path) const {
+    QStringList words =
+            QFileInfo(path).completeBaseName().split(QRegularExpression("[_-]"), Qt::SkipEmptyParts);
+    for (QString& word: words) {
+        word[0] = word[0].toUpper();
+    }
+
+    return words.join(' ');
+}
+
 void MapEditor::paint_cell(int row, int col) {
     if (!selected_asset) {
         return;
@@ -541,15 +546,15 @@ void MapEditor::paint_cell(int row, int col) {
     const AssetInfo& info = selected_asset->info;
     Tile def;
     def.id = selected_asset->id.toStdString();
-    def.layer = to_tile_layer(info.layer);
+    def.layer = info.layer;
     def.is_solid = info.collision != Collision::NONE;
     def.asset_path = def.id;
 
     if (def.layer == TileLayer::FOREGROUND) {
         const bool cell = info.collision == Collision::CELL;
-        def.footprint_w = cell ? 1 : footprint_of(selected_asset->pixmap.width());
+        def.footprint_w = cell ? 1 : footprint_cells(selected_asset->pixmap.width());
         def.footprint_h = info.collision == Collision::FULL ?
-                                  std::min(footprint_of(selected_asset->pixmap.height()),
+                                  std::min(footprint_cells(selected_asset->pixmap.height()),
                                            MAX_FULL_COLLISION_HEIGHT) :
                                   1;
 
@@ -606,11 +611,11 @@ void MapEditor::erase_cell(int row, int col) {
 
     if (zone.object_covers(x, y, anchor_x, anchor_y)) {
         zone.clear_tile(anchor_x, anchor_y, TileLayer::FOREGROUND);
-        map_scene->clear_tile(anchor_y, anchor_x, LayerType::FOREGROUND);
+        map_scene->clear_tile(anchor_y, anchor_x, TileLayer::FOREGROUND);
 
     } else if (zone.tile_index_at(x, y, TileLayer::BACKGROUND) != DEFAULT_GROUND_INDEX) {
         zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
-        map_scene->clear_tile(row, col, LayerType::BACKGROUND);
+        map_scene->clear_tile(row, col, TileLayer::BACKGROUND);
     }
 }
 
@@ -626,10 +631,10 @@ void MapEditor::clear_cell(int row, int col) {
 
     if (zone.object_covers(x, y, anchor_x, anchor_y)) {
         zone.clear_tile(anchor_x, anchor_y, TileLayer::FOREGROUND);
-        map_scene->clear_tile(anchor_y, anchor_x, LayerType::FOREGROUND);
+        map_scene->clear_tile(anchor_y, anchor_x, TileLayer::FOREGROUND);
     }
     zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
-    map_scene->clear_tile(row, col, LayerType::BACKGROUND);
+    map_scene->clear_tile(row, col, TileLayer::BACKGROUND);
 }
 
 uint16_t MapEditor::selected_zone_id() const { return current_zone_id; }
