@@ -17,8 +17,10 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"icon_hoe", {"sprites/items/shovel_sheet.png", 16, 16, 5, 0}},
                 {"icon_pickaxe", {"sprites/items/pickaxe_sheet.png", 16, 16, 5, 0}},
                 {"icon_watering_can", {"sprites/items/watering_can_sheet.png", 16, 16, 5, 0}},
-                {"emote_water",{"sprites/emotes/emote_water.png"}},  // agregar mas sprites
-                // tile generico del tile set arado y regado (columna 2, fila 1)
+                {"emote_water", {"sprites/emotes/emote_water.png"}},
+                {"emote_npc", {"sprites/emotes/emote_npc.png"}},
+                {"product_egg", {"sprites/animals/egg.png"}},
+                {"product_milk", {"sprites/animals/milk.png"}},
                 {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
                 {"soil_watered", {"sprites/tiles/watered.png", 16, 16, 0, 0}},
         },
@@ -33,19 +35,24 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"player_hair",
                  {"characters/StardewValley_Character_Hairstyles.png",
                   {16, 32, 16, 32, {0, 1, 2}}}},
-                // el sombrero tiene 4 filas: abajo, derecha, izquierda, arriba
                 {"player_hat",
                  {"characters/StardewValley_Character_Hats.png", {20, 20, 20, 20, {0, 1, 3}}}},
                 {"tool_hoe", {"sprites/items/shovel_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
                 {"tool_pickaxe", {"sprites/items/pickaxe_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
                 {"tool_watering_can",
                  {"sprites/items/watering_can_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"animal_cow", {"sprites/animals/cow.png", {32, 32, 32, 32, {1, 0, 2}}}},
+                {"animal_hen", {"sprites/animals/hen.png", {16, 16, 16, 16, {0, 0, 0}}}},
         },
         crops{
                 {CropType::STRAWBERRY, {"sprites/crops/crop_strawberry.png", 6}},
                 {CropType::GREEN_ONION, {"sprites/crops/crop_green_onion.png", 5}},
                 {CropType::POTATO, {"sprites/crops/crop_potato.png", 6}},
                 {CropType::PUMPKIN, {"sprites/crops/crop_pumpkin.png", 6}},
+        },
+        animal_sheets{
+                {AnimalType::COW, "animal_cow"},
+                {AnimalType::HEN, "animal_hen"},
         } {
     const std::array<std::string, 5> qualities = {"base", "good", "excellent", "incredible",
                                                   "perfect"};
@@ -121,4 +128,12 @@ Layer SpriteCatalog::crop_frame(CropType type, uint8_t growth_percent) const {
 Drawable SpriteCatalog::make_crop(CropType type, uint8_t growth_percent, float feet_x, float feet_y,
                                   const Camera& camera) const {
     return make_drawable(crop_frame(type, growth_percent), feet_x, feet_y, camera);
+}
+
+Sheet SpriteCatalog::animal_sheet(AnimalType type) const {
+    const auto it = animal_sheets.find(type);
+    if (it == animal_sheets.end()) {
+        throw std::runtime_error("Animal desconocido en el catalogo");
+    }
+    return sheet(it->second);
 }
