@@ -78,6 +78,9 @@ private:
     void admit_player(uint32_t client_id, const std::string& player_name,
                       const PlayerAppearance& appearance, const std::string& token_hash);
 
+    // Si el jugador está al alcance de un comerciante, le entrega su saludo.
+    void try_greet_merchant(uint32_t client_id);
+
     // Le manda a un cliente su inventario. Se llama cuando cambia, no por
     // tick: es estado privado que cambia pocas veces por partida.
     void send_inventory_to(uint32_t client_id);

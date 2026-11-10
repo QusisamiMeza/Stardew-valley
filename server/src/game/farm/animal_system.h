@@ -3,9 +3,11 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <vector>
 
 #include "../../../../common/map/map.h"
 #include "../player.h"
+#include "../utils/tile_pos.h"
 
 #include "farm.h"
 
@@ -15,6 +17,10 @@ class AnimalSystem {
 public:
     std::size_t collect(Farm& farm, Player& player_ref, const Zone& zone,
                         uint16_t energy_cost) const;
+
+    // Recolecta del animal de UNA celda
+    bool collect_one(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
+                     uint16_t energy_cost) const;
 };
 
 #endif  // ANIMAL_SYSTEM_H

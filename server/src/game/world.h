@@ -8,6 +8,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 #include "../../../common/game_types.h"
@@ -21,6 +22,8 @@
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
+#include "utils/rng.h"
+#include "utils/target.h"
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
@@ -38,7 +41,7 @@ struct WorldDayReport {
 // Resultado del tick de update(): indica si terminó el día y qué jugadores
 // cambiaron su inventario (semilla consumida de forma diferida).
 struct WorldUpdateResult {
-    bool                  day_ended = false;
+    bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
 };
 
@@ -96,6 +99,9 @@ public:
     // Encuentra a un NPC en el mundo
     Merchant* find_merchant(const std::string& name);
 
+    // Encuentra al comerciante más cercano al jugador dentro del radio especificado
+    Merchant* find_merchant_in_reach(uint32_t player_id, float reach);
+
     Player* player(uint32_t id);
 
     // Aplica una orden de movimiento al jugador correspondiente.
@@ -148,37 +154,52 @@ private:
     FarmingSystem farming_system;
     AnimalSystem animal_system;
 
+    // El azar de la partida, que sale de la semilla del config. Lo consume la
+    // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
+    Rng rng;
+
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
 
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 
+    // Retorna el NPC más cercano en la zona dentro del radio reach, o nullptr si no hay ninguno.
+    const EntitySpawn* find_closest_npc_in_reach(const Player& player, const Zone& zone,
+                                                 float reach) const;
+
     // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 
     struct ToolOption {
-        ItemType     item;
+        ItemType item;
         PlayerAction action;
-        ToolHandler  handler;
-        bool         changes_inventory;
+        ToolHandler handler;
+        bool changes_inventory;
     };
 
     // Busca la opción de herramienta para el ItemType dado. std::nullopt si no
     // es una herramienta usable.
     std::optional<ToolOption> tool_option_for(ItemType type) const;
 
-    // Inicia la animación y agenda el PendingToolUse. No aplica nada al mundo.
-    void use_tool(Player& player_ref);
+    // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
+    // cliente, ya validada. No aplica nada al mundo.
+    void use_tool(Player& player_ref, const Zone& zone, TilePos tile);
 
     // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
     bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
 
+    // Handlers del INTERACT, uno por alternativa del InteractTarget.
+    void interact_with(const NoTarget&, Player& player_ref, const Zone& zone);
+    void interact_with(const CropTarget& target, Player& player_ref, const Zone& zone);
+    void interact_with(const AnimalTarget& target, Player& player_ref, const Zone& zone);
+    void interact_with(const NpcTarget& target, Player& player_ref, const Zone& zone);
+
     // Handlers de herramienta (uno por herramienta / grupo de semillas).
-    void till_tile    (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void water_tile   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void plant_seed   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void swing_sword  (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H

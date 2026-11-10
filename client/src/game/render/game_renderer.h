@@ -1,0 +1,48 @@
+#ifndef GAME_RENDERER_H
+#define GAME_RENDERER_H
+
+#include <cstdint>
+#include <optional>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "../chat/chat_box.h"
+#include "../sprites/player_sprite.h"
+#include "../sprites/texture_manager.h"
+#include "map/map.h"
+#include "messages/world_snapshot.h"
+
+#include "camera.h"
+#include "crop_renderer.h"
+#include "drawable.h"
+#include "inventory_bar.h"
+#include "map_renderer.h"
+#include "text_renderer.h"
+
+class GameRenderer {
+public:
+    explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
+
+    void render(const WorldSnapshot& snapshot, const Inventory& inventory);
+    const Camera& get_camera() const;
+    ChatBox& chat();
+    bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+
+private:
+    SDL2pp::Renderer& renderer;
+    TextureManager textures;
+    SpriteCatalog sprites;
+    CropRenderer crop_renderer;
+    TextRenderer text;
+    ChatBox chat_box;
+    InventoryBar inventory_bar;
+    PlayerSprite player_sprite;
+    MapRenderer map_renderer;
+    uint32_t local_player_id;
+    Camera camera;
+    const Map& map;
+
+    std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
+};
+
+#endif

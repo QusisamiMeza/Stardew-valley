@@ -1,17 +1,20 @@
 #include "game/world.h"
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
 
+#include "game/farm/crop.h"
 #include "game/game_limits.h"
 #include "game/game_loop_delegate.h"
 #include "game/player.h"
 #include "game/social/chat_manager.h"
 #include "game/utils/position.h"
+#include "game/utils/tile_pos.h"
 #include "map/map.h"
 #include "map/map_parser.h"
 
@@ -33,13 +36,26 @@ uint32_t count_inventory_item(const Player& player, ItemType type) {
     return total;
 }
 
-Action interact_action() {
+// El INTERACT apunta a una celda, igual que el USE_TOOL. Se manda el centro,
+// que es donde cae el click del cliente.
+Action interact_action(TilePos tile) {
     return Action{.type = ActionType::INTERACT,
-                  .target_x = 0.0f,
-                  .target_y = 0.0f,
+                  .target_x = static_cast<float>(tile.x) + 0.5f,
+                  .target_y = static_cast<float>(tile.y) + 0.5f,
                   .target_entity_id = 0,
                   .item_slot = 0};
 }
+
+// Las celdas donde restore_animals deja a los animales sin posicion guardada:
+// una por animal, en el orden en que entran.
+const TilePos FIRST_COW_TILE{8, 7};
+const TilePos SECOND_COW_TILE{9, 7};
+const TilePos FIRST_HEN_TILE{7, 8};
+
+// Las semillas entran despues de las herramientas: slot 4 es la frutilla, que
+// es la primera de all_crops().
+const uint8_t STRAWBERRY_SEED_SLOT = 4;
+const uint8_t HOE_SLOT = 2;
 
 
 class TestChatDelegate: public GameLoopDelegate {
@@ -90,23 +106,72 @@ protected:
 
     // Inicia la animación de herramienta sin esperar a que el efecto se aplique.
     // Útil para verificar el estado de animación sin avanzar el tiempo.
-    void start_use_tool(World& world, uint32_t id) {
+
+    TilePos facing_tile(const World& world, uint32_t id) const {
+        const Player* player = world.player(id);
+        // Hay tests que mandan acciones de un id inexistente: la celda da igual
+        // porque apply_action descarta la accion, pero no se puede derefenciar.
+        if (player == nullptr) {
+            return TilePos{0, 0};
+        }
+        const Position pos = player->position();
+        uint16_t x = tile_coord(pos.x);
+        uint16_t y = tile_coord(pos.y);
+        switch (player->get_body().facing) {
+            case Direction::UP:
+                y -= 1;
+                break;
+            case Direction::DOWN:
+                y += 1;
+                break;
+            case Direction::LEFT:
+                x -= 1;
+                break;
+            case Direction::RIGHT:
+                x += 1;
+                break;
+            case Direction::NONE:
+                break;
+        }
+        return TilePos{x, y};
+    }
+
+    void start_use_tool(World& world, uint32_t id, std::optional<TilePos> tile = std::nullopt) {
+        const TilePos target = tile.value_or(facing_tile(world, id));
+        // El centro de la celda: es donde cae el click del cliente.
         world.apply_action(id, Action{.type = ActionType::USE_TOOL,
-                                      .target_x = 0.0f,
-                                      .target_y = 0.0f,
+                                      .target_x = static_cast<float>(target.x) + 0.5f,
+                                      .target_y = static_cast<float>(target.y) + 0.5f,
                                       .target_entity_id = 0,
                                       .item_slot = 0});
     }
 
     // Inicia la animación y avanza el tiempo hasta que el efecto se aplica al
     // mundo (trigger a la mitad de la duración + margen).
-    void use_tool(World& world, uint32_t id) {
-        start_use_tool(world, id);
+    void use_tool(World& world, uint32_t id, std::optional<TilePos> tile = std::nullopt) {
+        start_use_tool(world, id, tile);
         world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
     }
 
     // El estado de la granja se mira por el snapshot, igual que hace el
     // GameLoop: el World no expone la Farm.
+    // Deja una frutilla lista para cosechar en la celda, pasando por los verbos
+    // del World: arar, plantar y cerrar los dias con la granja regada.
+    void grow_a_ready_strawberry(World& world, uint32_t id, TilePos tile) {
+        equip(world, id, HOE_SLOT);
+        use_tool(world, id, tile);
+        equip(world, id, STRAWBERRY_SEED_SLOT);
+        use_tool(world, id, tile);
+
+        const CropData* strawberry = crop_data(CropType::STRAWBERRY);
+        ASSERT_NE(strawberry, nullptr);
+        for (uint8_t day = 0; day < strawberry->days_to_harvest; ++day) {
+            world.water_all_farm();
+            world.advance_day();
+        }
+        ASSERT_TRUE(world.get_farm().is_ready_to_harvest(tile));
+    }
+
     std::vector<TileCropSnapshot> tiles_of(const World& world) {
         WorldSnapshot snapshot;
         world.fill_snapshot(snapshot);
@@ -471,10 +536,7 @@ TEST_F(WorldTest, SelectSlotIgnoredDuringAction) {
               static_cast<uint8_t>(ItemType::PICKAXE));
 }
 
-// Sin direccion no hay celda de enfrente. El facing arranca en DOWN y solo
-// cambia al moverse, asi que para esto hay que mirar a un jugador recien
-// spawneado que nunca se movio: ya cubierto arriba. Aca se chequea que una
-// accion de un id que no existe no toca la granja.
+// Una accion de un id que no existe no toca la granja.
 TEST_F(WorldTest, UseToolFromUnknownPlayerDoesNotTouchTheFarm) {
     World world = make_world();
 
@@ -674,24 +736,28 @@ TEST_F(WorldTest, AdvanceDayRenotifiesIfAnimalStillReady) {
     EXPECT_EQ(report.animals.ready_cows, 1u);
 }
 
+// Un animal por pulsacion, que es lo que pide el enunciado: la segunda vaca
+// queda lista aunque este al alcance, porque el click eligio una sola celda.
 TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
     World world = make_world();
     world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
+    ASSERT_NE(world.get_farm().animal_at(SECOND_COW_TILE), nullptr)
+            << "las dos vacas tienen que caer en celdas distintas";
 
-    world.apply_action(1, interact_action());
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
 
-    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 2u);
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 1u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
     ASSERT_EQ(world.get_farm().get_animals().size(), 2u);
     EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
-    EXPECT_FALSE(world.get_farm().get_animals()[1].is_ready());
+    EXPECT_TRUE(world.get_farm().get_animals()[1].is_ready());
 }
 
 TEST_F(WorldTest, InteractCollectsReadyHenEggs) {
     World world = make_world();
     world.restore_animals({AnimalSave{AnimalType::HEN, 1}});
 
-    world.apply_action(1, interact_action());
+    world.apply_action(1, interact_action(FIRST_HEN_TILE));
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::EGG), 1u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
@@ -703,7 +769,7 @@ TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
     world.restore_animals({AnimalSave{AnimalType::COW, 2}});
     ASSERT_EQ(world.player(1)->add_item(ItemType::GOLD, 1), 0u);
 
-    world.apply_action(1, interact_action());
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
@@ -713,10 +779,21 @@ TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
 
 TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
     world.player(1)->set_zone_id(1);
 
-    world.apply_action(1, interact_action());
+    // Clickea la celda de la segunda vaca estando en el pueblo. Importa porque
+    // la clave de la Farm es solo (x, y): sin el guard de zona, esa celda del
+    // pueblo encontraria la vaca que la granja tiene en esa coordenada.
+    // Va la segunda y no la primera porque en la celda de la primera vive
+    // Clint, y el NPC se resuelve antes: taparia el guard que se quiere probar.
+    const Map town_map = load_default_map();
+    const Zone* town = town_map.find_zone(1);
+    ASSERT_NE(town, nullptr);
+    ASSERT_EQ(town->find_entity_at(EntityKind::NPC, SECOND_COW_TILE.x, SECOND_COW_TILE.y), nullptr)
+            << "si alguien mueve un NPC a esta celda, el test deja de probar el guard de zona";
+
+    world.apply_action(1, interact_action(SECOND_COW_TILE));
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
@@ -728,7 +805,7 @@ TEST_F(WorldTest, InteractWithAnimalTooFarDoesNotCollectAndDoesNotSpendEnergy) {
     // Vaca lista lejos del jugador (jugador está en (8.5, 8.5), vaca en (1.0, 1.0))
     world.restore_animals({AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f}});
 
-    world.apply_action(1, interact_action());
+    world.apply_action(1, interact_action(TilePos{1, 1}));
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
@@ -744,7 +821,7 @@ TEST_F(WorldTest, InteractCollectsOnlyFromNearbyAnimalsNotFromAllFarm) {
             AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f},
     });
 
-    world.apply_action(1, interact_action());
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
 
     // Solo se ordeño la vaca cercana
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 1u);
@@ -786,6 +863,9 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.add_player_gold(1, 500);
+    // El oro inicial es aleatorio, asi que lo que se verifica es si Pierre cobro
+    // o no, no un monto absoluto.
+    const uint32_t gold_before = world.player(1)->get_gold();
 
     // Jugador en la granja (zona 0), Pierre esta en el pueblo (zona 1)
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
@@ -798,7 +878,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("Estas demasiado lejos"), std::string::npos)
             << "Actual: " << delegate.delivered[0].message;
-    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+    EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 
     // Movemos al jugador al pueblo (zona 1) junto a Pierre (3.5, 7.5)
     delegate.delivered.clear();
@@ -809,7 +889,73 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
     EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
+    EXPECT_LT(world.player(1)->get_gold(), gold_before);
+}
+
+TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+
+    // Jugador en el pueblo (zona 1) junto a Pierre (3.5, 7.5)
+    world.player(1)->set_zone_id(1);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "",
+                        .message = "/comprar papa 1"};
+
+    chat.handle(1, buy_cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
+    EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
     EXPECT_LT(world.player(1)->get_gold(), 500u);
+}
+
+TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+
+    // Jugador en la granja (zona 0), no hay comerciantes en esta zona
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "",
+                        .message = "/comprar papa 1"};
+
+    chat.handle(1, buy_cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
+    EXPECT_NE(delegate.delivered[0].message.find("No hay ningun comerciante cerca."),
+              std::string::npos)
+            << "Actual: " << delegate.delivered[0].message;
+    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+}
+
+TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {
+    World world(load_default_map());
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    // Jugador en el pueblo (zona 1) al lado de Pierre (3.5, 7.5)
+    world.player(1)->set_zone_id(1);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    Merchant* merchant = world.find_merchant_in_reach(1, INTERACTION_REACH);
+    ASSERT_NE(merchant, nullptr);
+    EXPECT_EQ(merchant->get_name(), "pierre");
+    EXPECT_NE(merchant->greeting().find("Pierre"), std::string::npos);
+    EXPECT_NE(merchant->greeting().find("/consultar_catalogo"), std::string::npos);
 }
 
 TEST_F(WorldTest, TownHasMarnie) {
@@ -837,10 +983,6 @@ TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
 }
 
 // --- Plantar ---
-
-// Las semillas entran despues de las herramientas: slot 4 es la frutilla, que
-// es la primera de all_crops().
-constexpr uint8_t STRAWBERRY_SEED_SLOT = 4;
 
 // Cuantas unidades hay en ese slot del inventario del jugador.
 static uint8_t quantity_in_slot(const World& world, uint32_t id, uint8_t slot) {
@@ -930,4 +1072,116 @@ TEST_F(WorldTest, EachSeedPlantsItsOwnCrop) {
     const std::vector<TileCropSnapshot> tiles = tiles_of(world);
     ASSERT_EQ(tiles.size(), 1u);
     EXPECT_EQ(tiles[0].crop_type, CropType::GREEN_ONION);
+}
+
+// --- INTERACT sobre cultivos y los guards ---
+
+// El test de punta a punta de la cosecha: el INTERACT levanta la fruta, la
+// calidad viaja estampada en el slot y la celda queda rebrotando.
+TEST_F(WorldTest, InteractHarvestsAReadyCropWithItsQuality) {
+    World world = make_world();
+    const TilePos tile{8, 9};
+    grow_a_ready_strawberry(world, 1, tile);
+    const uint8_t energy_before = world.player(1)->to_snapshot().energy_percent;
+
+    world.apply_action(1, interact_action(tile));
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::STRAWBERRY), 1u);
+    EXPECT_LT(world.player(1)->to_snapshot().energy_percent, energy_before);
+    // La frutilla rebrota: la celda sigue sembrada pero ya no esta lista.
+    EXPECT_FALSE(world.get_farm().is_ready_to_harvest(tile));
+    EXPECT_EQ(world.get_farm().crop_at(tile), CropType::STRAWBERRY);
+}
+
+// La calidad que llega al inventario es la que la celda tenia para dar, no un
+// cero por descuido: el slot la lleva en su campo quality.
+TEST_F(WorldTest, TheHarvestedCropCarriesAQualityInItsSlot) {
+    World world = make_world();
+    const TilePos tile{8, 9};
+    grow_a_ready_strawberry(world, 1, tile);
+
+    world.apply_action(1, interact_action(tile));
+
+    bool found = false;
+    for (const InventorySlot& slot: world.player(1)->to_inventory().slots) {
+        if (slot.type == ItemType::STRAWBERRY) {
+            found = true;
+            // Cuidado impecable: no puede salir en la calidad mas baja.
+            EXPECT_GT(slot.quality, static_cast<uint8_t>(Quality::BASE));
+        }
+    }
+    EXPECT_TRUE(found);
+}
+
+// Verde no se cosecha, y el intento no cuesta energia.
+TEST_F(WorldTest, InteractDoesNotHarvestAnUnripeCrop) {
+    World world = make_world();
+    const TilePos tile{8, 9};
+    equip(world, 1, HOE_SLOT);
+    use_tool(world, 1, tile);
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1, tile);
+    ASSERT_FALSE(world.get_farm().is_ready_to_harvest(tile));
+    const uint8_t energy_before = world.player(1)->to_snapshot().energy_percent;
+
+    world.apply_action(1, interact_action(tile));
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::STRAWBERRY), 0u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, energy_before);
+    EXPECT_EQ(world.get_farm().crop_at(tile), CropType::STRAWBERRY);
+}
+
+// Una celda sin nada resuelve a NoTarget: no pasa nada y no cuesta energia.
+TEST_F(WorldTest, InteractOnAnEmptyCellDoesNothing) {
+    World world = make_world();
+
+    world.apply_action(1, interact_action(TilePos{8, 9}));
+
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    EXPECT_TRUE(tiles_of(world).empty());
+}
+
+// Un jugador inconsciente no actua: su dia termino. Antes este guard vivia
+// escondido adentro de AnimalSystem::collect.
+TEST_F(WorldTest, InteractWhileUnconsciousCollectsNothing) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.player(1)->set_energy(0);
+    ASSERT_TRUE(world.player(1)->is_unconscious());
+
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+// La variante que importa del guard anterior: FarmingSystem::harvest NO chequea
+// is_unconscious (igual que till, water y plant, porque para USE_TOOL el guard
+// vive arriba), asi que el del World es lo unico que frena esto.
+TEST_F(WorldTest, InteractWhileUnconsciousDoesNotHarvest) {
+    World world = make_world();
+    const TilePos tile{8, 9};
+    grow_a_ready_strawberry(world, 1, tile);
+    world.player(1)->set_energy(0);
+    ASSERT_TRUE(world.player(1)->is_unconscious());
+
+    world.apply_action(1, interact_action(tile));
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::STRAWBERRY), 0u);
+    EXPECT_TRUE(world.get_farm().is_ready_to_harvest(tile));
+}
+
+// Con una accion en curso el INTERACT se descarta, igual que el USE_TOOL: si no,
+// se puede ordeñar en medio del golpe de la herramienta.
+TEST_F(WorldTest, InteractDuringAnotherActionIsIgnored) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    equip(world, 1, HOE_SLOT);
+    start_use_tool(world, 1, TilePos{8, 9});
+    ASSERT_TRUE(world.player(1)->is_action_in_progress());
+
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
+
+    EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
 }

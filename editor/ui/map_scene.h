@@ -21,9 +21,9 @@ public:
              bool with_grid = true);
 
     // (row, col) es el ancla: la esquina superior izquierda de la huella del objeto
-    void set_tile(int row, int col, LayerType layer, const QPixmap& pixmap, uint8_t footprint_w = 1,
+    void set_tile(int row, int col, TileLayer layer, const QPixmap& pixmap, uint8_t footprint_w = 1,
                   uint8_t footprint_h = 1);
-    void clear_tile(int row, int col, LayerType layer);
+    void clear_tile(int row, int col, TileLayer layer);
     void clear_tiles();
 
     void set_portal(int row, int col, const QString& tooltip);
@@ -66,7 +66,7 @@ private:
 
     void create_grid_map();
     void clear_grid_map();
-    QGraphicsPixmapItem*& item_at(int row, int col, LayerType layer);
+    QGraphicsPixmapItem*& item_at(int row, int col, TileLayer layer);
     QGraphicsPixmapItem* add_asset_item(int row, int col, const QPixmap& pixmap,
                                         uint8_t footprint_w, uint8_t footprint_h);
     bool cell_at(const QPointF& pos, int& row, int& col) const;

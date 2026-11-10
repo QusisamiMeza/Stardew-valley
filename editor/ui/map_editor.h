@@ -75,6 +75,9 @@ private:
 
     bool confirm_invalid_save(const std::vector<std::string>& errors);
 
+    QString zone_name(const Zone& zone) const;
+    QString map_name_from_file(const QString& path) const;
+
     void create_assets_set();
     QWidget* create_top_toolbar();
     QWidget* create_mode_toolbar();

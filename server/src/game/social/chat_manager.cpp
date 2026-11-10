@@ -104,18 +104,35 @@ void ChatManager::handle_private(uint32_t sender_id, const Player& sender,
     delegate.deliver_chat(sender_id, out);
 }
 
+Merchant* ChatManager::resolve_merchant(uint32_t sender_id, const std::string& target_name) {
+    if (target_name.empty()) {
+        Merchant* nearby_merchant = world.find_merchant_in_reach(sender_id, INTERACTION_REACH);
+        if (nearby_merchant == nullptr) {
+            send_system_info(sender_id, "No hay ningun comerciante cerca.");
+            return nullptr;
+        }
+        return nearby_merchant;
+    }
+
+    Merchant* named_merchant = world.find_merchant(target_name);
+    if (named_merchant == nullptr) {
+        send_system_info(sender_id, "El comerciante '" + target_name + "' no existe.");
+        return nullptr;
+    }
+
+    if (!world.find_npc_in_reach(sender_id, named_merchant->get_name(), INTERACTION_REACH)) {
+        send_system_info(sender_id, "Estas demasiado lejos de " + named_merchant->get_name() + ".");
+        return nullptr;
+    }
+
+    return named_merchant;
+}
+
 void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
                                      const ChatMessage& message) {
     const std::string target_name = strip_at(message.target_name);
-    Merchant* merchant = target_name.empty() ? nullptr : world.find_merchant(target_name);
-
+    Merchant* merchant = resolve_merchant(sender_id, target_name);
     if (merchant == nullptr) {
-        send_system_info(sender_id, "El comerciante '" + target_name + "' no existe.");
-        return;
-    }
-
-    if (!world.find_npc_in_reach(sender_id, merchant->get_name(), NPC_INTERACTION_REACH)) {
-        send_system_info(sender_id, "Estas demasiado lejos de " + merchant->get_name() + ".");
         return;
     }
 

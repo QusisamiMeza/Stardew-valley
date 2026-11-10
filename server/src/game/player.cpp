@@ -124,7 +124,10 @@ void Player::set_portal_latched(bool latched) { portal_latched = latched; }
 void Player::set_move_input(const MoveInput& input) {
     // Siempre se pisa, incluso con (0, 0): ese es el "stop".
     move_dir = sanitize_move_input(input);
+    refresh_facing();
+}
 
+void Player::refresh_facing() {
     // Si esta quieto, facing no se toca y sigue mirando hacia donde miraba.
     if (is_moving()) {
         body.facing = direction_from_vector(move_dir);
@@ -235,17 +238,58 @@ bool Player::consume_equipped() {
     return true;
 }
 
+uint32_t Player::count_item(ItemType type) const {
+    uint32_t total = 0;
+    for (const InventorySlot& slot : slots) {
+        if (slot.type == type) {
+            total += static_cast<uint32_t>(slot.quantity);
+        }
+    }
+    return total;
+}
+
+bool Player::remove_item(ItemType type, uint32_t quantity) {
+    if (quantity == 0) {
+        return true;
+    }
+
+    if (count_item(type) < quantity) {
+        return false;
+    }
+
+    uint32_t remaining_to_remove = quantity;
+    for (InventorySlot& slot : slots) {
+        if (remaining_to_remove == 0) {
+            break;
+        }
+
+        if (slot.type != type) {
+            continue;
+        }
+
+        if (slot.quantity <= remaining_to_remove) {
+            remaining_to_remove -= slot.quantity;
+            slot = InventorySlot{};
+        } else {
+            slot.quantity = static_cast<uint8_t>(slot.quantity - remaining_to_remove);
+            remaining_to_remove = 0;
+        }
+    }
+
+    return true;
+}
+
 ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
 
 void Player::start_action(PlayerAction action, float duration_seconds) {
-    current_action         = action;
-    action_time_left       = duration_seconds;
-    pending_tool_use       = std::nullopt;
+    current_action = action;
+    action_time_left = duration_seconds;
+    pending_tool_use = std::nullopt;
     tool_trigger_time_left = 0.0f;
 }
 
 void Player::schedule_tool_use(PendingToolUse use, float trigger_seconds) {
-    pending_tool_use       = std::move(use);
+    pending_tool_use = std::move(use);
     tool_trigger_time_left = trigger_seconds;
 }
 
@@ -260,7 +304,7 @@ std::optional<PendingToolUse> Player::update_action(float delta_seconds) {
     if (pending_tool_use && tool_trigger_time_left > 0.0f) {
         tool_trigger_time_left -= delta_seconds;
         if (tool_trigger_time_left <= 0.0f) {
-            fired            = std::move(pending_tool_use);
+            fired = std::move(pending_tool_use);
             pending_tool_use = std::nullopt;
         }
     }
@@ -268,16 +312,14 @@ std::optional<PendingToolUse> Player::update_action(float delta_seconds) {
     // Fin de animación: limpiar acción.
     action_time_left -= delta_seconds;
     if (action_time_left <= 0.0f) {
-        current_action   = PlayerAction::NONE;
+        current_action = PlayerAction::NONE;
         action_time_left = 0.0f;
     }
 
     return fired;
 }
 
-bool Player::is_action_in_progress() const {
-    return current_action != PlayerAction::NONE;
-}
+bool Player::is_action_in_progress() const { return current_action != PlayerAction::NONE; }
 
 void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
 

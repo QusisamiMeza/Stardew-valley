@@ -32,6 +32,8 @@ struct FarmTileSave {
     uint8_t waterings_today = 0;
     CropType crop = CropType::NONE;
     uint8_t days_growing = 0;
+    uint8_t late_waterings = 0;
+    uint8_t days_ready = 0;
 };
 
 struct AnimalSave {

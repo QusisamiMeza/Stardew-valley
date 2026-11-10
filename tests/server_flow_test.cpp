@@ -355,9 +355,12 @@ TEST_F(ServerFlowTest, UseToolActionIsBroadcastToOtherClients) {
     ASSERT_TRUE(create_client(*client_a, "cliente_a", "casa"));
     ASSERT_TRUE(join_client(*client_b, "cliente_b", "casa"));
 
+    // El server valida la celda que pide el cliente contra INTERACTION_REACH, asi
+    // que la accion tiene que apuntar a algo alcanzable: el jugador spawnea en
+    // (8.5, 8.5), de modo que el centro de la celda de abajo esta a un tile.
     client_a->send_action(Action{.type = ActionType::USE_TOOL,
-                                 .target_x = 0.0f,
-                                 .target_y = 0.0f,
+                                 .target_x = 8.5f,
+                                 .target_y = 9.5f,
                                  .target_entity_id = 0,
                                  .item_slot = 0});
 
@@ -765,9 +768,8 @@ TEST_F(ServerFlowTest, JoinWithEmptyNameIsRejected) {
     auto client_b = connect_client(port);
     ASSERT_TRUE(create_client(*client_a, "ana", "granja"));
 
-    client_b->send_join_game(JoinGame{.player_name = "",
-                                      .game_code = invite_code_for("granja"),
-                                      .token = FLOW_TEST_TOKEN_B});
+    client_b->send_join_game(JoinGame{
+            .player_name = "", .game_code = invite_code_for("granja"), .token = FLOW_TEST_TOKEN_B});
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::INVALID_NAME);
 
@@ -830,9 +832,8 @@ TEST_F(ServerFlowTest, ActivePlayerNameIsTakenEvenWithSameToken) {
             create_client(*client_a, "ana", "granja", DEFAULT_MAP_NAME, true, FLOW_TEST_TOKEN_A));
 
     for (const char* token: {FLOW_TEST_TOKEN_A, FLOW_TEST_TOKEN_B}) {
-        client_b->send_join_game(JoinGame{.player_name = "ana",
-                                          .game_code = invite_code_for("granja"),
-                                          .token = token});
+        client_b->send_join_game(JoinGame{
+                .player_name = "ana", .game_code = invite_code_for("granja"), .token = token});
         ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
         EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
     }
@@ -1274,7 +1275,8 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     JoinResponse res_bob = client_b->receive_join_response();
     EXPECT_EQ(res_bob.status, JoinStatus::GAME_NOT_FOUND);
 
-    // Client B intenta unirse con el nombre del duenio pero por codigo a singleplayer -> GAME_NOT_FOUND
+    // Client B intenta unirse con el nombre del duenio pero por codigo a singleplayer ->
+    // GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
             .player_name = "alice",
             .game_code = invite_code_for("singleplayer-a"),

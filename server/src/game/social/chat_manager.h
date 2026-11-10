@@ -37,6 +37,7 @@ private:
     void handle_public(const Player& sender, const ChatMessage& message);
     void handle_private(uint32_t sender_id, const Player& sender, const ChatMessage& message);
     void handle_npc_command(uint32_t sender_id, const Player& sender, const ChatMessage& message);
+    Merchant* resolve_merchant(uint32_t sender_id, const std::string& target_name);
 
     void send_system_info(uint32_t client_id, const std::string& text);
     std::pair<std::string, std::string> split_command(const std::string& text);

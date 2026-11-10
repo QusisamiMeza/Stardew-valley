@@ -29,7 +29,7 @@ constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType:
 // (a la mitad de la duración de la animación).
 struct PendingToolUse {
     ItemType tool;
-    TilePos  tile;
+    TilePos tile;
     uint16_t zone_id;
 };
 
@@ -76,6 +76,9 @@ public:
     // {1000, 0}. (0, 0) frena. Un valor no numerico (NaN) cuenta como 0 en ese eje.
     void set_move_input(const MoveInput& input);
 
+    // Mientras camina, el facing lo manda el movimiento.
+    void refresh_facing();
+
     // Posicion a la que llegaria tras `delta_seconds` sin considerar limites.
     // La direccion se normaliza, asi que en diagonal no se va mas rapido.
     Position next_position(float delta_seconds) const;
@@ -96,6 +99,15 @@ public:
     // no habia nada que gastar, o si lo equipado es una herramienta: no hay
     // forma de conseguir otra, asi que gastarla seria irreversible.
     bool consume_equipped();
+
+    // Cuenta la cantidad total de unidades que posee el jugador de un tipo de item
+    // sumando todos los slots donde aparezca.
+    uint32_t count_item(ItemType type) const;
+
+    // Remueve una cantidad de items de ese tipo del inventario.
+    // Retorna false si no tiene suficiente cantidad (sin modificar nada),
+    // o true si se removieron con exito.
+    bool remove_item(ItemType type, uint32_t quantity);
 
     // Cambia el slot equipado. Se ignora si hay una accion en curso, para que
     // el slot equipado no cambie entre el inicio y el consumo de la semilla.
