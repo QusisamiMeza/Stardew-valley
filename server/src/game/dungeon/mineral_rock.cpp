@@ -42,8 +42,8 @@ bool MineralRock::check_probability(uint8_t chance_percent) const {
 
     std::random_device rd;
     std::mt19937 gen(rd());
-    std::uniform_int_distribution<uint8_t> dist(1, 100);
-    return dist(gen) <= chance_percent;
+    std::uniform_int_distribution<int> dist(1, 100);
+    return dist(gen) <= static_cast<int>(chance_percent);
 }
 
 MineResult MineralRock::resolve_destruction(const MineralData& data) {
