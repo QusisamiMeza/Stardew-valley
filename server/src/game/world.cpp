@@ -150,6 +150,50 @@ const EntitySpawn* World::find_npc_in_reach(uint32_t player_id, const std::strin
     return nullptr;
 }
 
+const EntitySpawn* World::find_closest_npc_in_reach(const Player& player, const Zone& zone,
+                                                    float reach) const {
+    const Position player_pos = player.position();
+    const float square_reach = reach * reach;
+    const EntitySpawn* closest_npc = nullptr;
+    float closest_square_distance = square_reach + 1.0f;
+
+    for (const auto& entity: zone.entities()) {
+        if (entity.kind != EntityKind::NPC) {
+            continue;
+        }
+
+        const float dx = player_pos.x - entity.x;
+        const float dy = player_pos.y - entity.y;
+        const float square_distance = (dx * dx) + (dy * dy);
+
+        if (square_distance <= square_reach && square_distance < closest_square_distance) {
+            closest_square_distance = square_distance;
+            closest_npc = &entity;
+        }
+    }
+
+    return closest_npc;
+}
+
+Merchant* World::find_merchant_in_reach(uint32_t player_id, float reach) {
+    const Player* player_ptr = players.find(player_id);
+    if (player_ptr == nullptr) {
+        return nullptr;
+    }
+
+    const Zone* zone = world_map.find_zone(player_ptr->zone_id());
+    if (zone == nullptr) {
+        return nullptr;
+    }
+
+    const EntitySpawn* npc = find_closest_npc_in_reach(*player_ptr, *zone, reach);
+    if (npc == nullptr) {
+        return nullptr;
+    }
+
+    return town.find_merchant(npc->label);
+}
+
 void World::set_player_health(uint32_t id, uint16_t amount) {
     Player* target = players.find(id);
     if (target != nullptr) {
