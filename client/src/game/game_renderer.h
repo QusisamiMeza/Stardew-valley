@@ -10,6 +10,7 @@
 #include "messages/world_snapshot.h"
 
 #include "camera.h"
+#include "chat_box.h"
 #include "crop_renderer.h"
 #include "drawable.h"
 #include "inventory_bar.h"
@@ -24,6 +25,7 @@ public:
 
     void render(const WorldSnapshot& snapshot, const Inventory& inventory);
     const Camera& get_camera() const;
+    ChatBox& chat();
 
 private:
     SDL2pp::Renderer& renderer;
@@ -31,6 +33,7 @@ private:
     SpriteCatalog sprites;
     CropRenderer crop_renderer;
     TextRenderer text;
+    ChatBox chat_box;
     InventoryBar inventory_bar;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;

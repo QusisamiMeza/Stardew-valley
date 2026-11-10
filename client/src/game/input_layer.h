@@ -8,6 +8,7 @@ public:
     virtual ~InputLayer() = default;
 
     virtual bool handle_event(const SDL_Event& event) = 0;
+    virtual bool captures_keyboard() const { return false; }
 };
 
 #endif  // INPUT_LAYER_H

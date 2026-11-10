@@ -11,7 +11,7 @@ class MovementInput {
 public:
     MovementInput();
 
-    bool changed(MoveInput& out);
+    bool changed(MoveInput& out, bool enabled);
 
 private:
     std::map<SDL_Scancode, MoveInput> move_keys;

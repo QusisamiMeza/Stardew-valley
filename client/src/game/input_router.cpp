@@ -1,5 +1,6 @@
 #include "input_router.h"
 
+#include <algorithm>
 #include <utility>
 
 #include <SDL2/SDL.h>
@@ -28,8 +29,11 @@ InputRouter::Result InputRouter::process() {
         }
     }
 
+    const bool typing = std::any_of(layers.begin(), layers.end(),
+                                    [](const auto& layer) { return layer->captures_keyboard(); });
+
     MoveInput move;
-    if (movement.changed(move)) {
+    if (movement.changed(move, !typing)) {
         network.send_command_move(move);
     }
 

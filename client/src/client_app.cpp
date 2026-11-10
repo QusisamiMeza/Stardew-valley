@@ -7,6 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "game/chat_input.h"
 #include "game/game_renderer.h"
 #include "game/input_router.h"
 #include "game/slot_input.h"
@@ -40,8 +41,8 @@ int ClientApp::run(const LauncherResult& result) {
         WorldSnapshot last_snapshot{};
         Inventory last_inventory{};
 
-
         InputRouter router(network);
+        router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
@@ -62,7 +63,7 @@ int ClientApp::run(const LauncherResult& result) {
 
             ChatMessage chat;
             while (network.try_pop_chat(chat)) {
-                std::cout << chat.sender_name << ": " << chat.message << '\n';
+                game_renderer.chat().add(chat);
             }
 
             game_renderer.render(last_snapshot, last_inventory);

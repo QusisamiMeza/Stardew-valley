@@ -29,6 +29,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         sprites(textures),
         crop_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
+        chat_box(text),
         inventory_bar(sprites, text),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
@@ -93,7 +94,10 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     inventory_bar.draw(renderer, inventory);
+    chat_box.draw(renderer);
     renderer.Present();
 }
 
 const Camera& GameRenderer::get_camera() const { return camera; }
+
+ChatBox& GameRenderer::chat() { return chat_box; }

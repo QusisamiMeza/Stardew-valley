@@ -10,12 +10,12 @@ MovementInput::MovementInput():
                 {SDL_SCANCODE_D, {1.0f, 0.0f}},  {SDL_SCANCODE_RIGHT, {1.0f, 0.0f}},
         } {}
 
-bool MovementInput::changed(MoveInput& out) {
+bool MovementInput::changed(MoveInput& out, bool enabled) {
     const Uint8* keys = SDL_GetKeyboardState(nullptr);
 
     MoveInput current{0.0f, 0.0f};
     for (const auto& [key, direction]: move_keys) {
-        if (keys[key]) {
+        if (enabled && keys[key]) {
             current.dir_x += direction.dir_x;
             current.dir_y += direction.dir_y;
         }
