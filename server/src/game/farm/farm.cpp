@@ -325,7 +325,7 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
     out.animals.reserve(animals.size());
     for (std::size_t i = 0; i < animals.size(); ++i) {
         const Animal& animal = animals[i];
-        const Position pos = animal.get_position();
+        const TilePos pos = animal.get_position();
         out.animals.push_back(AnimalSnapshot{
                 .animal_id = static_cast<uint32_t>(i + 1),
                 .type = animal.get_type(),

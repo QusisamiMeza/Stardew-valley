@@ -7,10 +7,12 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "game/game_renderer.h"
-#include "game/input_router.h"
-#include "game/slot_input.h"
-#include "game/world_input.h"
+#include "game/input/chat_input.h"
+#include "game/input/input_router.h"
+#include "game/input/npc_input.h"
+#include "game/input/slot_input.h"
+#include "game/input/world_input.h"
+#include "game/render/game_renderer.h"
 #include "map/map_parser.h"
 
 ClientApp::ClientApp(ClientNetwork& network): network(network) {}
@@ -40,9 +42,10 @@ int ClientApp::run(const LauncherResult& result) {
         WorldSnapshot last_snapshot{};
         Inventory last_inventory{};
 
-
         InputRouter router(network);
+        router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
+        router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
         while (is_running) {
@@ -58,6 +61,11 @@ int ClientApp::run(const LauncherResult& result) {
             Inventory inventory;
             while (network.try_pop_inventory(inventory)) {
                 last_inventory = std::move(inventory);
+            }
+
+            ChatMessage chat;
+            while (network.try_pop_chat(chat)) {
+                game_renderer.chat().add(chat);
             }
 
             game_renderer.render(last_snapshot, last_inventory);
