@@ -89,8 +89,6 @@ void MapRenderer::collect_npcs(uint16_t zone_id, const Camera& camera, std::vect
             continue;
         }
 
-        out.push_back(sprites.make_static(entity.asset_path, entity.x, entity.y + 0.5f, camera));
-
         const float feet_y = entity.y + 0.5f;
         out.push_back(sprites.make_static(entity.asset_path, entity.x, feet_y, camera));
         overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
