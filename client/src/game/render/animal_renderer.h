@@ -6,8 +6,8 @@
 
 #include "../sprites/animal_sprite.h"
 #include "../sprites/sprite_catalog.h"
+#include "messages/animal_snapshot.h"
 
-#include "animal_snapshot.h"
 #include "camera.h"
 #include "drawable.h"
 
@@ -21,7 +21,6 @@ public:
     bool is_animal_at(const std::vector<AnimalSnapshot>& animals, const WorldPoint& point) const;
 
 private:
-    const SpriteCatalog& sprites;
     AnimalSprite animal_sprite;
 };
 

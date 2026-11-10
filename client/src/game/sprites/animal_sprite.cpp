@@ -1,6 +1,6 @@
 #include "animal_sprite.h"
 
-#include "../constants.h"
+#include "../../constants.h"
 
 AnimalSprite::AnimalSprite(const SpriteCatalog& sprites):
         sheets{

@@ -7,6 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "game/input/animal_input.h"
 #include "game/input/chat_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
