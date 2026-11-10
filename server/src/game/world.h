@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <map>
 #include <optional>
 #include <string>
@@ -18,6 +19,7 @@
 #include "farm/animal_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
+#include "dungeon/dungeon.h"
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
@@ -92,6 +94,8 @@ public:
     void remove_player_gold(uint32_t id, uint32_t amount);
     void water_all_farm();
     const Farm& get_farm() const;
+    const Dungeon& get_dungeon() const;
+    Dungeon& get_dungeon();
 
     // Encuentra a un NPC en el mundo
     Merchant* find_merchant(const std::string& name);
@@ -142,6 +146,7 @@ private:
     // Town porque Town guarda una referencia a la Farm.
     Farm farm;
     Town town;
+    Dungeon dungeon;
     GameClock clock;
     PlayerRegistry players;
 
@@ -160,6 +165,22 @@ private:
     // Retorna el NPC más cercano en la zona dentro del radio reach, o nullptr si no hay ninguno.
     const EntitySpawn* find_closest_npc_in_reach(const Player& player, const Zone& zone,
                                                  float reach) const;
+
+    using ActionHandler = void (World::*)(Player&, const Action&);
+    using InteractionHandler = void (World::*)(Player&, const Zone&, const Action&);
+
+    std::map<ActionType, ActionHandler> action_handlers;
+    std::map<ZoneType, InteractionHandler> interaction_handlers;
+
+    void register_action_handlers();
+
+    void handle_select_slot(Player& actor, const Action& action);
+    void handle_use_tool_action(Player& actor, const Action& action);
+    void handle_interact_action(Player& actor, const Action& action);
+    void handle_give_gift_action(Player& actor, const Action& action);
+
+    void interact_in_farm(Player& actor, const Zone& zone, const Action& action);
+    void interact_in_dungeon(Player& actor, const Zone& zone, const Action& action);
 
     // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
