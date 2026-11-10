@@ -47,6 +47,24 @@ private:
     // Verifica la estructura y los niveles requeridos de la mazmorra.
     void check_dungeon(const Map& map, std::vector<std::string>& errors) const;
 
+    // Etiqueta de una zona de la mazmorra con su nivel, para mensajes de error.
+    std::string dungeon_label(const Zone& zone) const;
+
+    // Verifica que haya una zona por nivel: la entrada (0) y los niveles 1 a 10.
+    void check_dungeon_levels(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica los portales de la mazmorra: la entrada tiene un next y la salida al pueblo, cada
+    // nivel tiene un next y un exit, y el pueblo lleva a la entrada.
+    void check_dungeon_portals(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que el portal next lleve al nivel siguiente (o a la entrada desde el último).
+    void check_next_portal_target(const Zone& zone, const Zone& target,
+                                  std::vector<std::string>& errors) const;
+
+    // Verifica que la zona tenga exactamente un portal con ese label.
+    void check_portal_count(const Zone& zone, const std::string& label, std::size_t count,
+                            std::vector<std::string>& errors) const;
+
     // Verifica que haya una única zona del tipo (granero, casa) y que la granja tenga al menos
     // un portal hacia ella.
     void check_farm_interior(const Map& map, ZoneType type, std::vector<std::string>& errors) const;

@@ -17,6 +17,9 @@
 
 #include "map_registry.h"
 
+// Id de la entrada a la mazmorra en make_minimal_valid_map
+constexpr uint16_t ENTRANCE_ID = 14;
+
 constexpr std::string_view GLYPH_POOL =
         "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-~^*!:;+()@%&?";
 
@@ -37,9 +40,9 @@ protected:
         return path;
     }
 
-    // Mapa minimo valido: granja con spawn, pueblo con un NPC, mazmorra de 10 niveles
-    // enlazados por portales, granero (id 12) y casa con la cama (id 13), los dos
-    // conectados con la granja.
+    // Mapa minimo valido: granja con spawn, pueblo con un NPC, granero (id 12) y casa con la
+    // cama (id 13) conectados con la granja, y la mazmorra: entrada (id 14, nivel 0) conectada
+    // con el pueblo y niveles 1 a 10 (ids 2 a 11), cada uno con su portal next y su exit.
     Map make_minimal_valid_map() const {
         Map map("test");
 
@@ -53,19 +56,17 @@ protected:
         Zone town(1, ZoneType::TOWN, 0, 4, 4);
         town.add_entity(EntitySpawn{EntityKind::NPC, 1.5f, 1.5f, 0, 0.0f, 0.0f, "pierre", ""});
         town.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 3.5f, 3.5f, "", ""});
+        town.add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 0.5f, ENTRANCE_ID, 1.5f, 1.5f, "", ""});
         map.add_zone(town);
 
         for (uint8_t level = 1; level <= 10; ++level) {
             const uint16_t id = static_cast<uint16_t>(1 + level);
-            const uint16_t previous_zone = static_cast<uint16_t>(id - 1);
-            const uint16_t next_zone = static_cast<uint16_t>(id + 1);
+            const uint16_t next_zone = level < 10 ? static_cast<uint16_t>(id + 1) : ENTRANCE_ID;
             Zone dungeon(id, ZoneType::DUNGEON, level, 4, 4);
-            dungeon.add_entity(
-                    EntitySpawn{EntityKind::PORTAL, 1.5f, 1.5f, previous_zone, 2.0f, 2.0f, "", ""});
-            if (level < 10) {
-                dungeon.add_entity(
-                        EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, next_zone, 1.5f, 1.5f, "", ""});
-            }
+            dungeon.add_entity(EntitySpawn{EntityKind::PORTAL, 1.5f, 1.5f, ENTRANCE_ID, 1.5f, 1.5f,
+                                           PORTAL_EXIT_LABEL, ""});
+            dungeon.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, next_zone, 1.5f, 2.5f,
+                                           PORTAL_NEXT_LABEL, ""});
             map.add_zone(dungeon);
         }
 
@@ -77,6 +78,12 @@ protected:
         house.add_entity(EntitySpawn{EntityKind::BED, 1.5f, 1.5f, 0, 0.0f, 0.0f, "", ""});
         house.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 1.5f, 3.5f, "", ""});
         map.add_zone(house);
+
+        Zone entrance(ENTRANCE_ID, ZoneType::DUNGEON, DUNGEON_ENTRANCE_LEVEL, 4, 4);
+        entrance.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 1, 0.5f, 3.5f, "", ""});
+        entrance.add_entity(EntitySpawn{EntityKind::PORTAL, 3.5f, 3.5f, 2, 1.5f, 2.5f,
+                                        PORTAL_NEXT_LABEL, ""});
+        map.add_zone(entrance);
         return map;
     }
 
@@ -337,11 +344,62 @@ TEST_F(MapTest, SingleCharGlyphThrows) {
     EXPECT_THROW(parser.load(path.string()), MapParseError);
 }
 
+// Las zonas dungeon tienen que tener respectivo nivel.
+TEST_F(MapTest, DungeonWithoutLevelThrows) {
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \"..\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"dungeon\"\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "ground = [\"..\"]\n";
+    const std::filesystem::path path = write_temp_map(contents);
+    EXPECT_THROW(parser.load(path.string()), MapParseError);
+}
+
+// En las zonas que no son dungeon, 'level' se ignora.
+TEST_F(MapTest, LevelOutsideDungeonIsIgnored) {
+    const std::string contents = "name = \"x\"\n"
+                                 "[[palette]]\n"
+                                 "char = \"..\"\n"
+                                 "id = \"grass\"\n"
+                                 "[[zones]]\n"
+                                 "id = 0\n"
+                                 "type = \"farm\"\n"
+                                 "level = 5\n"
+                                 "width = 1\n"
+                                 "height = 1\n"
+                                 "ground = [\"..\"]\n";
+    const std::filesystem::path path = write_temp_map(contents);
+    const Map map = parser.load(path.string());
+    EXPECT_EQ(map.find_zone(0)->dungeon_level(), 0);
+}
+
+// El writer solo escribe 'level' en las zonas dungeon (el mapa minimo tiene 11: entrada y
+// niveles 1 a 10).
+TEST_F(MapTest, WriterOnlyWritesLevelForDungeons) {
+    const std::filesystem::path path =
+            std::filesystem::temp_directory_path() / "stardew_test_levels.toml";
+    writer.write(make_minimal_valid_map(), path.string());
+
+    std::ifstream in(path);
+    std::size_t level_lines = 0;
+    for (std::string line; std::getline(in, line);) {
+        if (line.find("level =") != std::string::npos) {
+            ++level_lines;
+        }
+    }
+    EXPECT_EQ(level_lines, 11u);
+}
+
 TEST_F(MapTest, LoadsDefaultMap) {
     const Map map = parser.load(default_map_path());
 
     EXPECT_EQ(map.name(), "Valle por defecto");
-    ASSERT_EQ(map.zones().size(), 14u);
+    ASSERT_EQ(map.zones().size(), 15u);
 
     const Zone* farm = map.farm_zone();
     ASSERT_NE(farm, nullptr);
@@ -384,8 +442,8 @@ TEST_F(MapTest, DefaultMapHasAllDungeonLevels) {
         level_seen[zones[i].dungeon_level()] = true;
     }
 
-    EXPECT_EQ(dungeon_count, 10u);
-    for (std::size_t level = 1; level <= 10; ++level) {
+    EXPECT_EQ(dungeon_count, 11u);  // entrada (nivel 0) y niveles 1 a 10
+    for (std::size_t level = 0; level <= 10; ++level) {
         EXPECT_TRUE(level_seen[level]) << "falta el nivel " << level;
     }
 }
@@ -661,6 +719,58 @@ TEST_F(MapTest, RepeatedDungeonLevelIsInvalid) {
     EXPECT_TRUE(has_error_containing(errors, "repiten el nivel 3"));
 }
 
+TEST_F(MapTest, MissingDungeonEntranceIsInvalid) {
+    Map map = make_minimal_valid_map();
+    erase_zone(map, ENTRANCE_ID);
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "falta la entrada (nivel 0)"));
+}
+
+TEST_F(MapTest, DungeonLevelWithoutNextIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.find_zone(5)->remove_entity_at(EntityKind::PORTAL, 2, 2);  // next del nivel 4
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 4: falta el portal next"));
+}
+
+TEST_F(MapTest, RepeatedExitPortalIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.find_zone(5)->add_entity(EntitySpawn{EntityKind::PORTAL, 3.5f, 0.5f, ENTRANCE_ID, 1.5f,
+                                             1.5f, PORTAL_EXIT_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 4: tiene 2 portales exit"));
+}
+
+TEST_F(MapTest, ExitPortalToNextLevelIsInvalid) {
+    Map map = make_minimal_valid_map();
+    Zone& level4 = *map.find_zone(5);
+    level4.remove_entity_at(EntityKind::PORTAL, 1, 1);  // exit del nivel 4
+    level4.add_entity(EntitySpawn{EntityKind::PORTAL, 1.5f, 1.5f, 6, 1.5f, 2.5f,
+                                  PORTAL_EXIT_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "el portal exit tiene que llevar a la entrada"));
+}
+
+TEST_F(MapTest, TownPortalToDungeonLevelIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[1].add_entity(EntitySpawn{EntityKind::PORTAL, 3.5f, 0.5f, 2, 1.5f, 2.5f, "", ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "lleva a mazmorra 2 pero esas zonas no se pueden conectar"));
+}
+
+TEST_F(MapTest, DungeonEntranceWithoutExitToTownIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.find_zone(ENTRANCE_ID)->remove_entity_at(EntityKind::PORTAL, 2, 2);  // salida al pueblo
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 0: falta la salida al pueblo"));
+}
+
 TEST_F(MapTest, MissingBarnIsInvalid) {
     Map map = make_minimal_valid_map();
     erase_zone(map, 12);
@@ -671,10 +781,10 @@ TEST_F(MapTest, MissingBarnIsInvalid) {
 
 TEST_F(MapTest, TwoBarnsAreInvalid) {
     Map map = make_minimal_valid_map();
-    Zone second_barn(14, ZoneType::BARN, 0, 4, 4);
+    Zone second_barn(15, ZoneType::BARN, 0, 4, 4);
     second_barn.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, 0, 0.5f, 3.5f, "", ""});
     map.add_zone(second_barn);
-    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 1.5f, 14, 1.5f, 1.5f, "", ""});
+    map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 1.5f, 15, 1.5f, 1.5f, "", ""});
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "2 zonas granero"));
