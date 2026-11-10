@@ -12,7 +12,7 @@ std::size_t AnimalSystem::collect(Farm& farm, Player& player_ref, const Zone& zo
 
     const Position player_pos = player_ref.position();
     const std::vector<Animal*> nearby_animals =
-            farm.find_animals_in_reach(player_pos, ANIMAL_INTERACTION_REACH);
+            farm.find_animals_in_reach(player_pos, INTERACTION_REACH);
 
     std::size_t collected = 0;
     for (Animal* animal: nearby_animals) {

@@ -17,6 +17,7 @@ enum class ZoneType : uint8_t {
     TOWN,
     DUNGEON,
     BARN,
+    HOUSE,
 };
 
 // Conversiones enum <-> string para el .toml.

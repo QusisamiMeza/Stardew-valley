@@ -1,6 +1,8 @@
 #ifndef INTERACTION_H
 #define INTERACTION_H
 
+#include <optional>
+
 #include "../../../../common/map/map.h"
 #include "../player.h"
 
@@ -8,9 +10,15 @@
 
 namespace interaction {
 
-// Guarda en tile la celda que tiene enfrente un jugador. Se usa para
-// herramientas como la pala, la regadera, el pico o la espada.
-bool target_tile(const Zone& zone, const Player& player_ref, TilePos& tile);
+// La celda sobre la que el cliente pidio actuar, validada.
+std::optional<TilePos> requested_tile(const Zone& zone, const Player& player_ref, float x, float y,
+                                      float reach);
+
+// Hacia donde le queda esa celda al jugador, por eje dominante.
+std::optional<Direction> facing_towards(Position from, TilePos tile);
+
+// Si esa celda esta al alcance del jugador.
+bool is_in_reach(const Player& player_ref, TilePos tile, float reach);
 
 }  // namespace interaction
 

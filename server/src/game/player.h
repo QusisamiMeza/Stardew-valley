@@ -29,7 +29,7 @@ constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType:
 // (a la mitad de la duración de la animación).
 struct PendingToolUse {
     ItemType tool;
-    TilePos  tile;
+    TilePos tile;
     uint16_t zone_id;
 };
 
@@ -75,6 +75,9 @@ public:
     // y el modulo que mande el cliente se ignora: no puede acelerarse mandando
     // {1000, 0}. (0, 0) frena. Un valor no numerico (NaN) cuenta como 0 en ese eje.
     void set_move_input(const MoveInput& input);
+
+    // Mientras camina, el facing lo manda el movimiento.
+    void refresh_facing();
 
     // Posicion a la que llegaria tras `delta_seconds` sin considerar limites.
     // La direccion se normaliza, asi que en diagonal no se va mas rapido.

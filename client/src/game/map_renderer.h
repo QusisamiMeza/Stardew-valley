@@ -22,6 +22,8 @@ public:
 
     void draw_background(uint16_t zone_id, const Camera& camera);
     void collect_objects(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out);
+    void collect_npcs(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out,
+                      std::vector<Drawable>& overlays);
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;

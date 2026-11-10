@@ -38,7 +38,7 @@ struct WorldDayReport {
 // Resultado del tick de update(): indica si terminó el día y qué jugadores
 // cambiaron su inventario (semilla consumida de forma diferida).
 struct WorldUpdateResult {
-    bool                  day_ended = false;
+    bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
 };
 
@@ -165,27 +165,28 @@ private:
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 
     struct ToolOption {
-        ItemType     item;
+        ItemType item;
         PlayerAction action;
-        ToolHandler  handler;
-        bool         changes_inventory;
+        ToolHandler handler;
+        bool changes_inventory;
     };
 
     // Busca la opción de herramienta para el ItemType dado. std::nullopt si no
     // es una herramienta usable.
     std::optional<ToolOption> tool_option_for(ItemType type) const;
 
-    // Inicia la animación y agenda el PendingToolUse. No aplica nada al mundo.
-    void use_tool(Player& player_ref);
+    // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
+    // cliente, ya validada. No aplica nada al mundo.
+    void use_tool(Player& player_ref, const Zone& zone, TilePos tile);
 
     // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
     bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
 
     // Handlers de herramienta (uno por herramienta / grupo de semillas).
-    void till_tile    (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void water_tile   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void plant_seed   (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
-    void swing_sword  (Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H
