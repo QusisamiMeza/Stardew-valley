@@ -30,15 +30,6 @@ Room* Dungeon::find_room(uint16_t zone_id) {
     return nullptr;
 }
 
-const Room* Dungeon::find_room(uint16_t zone_id) const {
-    for (const auto& room : rooms) {
-        if (room.get_zone_id() == zone_id) {
-            return &room;
-        }
-    }
-    return nullptr;
-}
-
 bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {

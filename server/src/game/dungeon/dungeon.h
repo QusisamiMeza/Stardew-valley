@@ -23,7 +23,6 @@ public:
 
     // Retorna la sala correspondiente a un zone_id o nullptr si no pertenece a la mazmorra
     Room* find_room(uint16_t zone_id);
-    const Room* find_room(uint16_t zone_id) const;
 
     // Procesa el picado de una roca en la zona dada
     bool handle_pickaxe(Player& player, Zone& zone, TilePos tile);
