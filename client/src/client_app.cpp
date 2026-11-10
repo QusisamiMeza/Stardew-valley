@@ -46,6 +46,7 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
+        router.add_layer(std::make_unique<AnimalInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
         while (is_running) {
