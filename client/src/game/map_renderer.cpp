@@ -1,10 +1,17 @@
 #include "map_renderer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <iostream>
 #include <utility>
 
 #include "../constants.h"
+
+namespace {
+constexpr float NPC_HALF_WIDTH = 0.5f;
+constexpr float NPC_ABOVE_CENTER = 1.5f;
+constexpr float NPC_BELOW_CENTER = 0.5f;
+}  // namespace
 
 
 MapRenderer::MapRenderer(SDL2pp::Renderer& renderer, const Map& map, SpriteCatalog& sprites):
@@ -93,4 +100,17 @@ void MapRenderer::collect_npcs(uint16_t zone_id, const Camera& camera, std::vect
         out.push_back(sprites.make_static(entity.asset_path, entity.x, feet_y, camera));
         overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
     }
+}
+
+bool MapRenderer::is_npc_at(uint16_t zone_id, float x, float y) const {
+    const Zone* zone = map.find_zone(zone_id);
+    if (zone == nullptr) {
+        return false;
+    }
+
+    const auto& entities = zone->entities();
+    return std::any_of(entities.begin(), entities.end(), [x, y](const EntitySpawn& entity) {
+        return entity.kind == EntityKind::NPC && std::abs(x - entity.x) <= NPC_HALF_WIDTH &&
+               y >= entity.y - NPC_ABOVE_CENTER && y <= entity.y + NPC_BELOW_CENTER;
+    });
 }

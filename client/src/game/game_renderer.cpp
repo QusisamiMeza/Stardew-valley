@@ -101,3 +101,8 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 const Camera& GameRenderer::get_camera() const { return camera; }
 
 ChatBox& GameRenderer::chat() { return chat_box; }
+
+bool GameRenderer::is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    return player && map_renderer.is_npc_at(player->zone_id, point.x, point.y);
+}

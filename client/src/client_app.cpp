@@ -10,6 +10,7 @@
 #include "game/chat_input.h"
 #include "game/game_renderer.h"
 #include "game/input_router.h"
+#include "game/npc_input.h"
 #include "game/slot_input.h"
 #include "game/world_input.h"
 #include "map/map_parser.h"
@@ -44,6 +45,7 @@ int ClientApp::run(const LauncherResult& result) {
         InputRouter router(network);
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
+        router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
         while (is_running) {

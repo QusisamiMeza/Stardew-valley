@@ -26,6 +26,7 @@ public:
     void render(const WorldSnapshot& snapshot, const Inventory& inventory);
     const Camera& get_camera() const;
     ChatBox& chat();
+    bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
     SDL2pp::Renderer& renderer;

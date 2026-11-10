@@ -22,6 +22,7 @@ private:
     ClientNetwork& network;
     ChatBox& chat;
     std::map<SDL_Keycode, std::function<void()>> key_handlers;
+    ChatParser parser;
 
     bool try_open(const SDL_Event& event);
     void submit();
