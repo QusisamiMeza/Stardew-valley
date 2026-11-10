@@ -59,14 +59,18 @@ TEST_F(CheatTest, AddAndSubtractGold) {
     World world = make_world();
     CheatManager cheat_manager(world);
 
-    cheat_manager.handle(1, Cheat{CheatType::ADD_GOLD, 500});
-
     const Player* player = world.player(1);
     ASSERT_NE(player, nullptr);
-    EXPECT_EQ(player->get_gold(), 500u);
+    // El jugador entra con oro aleatorio (enunciado: entre 0 y 100), asi que el
+    // cheat se verifica por el delta y no por un valor absoluto.
+    const uint32_t initial = player->get_gold();
+    ASSERT_LE(initial, 100u);
+
+    cheat_manager.handle(1, Cheat{CheatType::ADD_GOLD, 500});
+    EXPECT_EQ(player->get_gold(), initial + 500);
 
     cheat_manager.handle(1, Cheat{CheatType::ADD_GOLD, -200});
-    EXPECT_EQ(player->get_gold(), 300u);
+    EXPECT_EQ(player->get_gold(), initial + 300);
 
     cheat_manager.handle(1, Cheat{CheatType::ADD_GOLD, -1000});
     EXPECT_EQ(player->get_gold(), 0u);

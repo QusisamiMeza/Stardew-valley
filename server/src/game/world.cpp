@@ -103,6 +103,8 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     for (const CropData& crop: all_crops()) {
         new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
+
+    new_player.add_gold(rng.roll(101));
     players.add(std::move(new_player));
     return true;
 }
@@ -265,12 +267,24 @@ void World::apply_action(uint32_t id, const Action& action) {
             use_tool(actor, *zone, *tile);
             break;
         }
-        // Cuando tenga la parte de cosechar también habría que sacar la celda del cliente.
         case ActionType::INTERACT: {
-            const Zone* zone = zone_of(actor);
-            if (zone != nullptr) {
-                animal_system.collect(farm, actor, *zone, config.player.animal_energy_cost);
+            if (actor.is_unconscious() || actor.is_action_in_progress()) {
+                break;
             }
+            const Zone* zone = zone_of(actor);
+            if (zone == nullptr) {
+                break;
+            }
+            const std::optional<TilePos> tile = interaction::requested_tile(
+                    *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+            if (!tile) {
+                break;
+            }
+            // Se llama 'chosen' y no 'target' porque arriba ya hay un
+            // Player* target con el actor.
+            const InteractTarget chosen = resolve_interact_target(*zone, farm, *tile);
+            std::visit([this, &actor, zone](const auto& one) { interact_with(one, actor, *zone); },
+                       chosen);
             break;
         }
 
@@ -438,6 +452,27 @@ void World::swing_pickaxe(Player& player_ref, const Zone&, TilePos tile, ItemTyp
 void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";
+}
+
+void World::interact_with(const NoTarget&, Player&, const Zone&) {
+    // Celda sin nada que usar. Existe para que el std::visit tenga que
+    // nombrarla.
+}
+
+void World::interact_with(const CropTarget& target, Player& player_ref, const Zone& zone) {
+    farming_system.harvest(farm, player_ref, zone, target.tile, config.player.tool_energy_cost,
+                           rng);
+}
+
+void World::interact_with(const AnimalTarget& target, Player& player_ref, const Zone& zone) {
+    animal_system.collect_one(farm, player_ref, zone, target.tile,
+                              config.player.animal_energy_cost);
+}
+
+
+// cppcheck-suppress constParameterReference
+void World::interact_with(const NpcTarget& target, Player& player_ref, const Zone&) {
+    std::cout << "Jugador " << player_ref.get_id() << " le habla a " << target.npc->label << "\n";
 }
 
 void World::fill_snapshot(WorldSnapshot& out) const {
