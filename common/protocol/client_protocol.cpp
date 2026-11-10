@@ -96,8 +96,12 @@ AnimalSnapshot ClientProtocol::receive_animal_snapshot() {
     socket.recvall(&type_raw, sizeof(type_raw));
     animal.type = static_cast<AnimalType>(type_raw);
 
-    socket.recvall(&animal.pos_x, sizeof(animal.pos_x));
-    socket.recvall(&animal.pos_y, sizeof(animal.pos_y));
+    uint16_t pos_x_net;
+    uint16_t pos_y_net;
+    socket.recvall(&pos_x_net, sizeof(pos_x_net));
+    socket.recvall(&pos_y_net, sizeof(pos_y_net));
+    animal.pos_x = ntohs(pos_x_net);
+    animal.pos_y = ntohs(pos_y_net);
 
     uint8_t ready_raw;
     socket.recvall(&ready_raw, sizeof(ready_raw));

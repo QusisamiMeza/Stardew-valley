@@ -8,10 +8,9 @@
 struct AnimalSnapshot {
     uint32_t animal_id = 0;
     AnimalType type = AnimalType::NONE;
-    float pos_x = 0.0f;
-    float pos_y = 0.0f;
+    uint16_t pos_x = 0;
+    uint16_t pos_y = 0;
     bool is_ready = false;
 };
 
 #endif  // ANIMAL_SNAPSHOT_H
-
