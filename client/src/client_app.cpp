@@ -60,6 +60,11 @@ int ClientApp::run(const LauncherResult& result) {
                 last_inventory = std::move(inventory);
             }
 
+            ChatMessage chat;
+            while (network.try_pop_chat(chat)) {
+                std::cout << chat.sender_name << ": " << chat.message << '\n';
+            }
+
             game_renderer.render(last_snapshot, last_inventory);
             SDL_Delay(16);  // aprox 60FPS
         }
