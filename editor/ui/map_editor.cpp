@@ -279,7 +279,7 @@ void MapEditor::create_assets_set() {
     auto* dock = new QDockWidget(this);
     dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
     dock->setTitleBarWidget(new QWidget(dock));
-    dock->setMinimumWidth(400);
+    dock->setMinimumWidth(450);
     dock->setWidget(panel);
     addDockWidget(Qt::RightDockWidgetArea, dock);
 }
