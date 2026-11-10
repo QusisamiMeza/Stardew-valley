@@ -40,12 +40,14 @@ public:
     Drawable make_crop(CropType type, uint8_t growth_percent, float feet_x, float feet_y,
                        const Camera& camera) const;
     Layer crop_frame(CropType type, uint8_t growth_percent) const;
+    Sheet animal_sheet(AnimalType type) const;
 
 private:
     TextureManager& textures;
     std::unordered_map<std::string, SpriteDef> defs;
     std::unordered_map<std::string, SheetDef> sheets;
     std::unordered_map<CropType, CropDef> crops;
+    std::unordered_map<AnimalType, std::string> animal_sheets;
 
     Drawable make_drawable(const Layer& layer, float feet_x, float feet_y,
                            const Camera& camera) const;
