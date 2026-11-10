@@ -72,8 +72,6 @@ TEST_F(CheatTest, AddAndSubtractGold) {
     cheat_manager.handle(1, Cheat{CheatType::ADD_GOLD, -200});
     EXPECT_EQ(player->get_gold(), initial + 300);
 
-    // Restar mas de lo que tiene lo deja en cero, no lo da la vuelta: con 100
-    // de oro inicial como maximo, 1000 siempre alcanza para vaciarlo.
     cheat_manager.handle(1, Cheat{CheatType::ADD_GOLD, -1000});
     EXPECT_EQ(player->get_gold(), 0u);
 }

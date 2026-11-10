@@ -570,27 +570,28 @@ TEST(FarmAnimalsTest, RestoreSkipsInvalidAnimalTypes) {
 
 TEST(FarmAnimalsTest, AddAnimalWithCustomPosition) {
     Farm farm;
-    const Position custom_pos{12.5f, 7.5f};
+    const TilePos custom_pos{12, 7};
     ASSERT_TRUE(farm.add_animal(AnimalType::COW, custom_pos));
 
     ASSERT_EQ(farm.get_animals().size(), 1u);
-    EXPECT_FLOAT_EQ(farm.get_animals()[0].get_position().x, custom_pos.x);
-    EXPECT_FLOAT_EQ(farm.get_animals()[0].get_position().y, custom_pos.y);
+    EXPECT_EQ(farm.get_animals()[0].get_position().x, custom_pos.x);
+    EXPECT_EQ(farm.get_animals()[0].get_position().y, custom_pos.y);
 }
 
 TEST(FarmAnimalsTest, FindAnimalsInReachFiltersByRadius) {
     Farm farm;
-    // Vaca cerca de (10.0, 10.0) a distancia 1.0
-    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position{10.0f, 9.0f}));
-    // Vaca lejos de (10.0, 10.0) a distancia 5.0
-    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position{10.0f, 15.0f}));
+    // La distancia se mide al CENTRO de la celda del animal, asi que la celda
+    // (10, 9) esta a (10.5, 9.5) del jugador: 0.71, adentro del radio 2.
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos{10, 9}));
+    // La celda (10, 15) queda a 5.52: afuera.
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos{10, 15}));
 
     const Position player_pos{10.0f, 10.0f};
     const std::vector<Animal*> in_reach = farm.find_animals_in_reach(player_pos, 2.0f);
 
     ASSERT_EQ(in_reach.size(), 1u);
     ASSERT_NE(in_reach[0], nullptr);
-    EXPECT_FLOAT_EQ(in_reach[0]->get_position().y, 9.0f);
+    EXPECT_EQ(in_reach[0]->get_position().y, 9u);
 }
 
 // Pide agua hasta que recibe el riego de la ventana en la que esta.
