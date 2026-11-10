@@ -13,6 +13,8 @@ add_library(server_core STATIC
     src/game/clients_monitor.cpp
     src/game/game_clock.cpp
     src/game/game_loop.cpp
+    src/game/dungeon/mineral_catalog.cpp
+    src/game/dungeon/mineral_rock.cpp
     src/game/farm/animal.cpp
     src/game/farm/animal_system.cpp
     src/game/farm/farm.cpp
@@ -28,6 +30,7 @@ add_library(server_core STATIC
     src/game/world.cpp
     src/game/social/chat_manager.cpp
     src/game/town/town.cpp
+    src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp
     src/game/town/merchant/pierre.cpp
     src/persistence/match_persistence_manager.cpp

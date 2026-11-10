@@ -100,6 +100,15 @@ public:
     // forma de conseguir otra, asi que gastarla seria irreversible.
     bool consume_equipped();
 
+    // Cuenta la cantidad total de unidades que posee el jugador de un tipo de item
+    // sumando todos los slots donde aparezca.
+    uint32_t count_item(ItemType type) const;
+
+    // Remueve una cantidad de items de ese tipo del inventario.
+    // Retorna false si no tiene suficiente cantidad (sin modificar nada),
+    // o true si se removieron con exito.
+    bool remove_item(ItemType type, uint32_t quantity);
+
     // Cambia el slot equipado. Se ignora si hay una accion en curso, para que
     // el slot equipado no cambie entre el inicio y el consumo de la semilla.
     // Un indice fuera del inventario tambien se ignora.
