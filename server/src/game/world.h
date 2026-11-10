@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <variant>
 #include <vector>
 
 #include "../../../common/game_types.h"
@@ -23,6 +24,8 @@
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
+#include "utils/rng.h"
+#include "utils/target.h"
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
@@ -156,6 +159,10 @@ private:
     FarmingSystem farming_system;
     AnimalSystem animal_system;
 
+    // El azar de la partida, que sale de la semilla del config. Lo consume la
+    // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
+    Rng rng;
+
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
 
@@ -202,6 +209,12 @@ private:
 
     // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
     bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
+
+    // Handlers del INTERACT, uno por alternativa del InteractTarget.
+    void interact_with(const NoTarget&, Player& player_ref, const Zone& zone);
+    void interact_with(const CropTarget& target, Player& player_ref, const Zone& zone);
+    void interact_with(const AnimalTarget& target, Player& player_ref, const Zone& zone);
+    void interact_with(const NpcTarget& target, Player& player_ref, const Zone& zone);
 
     // Handlers de herramienta (uno por herramienta / grupo de semillas).
     void till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);

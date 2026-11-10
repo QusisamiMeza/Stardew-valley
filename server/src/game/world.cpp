@@ -109,6 +109,8 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     for (const CropData& crop: all_crops()) {
         new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
+
+    new_player.add_gold(rng.roll(101));
     players.add(std::move(new_player));
     return true;
 }
@@ -291,15 +293,32 @@ void World::handle_use_tool_action(Player& actor, const Action& action) {
 }
 
 void World::handle_interact_action(Player& actor, const Action& action) {
+    if (actor.is_unconscious() || actor.is_action_in_progress()) {
+        return;
+    }
+
     const Zone* zone = zone_of(actor);
     if (zone == nullptr) {
         return;
     }
 
-    const auto it = interaction_handlers.find(zone->type());
-    if (it != interaction_handlers.end()) {
-        (this->*(it->second))(actor, *zone, action);
+    const std::optional<TilePos> tile = interaction::requested_tile(
+            *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
     }
+
+    if (zone->type() == ZoneType::DUNGEON) {
+        Zone* mutable_zone = world_map.find_zone(zone->id());
+        if (mutable_zone != nullptr) {
+            dungeon.handle_interaction(actor, *mutable_zone, *tile);
+        }
+        return;
+    }
+
+    const InteractTarget chosen = resolve_interact_target(*zone, farm, *tile);
+    std::visit([this, &actor, zone](const auto& one) { interact_with(one, actor, *zone); },
+               chosen);
 }
 
 void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/) {
@@ -485,6 +504,27 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
 void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";
+}
+
+void World::interact_with(const NoTarget&, Player&, const Zone&) {
+    // Celda sin nada que usar. Existe para que el std::visit tenga que
+    // nombrarla.
+}
+
+void World::interact_with(const CropTarget& target, Player& player_ref, const Zone& zone) {
+    farming_system.harvest(farm, player_ref, zone, target.tile, config.player.tool_energy_cost,
+                           rng);
+}
+
+void World::interact_with(const AnimalTarget& target, Player& player_ref, const Zone& zone) {
+    animal_system.collect_one(farm, player_ref, zone, target.tile,
+                              config.player.animal_energy_cost);
+}
+
+
+// cppcheck-suppress constParameterReference
+void World::interact_with(const NpcTarget& target, Player& player_ref, const Zone&) {
+    std::cout << "Jugador " << player_ref.get_id() << " le habla a " << target.npc->label << "\n";
 }
 
 void World::fill_snapshot(WorldSnapshot& out) const {

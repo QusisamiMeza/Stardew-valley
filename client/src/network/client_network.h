@@ -15,6 +15,7 @@ private:
     Queue<WorldSnapshot> receive_queue;
     Queue<Inventory> inventory_queue;
     Queue<MultiplayerStatus> multiplayer_queue;
+    Queue<ChatMessage> chat_queue;
 
     SenderThread sender;
     ReceiverThread receiver;
@@ -37,6 +38,8 @@ public:
     bool try_pop_game_state(WorldSnapshot& state);
     bool try_pop_inventory(Inventory& inventory);
     bool try_pop_multiplayer_status(MultiplayerStatus& status);
+    void send_chat(const ChatMessage& message);
+    bool try_pop_chat(ChatMessage& message);
 };
 
 #endif

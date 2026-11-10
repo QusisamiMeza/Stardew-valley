@@ -37,7 +37,7 @@ public:
     void restore_animals(const std::vector<AnimalSave>& animals);
 
     bool add_animal(AnimalType type);
-    bool add_animal(AnimalType type, Position pos);
+    bool add_animal(AnimalType type, TilePos pos);
     bool remove_animal(AnimalType type);
 
     std::size_t animal_count(AnimalType type) const;
@@ -56,6 +56,9 @@ public:
 
     AnimalDayReport advance_animals_day();
 
+    Animal* animal_at(TilePos tile);
+    const Animal* animal_at(TilePos tile) const;
+
     // Determina si la celda ya fue tratada.
     bool is_tilled(TilePos tile) const;
 
@@ -65,6 +68,8 @@ public:
 
     // Determina si la celda esta arada y regada hoy.
     bool is_watered(TilePos tile) const;
+
+    bool is_ready_to_harvest(TilePos tile) const;
 
     // Riega la celda si esta pidiendo agua en ese momento del dia
     bool water(TilePos tile, uint16_t elapsed_minutes);
@@ -80,6 +85,14 @@ public:
     // algo creciendo: una semilla no reemplaza al cultivo de otro.
     void plant(TilePos tile, CropType crop);
 
+    // Levanta la cosecha de la celda: la deja vacia o lista para rebrotar. No
+    // valida que este lista, eso lo pregunta is_ready_to_harvest.
+    void harvest(TilePos tile);
+
+    // La calidad con la que saldria el producto de esa celda con la tirada de
+    // suerte dada
+    Quality product_quality_at(TilePos tile, uint8_t luck_roll) const;
+
     // Cierra el dia de la granja: los cultivos que tomaron el agua que pedian
     // crecen un dia y despues la tierra se seca.
     void advance_day();
@@ -90,7 +103,7 @@ public:
     const std::map<TilePos, SoilTile>& soil() const;
 
 private:
-    Position default_spawn_position(AnimalType type, std::size_t index) const;
+    TilePos default_spawn_position(AnimalType type, std::size_t index) const;
 
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;

@@ -172,6 +172,8 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         f_tbl.insert_or_assign("waterings_today", static_cast<int64_t>(tile.waterings_today));
         f_tbl.insert_or_assign("crop", static_cast<int64_t>(tile.crop));
         f_tbl.insert_or_assign("days_growing", static_cast<int64_t>(tile.days_growing));
+        f_tbl.insert_or_assign("late_waterings", static_cast<int64_t>(tile.late_waterings));
+        f_tbl.insert_or_assign("days_ready", static_cast<int64_t>(tile.days_ready));
         farm_arr.push_back(std::move(f_tbl));
     }
     tbl.insert_or_assign("farm_tiles", std::move(farm_arr));
@@ -282,6 +284,8 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             tile.waterings_today = parse_uint8((*f_tbl)["waterings_today"].value_or<int64_t>(0));
             tile.crop = parse_crop_type((*f_tbl)["crop"].value_or<int64_t>(0));
             tile.days_growing = parse_uint8((*f_tbl)["days_growing"].value_or<int64_t>(0));
+            tile.late_waterings = parse_uint8((*f_tbl)["late_waterings"].value_or<int64_t>(0));
+            tile.days_ready = parse_uint8((*f_tbl)["days_ready"].value_or<int64_t>(0));
             save.farm_tiles.push_back(tile);
         }
     }
