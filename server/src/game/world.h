@@ -23,6 +23,7 @@
 #include "town/town.h"
 #include "utils/position.h"
 #include "utils/rng.h"
+#include "utils/target.h"
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
@@ -180,6 +181,12 @@ private:
 
     // Aplica el efecto diferido al mundo. Devuelve true si cambió el inventario.
     bool apply_tool_use(Player& player_ref, const PendingToolUse& use);
+
+    // Handlers del INTERACT, uno por alternativa del InteractTarget.
+    void interact_with(const NoTarget&, Player& player_ref, const Zone& zone);
+    void interact_with(const CropTarget& target, Player& player_ref, const Zone& zone);
+    void interact_with(const AnimalTarget& target, Player& player_ref, const Zone& zone);
+    void interact_with(const NpcTarget& target, Player& player_ref, const Zone& zone);
 
     // Handlers de herramienta (uno por herramienta / grupo de semillas).
     void till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
