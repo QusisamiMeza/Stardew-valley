@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "animal_snapshot.h"
 #include "dropped_item_snapshot.h"
 #include "enemy_snapshot.h"
 #include "player_snapshot.h"
@@ -19,6 +20,7 @@ struct WorldSnapshot {
 
     std::vector<PlayerSnapshot> players;
     std::vector<EnemySnapshot> enemies;
+    std::vector<AnimalSnapshot> animals;
     std::vector<TileCropSnapshot> modified_tiles;
     std::vector<DroppedItemSnapshot> dropped_items;
     std::vector<WorldObjectSnapshot> objects;

@@ -843,6 +843,57 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     EXPECT_LT(world.player(1)->get_gold(), 500u);
 }
 
+TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+
+    // Jugador en el pueblo (zona 1) junto a Pierre (3.5, 7.5)
+    world.player(1)->set_zone_id(1);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "",
+                        .message = "/comprar papa 1"};
+
+    chat.handle(1, buy_cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
+    EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
+    EXPECT_LT(world.player(1)->get_gold(), 500u);
+}
+
+TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+
+    // Jugador en la granja (zona 0), no hay comerciantes en esta zona
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "",
+                        .message = "/comprar papa 1"};
+
+    chat.handle(1, buy_cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
+    EXPECT_NE(delegate.delivered[0].message.find("No hay ningun comerciante cerca."),
+              std::string::npos)
+            << "Actual: " << delegate.delivered[0].message;
+    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+}
+
 TEST_F(WorldTest, TownHasMarnie) {
     World world = make_world();
 

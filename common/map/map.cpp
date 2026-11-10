@@ -43,6 +43,8 @@ Map& Map::operator=(const Map& other) {
 
 const std::string& Map::name() const { return map_name; }
 
+void Map::set_name(const std::string& name) { map_name = name; }
+
 const std::vector<Tile>& Map::palette() const { return *palette_ref; }
 
 void Map::set_palette(const std::vector<Tile>& new_palette) {

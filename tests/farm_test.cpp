@@ -1010,3 +1010,24 @@ TEST(FarmTest, SaveAndRestoreKeepsAPartialWatering) {
     loaded.advance_day();
     EXPECT_EQ(loaded.soil().at(tile).days_growing, 1u);
 }
+
+TEST(FarmTest, SnapshotIncludesAnimals) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, Position(10.0f, 20.0f)));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN, Position(5.0f, 15.0f)));
+
+    WorldSnapshot snapshot;
+    farm.fill_snapshot(snapshot, 0);
+
+    ASSERT_EQ(snapshot.animals.size(), 2u);
+    EXPECT_EQ(snapshot.animals[0].animal_id, 1u);
+    EXPECT_EQ(snapshot.animals[0].type, AnimalType::COW);
+    EXPECT_FLOAT_EQ(snapshot.animals[0].pos_x, 10.0f);
+    EXPECT_FLOAT_EQ(snapshot.animals[0].pos_y, 20.0f);
+    EXPECT_FALSE(snapshot.animals[0].is_ready);
+
+    EXPECT_EQ(snapshot.animals[1].animal_id, 2u);
+    EXPECT_EQ(snapshot.animals[1].type, AnimalType::HEN);
+    EXPECT_FLOAT_EQ(snapshot.animals[1].pos_x, 5.0f);
+    EXPECT_FLOAT_EQ(snapshot.animals[1].pos_y, 15.0f);
+}

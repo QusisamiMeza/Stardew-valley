@@ -1,6 +1,6 @@
 # Colisión de los objetos que no colisionan con la celda donde se colocan (la colisión por
 # defecto de las carpetas de objetos). Se identifican por su id: la ruta del PNG
-# relativa a assets. Los recortes de los *_set no se pueden listar acá: usan la colisión de su carpeta.
+# relativa a assets/world.
 
 # Colisionan con toda la base: el ancho del sprite
 base_collision = [

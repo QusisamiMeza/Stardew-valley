@@ -1,25 +1,32 @@
 #include "model/assets_info.h"
 
 #include <QList>
+#include <QMap>
 #include <QPair>
+#include <algorithm>
 
-static const QString NPC_FILE_PREFIX = "NPC_";
+const QString NPC_FILE_PREFIX = "NPC_";
 
-static const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
-        {"ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-        {"farm/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-        {"farm/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
-        {"farm/buildings", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
-        {"barn/wall", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
-        {"barn/floor", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-        {"barn/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
-        {"cabin/wall", {AssetType::OBJECT, Collision::FULL, LayerType::FOREGROUND}},
-        {"cabin/floor", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-        {"cabin/bed", {AssetType::ENTITY, Collision::FULL, LayerType::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
-        {"town/ground", {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND}},
-        {"town/objects", {AssetType::OBJECT, Collision::CELL, LayerType::FOREGROUND}},
+const QMap<ZoneType, QString> ZONE_ASSET_FOLDERS = {
+        {ZoneType::FARM, "farm"},   {ZoneType::HOUSE, "cabin"},     {ZoneType::BARN, "barn"},
+        {ZoneType::TOWN, "town"},   {ZoneType::DUNGEON, "dungeon"},
+};
+
+const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
+        {"ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"farm/ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"farm/objects", {Collision::CELL, TileLayer::FOREGROUND}},
+        {"farm/buildings", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"barn/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"barn/floor", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"barn/objects", {Collision::CELL, TileLayer::FOREGROUND}},
+        {"cabin/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"cabin/floor", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"cabin/bed", {Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
+        {"town/ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"town/objects", {Collision::CELL, TileLayer::FOREGROUND}},
         {"town/NPCs",
-         {AssetType::ENTITY, Collision::CELL, LayerType::FOREGROUND,
+         {Collision::CELL, TileLayer::FOREGROUND,
           EntityInfo{EntityKind::NPC, ""}}},
 };
 
@@ -30,7 +37,7 @@ AssetInfo get_asset_info(const QString& asset_type) {
         }
     }
 
-    return {AssetType::GROUND, Collision::NONE, LayerType::BACKGROUND};
+    return {Collision::NONE, TileLayer::BACKGROUND};
 }
 
 QString npc_label(const QString& asset_id) {
@@ -40,4 +47,14 @@ QString npc_label(const QString& asset_id) {
     }
 
     return name.toLower();
+}
+
+bool belongs_to_zone(const QString& asset_path, ZoneType zone) {
+    const QString folder = asset_path.section('/', 0, 0);
+    return folder == ZONE_ASSET_FOLDERS.value(zone) || !ZONE_ASSET_FOLDERS.values().contains(folder);
+}
+
+uint8_t footprint_cells(int pixels) {
+    const int cells = (pixels + SOURCE_TILE_SIZE - 1) / SOURCE_TILE_SIZE;
+    return uint8_t(std::clamp(cells, 1, int(MAX_FOOTPRINT)));
 }
