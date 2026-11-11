@@ -369,10 +369,14 @@ Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index,
     const uint16_t height =
             checked_dimension(require_int(zone_node, "height", context), "height", context);
 
-    // 'level' solo aplica a las zonas dungeon; para el resto se ignora.
+    // 'level' es obligatorio en las zonas dungeon (0 = entrada); para el resto se ignora.
     uint8_t level = 0;
     const toml::node* level_node = zone_node.get("level");
-    if (level_node != nullptr) {
+    if (type == ZoneType::DUNGEON && level_node == nullptr) {
+        throw MapParseError(context + ": las zonas dungeon requieren 'level'");
+    }
+    
+    if (type == ZoneType::DUNGEON) {
         auto raw_level = level_node->value<int64_t>();
         if (!raw_level || *raw_level < 0 || *raw_level > 255) {
             throw MapParseError(context + ": 'level' debe ser un entero entre 0 y 255");

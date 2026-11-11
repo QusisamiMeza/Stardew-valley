@@ -216,8 +216,8 @@ target_y = 13.5
 kind = "portal"
 x = 6.5
 y = 10.5
-target_zone = 2
-target_x = 1.5
+target_zone = 14
+target_x = 2.5
 target_y = 1.5
 
 [[zones.entities]]
@@ -249,8 +249,8 @@ y = 9.5
 asset_path = "town/NPCs/NPC_Robin.png"
 
 # ---------------------------------------------------------------------------
-# Mazmorra: 10 niveles encadenados por portales. Cada nivel entra en el
-# nivel 1 por el portal del pueblo y sale por el portal de vuelta.
+# Mazmorra: 10 niveles encadenados por portales. Se entra por la entrada (nivel 0,
+# al final del archivo). Cada nivel tiene un portal next al siguiente y uno exit a la entrada.
 # Nivel 1
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -282,19 +282,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 1
-target_x = 6.5
-target_y = 9.5
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 3
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 2
 # ---------------------------------------------------------------------------
@@ -327,19 +329,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 2
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 4
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 3
 # ---------------------------------------------------------------------------
@@ -372,19 +376,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 3
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 5
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 4
 # ---------------------------------------------------------------------------
@@ -417,19 +423,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 6
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 5
 # ---------------------------------------------------------------------------
@@ -462,19 +470,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 5
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 7
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 6
 # ---------------------------------------------------------------------------
@@ -507,19 +517,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 6
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 8
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 7
 # ---------------------------------------------------------------------------
@@ -552,19 +564,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 7
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 9
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 8
 # ---------------------------------------------------------------------------
@@ -597,19 +611,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 8
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 10
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
 # Nivel 9
 # ---------------------------------------------------------------------------
@@ -642,21 +658,23 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 9
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 [[zones.entities]]
 kind = "portal"
+label = "next"
 x = 6.5
 y = 6.5
 target_zone = 11
 target_x = 1.5
-target_y = 1.5
+target_y = 2.5
 
-# Nivel 10: al fondo no hay salida hacia adelante.
+# Nivel 10: el next vuelve a la entrada.
 # ---------------------------------------------------------------------------
 [[zones]]
 id = 11
@@ -687,11 +705,21 @@ objects = [
 
 [[zones.entities]]
 kind = "portal"
+label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 10
-target_x = 6.0
-target_y = 6.0
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 14
+target_x = 5.5
+target_y = 6.5
 
 # ---------------------------------------------------------------------------
 # Granero: donde viven los animales. Solo se conecta con la granja.
@@ -772,3 +800,51 @@ y = 1.5
 target_zone = 0
 target_x = 5.5
 target_y = 6.5
+
+# ---------------------------------------------------------------------------
+# Entrada a la mazmorra (nivel 0): sin enemigos. Sale al pueblo y lleva al nivel 1.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 14
+type = "dungeon"
+level = 0
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+# Salida al pueblo
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 1
+target_x = 6.5
+target_y = 9.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 2
+target_x = 1.5
+target_y = 2.5

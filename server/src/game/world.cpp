@@ -25,8 +25,14 @@ World::World(Map world_map, GameConfig game_config):
         config(std::move(game_config)),
         farm(),
         town(config.economy, farm),
+        dungeon(),
         clock(config.time.day_speed),
-        players() {}
+        players(),
+        action_handlers(),
+        interaction_handlers() {
+    dungeon.initialize(this->world_map);
+    register_action_handlers();
+}
 
 bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
     if (players.contains(id) || players.has_name(save.name)) {
@@ -229,6 +235,10 @@ void World::water_all_farm() { farm.water_all(); }
 
 const Farm& World::get_farm() const { return farm; }
 
+const Dungeon& World::get_dungeon() const { return dungeon; }
+
+Dungeon& World::get_dungeon() { return dungeon; }
+
 Player* World::player(uint32_t id) { return players.find(id); }
 
 Merchant* World::find_merchant(const std::string& name) { return town.find_merchant(name); }
@@ -241,57 +251,100 @@ void World::apply_move_input(uint32_t id, const MoveInput& input) {
     target->set_move_input(input);
 }
 
+void World::register_action_handlers() {
+    action_handlers[ActionType::SELECT_SLOT] = &World::handle_select_slot;
+    action_handlers[ActionType::USE_TOOL] = &World::handle_use_tool_action;
+    action_handlers[ActionType::INTERACT] = &World::handle_interact_action;
+    action_handlers[ActionType::GIVE_GIFT] = &World::handle_give_gift_action;
+
+    interaction_handlers[ZoneType::FARM] = &World::interact_in_farm;
+    interaction_handlers[ZoneType::DUNGEON] = &World::interact_in_dungeon;
+}
+
 void World::apply_action(uint32_t id, const Action& action) {
     Player* target = players.find(id);
     if (target == nullptr) {
         return;
     }
-    Player& actor = *target;
 
-    switch (action.type) {
-        case ActionType::SELECT_SLOT:
-            // No toca el mundo ni cuesta energia: no pasa por ningun guard.
-            actor.select_slot(action.item_slot);
-            break;
+    const auto it = action_handlers.find(action.type);
+    if (it != action_handlers.end()) {
+        (this->*(it->second))(*target, action);
+    }
+}
 
-        case ActionType::USE_TOOL: {
-            const Zone* zone = zone_of(actor);
-            if (zone == nullptr) {
-                break;
-            }
-            const std::optional<TilePos> tile = interaction::requested_tile(
-                    *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
-            if (!tile) {
-                break;
-            }
-            use_tool(actor, *zone, *tile);
-            break;
-        }
-        case ActionType::INTERACT: {
-            if (actor.is_unconscious() || actor.is_action_in_progress()) {
-                break;
-            }
-            const Zone* zone = zone_of(actor);
-            if (zone == nullptr) {
-                break;
-            }
-            const std::optional<TilePos> tile = interaction::requested_tile(
-                    *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
-            if (!tile) {
-                break;
-            }
-            // Se llama 'chosen' y no 'target' porque arriba ya hay un
-            // Player* target con el actor.
-            const InteractTarget chosen = resolve_interact_target(*zone, farm, *tile);
-            std::visit([this, &actor, zone](const auto& one) { interact_with(one, actor, *zone); },
-                       chosen);
-            break;
-        }
+void World::handle_select_slot(Player& actor, const Action& action) {
+    actor.select_slot(action.item_slot);
+}
 
-        case ActionType::GIVE_GIFT:
-            // TODO: necesita el guard (consciente, no ocupado, al alcance).
-            // Por ahora se descarta.
-            break;
+void World::handle_use_tool_action(Player& actor, const Action& action) {
+    const Zone* zone = zone_of(actor);
+    if (zone == nullptr) {
+        return;
+    }
+
+    const std::optional<TilePos> tile = interaction::requested_tile(
+            *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    use_tool(actor, *zone, *tile);
+}
+
+void World::handle_interact_action(Player& actor, const Action& action) {
+    if (actor.is_unconscious() || actor.is_action_in_progress()) {
+        return;
+    }
+
+    const Zone* zone = zone_of(actor);
+    if (zone == nullptr) {
+        return;
+    }
+
+    const auto it = interaction_handlers.find(zone->type());
+    if (it != interaction_handlers.end()) {
+        (this->*(it->second))(actor, *zone, action);
+    }
+}
+
+void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/) {
+    // TODO: necesita el guard (consciente, no ocupado, al alcance). Por ahora se descarta.
+}
+
+void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
+    const auto tile = interaction::requested_tile(
+            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    if (farm.animal_at(*tile) != nullptr) {
+        animal_system.collect_one(farm, actor, zone, *tile, config.player.animal_energy_cost);
+        return;
+    }
+
+    if (farm.is_ready_to_harvest(*tile)) {
+        farming_system.harvest(farm, actor, zone, *tile, config.player.tool_energy_cost, rng);
+        return;
+    }
+
+    if (const EntitySpawn* npc = zone.find_entity_at(EntityKind::NPC, tile->x, tile->y)) {
+        std::cout << "Jugador " << actor.get_id() << " le habla a " << npc->label << "\n";
+        return;
+    }
+}
+
+void World::interact_in_dungeon(Player& actor, const Zone& zone, const Action& action) {
+    const std::optional<TilePos> tile = interaction::requested_tile(
+            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    Zone* mutable_zone = world_map.find_zone(zone.id());
+    if (mutable_zone != nullptr) {
+        dungeon.handle_interaction(actor, *mutable_zone, *tile);
     }
 }
 
@@ -346,6 +399,7 @@ WorldDayReport World::advance_day() {
     // Los cultivos que tomaron el agua que pedian crecen un dia, y la tierra
     // arada se seca: los riegos se cuentan por dia.
     farm.advance_day();
+    dungeon.advance_day(world_map);
 
     return report;
 }
@@ -444,35 +498,18 @@ void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemT
                          config.player.tool_energy_cost);
 }
 
-void World::swing_pickaxe(Player& player_ref, const Zone&, TilePos tile, ItemType) {
-    std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", " << tile.y
-              << ")\n";
+void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    if (zone.type() == ZoneType::DUNGEON) {
+        Zone* mutable_zone = world_map.find_zone(zone.id());
+        if (mutable_zone != nullptr) {
+            dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
+        }
+    }
 }
 
 void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";
-}
-
-void World::interact_with(const NoTarget&, Player&, const Zone&) {
-    // Celda sin nada que usar. Existe para que el std::visit tenga que
-    // nombrarla.
-}
-
-void World::interact_with(const CropTarget& target, Player& player_ref, const Zone& zone) {
-    farming_system.harvest(farm, player_ref, zone, target.tile, config.player.tool_energy_cost,
-                           rng);
-}
-
-void World::interact_with(const AnimalTarget& target, Player& player_ref, const Zone& zone) {
-    animal_system.collect_one(farm, player_ref, zone, target.tile,
-                              config.player.animal_energy_cost);
-}
-
-
-// cppcheck-suppress constParameterReference
-void World::interact_with(const NpcTarget& target, Player& player_ref, const Zone&) {
-    std::cout << "Jugador " << player_ref.get_id() << " le habla a " << target.npc->label << "\n";
 }
 
 void World::fill_snapshot(WorldSnapshot& out) const {

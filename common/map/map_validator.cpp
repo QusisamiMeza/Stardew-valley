@@ -10,9 +10,6 @@
 #include <string>
 #include <vector>
 
-// Cantidad de niveles que la mazmorra debe tener
-constexpr std::size_t DUNGEON_LEVEL_COUNT = 10;
-
 // Nombres de cada tipo de zona, para los mensajes de error.
 const std::map<ZoneType, std::string> ZONE_TYPE_LABELS = {
         {ZoneType::FARM, "granja"},
@@ -161,32 +158,129 @@ void MapValidator::check_town(const Map& map, std::vector<std::string>& errors) 
 }
 
 void MapValidator::check_dungeon(const Map& map, std::vector<std::string>& errors) const {
-    std::map<uint8_t, std::size_t> zones_by_level;
-    std::size_t dungeon_count = 0;
-    const std::vector<Zone>& zones = map.zones();
-    for (std::size_t i = 0; i < zones.size(); ++i) {
-        if (zones[i].type() != ZoneType::DUNGEON) {
+    check_dungeon_levels(map, errors);
+    check_dungeon_portals(map, errors);
+}
+
+std::string MapValidator::dungeon_label(const Zone& zone) const {
+    return "mazmorra nivel " + std::to_string(zone.dungeon_level());
+}
+
+void MapValidator::check_dungeon_levels(const Map& map, std::vector<std::string>& errors) const {
+    std::set<uint8_t> levels;
+    std::size_t level_count = 0;  // sin contar la entrada
+    for (const Zone& zone: map.zones()) {
+        if (zone.type() != ZoneType::DUNGEON) {
             continue;
         }
 
-        ++dungeon_count;
-        auto inserted = zones_by_level.emplace(zones[i].dungeon_level(), i);
-
-        if (!inserted.second) {
-            errors.push_back("la mazmorra: dos zonas repiten el nivel " +
-                             std::to_string(zones[i].dungeon_level()));
+        const uint8_t level = zone.dungeon_level();
+        if (level > DUNGEON_LAST_LEVEL) {
+            errors.push_back("la mazmorra: el nivel " + std::to_string(level) + " no existe");
+            continue;
+        }
+        if (!levels.insert(level).second) {
+            errors.push_back("la mazmorra: dos zonas repiten el nivel " + std::to_string(level));
+        }
+        if (level != DUNGEON_ENTRANCE_LEVEL) {
+            ++level_count;
         }
     }
 
-    if (dungeon_count != DUNGEON_LEVEL_COUNT) {
-        errors.push_back("la mazmorra: tiene " + std::to_string(dungeon_count) +
-                         " niveles pero deberia tener " + std::to_string(DUNGEON_LEVEL_COUNT));
+    if (level_count != DUNGEON_LAST_LEVEL) {
+        errors.push_back("la mazmorra: tiene " + std::to_string(level_count) +
+                         " niveles pero deberia tener " + std::to_string(DUNGEON_LAST_LEVEL));
     }
-
-    for (std::size_t level = 1; level <= DUNGEON_LEVEL_COUNT; ++level) {
-        if (zones_by_level.find(static_cast<uint8_t>(level)) == zones_by_level.end()) {
+    if (levels.count(DUNGEON_ENTRANCE_LEVEL) == 0) {
+        errors.push_back("la mazmorra: falta la entrada (nivel 0)");
+    }
+    for (uint8_t level = DUNGEON_ENTRANCE_LEVEL + 1; level <= DUNGEON_LAST_LEVEL; ++level) {
+        if (levels.count(level) == 0) {
             errors.push_back("la mazmorra: falta el nivel " + std::to_string(level));
         }
+    }
+}
+
+void MapValidator::check_dungeon_portals(const Map& map, std::vector<std::string>& errors) const {
+    bool town_leads_to_entrance = false;
+
+    for (const Zone& zone: map.zones()) {
+        if (zone.type() == ZoneType::TOWN) {
+            for (const EntitySpawn& entity: zone.entities()) {
+                const Zone* target = map.find_zone(entity.target_zone);
+                if (entity.kind == EntityKind::PORTAL && target != nullptr &&
+                    target->type() == ZoneType::DUNGEON) {
+                    town_leads_to_entrance = true;  // can_connect_to solo deja ir a la entrada
+                }
+            }
+        }
+        if (zone.type() != ZoneType::DUNGEON || zone.dungeon_level() > DUNGEON_LAST_LEVEL) {
+            continue;
+        }
+
+        const bool is_entrance = zone.dungeon_level() == DUNGEON_ENTRANCE_LEVEL;
+        std::size_t next_count = 0;
+        std::size_t exit_count = 0;
+        bool leads_to_town = false;
+
+        for (const EntitySpawn& entity: zone.entities()) {
+            if (entity.kind != EntityKind::PORTAL) {
+                continue;
+            }
+            const Zone* target = map.find_zone(entity.target_zone);
+            if (target == nullptr) {
+                continue;  // lo reporta check_portals
+            }
+
+            if (target->type() == ZoneType::TOWN) {
+                leads_to_town = true;
+            } else if (entity.label == PORTAL_NEXT_LABEL) {
+                ++next_count;
+                check_next_portal_target(zone, *target, errors);
+            } else if (entity.label == PORTAL_EXIT_LABEL) {
+                ++exit_count;
+                if (target->dungeon_level() != DUNGEON_ENTRANCE_LEVEL) {
+                    errors.push_back(dungeon_label(zone) +
+                                     ": el portal exit tiene que llevar a la entrada");
+                }
+            } else {
+                errors.push_back(dungeon_label(zone) +
+                                 ": un portal de la mazmorra tiene que ser next o exit");
+            }
+        }
+
+        check_portal_count(zone, PORTAL_NEXT_LABEL, next_count, errors);
+        if (!is_entrance) {
+            check_portal_count(zone, PORTAL_EXIT_LABEL, exit_count, errors);
+        }
+        if (is_entrance && !leads_to_town) {
+            errors.push_back(dungeon_label(zone) + ": falta la salida al pueblo");
+        }
+    }
+
+    if (!town_leads_to_entrance) {
+        errors.push_back("el pueblo: ningun portal lleva a la entrada de la mazmorra");
+    }
+}
+
+void MapValidator::check_next_portal_target(const Zone& zone, const Zone& target,
+                                            std::vector<std::string>& errors) const {
+    const uint8_t level = zone.dungeon_level();
+    const uint8_t expected =
+            level == DUNGEON_LAST_LEVEL ? DUNGEON_ENTRANCE_LEVEL : uint8_t(level + 1);
+    if (target.dungeon_level() != expected) {
+        errors.push_back(dungeon_label(zone) + ": el portal next tiene que llevar al nivel " +
+                         std::to_string(expected));
+    }
+}
+
+void MapValidator::check_portal_count(const Zone& zone, const std::string& label,
+                                      std::size_t count, std::vector<std::string>& errors) const {
+    if (count == 0) {
+        errors.push_back(dungeon_label(zone) + ": falta el portal " + label);
+    } else if (count > 1) {
+        errors.push_back(dungeon_label(zone) + ": tiene " + std::to_string(count) + " portales " +
+                         label);
     }
 }
 

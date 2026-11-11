@@ -190,7 +190,28 @@ bool Zone::contains(float x, float y) const {
 
 bool Zone::can_connect_to(const Zone& target) const {
     const auto it = CONNECTABLE_ZONES.find(zone_type);
-    return it != CONNECTABLE_ZONES.end() && it->second.count(target.type()) > 0;
+    if (it == CONNECTABLE_ZONES.end() || it->second.count(target.type()) == 0) {
+        return false;
+    }
+    
+    if (zone_type == ZoneType::TOWN && target.type() == ZoneType::DUNGEON) {
+        return target.dungeon_level() == DUNGEON_ENTRANCE_LEVEL;
+    }
+    
+    if (zone_type == ZoneType::DUNGEON) {
+        return can_connect_inside_dungeon(target);
+    }
+
+    return true;
+}
+
+bool Zone::can_connect_inside_dungeon(const Zone& target) const {
+    if (level == DUNGEON_ENTRANCE_LEVEL) {
+        return target.type() == ZoneType::TOWN || target.dungeon_level() == level + 1;
+    }
+
+    return target.type() == ZoneType::DUNGEON &&
+           (target.dungeon_level() == DUNGEON_ENTRANCE_LEVEL || target.dungeon_level() == level + 1);
 }
 
 void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entity); }
