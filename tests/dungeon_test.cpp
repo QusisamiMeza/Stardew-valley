@@ -4,6 +4,7 @@
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
 #include "game/world.h"
+#include "default_map_zones.h"
 #include "map/map_parser.h"
 
 namespace {
@@ -40,7 +41,7 @@ TEST(DungeonTest, InitializesTenDungeonRoomsFromMap) {
 
 TEST(DungeonTest, MineralsSpawnOnlyOnWalkableTiles) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);  // Nivel 1
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -58,7 +59,7 @@ TEST(DungeonTest, MineralsSpawnOnlyOnWalkableTiles) {
 
 TEST(DungeonTest, DestroyingRockClearsSolidTile) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);  // Nivel 1
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -99,7 +100,7 @@ TEST(DungeonTest, GoldOnlySpawnsFromLevelFive) {
 
 TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     // Agregamos un hint de cofre en (3, 3)
@@ -140,7 +141,7 @@ TEST(DungeonTest, WorldIntegratesDungeonAndRegeneratesOnDayAdvance) {
 
 TEST(DungeonTest, HitEmptyTileReturnsFalse) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -153,7 +154,7 @@ TEST(DungeonTest, HitEmptyTileReturnsFalse) {
 
 TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -176,7 +177,7 @@ TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
 
 TEST(DungeonTest, ChestOnEmptyTileReturnsFalse) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -198,7 +199,7 @@ TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     // Jugador en la granja (zona 0)
-    world.player(1)->set_zone_id(0);
+    world.player(1)->set_zone_id(default_map::ZONE_FARM);
     world.player(1)->set_position(Position{5.0f, 5.0f});
 
     // Acción de usar herramienta en la granja
