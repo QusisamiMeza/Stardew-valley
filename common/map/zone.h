@@ -20,6 +20,10 @@ enum class ZoneType : uint8_t {
     HOUSE,
 };
 
+// Niveles de la mazmorra: 0 es la entrada (sin enemigos), del 1 al 10 son los niveles
+const uint8_t DUNGEON_ENTRANCE_LEVEL = 0;
+const uint8_t DUNGEON_LAST_LEVEL = 10;
+
 // Conversiones enum <-> string para el .toml.
 const char* zone_type_name(ZoneType type);
 bool zone_type_from_name(const std::string& name, ZoneType& type);
@@ -136,6 +140,10 @@ private:
 
     // Determina si la huella del objeto con ancla en (x, y) cabe en la zona.
     bool footprint_in_bounds(uint16_t x, uint16_t y, const Tile& object) const;
+
+    // Desde una zona dungeon: la entrada lleva al pueblo o al nivel 1, y el nivel n lleva al
+    // n + 1 o a la entrada.
+    bool can_connect_inside_dungeon(const Zone& target) const;
 
     // Coloca el objeto con ancla en (x, y) y marca su huella, borrando los que pise.
     // Precondicion: footprint_in_bounds.
