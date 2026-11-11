@@ -1180,7 +1180,7 @@ ground = [
     '................................................',
     '........aMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
     '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
-    '......aMaMaMaMaMaMaMaMbUaMaMaMaMaMaMaM..........',
+    '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
     '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
     '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
     '......aMaMaMaMaMaMaMaMaMaMaMaMaMaMaMaM..........',
@@ -1248,7 +1248,7 @@ width = 24
     asset_path = 'cabin/bed/bed.png'
     kind = 'bed'
     x = 17.5
-    y = 8.5
+    y = 7.5
 
 [[zones]]
 ground = [
@@ -1603,6 +1603,13 @@ type = 'dungeon'
 width = 32
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest2.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 21.5
+    y = 21.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -1621,13 +1628,6 @@ width = 32
     target_zone = 6
     x = 20.5
     y = 28.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -1705,6 +1705,13 @@ type = 'dungeon'
 width = 32
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest2.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 17.5
+    y = 20.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -1723,13 +1730,6 @@ width = 32
     target_zone = 7
     x = 21.5
     y = 21.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 9.5
 
 [[zones]]
 ground = [
@@ -1775,6 +1775,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest2.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 1.5
+    y = 14.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/next.png'
     kind = 'portal'
     label = 'next'
@@ -1793,13 +1800,6 @@ width = 16
     target_zone = 4
     x = 8.5
     y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -1845,6 +1845,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest2.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 11.5
+    y = 10.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/next.png'
     kind = 'portal'
     label = 'next'
@@ -1863,13 +1870,6 @@ width = 16
     target_zone = 4
     x = 3.5
     y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -1915,6 +1915,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 13.5
+    y = 10.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/next.png'
     kind = 'portal'
     label = 'next'
@@ -1933,13 +1940,6 @@ width = 16
     target_zone = 4
     x = 3.5
     y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -1985,6 +1985,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 4.5
+    y = 12.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -2003,13 +2010,6 @@ width = 16
     target_zone = 11
     x = 12.5
     y = 12.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -2055,6 +2055,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 12.5
+    y = 10.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -2073,13 +2080,6 @@ width = 16
     target_zone = 12
     x = 9.5
     y = 14.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -2125,6 +2125,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 13.5
+    y = 10.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -2143,13 +2150,6 @@ width = 16
     target_zone = 13
     x = 10.5
     y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -2195,6 +2195,13 @@ type = 'dungeon'
 width = 16
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 13.5
+    y = 10.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -2213,13 +2220,6 @@ width = 16
     target_zone = 14
     x = 10.5
     y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 5.5
-    y = 5.5
 
 [[zones]]
 ground = [
@@ -2297,6 +2297,20 @@ type = 'dungeon'
 width = 32
 
     [[zones.entities]]
+    asset_path = 'dungeon/chest/chest2.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 9.5
+    y = 18.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 21.5
+    y = 18.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -2315,10 +2329,3 @@ width = 32
     target_zone = 4
     x = 15.5
     y = 30.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/chest/chest1.png'
-    kind = 'chest'
-    label = 'chest'
-    x = 6.5
-    y = 5.5

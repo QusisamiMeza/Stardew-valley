@@ -17,7 +17,6 @@
 
 #include "map_registry.h"
 
-// Id de la entrada a la mazmorra en make_minimal_valid_map
 constexpr uint16_t ENTRANCE_ID = 14;
 
 constexpr std::string_view GLYPH_POOL =
