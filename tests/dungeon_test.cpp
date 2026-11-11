@@ -1,0 +1,220 @@
+#include <gtest/gtest.h>
+
+#include "game/dungeon/dungeon.h"
+#include "game/dungeon/mineral_catalog.h"
+#include "game/dungeon/room.h"
+#include "game/world.h"
+#include "map/map_parser.h"
+
+namespace {
+
+Map load_test_map() {
+    MapParser parser;
+    return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml");
+}
+
+Player make_test_player() {
+    return Player(1, "alice", PlayerAppearance{}, 2, Position{1.0f, 1.0f});
+}
+
+}  // namespace
+
+TEST(DungeonTest, InitializesTenDungeonRoomsFromMap) {
+    Map map = load_test_map();
+    Dungeon dungeon;
+    dungeon.initialize(map);
+
+    EXPECT_EQ(dungeon.get_rooms().size(), 10u);
+
+    for (uint8_t lvl = 1; lvl <= 10; ++lvl) {
+        bool found = false;
+        for (const auto& room : dungeon.get_rooms()) {
+            if (room.get_level() == lvl) {
+                found = true;
+                break;
+            }
+        }
+        EXPECT_TRUE(found) << "Falta el nivel " << static_cast<int>(lvl);
+    }
+}
+
+TEST(DungeonTest, MineralsSpawnOnlyOnWalkableTiles) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(2);  // Nivel 1
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    MineralCatalog catalog;
+
+    room.spawn_minerals(*dungeon_zone, catalog, 5);
+
+    EXPECT_GT(room.get_rocks().size(), 0u);
+    for (const auto& rock : room.get_rocks()) {
+        const TilePos pos = rock.get_position();
+        // La roca al colocarse vuelve sólida la celda
+        EXPECT_TRUE(dungeon_zone->is_solid_at(pos.x, pos.y));
+    }
+}
+
+TEST(DungeonTest, DestroyingRockClearsSolidTile) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(2);  // Nivel 1
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    MineralCatalog catalog;
+
+    room.spawn_minerals(*dungeon_zone, catalog, 1);
+    ASSERT_EQ(room.get_rocks().size(), 1u);
+
+    const TilePos rock_pos = room.get_rocks()[0].get_position();
+    EXPECT_TRUE(dungeon_zone->is_solid_at(rock_pos.x, rock_pos.y));
+
+    Player player = make_test_player();
+
+    // Golpear hasta destruir (máximo 3 golpes para plata/oro/carbón)
+    for (int i = 0; i < 5; ++i) {
+        room.hit_rock(player, *dungeon_zone, rock_pos, catalog);
+    }
+
+    // Al destruirse, la celda vuelve a ser transitable
+    EXPECT_FALSE(dungeon_zone->is_solid_at(rock_pos.x, rock_pos.y));
+}
+
+TEST(DungeonTest, GoldOnlySpawnsFromLevelFive) {
+    MineralCatalog catalog;
+
+    for (uint16_t lvl = 1; lvl < 5; ++lvl) {
+        EXPECT_FALSE(catalog.can_spawn_in_room(ItemType::GOLD, lvl));
+        const auto available = catalog.available_types_for_room(lvl);
+        for (ItemType type : available) {
+            EXPECT_NE(type, ItemType::GOLD);
+        }
+    }
+
+    for (uint16_t lvl = 5; lvl <= 10; ++lvl) {
+        EXPECT_TRUE(catalog.can_spawn_in_room(ItemType::GOLD, lvl));
+    }
+}
+
+TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(2);
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    // Agregamos un hint de cofre en (3, 3)
+    EntitySpawn chest_entity;
+    chest_entity.label = "chest";
+    chest_entity.x = 3.0f;
+    chest_entity.y = 3.0f;
+    dungeon_zone->add_entity(chest_entity);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    room.load_editor_hints(*dungeon_zone);
+
+    ASSERT_EQ(room.get_chests().size(), 1u);
+    EXPECT_FALSE(room.get_chests()[0].opened);
+
+    Player player = make_test_player();
+    const uint32_t initial_gold = player.get_gold();
+
+    // Primera apertura: exitosa y suma oro
+    EXPECT_TRUE(room.open_chest(player, TilePos{3, 3}));
+    EXPECT_GT(player.get_gold(), initial_gold);
+    EXPECT_TRUE(room.get_chests()[0].opened);
+
+    // Segunda apertura: rechazada porque ya está abierto
+    const uint32_t gold_after_first = player.get_gold();
+    EXPECT_FALSE(room.open_chest(player, TilePos{3, 3}));
+    EXPECT_EQ(player.get_gold(), gold_after_first);
+}
+
+TEST(DungeonTest, WorldIntegratesDungeonAndRegeneratesOnDayAdvance) {
+    World world(load_test_map());
+    EXPECT_EQ(world.get_dungeon().get_rooms().size(), 10u);
+
+    // Avance de día no debe crashear y debe ejecutar la regeneración
+    EXPECT_NO_THROW(world.advance_day());
+    EXPECT_EQ(world.get_dungeon().get_rooms().size(), 10u);
+}
+
+TEST(DungeonTest, HitEmptyTileReturnsFalse) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(2);
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    MineralCatalog catalog;
+    Player player = make_test_player();
+
+    // Celda vacía sin rocas
+    EXPECT_FALSE(room.hit_rock(player, *dungeon_zone, TilePos{4, 4}, catalog));
+}
+
+TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(2);
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    MineralCatalog catalog;
+
+    room.spawn_minerals(*dungeon_zone, catalog, 10);
+
+    for (const auto& rock : room.get_rocks()) {
+        const TilePos pos = rock.get_position();
+        for (const auto& entity : dungeon_zone->entities()) {
+            if (entity.kind == EntityKind::PORTAL) {
+                const uint16_t portal_x = static_cast<uint16_t>(entity.x);
+                const uint16_t portal_y = static_cast<uint16_t>(entity.y);
+                EXPECT_FALSE(pos.x == portal_x && pos.y == portal_y)
+                        << "Mineral spawneó sobre un portal en (" << pos.x << ", " << pos.y << ")";
+            }
+        }
+    }
+}
+
+TEST(DungeonTest, ChestOnEmptyTileReturnsFalse) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(2);
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    Player player = make_test_player();
+
+    EXPECT_FALSE(room.open_chest(player, TilePos{5, 5}));
+}
+
+TEST(DungeonTest, FindRoomWithInvalidZoneReturnsNullptr) {
+    Map map = load_test_map();
+    Dungeon dungeon;
+    dungeon.initialize(map);
+
+    EXPECT_EQ(dungeon.find_room(999), nullptr);
+}
+
+TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {
+    World world(load_test_map());
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    // Jugador en la granja (zona 0)
+    world.player(1)->set_zone_id(0);
+    world.player(1)->set_position(Position{5.0f, 5.0f});
+
+    // Acción de usar herramienta en la granja
+    const Action pick_action{
+            .type = ActionType::USE_TOOL,
+            .target_x = 5.0f,
+            .target_y = 6.0f,
+            .target_entity_id = 0,
+            .item_slot = 0,
+    };
+
+    EXPECT_NO_THROW(world.apply_action(1, pick_action));
+
+    // Las salas de la mazmorra no deben verse afectadas
+    for (const auto& room : world.get_dungeon().get_rooms()) {
+        EXPECT_EQ(room.get_rocks().size(), 5u);
+    }
+}
+
