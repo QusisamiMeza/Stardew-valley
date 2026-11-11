@@ -9,7 +9,7 @@ namespace {
 constexpr const char* BUY_USAGE = "Uso: /comprar <nombre_animal> <cantidad>";
 constexpr const char* SELL_USAGE = "Uso: /vender <nombre_animal> <cantidad>";
 constexpr const char* UNKNOWN_ANIMAL =
-        "No trabajo con ese animal. Escribí /consultar_catalogo para ver mis animales.";
+        "No trabajo con ese animal. Escribi /consultar_catalogo para ver mis animales.";
 
 struct AnimalRequest {
     std::string alias;
@@ -39,7 +39,7 @@ std::optional<AnimalRequest> parse_request(const std::string& arguments) {
 
 }  // namespace
 
-Marnie::Marnie(Farm& farm): farm(farm), merchant_name("marnie"), command_handlers() {
+Marnie::Marnie(Farm& farm): farm(farm), merchant_name("Marnie"), command_handlers() {
     register_handlers();
 }
 
@@ -114,12 +114,12 @@ std::string Marnie::handle_buy(Player& player, const std::string& arguments) {
     }
 
     if (static_cast<std::size_t>(request->quantity) > farm.animal_capacity(animal->type)) {
-        return "No tenés espacio en la granja para esa cantidad de animales.";
+        return "No tenes espacio en la granja para esa cantidad de animales.";
     }
 
     const uint64_t total_cost = static_cast<uint64_t>(animal->purchase_price) * request->quantity;
     if (static_cast<uint64_t>(player.get_gold()) < total_cost) {
-        return "No tenés suficiente oro.";
+        return "No tenes suficiente oro.";
     }
 
     for (uint32_t i = 0; i < request->quantity; ++i) {
@@ -146,7 +146,7 @@ std::string Marnie::handle_sell(Player& player, const std::string& arguments) {
     }
 
     if (farm.animal_count(animal->type) < request->quantity) {
-        return "No tenés suficientes " + animal_label(*animal, 2) + " para vender.";
+        return "No tenes suficientes " + animal_label(*animal, 2) + " para vender.";
     }
 
     for (uint32_t i = 0; i < request->quantity; ++i) {

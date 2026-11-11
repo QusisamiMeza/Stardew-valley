@@ -11,7 +11,7 @@ const std::vector<CatalogItem> Pierre::catalog = {
 };
 
 Pierre::Pierre(const EconomyConfig& economy):
-        merchant_name("pierre"), prices(economy.prices), command_handlers() {
+        merchant_name("Pierre"), prices(economy.prices), command_handlers() {
     register_handlers();
 }
 
@@ -27,8 +27,8 @@ void Pierre::register_handlers() {
 const std::string& Pierre::get_name() const { return merchant_name; }
 
 std::string Pierre::greeting() const {
-    return "¡Hola! Soy Pierre, dueño de la tienda de semillas. Comanmdos disponibles: "
-           "/consultar_catalogo";
+    return "Hola! Soy Pierre, dueno de la tienda de semillas. "
+           "Comandos disponibles: /consultar_catalogo, /comprar <semilla> <cantidad>";
 }
 
 std::string Pierre::handle_command(Player& player, const std::string& command_name,
@@ -65,10 +65,12 @@ std::optional<ItemType> Pierre::find_seed(const std::string& alias) {
 
 std::string Pierre::generate_catalog_text() const {
     std::ostringstream stream;
-    stream << "Catalogo de semillas de Pierre:\n";
+    stream << "Catalogo de semillas:\n";
 
     for (const CatalogItem& item: catalog) {
-        stream << "- " << item.name << ": " << get_seed_price(item.type) << " oro\n";
+        stream << "- " << item.command_alias << " (" << item.name
+               << "): " << get_seed_price(item.type) << " oro"
+               << "  -> /comprar " << item.command_alias << " <cantidad>\n";
     }
 
     return stream.str();
@@ -96,22 +98,22 @@ std::string Pierre::handle_buy(Player& player, const std::string& arguments) {
 
     const std::optional<ItemType> seed_type = find_seed(item_name);
     if (!seed_type) {
-        return "No vendo ese producto. Escribí /consultar_catalogo para ver mis semillas.";
+        return "No vendo ese producto. Escribi /consultar_catalogo para ver mis semillas.";
     }
 
     if (quantity > player.available_space_for(*seed_type)) {
-        return "No tenés suficiente espacio en tu inventario.";
+        return "No tenes suficiente espacio en tu inventario.";
     }
 
     const uint64_t total_cost =
             static_cast<uint64_t>(get_seed_price(*seed_type)) * static_cast<uint64_t>(quantity);
     if (static_cast<uint64_t>(player.get_gold()) < total_cost) {
-        return "No tenés suficiente oro.";
+        return "No tenes suficiente oro.";
     }
 
     const uint32_t leftover = player.add_item(*seed_type, quantity);
     if (leftover > 0) {
-        return "No tenés suficiente espacio en tu inventario.";
+        return "No tenes suficiente espacio en tu inventario.";
     }
 
     // Si entraron todas, recién ahí cobramos.

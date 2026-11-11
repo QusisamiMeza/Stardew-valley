@@ -1,0 +1,49 @@
+#include "vampire.h"
+
+void Vampire::bind_partner(Vampire* other) { partner = other; }
+
+bool Vampire::is_in_frenzy() const { return partner != nullptr && !partner->is_alive(); }
+
+void Vampire::refresh_stats() {
+    const float factor = is_in_frenzy() ? 2.0f : 1.0f;
+    if (get_type() == EnemyType::FEMALE_VAMPIRE) {
+        speed = base_speed * factor;
+    } else {
+        damage = static_cast<uint16_t>(static_cast<float>(base_damage) * factor);
+    }
+}
+
+EnemyState Vampire::get_state() const {
+    return is_in_frenzy() ? EnemyState::RAGE : EnemyState::NONE;
+}
+
+void Vampire::notify_blood_nearby() {
+    if (!is_alive() && !reviving_by_blood) {
+        reviving_by_blood = true;
+        revive_timer = revive_delay;
+    }
+}
+
+void Vampire::on_death(std::vector<ItemDropped>& /*drops*/) {
+    reviving_by_blood = false;
+    if (partner != nullptr) {
+        partner->refresh_stats();
+    }
+}
+
+void Vampire::update_dead(float delta_time) {
+    // Sin sangre cerca no revive: se queda en el piso.
+    if (!reviving_by_blood) {
+        return;
+    }
+
+    revive_timer -= delta_time;
+    if (revive_timer <= 0.0f) {
+        reviving_by_blood = false;
+        vitals.restore_full();
+        refresh_stats();
+        if (partner != nullptr) {
+            partner->refresh_stats();
+        }
+    }
+}

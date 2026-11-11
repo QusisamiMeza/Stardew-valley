@@ -61,7 +61,7 @@ TEST(PierreTest, BuyRejectsPurchaseThatDoesNotFitAtomically) {
     EXPECT_EQ(player.add_item(ItemType::GOLD, 400), 0u);
 
     EXPECT_EQ(pierre.handle_buy(player, "frutilla 51"),
-              "No tenés suficiente espacio en tu inventario.");
+              "No tenes suficiente espacio en tu inventario.");
     EXPECT_EQ(player.get_gold(), 1000u);
     EXPECT_EQ(count_item(player, ItemType::STRAWBERRY_SEED), 0u);
     EXPECT_EQ(count_item(player, ItemType::GOLD), 400u);
@@ -72,7 +72,7 @@ TEST(PierreTest, BuyRejectsCostOverflow) {
     Player player = make_player();
     player.add_gold(UINT32_MAX);
 
-    EXPECT_EQ(pierre.handle_buy(player, "frutilla 2"), "No tenés suficiente oro.");
+    EXPECT_EQ(pierre.handle_buy(player, "frutilla 2"), "No tenes suficiente oro.");
     EXPECT_EQ(player.get_gold(), UINT32_MAX);
     EXPECT_EQ(count_item(player, ItemType::STRAWBERRY_SEED), 0u);
 }
@@ -88,6 +88,29 @@ TEST(PierreTest, BuyRejectsMalformedQuantities) {
     EXPECT_EQ(pierre.handle_buy(player, "frutilla 3abc"), usage);
     EXPECT_EQ(pierre.handle_buy(player, "frutilla 999999999999999999999"), usage);
     EXPECT_EQ(player.get_gold(), 1000u);
+}
+
+TEST(PierreTest, CatalogShowsAliasesAndBuyCommands) {
+    Pierre pierre(economy_with_price(ItemType::STRAWBERRY_SEED, 10));
+    Player player = make_player();
+
+    const std::string catalog = pierre.handle_command(player, "/consultar_catalogo", "");
+
+    EXPECT_NE(catalog.find("frutilla"), std::string::npos);
+    EXPECT_NE(catalog.find("/comprar frutilla <cantidad>"), std::string::npos);
+    EXPECT_NE(catalog.find("verdeo"), std::string::npos);
+    EXPECT_NE(catalog.find("/comprar verdeo <cantidad>"), std::string::npos);
+    EXPECT_EQ(catalog.find("Catalogo de semillas de Pierre"), std::string::npos);
+}
+
+TEST(PierreTest, BuyGreenOnionByAlias) {
+    Pierre pierre(economy_with_price(ItemType::GREEN_ONION_SEED, 10));
+    Player player = make_player();
+    player.add_gold(100);
+
+    EXPECT_EQ(pierre.handle_buy(player, "verdeo 3"), "Compraste 3 semillas por 30 de oro.");
+    EXPECT_EQ(player.get_gold(), 70u);
+    EXPECT_EQ(count_item(player, ItemType::GREEN_ONION_SEED), 3u);
 }
 
 TEST(MarnieTest, BuyAddsAnimalsAndChargesGold) {
@@ -122,7 +145,7 @@ TEST(MarnieTest, BuyRejectsMoreAnimalsThanTheFarmCanHold) {
     }
 
     EXPECT_EQ(marnie.handle_buy(player, "vaca"),
-              "No tenés espacio en la granja para esa cantidad de animales.");
+              "No tenes espacio en la granja para esa cantidad de animales.");
     EXPECT_EQ(player.get_gold(), 1000u);
     EXPECT_EQ(farm.animal_count(AnimalType::COW), 5u);
 }
@@ -132,7 +155,7 @@ TEST(MarnieTest, BuyRejectsWhenThereIsNotEnoughGold) {
     Marnie marnie(farm);
     Player player = make_player();
 
-    EXPECT_EQ(marnie.handle_buy(player, "vaca"), "No tenés suficiente oro.");
+    EXPECT_EQ(marnie.handle_buy(player, "vaca"), "No tenes suficiente oro.");
     EXPECT_EQ(player.get_gold(), 0u);
     EXPECT_EQ(farm.animal_count(AnimalType::COW), 0u);
 }
@@ -160,7 +183,7 @@ TEST(MarnieTest, BuyRejectsUnknownAnimal) {
     player.add_gold(1000);
 
     EXPECT_EQ(marnie.handle_buy(player, "cerdo"),
-              "No trabajo con ese animal. Escribí /consultar_catalogo para ver mis animales.");
+              "No trabajo con ese animal. Escribi /consultar_catalogo para ver mis animales.");
     EXPECT_EQ(player.get_gold(), 1000u);
     EXPECT_EQ(farm.get_animals().size(), 0u);
 }
@@ -184,7 +207,7 @@ TEST(MarnieTest, SellRejectsMoreAnimalsThanOwned) {
     ASSERT_TRUE(farm.add_animal(AnimalType::HEN));
 
     EXPECT_EQ(marnie.handle_sell(player, "gallinas 2"),
-              "No tenés suficientes gallinas para vender.");
+              "No tenes suficientes gallinas para vender.");
     EXPECT_EQ(player.get_gold(), 0u);
     EXPECT_EQ(farm.animal_count(AnimalType::HEN), 1u);
 }
@@ -245,8 +268,8 @@ TEST(ClintTest, GreetingAndCatalog) {
     EXPECT_NE(clint.greeting().find("Clint"), std::string::npos);
 
     const std::string catalog = clint.handle_command(player, "/consultar_catalogo", "");
-    EXPECT_NE(catalog.find("- Carbón: pago 10"), std::string::npos);
-    EXPECT_NE(catalog.find("- Lapislázuli: pago 40"), std::string::npos);
+    EXPECT_NE(catalog.find("- Carbon: pago 10"), std::string::npos);
+    EXPECT_NE(catalog.find("- Lapislazuli: pago 40"), std::string::npos);
     EXPECT_NE(catalog.find("- Plata: pago 50"), std::string::npos);
     EXPECT_NE(catalog.find("- Oro: pago 80"), std::string::npos);
 }

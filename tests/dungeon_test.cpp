@@ -1,10 +1,11 @@
+#include "game/dungeon/dungeon.h"
+
 #include <gtest/gtest.h>
 
-#include "game/dungeon/dungeon.h"
+#include "default_map_zones.h"
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
 #include "game/world.h"
-#include "default_map_zones.h"
 #include "map/map_parser.h"
 
 namespace {
@@ -20,16 +21,17 @@ Player make_test_player() {
 
 }  // namespace
 
-TEST(DungeonTest, InitializesTenDungeonRoomsFromMap) {
+TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
     Map map = load_test_map();
     Dungeon dungeon;
     dungeon.initialize(map);
 
-    EXPECT_EQ(dungeon.get_rooms().size(), 10u);
+    // Entrada (nivel 0) + 10 niveles jugables
+    EXPECT_EQ(dungeon.get_rooms().size(), 11u);
 
-    for (uint8_t lvl = 1; lvl <= 10; ++lvl) {
+    for (uint8_t lvl = 0; lvl <= 10; ++lvl) {
         bool found = false;
-        for (const auto& room : dungeon.get_rooms()) {
+        for (const auto& room: dungeon.get_rooms()) {
             if (room.get_level() == lvl) {
                 found = true;
                 break;
@@ -50,7 +52,7 @@ TEST(DungeonTest, MineralsSpawnOnlyOnWalkableTiles) {
     room.spawn_minerals(*dungeon_zone, catalog, 5);
 
     EXPECT_GT(room.get_rocks().size(), 0u);
-    for (const auto& rock : room.get_rocks()) {
+    for (const auto& rock: room.get_rocks()) {
         const TilePos pos = rock.get_position();
         // La roca al colocarse vuelve sólida la celda
         EXPECT_TRUE(dungeon_zone->is_solid_at(pos.x, pos.y));
@@ -88,7 +90,7 @@ TEST(DungeonTest, GoldOnlySpawnsFromLevelFive) {
     for (uint16_t lvl = 1; lvl < 5; ++lvl) {
         EXPECT_FALSE(catalog.can_spawn_in_room(ItemType::GOLD, lvl));
         const auto available = catalog.available_types_for_room(lvl);
-        for (ItemType type : available) {
+        for (ItemType type: available) {
             EXPECT_NE(type, ItemType::GOLD);
         }
     }
@@ -103,12 +105,11 @@ TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
     Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
-    // Agregamos un hint de cofre en (3, 3)
-    EntitySpawn chest_entity;
-    chest_entity.label = "chest";
-    chest_entity.x = 3.0f;
-    chest_entity.y = 3.0f;
-    dungeon_zone->add_entity(chest_entity);
+    // El nivel 1 del mapa ya trae un cofre: se usa ese.
+    const EntitySpawn* chest_entity = dungeon_zone->find_entity(EntityKind::CHEST);
+    ASSERT_NE(chest_entity, nullptr);
+    const TilePos chest_tile{static_cast<uint16_t>(chest_entity->x),
+                             static_cast<uint16_t>(chest_entity->y)};
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
     room.load_editor_hints(*dungeon_zone);
@@ -120,23 +121,23 @@ TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
     const uint32_t initial_gold = player.get_gold();
 
     // Primera apertura: exitosa y suma oro
-    EXPECT_TRUE(room.open_chest(player, TilePos{3, 3}));
+    EXPECT_TRUE(room.open_chest(player, chest_tile));
     EXPECT_GT(player.get_gold(), initial_gold);
     EXPECT_TRUE(room.get_chests()[0].opened);
 
     // Segunda apertura: rechazada porque ya está abierto
     const uint32_t gold_after_first = player.get_gold();
-    EXPECT_FALSE(room.open_chest(player, TilePos{3, 3}));
+    EXPECT_FALSE(room.open_chest(player, chest_tile));
     EXPECT_EQ(player.get_gold(), gold_after_first);
 }
 
 TEST(DungeonTest, WorldIntegratesDungeonAndRegeneratesOnDayAdvance) {
     World world(load_test_map());
-    EXPECT_EQ(world.get_dungeon().get_rooms().size(), 10u);
+    EXPECT_EQ(world.get_dungeon().get_rooms().size(), 11u);
 
     // Avance de día no debe crashear y debe ejecutar la regeneración
     EXPECT_NO_THROW(world.advance_day());
-    EXPECT_EQ(world.get_dungeon().get_rooms().size(), 10u);
+    EXPECT_EQ(world.get_dungeon().get_rooms().size(), 11u);
 }
 
 TEST(DungeonTest, HitEmptyTileReturnsFalse) {
@@ -162,9 +163,9 @@ TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
 
     room.spawn_minerals(*dungeon_zone, catalog, 10);
 
-    for (const auto& rock : room.get_rocks()) {
+    for (const auto& rock: room.get_rocks()) {
         const TilePos pos = rock.get_position();
-        for (const auto& entity : dungeon_zone->entities()) {
+        for (const auto& entity: dungeon_zone->entities()) {
             if (entity.kind == EntityKind::PORTAL) {
                 const uint16_t portal_x = static_cast<uint16_t>(entity.x);
                 const uint16_t portal_y = static_cast<uint16_t>(entity.y);
@@ -213,9 +214,13 @@ TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {
 
     EXPECT_NO_THROW(world.apply_action(1, pick_action));
 
-    // Las salas de la mazmorra no deben verse afectadas
-    for (const auto& room : world.get_dungeon().get_rooms()) {
-        EXPECT_EQ(room.get_rocks().size(), 5u);
+    // Las salas de la mazmorra no deben verse afectadas (la entrada nivel 0 no tiene rocas;
+    // niveles 1..10 tienen 5)
+    for (const auto& room: world.get_dungeon().get_rooms()) {
+        if (room.get_level() == 0) {
+            EXPECT_EQ(room.get_rocks().size(), 0u);
+        } else {
+            EXPECT_EQ(room.get_rocks().size(), 5u);
+        }
     }
 }
-

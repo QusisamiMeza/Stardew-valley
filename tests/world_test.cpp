@@ -252,8 +252,8 @@ TEST_F(WorldTest, PortalFromTownToDungeon) {
     ASSERT_NE(ana, nullptr);
     EXPECT_EQ(ana->zone_id(), default_map::ZONE_DUNGEON_ENTRANCE);
     EXPECT_FLOAT_EQ(ana->position().y, 1.5f);
-    EXPECT_GE(ana->position().x, 1.0f);
-    EXPECT_LT(ana->position().x, 1.6f);
+    EXPECT_GE(ana->position().x, 2.0f);
+    EXPECT_LT(ana->position().x, 2.6f);
 
     walk(world, 1, 0.0f, 0.0f, 1.0f);
     EXPECT_EQ(ana->zone_id(), default_map::ZONE_DUNGEON_ENTRANCE);
@@ -868,7 +868,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     // o no, no un monto absoluto.
     const uint32_t gold_before = world.player(1)->get_gold();
 
-    // Jugador en la granja (zona 0), Pierre esta en el pueblo (ZONE_TOWN)
+    // Jugador en la granja (ZONE_FARM), Pierre esta en el pueblo (ZONE_TOWN)
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
                         .sender_name = "alice",
                         .target_name = "@pierre",
@@ -902,8 +902,6 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.add_player_gold(1, 500);
-    // El oro inicial es aleatorio, asi que se compara contra el oro previo a la
-    // compra en vez de un monto absoluto.
     const uint32_t gold_before = world.player(1)->get_gold();
 
     // Jugador en el pueblo (ZONE_TOWN) junto a Pierre (3.5, 7.5)
@@ -933,7 +931,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     world.add_player_gold(1, 500);
     const uint32_t gold_before = world.player(1)->get_gold();
 
-    // Jugador en la granja (zona 0), no hay comerciantes en esta zona
+    // Jugador en la granja (ZONE_FARM), no hay comerciantes en esta zona
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
                         .sender_name = "alice",
                         .target_name = "",
@@ -943,10 +941,37 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("No hay ningun comerciante cerca."),
-               std::string::npos)
+              std::string::npos)
             << "Actual: " << delegate.delivered[0].message;
     EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 }
+
+TEST_F(WorldTest, FindMerchantAtUsesClickedTileNotClosest) {
+    World world(load_default_map());
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
+    world.player(1)->set_position(Position{3.5f, 8.5f});
+
+    Merchant* nearest = world.find_merchant_in_reach(1, INTERACTION_REACH);
+    ASSERT_NE(nearest, nullptr);
+    EXPECT_EQ(nearest->get_name(), "Pierre");
+
+    Merchant* clicked = world.find_merchant_at(1, 3.5f, 9.5f, INTERACTION_REACH);
+    ASSERT_NE(clicked, nullptr);
+    EXPECT_EQ(clicked->get_name(), "Marnie");
+}
+
+TEST_F(WorldTest, InteractionReachRejectsFarTile) {
+    World world(load_default_map());
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+
+    EXPECT_TRUE(world.is_interaction_in_reach(1, 3.5f, 7.5f, INTERACTION_REACH));
+    EXPECT_FALSE(world.is_interaction_in_reach(1, 10.5f, 10.5f, INTERACTION_REACH));
+    EXPECT_EQ(world.find_merchant_at(1, 10.5f, 10.5f, INTERACTION_REACH), nullptr);
+}
+
 
 TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {
     World world(load_default_map());
@@ -958,7 +983,7 @@ TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {
 
     Merchant* merchant = world.find_merchant_in_reach(1, INTERACTION_REACH);
     ASSERT_NE(merchant, nullptr);
-    EXPECT_EQ(merchant->get_name(), "pierre");
+    EXPECT_EQ(merchant->get_name(), "Pierre");
     EXPECT_NE(merchant->greeting().find("Pierre"), std::string::npos);
     EXPECT_NE(merchant->greeting().find("/consultar_catalogo"), std::string::npos);
 }
@@ -968,7 +993,7 @@ TEST_F(WorldTest, TownHasMarnie) {
 
     Merchant* marnie = world.find_merchant("marnie");
     ASSERT_NE(marnie, nullptr);
-    EXPECT_EQ(marnie->get_name(), "marnie");
+    EXPECT_EQ(marnie->get_name(), "Marnie");
 }
 
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {

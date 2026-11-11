@@ -1,52 +1,46 @@
 #include "mineral_catalog.h"
 
-MineralCatalog::MineralCatalog() {
-    initialize_definitions();
-}
+MineralCatalog::MineralCatalog() { initialize_definitions(); }
 
 void MineralCatalog::initialize_definitions() {
     // Carbón: común, poco tiempo (1 hit), 10 oro
     register_mineral({
-        ItemType::COAL,
-        "Carbón",
-        1,  // hits
-        10, // precio
-        1,  // nivel mínimo de sala
-        0,  // prob. rotura
-        0   // prob. orcos
+            ItemType::COAL, "Carbon",
+            1,   // hits
+            10,  // precio
+            1,   // nivel mínimo de sala
+            0,   // prob. rotura
+            0    // prob. orcos
     });
 
     // Lapislázuli: medio (2 hits), 40 oro, 15% rotura
     register_mineral({
-        ItemType::LAPIS,
-        "Lapislázuli",
-        2,  // hits
-        40, // precio
-        1,  // nivel mínimo
-        15, // prob. rotura 15%
-        0   // prob. orcos
+            ItemType::LAPIS, "Lapislazuli",
+            2,   // hits
+            40,  // precio
+            1,   // nivel mínimo
+            15,  // prob. rotura 15%
+            0    // prob. orcos
     });
 
     // Plata: alto (3 hits), 50 oro, 10% orcos
     register_mineral({
-        ItemType::SILVER,
-        "Plata",
-        3,  // hits
-        50, // precio
-        1,  // nivel mínimo
-        0,  // prob. rotura
-        10  // prob. orcos 10%
+            ItemType::SILVER, "Plata",
+            3,   // hits
+            50,  // precio
+            1,   // nivel mínimo
+            0,   // prob. rotura
+            10   // prob. orcos 10%
     });
 
     // Oro: muy alto (4 hits), 80 oro, aparece a partir de sala 5
     register_mineral({
-        ItemType::GOLD,
-        "Oro",
-        4,  // hits
-        80, // precio
-        5,  // nivel mínimo: sala 5
-        0,  // prob. rotura
-        0   // prob. orcos
+            ItemType::GOLD, "Oro",
+            4,   // hits
+            80,  // precio
+            5,   // nivel mínimo: sala 5
+            0,   // prob. rotura
+            0    // prob. orcos
     });
 }
 
@@ -72,11 +66,10 @@ bool MineralCatalog::can_spawn_in_room(ItemType type, uint16_t room_level) const
 
 std::vector<ItemType> MineralCatalog::available_types_for_room(uint16_t room_level) const {
     std::vector<ItemType> available;
-    for (const auto& [type, data] : minerals_by_type) {
+    for (const auto& [type, data]: minerals_by_type) {
         if (room_level >= data.min_room_level) {
             available.push_back(type);
         }
     }
     return available;
 }
-
