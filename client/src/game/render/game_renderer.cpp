@@ -31,6 +31,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
         inventory_bar(sprites, text),
+        hud(sprites),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
@@ -94,6 +95,9 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     inventory_bar.draw(renderer, inventory);
+    if (player_current) {
+        hud.draw(renderer, *player_current);
+    }
     chat_box.draw(renderer);
     renderer.Present();
 }

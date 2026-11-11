@@ -56,6 +56,8 @@ add_executable(client
       src/game/input/chat_input.cpp
       src/game/chat/chat_parser.cpp
       src/game/input/npc_input.cpp
+      src/game/hud/stat_bar.cpp
+      src/game/hud/hud.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
