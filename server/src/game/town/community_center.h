@@ -1,0 +1,47 @@
+#ifndef COMMUNITY_CENTER_H
+#define COMMUNITY_CENTER_H
+
+#include <cstdint>
+#include <memory>
+#include <unordered_map>
+#include <vector>
+
+#include "../../../../common/protocol/protocol_enums.h"
+#include "community_room.h"
+
+class CommunityCenter {
+public:
+    CommunityCenter();
+
+    bool is_completed() const;
+
+    Bundle* find_bundle(BundleType type);
+    const Bundle* find_bundle(BundleType type) const;
+
+    CommunityRoom* find_room(CommunityRoomType type);
+    const CommunityRoom* find_room(CommunityRoomType type) const;
+
+    const std::vector<CommunityRoom>& get_rooms() const;
+
+    bool donate_item(BundleType bundle_type, ItemType item_type, uint32_t quantity,
+                     Quality quality, CommunityRewardContext& context);
+
+    bool donate_gold(uint32_t amount, CommunityRewardContext& context);
+
+    void complete_bundle(BundleType bundle_type, CommunityRewardContext& context);
+    void complete_all_bundles(CommunityRewardContext& context);
+
+    CommunityCenter(const CommunityCenter&) = delete;
+    CommunityCenter& operator=(const CommunityCenter&) = delete;
+    CommunityCenter(CommunityCenter&&) = default;
+    CommunityCenter& operator=(CommunityCenter&&) = default;
+
+private:
+    std::vector<CommunityRoom> rooms;
+    std::unordered_map<BundleType, Bundle*> bundles_by_type;
+    std::unordered_map<CommunityRoomType, CommunityRoom*> rooms_by_type;
+
+    void initialize_rooms();
+};
+
+#endif  // COMMUNITY_CENTER_H
