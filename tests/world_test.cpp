@@ -249,13 +249,13 @@ TEST_F(WorldTest, PortalFromTownToDungeon) {
 
     const Player* ana = world.player(1);
     ASSERT_NE(ana, nullptr);
-    EXPECT_EQ(ana->zone_id(), 2u);
+    EXPECT_EQ(ana->zone_id(), 14u);
     EXPECT_FLOAT_EQ(ana->position().y, 1.5f);
-    EXPECT_GE(ana->position().x, 1.0f);
-    EXPECT_LT(ana->position().x, 1.6f);
+    EXPECT_GE(ana->position().x, 2.0f);
+    EXPECT_LT(ana->position().x, 2.6f);
 
     walk(world, 1, 0.0f, 0.0f, 1.0f);
-    EXPECT_EQ(ana->zone_id(), 2u);
+    EXPECT_EQ(ana->zone_id(), 14u);
 }
 
 TEST_F(WorldTest, SetMapIsIgnoredWithPlayersInside) {
@@ -940,7 +940,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("No hay ningun comerciante cerca."),
-               std::string::npos)
+              std::string::npos)
             << "Actual: " << delegate.delivered[0].message;
     EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 }
