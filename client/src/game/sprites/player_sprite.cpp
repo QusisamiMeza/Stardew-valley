@@ -51,11 +51,10 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         shirts(sprites.sheet("player_shirt")),
         hairs(sprites.sheet("player_hair")),
         hats(sprites.sheet("player_hat")),
-        tools{
-                {ItemType::HOE, sprites.sheet("tool_hoe")},
-                {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
-                {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
-        },
+        tools{{ItemType::HOE, sprites.sheet("tool_hoe")},
+              {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
+              {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
+              {ItemType::SWORD, sprites.sheet("tool_sword")}},
         held_seeds{
                 {ItemType::STRAWBERRY_SEED, sprites.frame("strawberry_seed")},
                 {ItemType::GREEN_ONION_SEED, sprites.frame("green_onion_seed")},
