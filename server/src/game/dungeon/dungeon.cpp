@@ -30,13 +30,13 @@ Room* Dungeon::find_room(uint16_t zone_id) {
     return nullptr;
 }
 
-bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile) {
+bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
         return false;
     }
 
-    return room->hit_rock(player, zone, tile, mineral_catalog);
+    return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
 }
 
 bool Dungeon::handle_interaction(Player& player, Zone& zone, TilePos tile) {

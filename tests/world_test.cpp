@@ -901,6 +901,9 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.add_player_gold(1, 500);
+    // El oro inicial es aleatorio, asi que se compara contra el oro previo a la
+    // compra en vez de un monto absoluto.
+    const uint32_t gold_before = world.player(1)->get_gold();
 
     // Jugador en el pueblo (zona 1) junto a Pierre (3.5, 7.5)
     world.player(1)->set_zone_id(1);
@@ -915,7 +918,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
     EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
-    EXPECT_LT(world.player(1)->get_gold(), 500u);
+    EXPECT_LT(world.player(1)->get_gold(), gold_before);
 }
 
 TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
@@ -927,6 +930,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.add_player_gold(1, 500);
+    const uint32_t gold_before = world.player(1)->get_gold();
 
     // Jugador en la granja (zona 0), no hay comerciantes en esta zona
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
@@ -938,9 +942,9 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("No hay ningun comerciante cerca."),
-              std::string::npos)
+               std::string::npos)
             << "Actual: " << delegate.delivered[0].message;
-    EXPECT_EQ(world.player(1)->get_gold(), 500u);
+    EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 }
 
 TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {

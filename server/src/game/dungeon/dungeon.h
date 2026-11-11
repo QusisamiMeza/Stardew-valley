@@ -25,7 +25,7 @@ public:
     Room* find_room(uint16_t zone_id);
 
     // Procesa el picado de una roca en la zona dada
-    bool handle_pickaxe(Player& player, Zone& zone, TilePos tile);
+    bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost = 2);
 
     // Procesa la interacción con objetos (cofres) en la zona dada
     bool handle_interaction(Player& player, Zone& zone, TilePos tile);

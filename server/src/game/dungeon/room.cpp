@@ -134,11 +134,14 @@ DungeonChest* Room::find_chest_at(TilePos tile) {
     return nullptr;
 }
 
-bool Room::hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog) {
+bool Room::hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
+                    uint16_t energy_cost) {
     MineralRock* rock = find_rock_at(tile);
     if (rock == nullptr) {
         return false;
     }
+
+    player.spend_energy(energy_cost);
 
     const MineResult result = rock->hit(1, catalog);
     if (result.rock_destroyed) {

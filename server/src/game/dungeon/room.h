@@ -34,7 +34,8 @@ public:
 
     // Aplica el golpe del pico a una roca en la posición tile.
     // Si la roca es destruida, libera el tile en la zona para que vuelva a ser transitable.
-    bool hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog);
+    bool hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
+                  uint16_t energy_cost = 2);
 
     // Abre un cofre abandonado en la posición tile y otorga su recompensa de oro al jugador.
     bool open_chest(Player& player, TilePos tile);
