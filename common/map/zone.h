@@ -23,6 +23,9 @@ enum class ZoneType : uint8_t {
 // Niveles de la mazmorra: 0 es la entrada (sin enemigos), del 1 al 10 son los niveles
 const uint8_t DUNGEON_ENTRANCE_LEVEL = 0;
 const uint8_t DUNGEON_LAST_LEVEL = 10;
+// Cofres por nivel de la mazmorra (niveles 1 a 10)
+const std::size_t MIN_CHESTS_PER_LEVEL = 1;
+const std::size_t MAX_CHESTS_PER_LEVEL = 3;
 
 // Conversiones enum <-> string para el .toml.
 const char* zone_type_name(ZoneType type);

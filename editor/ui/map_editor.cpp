@@ -104,6 +104,7 @@ void MapEditor::create_zones() {
     spawn.kind = EntityKind::SPAWN_POINT;
     spawn.x = 4.5f;
     spawn.y = 4.5f;
+    spawn.label = PLAYER_SPAWN_LABEL;
     map.zones().front().add_entity(spawn);
 }
 
@@ -396,8 +397,10 @@ void MapEditor::draw_entities() {
 
 const EntitySpawn* MapEditor::entity_at(int row, int col) const {
     for (const EntitySpawn& entity: current_zone().entities()) {
-        // TODO: revisar si hay que borrar
-        if (entity.kind != EntityKind::PORTAL && entity.kind != EntityKind::SPAWN_POINT &&
+        const bool player_spawn =
+                entity.kind == EntityKind::SPAWN_POINT && entity.label == PLAYER_SPAWN_LABEL;
+        // TODO: revisar
+        if (entity.kind != EntityKind::PORTAL && !player_spawn &&
             int(std::floor(entity.x)) == col && int(std::floor(entity.y)) == row) {
             return &entity;
         }

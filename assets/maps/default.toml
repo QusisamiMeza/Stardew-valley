@@ -138,6 +138,7 @@ objects = [
 
 [[zones.entities]]
 kind = "spawn"
+label = "player"
 x = 8.5
 y = 8.5
 
@@ -426,6 +427,14 @@ target_zone = 6
 target_x = 1.5
 target_y = 2.5
 
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
 # Nivel 2
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -472,6 +481,14 @@ y = 6.5
 target_zone = 7
 target_x = 1.5
 target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
 
 # Nivel 3
 # ---------------------------------------------------------------------------
@@ -520,6 +537,14 @@ target_zone = 8
 target_x = 1.5
 target_y = 2.5
 
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
 # Nivel 4
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -566,6 +591,14 @@ y = 6.5
 target_zone = 9
 target_x = 1.5
 target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
 
 # Nivel 5
 # ---------------------------------------------------------------------------
@@ -614,6 +647,14 @@ target_zone = 10
 target_x = 1.5
 target_y = 2.5
 
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
 # Nivel 6
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -660,6 +701,14 @@ y = 6.5
 target_zone = 11
 target_x = 1.5
 target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
 
 # Nivel 7
 # ---------------------------------------------------------------------------
@@ -708,6 +757,14 @@ target_zone = 12
 target_x = 1.5
 target_y = 2.5
 
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
 # Nivel 8
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -754,6 +811,14 @@ y = 6.5
 target_zone = 13
 target_x = 1.5
 target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
 
 # Nivel 9
 # ---------------------------------------------------------------------------
@@ -802,6 +867,14 @@ target_zone = 14
 target_x = 1.5
 target_y = 2.5
 
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
 # Nivel 10: el next vuelve a la entrada.
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -848,3 +921,11 @@ y = 6.5
 target_zone = 4
 target_x = 5.5
 target_y = 6.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5

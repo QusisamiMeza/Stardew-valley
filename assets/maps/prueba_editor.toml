@@ -1126,6 +1126,7 @@ width = 48
 
     [[zones.entities]]
     kind = 'spawn'
+    label = 'player'
     x = 4.5
     y = 4.5
 
@@ -1621,6 +1622,13 @@ width = 32
     x = 20.5
     y = 28.5
 
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
+
 [[zones]]
 ground = [
     '................................................................',
@@ -1716,6 +1724,13 @@ width = 32
     x = 21.5
     y = 21.5
 
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 9.5
+
 [[zones]]
 ground = [
     '................................',
@@ -1778,6 +1793,13 @@ width = 16
     target_zone = 4
     x = 8.5
     y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
 
 [[zones]]
 ground = [
@@ -1842,6 +1864,13 @@ width = 16
     x = 3.5
     y = 3.5
 
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
+
 [[zones]]
 ground = [
     '................................',
@@ -1904,6 +1933,13 @@ width = 16
     target_zone = 4
     x = 3.5
     y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
 
 [[zones]]
 ground = [
@@ -1968,6 +2004,13 @@ width = 16
     x = 12.5
     y = 12.5
 
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
+
 [[zones]]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -2030,6 +2073,13 @@ width = 16
     target_zone = 12
     x = 9.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
 
 [[zones]]
 ground = [
@@ -2094,6 +2144,13 @@ width = 16
     x = 10.5
     y = 13.5
 
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
+
 [[zones]]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -2156,6 +2213,13 @@ width = 16
     target_zone = 14
     x = 10.5
     y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 5.5
+    y = 5.5
 
 [[zones]]
 ground = [
@@ -2251,3 +2315,10 @@ width = 32
     target_zone = 4
     x = 15.5
     y = 30.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/chest/chest1.png'
+    kind = 'chest'
+    label = 'chest'
+    x = 6.5
+    y = 5.5

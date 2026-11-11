@@ -8,6 +8,7 @@ const std::map<EntityKind, const char*> ENTITY_KIND_NAMES = {
         {EntityKind::SPAWN_POINT, "spawn"},
         {EntityKind::PORTAL, "portal"},
         {EntityKind::NPC, "npc"},
+        {EntityKind::CHEST, "chest"},
 };
 
 const std::map<std::string, EntityKind> ENTITY_KIND_BY_NAME = {
@@ -15,6 +16,7 @@ const std::map<std::string, EntityKind> ENTITY_KIND_BY_NAME = {
         {"spawn", EntityKind::SPAWN_POINT},
         {"portal", EntityKind::PORTAL},
         {"npc", EntityKind::NPC},
+        {"chest", EntityKind::CHEST},
 };
 
 const char* entity_kind_name(EntityKind kind) {
