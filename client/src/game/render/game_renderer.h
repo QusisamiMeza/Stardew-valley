@@ -7,6 +7,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
+#include "../hud/hud.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
 #include "map/map.h"
@@ -39,6 +40,7 @@ private:
     TextRenderer text;
     ChatBox chat_box;
     InventoryBar inventory_bar;
+    Hud hud;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
     uint32_t local_player_id;

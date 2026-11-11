@@ -23,6 +23,9 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"product_milk", {"sprites/animals/milk.png"}},
                 {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
                 {"soil_watered", {"sprites/tiles/watered.png", 16, 16, 0, 0}},
+                {"hud_health_bar", {"sprites/hub/health_bar.png"}},
+                {"hud_energy_bar", {"sprites/hub/energy_bar.png"}},
+                {"hud_coin", {"sprites/hub/coin.png"}},
         },
         sheets{
                 {"player_body",
