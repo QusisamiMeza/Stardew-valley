@@ -30,7 +30,8 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         current_tick(0),
         world(std::move(world_map), config),
         chat_manager(world, delegate),
-        cheat_manager(world) {
+        cheat_manager(world),
+        gift_manager(world, delegate) {
 
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
@@ -72,6 +73,7 @@ void GameLoop::run() {
         }
 
         const WorldUpdateResult result = world.update(delta_seconds);
+        gift_manager.update_distances();
 
         if (result.day_ended) {
             const WorldDayReport report = world.advance_day();
@@ -85,7 +87,7 @@ void GameLoop::run() {
 
         // Inventario diferido: se envía cuando la semilla se consumió a la
         // mitad de la animación, no en el tick del USE_TOOL.
-        for (const uint32_t pid : result.inventory_changed_players) {
+        for (const uint32_t pid: result.inventory_changed_players) {
             send_inventory_to(pid);
         }
 
@@ -119,6 +121,11 @@ void GameLoop::handle_payload(uint32_t client_id, const MoveInput& payload) {
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
+    if (payload.type == ActionType::GIVE_GIFT) {
+        gift_manager.make_gift(client_id, payload.target_entity_id);
+        return;
+    }
+
     world.apply_action(client_id, payload);
 
     if (payload.type == ActionType::INTERACT) {
@@ -151,6 +158,7 @@ void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
+    gift_manager.cancel_player_gifts(client_id);
     const Player* p = world.player(client_id);
     if (p) {
         pending_players[p->name()] = p->to_save();
@@ -160,6 +168,9 @@ void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const ChatMessage& payload) {
+    if (gift_manager.handle_command(client_id, payload.message)) {
+        return;
+    }
     chat_manager.handle(client_id, payload);
     // Los comandos de comerciante pueden agregar items (por ejemplo, comprar
     // semillas), asi que el inventario se reenvia despues de procesarlos.

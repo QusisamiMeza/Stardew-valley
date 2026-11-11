@@ -116,6 +116,12 @@ public:
 
     ItemType get_current_tool() const;
 
+    // Retorna el slot equipado actual del jugador.
+    const InventorySlot& get_equipped_slot() const;
+
+    // Determina si un tipo de item califica como regalo valido segun el enunciado.
+    bool can_be_gifted(ItemType type) const;
+
     // Accion visible en el snapshot (por ejemplo, el swing de una herramienta).
     // Se limpia sola cuando termina `duration_seconds`. Resetea cualquier
     // pending anterior.
@@ -185,6 +191,7 @@ private:
     std::optional<PendingToolUse> pending_tool_use;
 
     bool is_moving() const;
+    bool is_tool(ItemType type) const;
 
     float sign_of_axis(float axis_value) const;
     // Cada eje del input se reduce a -1, 0 o 1; se permiten diagonales.

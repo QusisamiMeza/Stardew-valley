@@ -153,6 +153,31 @@ const EntitySpawn* World::find_npc_in_reach(uint32_t player_id, const std::strin
     return nullptr;
 }
 
+bool World::are_players_in_reach(uint32_t player_a_id, uint32_t player_b_id, float reach) const {
+    const Player* player_a = players.find(player_a_id);
+    if (player_a == nullptr) {
+        return false;
+    }
+
+    const Player* player_b = players.find(player_b_id);
+    if (player_b == nullptr) {
+        return false;
+    }
+
+    if (player_a->zone_id() != player_b->zone_id()) {
+        return false;
+    }
+
+    const Position pos_a = player_a->position();
+    const Position pos_b = player_b->position();
+    const float dx = pos_a.x - pos_b.x;
+    const float dy = pos_a.y - pos_b.y;
+    const float square_distance = (dx * dx) + (dy * dy);
+    const float square_reach = reach * reach;
+
+    return square_distance <= square_reach;
+}
+
 const EntitySpawn* World::find_closest_npc_in_reach(const Player& player, const Zone& zone,
                                                     float reach) const {
     const Position player_pos = player.position();

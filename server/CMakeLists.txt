@@ -31,6 +31,7 @@ add_library(server_core STATIC
     src/game/utils/vitality.cpp
     src/game/world.cpp
     src/game/social/chat_manager.cpp
+    src/game/social/gift_manager.cpp
     src/game/town/town.cpp
     src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp

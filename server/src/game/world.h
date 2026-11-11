@@ -89,6 +89,9 @@ public:
     const EntitySpawn* find_npc_in_reach(uint32_t player_id, const std::string& label,
                                          float reach) const;
 
+    // Comprueba si dos jugadores estan en la misma zona y a una distancia menor o igual a reach
+    bool are_players_in_reach(uint32_t player_a_id, uint32_t player_b_id, float reach) const;
+
     void set_player_health(uint32_t id, uint16_t amount);
     void set_player_energy(uint32_t id, uint16_t amount);
     void add_player_gold(uint32_t id, uint32_t amount);
