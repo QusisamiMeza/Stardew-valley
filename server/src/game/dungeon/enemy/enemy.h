@@ -2,13 +2,38 @@
 #define ENEMY_H
 
 #include <cstdint>
+#include <optional>
+#include <random>
+#include <utility>
+#include <vector>
 
 #include "../../../../../common/protocol/protocol_enums.h"
+#include "../../../config/config_types.h"
 #include "../../utils/body.h"
 #include "../../utils/position.h"
+#include "../../utils/tile_pos.h"
 #include "../../utils/vitality.h"
 
 inline const Hitbox ENEMY_HITBOX = Hitbox();
+
+
+struct ItemDropped {
+    ItemType item;
+    uint16_t quantity;
+    // Creo que podría ser Position y ya
+    // problema para mañana
+    TilePos tile;
+};
+
+
+struct DeathEvent {
+    uint32_t enemy_id;
+    EnemyType type;
+    uint16_t room_level;      // 1..10 (para los 3 esqueletos de salas consecutivas)
+    uint32_t spawn_group_id;  // Identifica la manada de orcos o la pareja de vampiros
+    uint32_t player_id;
+    std::vector<ItemDropped> drops;
+};
 
 class Enemy {
 public:
@@ -30,12 +55,18 @@ public:
     bool is_alive() const;
 
 
-    void chase(Position new_prey);
+    void chase(const Body& prey_body);
     void forget_prey();
 
-    virtual void update(float delta_time) = 0;
+    virtual void update(float delta_time);
     // Un enemigo que nunca muere descarta el daño recibido.
-    virtual void take_damage(uint16_t amount) = 0;
+    virtual void take_damage(uint16_t amount, uint32_t player_id);
+
+    std::optional<DeathEvent> pop_death_event();
+
+    // Golpe cuerpo a cuerpo listo para aplicar, con su daño. A quien le pega lo
+    // sabe el sistema: es el mismo Player que le paso a chase().
+    std::optional<uint16_t> pop_melee_hit();
 
     Enemy(const Enemy&) = delete;
     Enemy& operator=(const Enemy&) = delete;
@@ -43,36 +74,61 @@ public:
     Enemy& operator=(Enemy&&) = default;
 
 protected:
-    Enemy(EnemyType type, Position start, const Vitality& vitals, float speed, uint16_t damage):
-            body(start, ENEMY_HITBOX), vitals(vitals), damage(damage), type(type), speed(speed) {}
+    // Todos los numeros salen del EnemyConfig
+    Enemy(uint32_t id, uint32_t group_id, uint16_t room_level, EnemyType type, Position start,
+          const EnemyConfig& stats):
+            body(start, ENEMY_HITBOX),
+            vitals(stats.life, stats.life),
+            speed(stats.speed),
+            damage(stats.damage),
+            attack_reach(stats.attack_reach),
+            aggro_range(stats.aggro_range),
+            attack_cooldown(stats.attack_cooldown),
+            enemy_id(id),
+            spawn_group_id(group_id),
+            room_level(room_level),
+            type(type) {}
 
-    // para despues tirar el attack, hay uno que ataca a distancia y otros cuerpo a cuerpo.
-    virtual bool is_close_to_other(const Body& other) const = 0;
-    // para que el enemigo haga algo cuando muere (ej. dropear items, etc.)
-    virtual void on_death() = 0;
+    virtual void perform_attack();
+
+    // Lo que hace estando muerto: el que no revive no hace nada.
+    virtual void update_dead(float /*delta_time*/) {}
+
+    // Para dropear items o avisarle a otro enemigo. Por defecto no dropea nada.
+    virtual void on_death(std::vector<ItemDropped>& /*drops*/) {}
 
     bool has_prey() const;
     Position get_prey() const;
-    // El rango lo pone cada enemigo: el cuerpo a cuerpo su alcance de golpe, la
-    // calavera el de sus llamas.
     bool is_prey_within(float reach) const;
+    bool approach_prey(float attack_reach);
 
     Body body;
     Vitality vitals;
-    uint16_t damage;
-
-private:
-    EnemyType type;
-    // Hacia donde se mueve AHORA. (0, 0) significa quieto.
-    Position move_dir = Position(0.0f, 0.0f);
     float speed;
+    uint16_t damage;
+    float attack_reach;
+    float aggro_range;
+    float attack_cooldown;
     float action_time_left = 0.0f;
 
+private:
+    uint32_t enemy_id = 0;
+    uint32_t spawn_group_id = 0;  // Identifica la manada de orcos o la pareja de vampiros
+    uint16_t room_level = 0;      // 1..10 (para los 3 esqueletos de salas consecutivas)
+    EnemyType type;
+    Position move_dir = Position(0.0f, 0.0f);
+
     Position prey = Position(0.0f, 0.0f);
+    uint16_t prey_zone_id = 0;
     bool prey_set = false;
 
+    // opcional porque no todos mueren
+    std::optional<DeathEvent> pending_death_event = std::nullopt;
+
+    std::optional<uint16_t> pending_melee_hit = std::nullopt;
+
+    // TODO: se repite estas tres funciones en player y acá: puede ir a un namespace.
     float sign_of_axis(float axis_value) const;
-    // TODO: se repite estas dos funciones en player y acá: puede ir a un namespace.
     // Cada eje de la direccion se reduce a -1, 0 o 1; se permiten diagonales.
     Position sanitize_direction(Position direction) const;
 
