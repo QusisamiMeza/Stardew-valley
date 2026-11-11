@@ -107,7 +107,9 @@ std::string MapWriter::write_to_string(const Map& map) const {
         toml::table zone_table;
         zone_table.insert("id", static_cast<int64_t>(zone.id()));
         zone_table.insert("type", std::string(zone_type_name(zone.type())));
-        zone_table.insert("level", static_cast<int64_t>(zone.dungeon_level()));
+        if (zone.type() == ZoneType::DUNGEON) {
+            zone_table.insert("level", static_cast<int64_t>(zone.dungeon_level()));
+        }
         zone_table.insert("width", static_cast<int64_t>(zone.width()));
         zone_table.insert("height", static_cast<int64_t>(zone.height()));
         zone_table.insert("ground", layer_rows(zone, TileLayer::BACKGROUND));

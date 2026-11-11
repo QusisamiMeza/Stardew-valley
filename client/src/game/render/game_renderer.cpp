@@ -27,10 +27,12 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         renderer(renderer),
         textures(renderer),
         sprites(textures),
+        animal_renderer(sprites),
         crop_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
         inventory_bar(sprites, text),
+        hud(sprites),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
@@ -77,6 +79,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+        animal_renderer.collect(snapshot.animals, camera, drawables);
     }
 
     std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
@@ -94,6 +97,9 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     inventory_bar.draw(renderer, inventory);
+    if (player_current) {
+        hud.draw(renderer, *player_current);
+    }
     chat_box.draw(renderer);
     renderer.Present();
 }
@@ -105,4 +111,14 @@ ChatBox& GameRenderer::chat() { return chat_box; }
 bool GameRenderer::is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
     const std::optional<PlayerSnapshot> player = local_player(snapshot);
     return player && map_renderer.is_npc_at(player->zone_id, point.x, point.y);
+}
+
+bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return false;
+    }
+    const Zone* zone = map.find_zone(player->zone_id);
+    return zone != nullptr && zone->type() == ZoneType::FARM &&
+           animal_renderer.is_animal_at(snapshot.animals, point);
 }

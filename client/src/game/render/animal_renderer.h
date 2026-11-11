@@ -6,8 +6,8 @@
 
 #include "../sprites/animal_sprite.h"
 #include "../sprites/sprite_catalog.h"
+#include "messages/animal_snapshot.h"
 
-#include "animal_snapshot.h"
 #include "camera.h"
 #include "drawable.h"
 
@@ -15,13 +15,12 @@ class AnimalRenderer {
 public:
     explicit AnimalRenderer(const SpriteCatalog& sprites);
 
-    // Los animales van a `world` (Y-sorted con el resto) y el ícono de producto listo
-    // a `overlays` (se dibuja encima de todo).
-    void collect(const std::vector<AnimalSnapshot>& animals, const Camera& camera, uint32_t now,
-                 std::vector<Drawable>& world, std::vector<Drawable>& overlays);
+    void collect(const std::vector<AnimalSnapshot>& animals, const Camera& camera,
+                 std::vector<Drawable>& world) const;
+
+    bool is_animal_at(const std::vector<AnimalSnapshot>& animals, const WorldPoint& point) const;
 
 private:
-    const SpriteCatalog& sprites;
     AnimalSprite animal_sprite;
 };
 

@@ -14,4 +14,7 @@
 // camera
 #define TILE_SCREEN_PX (TILE_SIZE * SPRITE_SCALE)
 
+// hud
+#define HUD_BAR_SCALE 0.18f
+
 #endif

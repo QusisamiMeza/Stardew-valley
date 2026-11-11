@@ -7,11 +7,13 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
+#include "../hud/hud.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
 #include "map/map.h"
 #include "messages/world_snapshot.h"
 
+#include "animal_renderer.h"
 #include "camera.h"
 #include "crop_renderer.h"
 #include "drawable.h"
@@ -27,15 +29,18 @@ public:
     const Camera& get_camera() const;
     ChatBox& chat();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
     SDL2pp::Renderer& renderer;
     TextureManager textures;
     SpriteCatalog sprites;
+    AnimalRenderer animal_renderer;
     CropRenderer crop_renderer;
     TextRenderer text;
     ChatBox chat_box;
     InventoryBar inventory_bar;
+    Hud hud;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
     uint32_t local_player_id;

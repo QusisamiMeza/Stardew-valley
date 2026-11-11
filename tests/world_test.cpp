@@ -940,7 +940,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     ASSERT_EQ(delegate.delivered.size(), 1u);
     EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("No hay ningun comerciante cerca."),
-              std::string::npos)
+               std::string::npos)
             << "Actual: " << delegate.delivered[0].message;
     EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 }
