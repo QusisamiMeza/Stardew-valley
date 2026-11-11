@@ -1,0 +1,124 @@
+#include "game_renderer.h"
+
+#include <algorithm>
+#include <string>
+#include <vector>
+
+#include "../../constants.h"
+
+namespace {
+void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
+    for (const Layer& layer: d.layers) {
+        const int w = static_cast<int>(layer.src.w * SPRITE_SCALE * layer.scale);
+        const int h = static_cast<int>(layer.src.h * SPRITE_SCALE * layer.scale);
+        int x = layer.offset.x * SPRITE_SCALE;
+        const int y = layer.offset.y * SPRITE_SCALE;
+        if (d.flip == SDL_FLIP_HORIZONTAL) {
+            x = d.dst.w - x - w;
+        }
+        const SDL2pp::Rect dst(d.dst.x + x, d.dst.y + y, w, h);
+        renderer.Copy(*layer.texture, layer.src, dst, 0.0, SDL2pp::NullOpt, d.flip);
+    }
+}
+
+}  // namespace
+
+GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):
+        renderer(renderer),
+        textures(renderer),
+        sprites(textures),
+        animal_renderer(sprites),
+        crop_renderer(sprites),
+        text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
+        chat_box(text),
+        inventory_bar(sprites, text),
+        hud(sprites),
+        player_sprite(sprites),
+        map_renderer(renderer, map, sprites),
+        local_player_id(local_player_id),
+        map(map) {}
+
+std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
+    const auto it = std::find_if(
+            snapshot.players.begin(), snapshot.players.end(),
+            [this](const PlayerSnapshot& player) { return player.player_id == local_player_id; });
+    if (it == snapshot.players.end()) {
+        return std::nullopt;
+    }
+    return *it;
+}
+
+void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& inventory) {
+    const uint32_t now = SDL_GetTicks();
+
+    renderer.SetDrawColor(0, 0, 0, 255);
+    renderer.Clear();
+
+    const std::optional<PlayerSnapshot> player_current = local_player(snapshot);
+    const Zone* zone = player_current ? map.find_zone(player_current->zone_id) : nullptr;
+    if (zone != nullptr) {
+        const SDL2pp::Point view = renderer.GetOutputSize();
+        camera.center_on(player_current->pos_x, player_current->pos_y, view.x, view.y,
+                         zone->width(), zone->height());
+    }
+    const uint16_t zone_id = player_current ? player_current->zone_id : 0;
+
+    map_renderer.draw_background(zone_id, camera);
+
+    std::vector<Drawable> drawables;
+    std::vector<Drawable> overlays;
+    for (const PlayerSnapshot& player: snapshot.players) {
+        if (player.zone_id != zone_id) {
+            continue;
+        }
+        drawables.push_back(player_sprite.make_drawable(camera, player, now));
+    }
+
+    map_renderer.collect_objects(zone_id, camera, drawables);
+    map_renderer.collect_npcs(zone_id, camera, drawables, overlays);
+
+    if (zone != nullptr && zone->type() == ZoneType::FARM) {
+        crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+        animal_renderer.collect(snapshot.animals, camera, drawables);
+    }
+
+    std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
+        if (a.on_ground != b.on_ground) {
+            return a.on_ground;
+        }
+        return a.sort_y < b.sort_y;
+    });
+
+    for (const Drawable& d: drawables) {
+        draw(renderer, d);
+    }
+    for (const Drawable& d: overlays) {
+        draw(renderer, d);
+    }
+
+    inventory_bar.draw(renderer, inventory);
+    if (player_current) {
+        hud.draw(renderer, *player_current);
+    }
+    chat_box.draw(renderer);
+    renderer.Present();
+}
+
+const Camera& GameRenderer::get_camera() const { return camera; }
+
+ChatBox& GameRenderer::chat() { return chat_box; }
+
+bool GameRenderer::is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    return player && map_renderer.is_npc_at(player->zone_id, point.x, point.y);
+}
+
+bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return false;
+    }
+    const Zone* zone = map.find_zone(player->zone_id);
+    return zone != nullptr && zone->type() == ZoneType::FARM &&
+           animal_renderer.is_animal_at(snapshot.animals, point);
+}

@@ -3,10 +3,11 @@
 ReceiverThread::ReceiverThread(Queue<WorldSnapshot>& receive_queue,
                                Queue<Inventory>& inventory_queue,
                                Queue<MultiplayerStatus>& multiplayer_queue,
-                               ClientProtocol& protocol):
+                               Queue<ChatMessage>& chat_queue, ClientProtocol& protocol):
         receive_queue(receive_queue),
         inventory_queue(inventory_queue),
         multiplayer_queue(multiplayer_queue),
+        chat_queue(chat_queue),
         protocol(protocol) {
     register_handlers();
 }
@@ -15,14 +16,15 @@ void ReceiverThread::register_handlers() {
     handlers[ServerEventType::WORLD_SNAPSHOT] = [this]() {
         receive_queue.push(protocol.receive_world_snapshot());
     };
-    handlers[ServerEventType::JOIN_RESPONSE] = [this]() {
-        protocol.receive_join_response();
-    };
+    handlers[ServerEventType::JOIN_RESPONSE] = [this]() { protocol.receive_join_response(); };
     handlers[ServerEventType::INVENTORY_UPDATE] = [this]() {
         inventory_queue.push(protocol.receive_inventory());
     };
     handlers[ServerEventType::MULTIPLAYER_STATUS] = [this]() {
         multiplayer_queue.push(protocol.receive_multiplayer_status());
+    };
+    handlers[ServerEventType::CHAT_BROADCAST] = [this]() {
+        chat_queue.push(protocol.receive_chat_message());
     };
 }
 

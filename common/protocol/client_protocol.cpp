@@ -85,6 +85,31 @@ EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
     return enemy;
 }
 
+AnimalSnapshot ClientProtocol::receive_animal_snapshot() {
+    AnimalSnapshot animal;
+
+    uint32_t animal_id_net;
+    socket.recvall(&animal_id_net, sizeof(animal_id_net));
+    animal.animal_id = ntohl(animal_id_net);
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    animal.type = static_cast<AnimalType>(type_raw);
+
+    uint16_t pos_x_net;
+    uint16_t pos_y_net;
+    socket.recvall(&pos_x_net, sizeof(pos_x_net));
+    socket.recvall(&pos_y_net, sizeof(pos_y_net));
+    animal.pos_x = ntohs(pos_x_net);
+    animal.pos_y = ntohs(pos_y_net);
+
+    uint8_t ready_raw;
+    socket.recvall(&ready_raw, sizeof(ready_raw));
+    animal.is_ready = (ready_raw != 0);
+
+    return animal;
+}
+
 TileCropSnapshot ClientProtocol::receive_tile_crop_snapshot() {
     TileCropSnapshot tile;
 
@@ -323,6 +348,7 @@ WorldSnapshot ClientProtocol::receive_world_snapshot() {
 
     dto.players = receive_vector<PlayerSnapshot>([this]() { return receive_player_snapshot(); });
     dto.enemies = receive_vector<EnemySnapshot>([this]() { return receive_enemy_snapshot(); });
+    dto.animals = receive_vector<AnimalSnapshot>([this]() { return receive_animal_snapshot(); });
     dto.modified_tiles =
             receive_vector<TileCropSnapshot>([this]() { return receive_tile_crop_snapshot(); });
     dto.dropped_items = receive_vector<DroppedItemSnapshot>(

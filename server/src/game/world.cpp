@@ -25,8 +25,14 @@ World::World(Map world_map, GameConfig game_config):
         config(std::move(game_config)),
         farm(),
         town(config.economy, farm),
+        dungeon(),
         clock(config.time.day_speed),
-        players() {}
+        players(),
+        action_handlers(),
+        interaction_handlers() {
+    dungeon.initialize(this->world_map);
+    register_action_handlers();
+}
 
 bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
     if (players.contains(id) || players.has_name(save.name)) {
@@ -103,6 +109,8 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     for (const CropData& crop: all_crops()) {
         new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
+
+    new_player.add_gold(rng.roll(101));
     players.add(std::move(new_player));
     return true;
 }
@@ -151,6 +159,50 @@ const EntitySpawn* World::find_npc_in_reach(uint32_t player_id, const std::strin
     return nullptr;
 }
 
+const EntitySpawn* World::find_closest_npc_in_reach(const Player& player, const Zone& zone,
+                                                    float reach) const {
+    const Position player_pos = player.position();
+    const float square_reach = reach * reach;
+    const EntitySpawn* closest_npc = nullptr;
+    float closest_square_distance = square_reach + 1.0f;
+
+    for (const auto& entity: zone.entities()) {
+        if (entity.kind != EntityKind::NPC) {
+            continue;
+        }
+
+        const float dx = player_pos.x - entity.x;
+        const float dy = player_pos.y - entity.y;
+        const float square_distance = (dx * dx) + (dy * dy);
+
+        if (square_distance <= square_reach && square_distance < closest_square_distance) {
+            closest_square_distance = square_distance;
+            closest_npc = &entity;
+        }
+    }
+
+    return closest_npc;
+}
+
+Merchant* World::find_merchant_in_reach(uint32_t player_id, float reach) {
+    const Player* player_ptr = players.find(player_id);
+    if (player_ptr == nullptr) {
+        return nullptr;
+    }
+
+    const Zone* zone = world_map.find_zone(player_ptr->zone_id());
+    if (zone == nullptr) {
+        return nullptr;
+    }
+
+    const EntitySpawn* npc = find_closest_npc_in_reach(*player_ptr, *zone, reach);
+    if (npc == nullptr) {
+        return nullptr;
+    }
+
+    return town.find_merchant(npc->label);
+}
+
 void World::set_player_health(uint32_t id, uint16_t amount) {
     Player* target = players.find(id);
     if (target != nullptr) {
@@ -183,6 +235,10 @@ void World::water_all_farm() { farm.water_all(); }
 
 const Farm& World::get_farm() const { return farm; }
 
+const Dungeon& World::get_dungeon() const { return dungeon; }
+
+Dungeon& World::get_dungeon() { return dungeon; }
+
 Player* World::player(uint32_t id) { return players.find(id); }
 
 Merchant* World::find_merchant(const std::string& name) { return town.find_merchant(name); }
@@ -195,45 +251,100 @@ void World::apply_move_input(uint32_t id, const MoveInput& input) {
     target->set_move_input(input);
 }
 
+void World::register_action_handlers() {
+    action_handlers[ActionType::SELECT_SLOT] = &World::handle_select_slot;
+    action_handlers[ActionType::USE_TOOL] = &World::handle_use_tool_action;
+    action_handlers[ActionType::INTERACT] = &World::handle_interact_action;
+    action_handlers[ActionType::GIVE_GIFT] = &World::handle_give_gift_action;
+
+    interaction_handlers[ZoneType::FARM] = &World::interact_in_farm;
+    interaction_handlers[ZoneType::DUNGEON] = &World::interact_in_dungeon;
+}
+
 void World::apply_action(uint32_t id, const Action& action) {
     Player* target = players.find(id);
     if (target == nullptr) {
         return;
     }
-    Player& actor = *target;
 
-    switch (action.type) {
-        case ActionType::SELECT_SLOT:
-            // No toca el mundo ni cuesta energia: no pasa por ningun guard.
-            actor.select_slot(action.item_slot);
-            break;
+    const auto it = action_handlers.find(action.type);
+    if (it != action_handlers.end()) {
+        (this->*(it->second))(*target, action);
+    }
+}
 
-        case ActionType::USE_TOOL: {
-            const Zone* zone = zone_of(actor);
-            if (zone == nullptr) {
-                break;
-            }
-            const std::optional<TilePos> tile = interaction::requested_tile(
-                    *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
-            if (!tile) {
-                break;
-            }
-            use_tool(actor, *zone, *tile);
-            break;
-        }
-        // Cuando tenga la parte de cosechar también habría que sacar la celda del cliente.
-        case ActionType::INTERACT: {
-            const Zone* zone = zone_of(actor);
-            if (zone != nullptr) {
-                animal_system.collect(farm, actor, *zone, config.player.animal_energy_cost);
-            }
-            break;
-        }
+void World::handle_select_slot(Player& actor, const Action& action) {
+    actor.select_slot(action.item_slot);
+}
 
-        case ActionType::GIVE_GIFT:
-            // TODO: necesita el guard (consciente, no ocupado, al alcance).
-            // Por ahora se descarta.
-            break;
+void World::handle_use_tool_action(Player& actor, const Action& action) {
+    const Zone* zone = zone_of(actor);
+    if (zone == nullptr) {
+        return;
+    }
+
+    const std::optional<TilePos> tile = interaction::requested_tile(
+            *zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    use_tool(actor, *zone, *tile);
+}
+
+void World::handle_interact_action(Player& actor, const Action& action) {
+    if (actor.is_unconscious() || actor.is_action_in_progress()) {
+        return;
+    }
+
+    const Zone* zone = zone_of(actor);
+    if (zone == nullptr) {
+        return;
+    }
+
+    const auto it = interaction_handlers.find(zone->type());
+    if (it != interaction_handlers.end()) {
+        (this->*(it->second))(actor, *zone, action);
+    }
+}
+
+void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/) {
+    // TODO: necesita el guard (consciente, no ocupado, al alcance). Por ahora se descarta.
+}
+
+void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
+    const auto tile = interaction::requested_tile(
+            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    if (farm.animal_at(*tile) != nullptr) {
+        animal_system.collect_one(farm, actor, zone, *tile, config.player.animal_energy_cost);
+        return;
+    }
+
+    if (farm.is_ready_to_harvest(*tile)) {
+        farming_system.harvest(farm, actor, zone, *tile, config.player.tool_energy_cost, rng);
+        return;
+    }
+
+    if (const EntitySpawn* npc = zone.find_entity_at(EntityKind::NPC, tile->x, tile->y)) {
+        std::cout << "Jugador " << actor.get_id() << " le habla a " << npc->label << "\n";
+        return;
+    }
+}
+
+void World::interact_in_dungeon(Player& actor, const Zone& zone, const Action& action) {
+    const std::optional<TilePos> tile = interaction::requested_tile(
+            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    Zone* mutable_zone = world_map.find_zone(zone.id());
+    if (mutable_zone != nullptr) {
+        dungeon.handle_interaction(actor, *mutable_zone, *tile);
     }
 }
 
@@ -288,6 +399,7 @@ WorldDayReport World::advance_day() {
     // Los cultivos que tomaron el agua que pedian crecen un dia, y la tierra
     // arada se seca: los riegos se cuentan por dia.
     farm.advance_day();
+    dungeon.advance_day(world_map);
 
     return report;
 }
@@ -386,9 +498,13 @@ void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemT
                          config.player.tool_energy_cost);
 }
 
-void World::swing_pickaxe(Player& player_ref, const Zone&, TilePos tile, ItemType) {
-    std::cout << "Jugador " << player_ref.get_id() << " pica la celda (" << tile.x << ", " << tile.y
-              << ")\n";
+void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    if (zone.type() == ZoneType::DUNGEON) {
+        Zone* mutable_zone = world_map.find_zone(zone.id());
+        if (mutable_zone != nullptr) {
+            dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
+        }
+    }
 }
 
 void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {

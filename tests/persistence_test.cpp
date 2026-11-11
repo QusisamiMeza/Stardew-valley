@@ -34,6 +34,8 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     tile.waterings_today = 2;
     tile.crop = CropType::STRAWBERRY;
     tile.days_growing = 2;
+    tile.late_waterings = 3;
+    tile.days_ready = 1;
     save.farm_tiles.push_back(tile);
 
     AnimalSave animal;
@@ -77,6 +79,8 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.farm_tiles[0].waterings_today, tile.waterings_today);
     EXPECT_EQ(restored.farm_tiles[0].crop, tile.crop);
     EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
+    EXPECT_EQ(restored.farm_tiles[0].late_waterings, tile.late_waterings);
+    EXPECT_EQ(restored.farm_tiles[0].days_ready, tile.days_ready);
 
     ASSERT_EQ(restored.animals.size(), 1u);
     EXPECT_EQ(restored.animals[0].type, animal.type);
@@ -165,4 +169,35 @@ days_growing = 500
     EXPECT_TRUE(restored.animals.empty());              // tipo invalido: se descarta
     EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);  // uint8 fallback
     EXPECT_EQ(restored.farm_tiles[0].waterings_today, 0);
+}
+
+// Un save escrito antes de la calidad no trae las deudas de cuidado. Se leen en
+// cero, que es la deuda de una planta impecable: el default mas benevolo, y el
+// unico que no inventa descuido que el jugador no cometio.
+TEST(SaveSerializerTest, ASaveWithoutTheCareDebtReadsItAsZero) {
+    const std::string old_toml = R"(
+version = 1
+game_name = "Vieja"
+map_id = "default"
+owner_name = "Farmer"
+multiplayer = false
+
+[[farm_tiles]]
+tile_x = 4
+tile_y = 5
+waterings_today = 1
+crop = 1
+days_growing = 2
+)";
+
+    SaveSerializer serializer;
+    const GameSave restored = serializer.deserialize(old_toml);
+
+    ASSERT_EQ(restored.farm_tiles.size(), 1u);
+    // Lo que si estaba se lee igual que siempre.
+    EXPECT_EQ(restored.farm_tiles[0].days_growing, 2);
+    EXPECT_EQ(restored.farm_tiles[0].waterings_today, 1);
+    // Y lo que falta no queda en basura.
+    EXPECT_EQ(restored.farm_tiles[0].late_waterings, 0);
+    EXPECT_EQ(restored.farm_tiles[0].days_ready, 0);
 }

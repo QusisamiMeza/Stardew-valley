@@ -768,9 +768,8 @@ TEST_F(ServerFlowTest, JoinWithEmptyNameIsRejected) {
     auto client_b = connect_client(port);
     ASSERT_TRUE(create_client(*client_a, "ana", "granja"));
 
-    client_b->send_join_game(JoinGame{.player_name = "",
-                                      .game_code = invite_code_for("granja"),
-                                      .token = FLOW_TEST_TOKEN_B});
+    client_b->send_join_game(JoinGame{
+            .player_name = "", .game_code = invite_code_for("granja"), .token = FLOW_TEST_TOKEN_B});
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::INVALID_NAME);
 
@@ -833,9 +832,8 @@ TEST_F(ServerFlowTest, ActivePlayerNameIsTakenEvenWithSameToken) {
             create_client(*client_a, "ana", "granja", DEFAULT_MAP_NAME, true, FLOW_TEST_TOKEN_A));
 
     for (const char* token: {FLOW_TEST_TOKEN_A, FLOW_TEST_TOKEN_B}) {
-        client_b->send_join_game(JoinGame{.player_name = "ana",
-                                          .game_code = invite_code_for("granja"),
-                                          .token = token});
+        client_b->send_join_game(JoinGame{
+                .player_name = "ana", .game_code = invite_code_for("granja"), .token = token});
         ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
         EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
     }
@@ -1277,7 +1275,8 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     JoinResponse res_bob = client_b->receive_join_response();
     EXPECT_EQ(res_bob.status, JoinStatus::GAME_NOT_FOUND);
 
-    // Client B intenta unirse con el nombre del duenio pero por codigo a singleplayer -> GAME_NOT_FOUND
+    // Client B intenta unirse con el nombre del duenio pero por codigo a singleplayer ->
+    // GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
             .player_name = "alice",
             .game_code = invite_code_for("singleplayer-a"),
