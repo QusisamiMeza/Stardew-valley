@@ -1,41 +1,26 @@
 #include "animal_renderer.h"
 
-#include <string>
-#include <unordered_map>
+#include <algorithm>
+#include <cmath>
 
-namespace {
-
-// Que producto se muestra cuando el animal esta listo.
-const std::unordered_map<AnimalType, std::string> PRODUCT_ICON{
-        {AnimalType::COW, "product_milk"},
-        {AnimalType::HEN, "product_egg"},
-};
-
-// A que altura (en tiles, sobre los pies) flota el ícono: depende del tamaño del animal.
-const std::unordered_map<AnimalType, float> ICON_HEIGHT{
-        {AnimalType::COW, 1.4f},
-        {AnimalType::HEN, 0.8f},
-};
-
-}  // namespace
-
-AnimalRenderer::AnimalRenderer(const SpriteCatalog& sprites):
-        sprites(sprites), animal_sprite(sprites) {}
+AnimalRenderer::AnimalRenderer(const SpriteCatalog& sprites): animal_sprite(sprites) {}
 
 void AnimalRenderer::collect(const std::vector<AnimalSnapshot>& animals, const Camera& camera,
-                             uint32_t now, std::vector<Drawable>& world,
-                             std::vector<Drawable>& overlays) {
+                             std::vector<Drawable>& world) const {
     for (const AnimalSnapshot& animal: animals) {
         if (animal.type == AnimalType::NONE) {
             continue;
         }
-
-        world.push_back(animal_sprite.make_drawable(camera, animal, now));
-
-        if (animal.is_ready) {
-            overlays.push_back(sprites.make_static(PRODUCT_ICON.at(animal.type), animal.pos_x,
-                                                   animal.pos_y - ICON_HEIGHT.at(animal.type),
-                                                   camera));
-        }
+        world.push_back(animal_sprite.make_drawable(camera, animal));
     }
+}
+
+bool AnimalRenderer::is_animal_at(const std::vector<AnimalSnapshot>& animals,
+                                  const WorldPoint& point) const {
+    const int tile_x = static_cast<int>(std::floor(point.x));
+    const int tile_y = static_cast<int>(std::floor(point.y));
+    return std::any_of(animals.begin(), animals.end(), [tile_x, tile_y](const AnimalSnapshot& a) {
+        return a.type != AnimalType::NONE && static_cast<int>(a.pos_x) == tile_x &&
+               static_cast<int>(a.pos_y) == tile_y;
+    });
 }
