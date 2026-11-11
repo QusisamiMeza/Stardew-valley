@@ -25,6 +25,17 @@ struct ItemDropped {
     TilePos tile;
 };
 
+enum class ProjectileType { BLUE_FLAME, GREEN_FLAME };
+
+
+struct Projectile {
+    Position origin = Position();
+    Position direction = Position();
+    float speed = 0.0f;
+    uint16_t damage = 0;
+    ProjectileType type = ProjectileType::BLUE_FLAME;
+};
+
 
 struct DeathEvent {
     uint32_t enemy_id;
@@ -39,7 +50,9 @@ class Enemy {
 public:
     virtual ~Enemy() = default;
 
+    uint32_t get_id() const;
     EnemyType get_type() const;
+    uint8_t health_percent() const;
     uint16_t get_damage() const;
     uint16_t get_zone_id() const;
     void set_zone_id(uint16_t new_zone);
@@ -54,6 +67,7 @@ public:
     bool is_moving() const;
     bool is_alive() const;
 
+    virtual EnemyState get_state() const { return EnemyState::NONE; }
 
     void chase(const Body& prey_body);
     void forget_prey();
@@ -67,6 +81,7 @@ public:
     // Golpe cuerpo a cuerpo listo para aplicar, con su daño. A quien le pega lo
     // sabe el sistema: es el mismo Player que le paso a chase().
     std::optional<uint16_t> pop_melee_hit();
+    std::optional<Projectile> pop_projectile();
 
     Enemy(const Enemy&) = delete;
     Enemy& operator=(const Enemy&) = delete;
@@ -110,12 +125,14 @@ protected:
     float aggro_range;
     float attack_cooldown;
     float action_time_left = 0.0f;
+    std::optional<Projectile> pending_projectile = std::nullopt;
 
 private:
     uint32_t enemy_id = 0;
     uint32_t spawn_group_id = 0;  // Identifica la manada de orcos o la pareja de vampiros
     uint16_t room_level = 0;      // 1..10 (para los 3 esqueletos de salas consecutivas)
     EnemyType type;
+    // Unitaria, o (0, 0) si esta quieto: la invariante la fija set_move_dir.
     Position move_dir = Position(0.0f, 0.0f);
 
     Position prey = Position(0.0f, 0.0f);
@@ -126,11 +143,6 @@ private:
     std::optional<DeathEvent> pending_death_event = std::nullopt;
 
     std::optional<uint16_t> pending_melee_hit = std::nullopt;
-
-    // TODO: se repite estas tres funciones en player y acá: puede ir a un namespace.
-    float sign_of_axis(float axis_value) const;
-    // Cada eje de la direccion se reduce a -1, 0 o 1; se permiten diagonales.
-    Position sanitize_direction(Position direction) const;
 
     // Precondicion: direction_vector no es (0, 0).
     Direction direction_from_vector(const Position& direction_vector) const;

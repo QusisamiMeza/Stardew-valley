@@ -16,9 +16,6 @@ struct EnemyConfig {
     float attack_cooldown = 1.0f;
     float revive_delay = 10.0f;
     float projectile_speed = 0.0f;
-    // Cuanto mejora su habilidad especial. Hoy solo lo usa el vampiro: la
-    // vampira la velocidad y el vampiro el dano.
-    float special_multiplier = 1.0f;
     uint16_t min_room_level = 1;
     uint8_t group_min = 1;
     uint8_t group_max = 1;

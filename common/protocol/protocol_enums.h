@@ -45,7 +45,13 @@ enum class JoinStatus : uint8_t {
 
 // --- Tipos del dominio del juego ---
 
-enum class EnemyType : uint8_t { SKELETON = 0x01, ORC = 0x02, VAMPIRE = 0x03, SKULL = 0x04 };
+enum class EnemyType : uint8_t {
+    SKELETON = 0x01,
+    ORC = 0x02,
+    MALE_VAMPIRE = 0x03,
+    FEMALE_VAMPIRE = 0x04,
+    SKULL = 0x05
+};
 
 enum class EnemyState : uint8_t {
     NONE = 0x00,  // sin estado especial (enemigos normales)

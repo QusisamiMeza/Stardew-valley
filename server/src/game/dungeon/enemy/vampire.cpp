@@ -2,21 +2,19 @@
 
 void Vampire::bind_partner(Vampire* other) { partner = other; }
 
-void Vampire::apply_role_bonus(float factor) {
-    if (role == VampireRole::FEMALE) {
-        speed *= factor;
+bool Vampire::is_in_frenzy() const { return partner != nullptr && !partner->is_alive(); }
+
+void Vampire::refresh_stats() {
+    const float factor = is_in_frenzy() ? 2.0f : 1.0f;
+    if (get_type() == EnemyType::FEMALE_VAMPIRE) {
+        speed = base_speed * factor;
     } else {
-        damage = static_cast<uint16_t>(static_cast<float>(damage) * factor);
+        damage = static_cast<uint16_t>(static_cast<float>(base_damage) * factor);
     }
 }
 
-void Vampire::enter_frenzy() {
-    if (in_frenzy) {
-        return;
-    }
-    in_frenzy = true;
-    // "Duplica su habilidad especial" (enunciado).
-    apply_role_bonus(2.0f);
+EnemyState Vampire::get_state() const {
+    return is_in_frenzy() ? EnemyState::RAGE : EnemyState::NONE;
 }
 
 void Vampire::notify_blood_nearby() {
@@ -28,8 +26,8 @@ void Vampire::notify_blood_nearby() {
 
 void Vampire::on_death(std::vector<ItemDropped>& /*drops*/) {
     reviving_by_blood = false;
-    if (partner != nullptr && partner->is_alive()) {
-        partner->enter_frenzy();
+    if (partner != nullptr) {
+        partner->refresh_stats();
     }
 }
 
@@ -43,5 +41,9 @@ void Vampire::update_dead(float delta_time) {
     if (revive_timer <= 0.0f) {
         reviving_by_blood = false;
         vitals.restore_full();
+        refresh_stats();
+        if (partner != nullptr) {
+            partner->refresh_stats();
+        }
     }
 }

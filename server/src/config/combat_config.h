@@ -34,13 +34,20 @@ struct CombatConfig {
         vampire.damage = 15;
         vampire.speed = 3.0f;
         vampire.revive_delay = 8.0f;
-        // La vampira es mas rapida y el vampiro golpea mas fuerte.
-        vampire.special_multiplier = 1.5f;
         vampire.min_room_level = 6;
         // En pareja: una vampira y un vampiro.
         vampire.group_min = 2;
         vampire.group_max = 2;
-        enemies[EnemyType::VAMPIRE] = vampire;
+
+        // El vampiro golpea mas fuerte.
+        EnemyConfig male_vampire = vampire;
+        male_vampire.damage = 22;
+        enemies[EnemyType::MALE_VAMPIRE] = male_vampire;
+
+        // La vampira es mas rapida.
+        EnemyConfig female_vampire = vampire;
+        female_vampire.speed = 4.5f;
+        enemies[EnemyType::FEMALE_VAMPIRE] = female_vampire;
 
         EnemyConfig skull;
         // No puede ser asesinada: su vida no se usa, descarta el dano.

@@ -4,7 +4,11 @@
 #include <cmath>
 #include <cstdlib>
 
+uint32_t Enemy::get_id() const { return enemy_id; }
+
 EnemyType Enemy::get_type() const { return type; }
+
+uint8_t Enemy::health_percent() const { return vitals.health_percent(); }
 
 uint16_t Enemy::get_damage() const { return damage; }
 
@@ -70,6 +74,10 @@ void Enemy::perform_attack() {
     action_time_left = attack_cooldown;
 }
 
+std::optional<Projectile> Enemy::pop_projectile() {
+    return std::exchange(pending_projectile, std::nullopt);
+}
+
 std::optional<uint16_t> Enemy::pop_melee_hit() {
     return std::exchange(pending_melee_hit, std::nullopt);
 }
@@ -80,7 +88,7 @@ std::optional<DeathEvent> Enemy::pop_death_event() {
 
 void Enemy::set_move_dir(Position direction) {
     // Siempre se pisa, incluso con (0, 0): ese es el "stop".
-    move_dir = sanitize_direction(direction);
+    move_dir = normalized(direction);
     refresh_facing();
 }
 
@@ -95,16 +103,7 @@ void Enemy::refresh_facing() {
 
 Position Enemy::next_position(float delta_seconds) const {
     const float step = speed * delta_seconds;
-    const float length = std::sqrt(move_dir.x * move_dir.x + move_dir.y * move_dir.y);
-
-    if (length == 0.0f) {
-        return body.pos;
-    }
-
-    const float normalized_x = move_dir.x / length;
-    const float normalized_y = move_dir.y / length;
-    Position pos = body.pos;
-    return Position(pos.x + normalized_x * step, pos.y + normalized_y * step);
+    return Position(body.pos.x + (move_dir.x * step), body.pos.y + (move_dir.y * step));
 }
 
 bool Enemy::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f; }
@@ -151,29 +150,10 @@ bool Enemy::approach_prey(float attack_reach) {
     return false;
 }
 
-float Enemy::sign_of_axis(float axis_value) const {
-    if (axis_value > 0.0f) {
-        return 1.0f;
-    }
-    if (axis_value < 0.0f) {
-        return -1.0f;
-    }
-    return 0.0f;
-}
-
-Position Enemy::sanitize_direction(Position direction) const {
-    return Position(sign_of_axis(direction.x), sign_of_axis(direction.y));
-}
-
 Direction Enemy::direction_from_vector(const Position& direction_vector) const {
-    if (direction_vector.x > 0.0f) {
-        return Direction::RIGHT;
+    // Gana el eje dominante
+    if (std::abs(direction_vector.x) > std::abs(direction_vector.y)) {
+        return direction_vector.x > 0.0f ? Direction::RIGHT : Direction::LEFT;
     }
-    if (direction_vector.x < 0.0f) {
-        return Direction::LEFT;
-    }
-    if (direction_vector.y > 0.0f) {
-        return Direction::DOWN;
-    }
-    return Direction::UP;
+    return direction_vector.y > 0.0f ? Direction::DOWN : Direction::UP;
 }
