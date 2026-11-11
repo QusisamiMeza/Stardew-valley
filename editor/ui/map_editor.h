@@ -9,6 +9,7 @@
 
 #include "map/map.h"
 #include "model/assets_info.h"
+#include "model/dungeon_editor.h"
 #include "tools/entity_placer.h"
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
@@ -54,6 +55,8 @@ private:
     QSpinBox* height_spin;
 
     Map map;
+    // Tiene una referencia a map: se declara después para que map ya esté construido
+    DungeonEditor dungeon_editor;
     uint16_t current_zone_id = 0;
     std::optional<SelectedAsset> selected_asset;
     std::vector<std::unique_ptr<PaintTool>> tools;
@@ -71,12 +74,15 @@ private:
     void draw_entities();
     const EntitySpawn* entity_at(int row, int col) const;
     void remove_portal(int row, int col);
+    void place_dungeon_portal(int row, int col);
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h);
 
     bool confirm_invalid_save(const std::vector<std::string>& errors);
 
     QString zone_name(const Zone& zone) const;
     QString map_name_from_file(const QString& path) const;
+
+    bool is_selectable_portal_destination(const Zone& zone) const;
 
     void create_assets_set();
     QWidget* create_top_toolbar();

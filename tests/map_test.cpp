@@ -161,7 +161,7 @@ TEST_F(MapTest, PaletteIsSharedByEveryZone) {
 TEST_F(MapTest, EntityAssetPathIsParsed) {
     const Map map = parser.load(default_map_path());
 
-    const Zone* town = map.find_zone(1);
+    const Zone* town = map.find_zone(3);
     ASSERT_NE(town, nullptr);
 
     const std::vector<EntitySpawn>& entities = town->entities();
@@ -410,7 +410,7 @@ TEST_F(MapTest, LoadsDefaultMap) {
     EXPECT_EQ(farm->tile_at(5, 5, TileLayer::BACKGROUND).id, "grass");
     EXPECT_EQ(farm->tile_at(3, 3, TileLayer::BACKGROUND).id, "water");
 
-    const Zone* house = map.find_zone(13);
+    const Zone* house = map.find_zone(1);
     ASSERT_NE(house, nullptr);
     EXPECT_EQ(house->type(), ZoneType::HOUSE);
     const EntitySpawn* bed = house->find_entity(EntityKind::BED);
@@ -424,7 +424,7 @@ TEST_F(MapTest, LoadsDefaultMap) {
 
     const EntitySpawn* portal = farm->find_entity(EntityKind::PORTAL);
     ASSERT_NE(portal, nullptr);
-    EXPECT_EQ(portal->target_zone, 1);
+    EXPECT_EQ(portal->target_zone, 3);  // el pueblo
     EXPECT_FLOAT_EQ(portal->target_x, 6.5f);
 }
 
@@ -451,7 +451,7 @@ TEST_F(MapTest, DefaultMapHasAllDungeonLevels) {
 TEST_F(MapTest, DefaultMapHasAllMerchants) {
     const Map map = parser.load(default_map_path());
 
-    const Zone* town = map.find_zone(1);
+    const Zone* town = map.find_zone(3);
     ASSERT_NE(town, nullptr);
     EXPECT_EQ(town->type(), ZoneType::TOWN);
 
