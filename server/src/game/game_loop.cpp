@@ -78,7 +78,7 @@ void GameLoop::run() {
         if (result.day_ended) {
             const WorldDayReport report = world.advance_day();
             if (report.animals.ready_cows > 0) {
-                chat_manager.broadcast_system_info("Hay vacas listas para ordeñar.");
+                chat_manager.broadcast_system_info("Hay vacas listas para dar leche.");
             }
             if (report.animals.ready_hens > 0) {
                 chat_manager.broadcast_system_info("Hay gallinas con huevos para recolectar.");
@@ -129,7 +129,7 @@ void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
     world.apply_action(client_id, payload);
 
     if (payload.type == ActionType::INTERACT) {
-        try_greet_merchant(client_id);
+        try_greet_merchant(client_id, payload.target_x, payload.target_y);
     }
 
     // USE_TOOL no envía inventario de forma inmediata: si consume una semilla,
@@ -140,15 +140,24 @@ void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
     }
 }
 
-void GameLoop::try_greet_merchant(uint32_t client_id) {
-    Merchant* merchant = world.find_merchant_in_reach(client_id, INTERACTION_REACH);
+void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float target_y) {
+    const Player* player = world.player(client_id);
+    if (player == nullptr) {
+        return;
+    }
+
+    if (!world.is_interaction_in_reach(client_id, target_x, target_y, INTERACTION_REACH)) {
+        ChatMessage out{ChatMessageType::SYSTEM_INFO, "Servidor", "", "Estas demasiado lejos."};
+        delegate.deliver_chat(client_id, out);
+        return;
+    }
+
+    Merchant* merchant = world.find_merchant_at(client_id, target_x, target_y, INTERACTION_REACH);
     if (merchant == nullptr) {
         return;
     }
 
-    const Player* player = world.player(client_id);
-    const std::string recipient = player != nullptr ? player->name() : "";
-    ChatMessage greeting_msg{ChatMessageType::NPC_COMMAND, merchant->get_name(), recipient,
+    ChatMessage greeting_msg{ChatMessageType::NPC_COMMAND, merchant->get_name(), player->name(),
                              merchant->greeting()};
     delegate.deliver_chat(client_id, greeting_msg);
 }

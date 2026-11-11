@@ -222,6 +222,48 @@ Merchant* World::find_merchant_in_reach(uint32_t player_id, float reach) {
     return town.find_merchant(npc->label);
 }
 
+bool World::is_interaction_in_reach(uint32_t player_id, float target_x, float target_y,
+                                    float reach) const {
+    const Player* player_ptr = players.find(player_id);
+    if (player_ptr == nullptr) {
+        return false;
+    }
+
+    const Zone* zone = world_map.find_zone(player_ptr->zone_id());
+    if (zone == nullptr) {
+        return false;
+    }
+
+    return interaction::requested_tile(*zone, *player_ptr, target_x, target_y, reach).has_value();
+}
+
+Merchant* World::find_merchant_at(uint32_t player_id, float target_x, float target_y, float reach) {
+    const Player* player_ptr = players.find(player_id);
+    if (player_ptr == nullptr) {
+        return nullptr;
+    }
+
+    const Zone* zone = world_map.find_zone(player_ptr->zone_id());
+    if (zone == nullptr) {
+        return nullptr;
+    }
+
+    // Validar que el tile clickeado este dentro de la zona y del radio.
+    const std::optional<TilePos> tile =
+            interaction::requested_tile(*zone, *player_ptr, target_x, target_y, reach);
+    if (!tile) {
+        return nullptr;
+    }
+
+    // Buscar un NPC exactamente en ese tile, no el mas cercano.
+    const EntitySpawn* npc = zone->find_entity_at(EntityKind::NPC, tile->x, tile->y);
+    if (npc == nullptr) {
+        return nullptr;
+    }
+
+    return town.find_merchant(npc->label);
+}
+
 void World::set_player_health(uint32_t id, uint16_t amount) {
     Player* target = players.find(id);
     if (target != nullptr) {

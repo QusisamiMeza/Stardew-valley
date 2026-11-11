@@ -105,6 +105,14 @@ public:
     // Encuentra al comerciante más cercano al jugador dentro del radio especificado
     Merchant* find_merchant_in_reach(uint32_t player_id, float reach);
 
+    // Encuentra al comerciante en el tile exacto clickeado, si esta dentro del radio.
+    // Devuelve nullptr si el tile no tiene NPC o esta fuera de alcance.
+    Merchant* find_merchant_at(uint32_t player_id, float target_x, float target_y, float reach);
+
+    // Indica si la celda clickeada es valida y esta dentro del radio de interaccion.
+    bool is_interaction_in_reach(uint32_t player_id, float target_x, float target_y,
+                                 float reach) const;
+
     Player* player(uint32_t id);
 
     // Aplica una orden de movimiento al jugador correspondiente.
