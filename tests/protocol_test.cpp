@@ -32,7 +32,7 @@ protected:
     PlayerSnapshot make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f, uint8_t hp = 100,
                                uint8_t energy = 85, Direction dir = Direction::DOWN,
                                uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0,
-                               PlayerAppearance appearance = {}) {
+                               PlayerAppearance appearance = {}, uint32_t gold = 1234) {
         return PlayerSnapshot{.player_id = id,
                               .appearance = appearance,
                               .pos_x = x,
@@ -42,7 +42,8 @@ protected:
                               .energy_percent = energy,
                               .direction = dir,
                               .current_action = action,
-                              .equipped_item_id = item};
+                              .equipped_item_id = item,
+                              .gold = gold};
     }
 
     EnemySnapshot make_enemy(uint32_t id = 99, EnemyType type = EnemyType::SKELETON,
@@ -92,6 +93,7 @@ protected:
         EXPECT_EQ(actual.direction, expected.direction);
         EXPECT_EQ(actual.current_action, expected.current_action);
         EXPECT_EQ(actual.equipped_item_id, expected.equipped_item_id);
+        EXPECT_EQ(actual.gold, expected.gold);
     }
 };
 

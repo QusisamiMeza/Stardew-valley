@@ -235,6 +235,7 @@ uint32_t Player::count_item(ItemType type) const {
     uint32_t total = 0;
     for (const InventorySlot& slot: slots) {
         if (slot.type == type) {
+            // cppcheck-suppress useStlAlgorithm
             total += static_cast<uint32_t>(slot.quantity);
         }
     }
@@ -351,6 +352,7 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.direction = body.facing;
     snapshot.current_action = static_cast<uint8_t>(current_action);
     snapshot.equipped_item_id = static_cast<uint8_t>(slots[equipped_slot].type);
+    snapshot.gold = gold;
     return snapshot;
 }
 

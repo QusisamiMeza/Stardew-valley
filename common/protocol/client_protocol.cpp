@@ -40,6 +40,10 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     socket.recvall(&player.current_action, sizeof(player.current_action));
     socket.recvall(&player.equipped_item_id, sizeof(player.equipped_item_id));
 
+    uint32_t gold_net;
+    socket.recvall(&gold_net, sizeof(gold_net));
+    player.gold = ntohl(gold_net);
+
     return player;
 }
 
