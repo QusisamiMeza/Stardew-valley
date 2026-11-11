@@ -163,13 +163,6 @@ void fill_slot(InventorySlot& slot, uint32_t& left) {
     left -= moved;
 }
 
-// Las herramientas no se gastan. El enunciado no describe ninguna forma de
-// conseguir una (Pierre vende semillas, Robin muebles), asi que perder el pico
-// seria irreversible. Sale de STARTING_TOOLS para no repetir la lista.
-bool is_tool(ItemType type) {
-    return std::find(STARTING_TOOLS.begin(), STARTING_TOOLS.end(), type) != STARTING_TOOLS.end();
-}
-
 }  // namespace
 
 uint32_t Player::add_item(ItemType type, uint32_t quantity, uint8_t quality) {
@@ -240,7 +233,7 @@ bool Player::consume_equipped() {
 
 uint32_t Player::count_item(ItemType type) const {
     uint32_t total = 0;
-    for (const InventorySlot& slot : slots) {
+    for (const InventorySlot& slot: slots) {
         if (slot.type == type) {
             total += static_cast<uint32_t>(slot.quantity);
         }
@@ -258,7 +251,7 @@ bool Player::remove_item(ItemType type, uint32_t quantity) {
     }
 
     uint32_t remaining_to_remove = quantity;
-    for (InventorySlot& slot : slots) {
+    for (InventorySlot& slot: slots) {
         if (remaining_to_remove == 0) {
             break;
         }
@@ -280,6 +273,14 @@ bool Player::remove_item(ItemType type, uint32_t quantity) {
 }
 
 ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
+
+const InventorySlot& Player::get_equipped_slot() const { return slots[equipped_slot]; }
+
+bool Player::is_tool(ItemType type) const {
+    return std::find(STARTING_TOOLS.begin(), STARTING_TOOLS.end(), type) != STARTING_TOOLS.end();
+}
+
+bool Player::can_be_gifted(ItemType type) const { return type != ItemType::NONE && !is_tool(type); }
 
 void Player::start_action(PlayerAction action, float duration_seconds) {
     current_action = action;

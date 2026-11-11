@@ -84,7 +84,7 @@ void ChatManager::handle_private(uint32_t sender_id, const Player& sender,
     }
 
     if (target_name.size() > MAX_PLAYER_NAME_LENGTH) {
-        send_system_info(sender_id, "Destinatario inválido.");
+        send_system_info(sender_id, "Destinatario invalido.");
         return;
     }
 
@@ -120,7 +120,7 @@ Merchant* ChatManager::resolve_merchant(uint32_t sender_id, const std::string& t
         return nullptr;
     }
 
-    if (!world.find_npc_in_reach(sender_id, named_merchant->get_name(), INTERACTION_REACH)) {
+    if (!world.find_npc_in_reach(sender_id, target_name, INTERACTION_REACH)) {
         send_system_info(sender_id, "Estas demasiado lejos de " + named_merchant->get_name() + ".");
         return nullptr;
     }

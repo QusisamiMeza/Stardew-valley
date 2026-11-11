@@ -18,6 +18,7 @@
 #include "persistence/match_persistence_manager.h"
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
+#include "social/gift_manager.h"
 
 #include "cheat_manager.h"
 #include "game_loop_delegate.h"
@@ -78,8 +79,9 @@ private:
     void admit_player(uint32_t client_id, const std::string& player_name,
                       const PlayerAppearance& appearance, const std::string& token_hash);
 
-    // Si el jugador está al alcance de un comerciante, le entrega su saludo.
-    void try_greet_merchant(uint32_t client_id);
+    // Si el jugador está al alcance del NPC clickeado, le entrega su saludo.
+    // Si el tile está fuera de alcance, envía un aviso al jugador.
+    void try_greet_merchant(uint32_t client_id, float target_x, float target_y);
 
     // Le manda a un cliente su inventario. Se llama cuando cambia, no por
     // tick: es estado privado que cambia pocas veces por partida.
@@ -92,6 +94,7 @@ private:
     World world;
     ChatManager chat_manager;
     CheatManager cheat_manager;
+    GiftManager gift_manager;
 };
 
 #endif  // GAME_LOOP_H

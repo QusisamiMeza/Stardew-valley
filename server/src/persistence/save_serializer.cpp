@@ -200,7 +200,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
 
     int64_t version = tbl["version"].value_or<int64_t>(0);
     if (version != 1) {
-        throw std::runtime_error("SaveSerializer: versión de save incompatible o desconocida");
+        throw std::runtime_error("SaveSerializer: version de save incompatible o desconocida");
     }
 
     GameSave save;
