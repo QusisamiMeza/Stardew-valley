@@ -686,8 +686,8 @@ TEST_F(ProtocolTest, WorldSnapshot_MultiplePlayersRoundTrip) {
 TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshot sent{
             .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
-    sent.enemies.push_back(make_enemy(99, EnemyType::MALE_VAMPIRE, 50.0f, 75.0f, 60,
-                                      Direction::LEFT, EnemyState::RAGE));
+    sent.enemies.push_back(make_enemy(99, EnemyType::VAMPIRE, 50.0f, 75.0f, 60, Direction::LEFT,
+                                      EnemyState::RAGE));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
@@ -695,7 +695,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.enemies.size(), 1u);
     EXPECT_EQ(received.enemies[0].enemy_id, 99u);
-    EXPECT_EQ(received.enemies[0].type, EnemyType::MALE_VAMPIRE);
+    EXPECT_EQ(received.enemies[0].type, EnemyType::VAMPIRE);
     EXPECT_FLOAT_EQ(received.enemies[0].pos_x, 50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
     EXPECT_EQ(received.enemies[0].direction, Direction::LEFT);

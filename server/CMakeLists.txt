@@ -14,7 +14,10 @@ add_library(server_core STATIC
     src/game/game_clock.cpp
     src/game/game_loop.cpp
     src/game/dungeon/enemy/enemy.cpp
+    src/game/dungeon/enemy/orc.cpp
     src/game/dungeon/enemy/skeleton.cpp
+    src/game/dungeon/enemy/skull.cpp
+    src/game/dungeon/enemy/vampire.cpp
     src/game/dungeon/mineral_catalog.cpp
     src/game/dungeon/mineral_rock.cpp
     src/game/farm/animal.cpp
