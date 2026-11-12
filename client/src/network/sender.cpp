@@ -14,6 +14,8 @@ void CommandSender::operator()(EnableMultiplayer& /*command*/) {
 
 void CommandSender::operator()(ChatMessage& message) { protocol.send_chat_message(message); }
 
+void CommandSender::operator()(Cheat& cheat) { protocol.send_cheat(cheat); }
+
 SenderThread::SenderThread(Queue<OutgoingCommand>& send_queue, ClientProtocol& protocol):
         send_queue(send_queue), command_sender(protocol) {}
 
