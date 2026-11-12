@@ -23,6 +23,10 @@ const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::GREEN_ONION_SEED, "green_onion_seed"},
         {ItemType::POTATO_SEED, "potato_seed"},
         {ItemType::PUMPKIN_SEED, "pumpkin_seed"},
+        {ItemType::COAL, "mineral_coal"},
+        {ItemType::LAPIS, "mineral_lapis"},
+        {ItemType::SILVER, "mineral_silver"},
+        {ItemType::GOLD, "mineral_gold"},
 };
 
 const std::unordered_map<ItemType, std::string> PRODUCT_NAME{
