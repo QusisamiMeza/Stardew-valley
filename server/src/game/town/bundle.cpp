@@ -1,0 +1,284 @@
+#include "bundle.h"
+
+#include <utility>
+
+#include "../farm/animal.h"
+#include "../farm/farm.h"
+#include "../player.h"
+#include "../player_registry.h"
+#include "town.h"
+
+Bundle::Bundle(BundleType type, std::string name)
+    : type(type), name(std::move(name)), completed(false), reward_applied(false) {}
+
+BundleType Bundle::get_type() const { return type; }
+
+const std::string& Bundle::get_name() const { return name; }
+
+bool Bundle::is_completed() const { return completed; }
+
+void Bundle::force_complete() { completed = true; }
+
+void Bundle::set_completed(bool status) { completed = status; }
+
+bool Bundle::apply_reward(CommunityRewardContext& context) {
+    if (!is_completed() || reward_applied) {
+        return false;
+    }
+    reward_applied = true;
+    execute_reward(context);
+    return true;
+}
+
+ItemBundle::ItemBundle(BundleType type, std::string name)
+    : Bundle(type, std::move(name)), requirements() {}
+
+void ItemBundle::add_requirement(ItemType item_type, uint32_t quantity, Quality minimum_quality) {
+    ItemRequirement requirement{item_type, quantity, 0, minimum_quality};
+    requirements[item_type] = requirement;
+}
+
+bool ItemBundle::donate_item(ItemType item_type, uint32_t quantity, Quality quality) {
+    if (quantity == 0) {
+        return false;
+    }
+
+    auto iterator = requirements.find(item_type);
+    if (iterator == requirements.end()) {
+        return false;
+    }
+
+    ItemRequirement& requirement = iterator->second;
+    if (static_cast<uint8_t>(quality) < static_cast<uint8_t>(requirement.minimum_quality)) {
+        return false;
+    }
+
+    if (requirement.donated_quantity >= requirement.required_quantity) {
+        return false;
+    }
+
+    const uint32_t needed = requirement.required_quantity - requirement.donated_quantity;
+    const uint32_t to_add = (quantity > needed) ? needed : quantity;
+    requirement.donated_quantity += to_add;
+
+    if (is_completed()) {
+        set_completed(true);
+    }
+    return true;
+}
+
+bool ItemBundle::is_completed() const {
+    if (Bundle::is_completed()) {
+        return true;
+    }
+    for (const auto& pair : requirements) {
+        const ItemRequirement& requirement = pair.second;
+        if (requirement.donated_quantity < requirement.required_quantity) {
+            return false;
+        }
+    }
+    return true;
+}
+
+const std::unordered_map<ItemType, ItemRequirement>& ItemBundle::get_requirements() const {
+    return requirements;
+}
+
+CropsBundle::CropsBundle() : ItemBundle(BundleType::CROPS, "Set de cultivos") {
+    add_requirement(ItemType::STRAWBERRY, 3, Quality::AMAZING);
+    add_requirement(ItemType::GREEN_ONION, 3, Quality::AMAZING);
+    add_requirement(ItemType::POTATO, 3, Quality::AMAZING);
+    add_requirement(ItemType::PUMPKIN, 3, Quality::AMAZING);
+}
+
+void CropsBundle::execute_reward(CommunityRewardContext& context) {
+    const uint32_t reward_quantity = 5;
+    for (auto& pair : context.players.all()) {
+        Player& player = pair.second;
+        player.add_item(ItemType::STRAWBERRY_SEED, reward_quantity);
+        player.add_item(ItemType::GREEN_ONION_SEED, reward_quantity);
+        player.add_item(ItemType::POTATO_SEED, reward_quantity);
+        player.add_item(ItemType::PUMPKIN_SEED, reward_quantity);
+    }
+}
+
+MetalsBundle::MetalsBundle() : ItemBundle(BundleType::METALS, "Set de metales") {
+    add_requirement(ItemType::COAL, 10, Quality::BASE);
+    add_requirement(ItemType::LAPIS, 7, Quality::BASE);
+    add_requirement(ItemType::SILVER, 5, Quality::BASE);
+    add_requirement(ItemType::GOLD, 3, Quality::BASE);
+}
+
+void MetalsBundle::execute_reward(CommunityRewardContext& context) {
+    const uint32_t reward_gold = 500;
+    for (auto& pair : context.players.all()) {
+        pair.second.add_gold(reward_gold);
+    }
+}
+
+AnimalProductsBundle::AnimalProductsBundle()
+    : ItemBundle(BundleType::ANIMAL_PRODUCTS, "Set de productos animales") {
+    add_requirement(ItemType::MILK, 5, Quality::BASE);
+    add_requirement(ItemType::EGG, 10, Quality::BASE);
+}
+
+void AnimalProductsBundle::execute_reward(CommunityRewardContext& context) {
+    const AnimalData* cow_data = animal_data(AnimalType::COW);
+    const AnimalData* hen_data = animal_data(AnimalType::HEN);
+
+    if (context.farm.animal_capacity(AnimalType::COW) >= 1) {
+        context.farm.add_animal(AnimalType::COW);
+    } else if (cow_data != nullptr) {
+        for (auto& pair : context.players.all()) {
+            pair.second.add_gold(cow_data->purchase_price);
+        }
+    }
+
+    for (uint32_t index = 0; index < 2; ++index) {
+        if (context.farm.animal_capacity(AnimalType::HEN) >= 1) {
+            context.farm.add_animal(AnimalType::HEN);
+        } else if (hen_data != nullptr) {
+            for (auto& pair : context.players.all()) {
+                pair.second.add_gold(hen_data->purchase_price);
+            }
+        }
+    }
+}
+
+MoneyBundle::MoneyBundle() : Bundle(BundleType::MONEY, "Set de dinero") {}
+
+bool MoneyBundle::donate_gold(uint32_t amount) {
+    if (amount == 0 || is_completed()) {
+        return false;
+    }
+    donated_gold += amount;
+    if (donated_gold >= required_gold) {
+        set_completed(true);
+    }
+    return true;
+}
+
+uint32_t MoneyBundle::get_donated_gold() const { return donated_gold; }
+
+uint32_t MoneyBundle::get_required_gold() const { return required_gold; }
+
+bool MoneyBundle::is_completed() const {
+    if (Bundle::is_completed()) {
+        return true;
+    }
+    return donated_gold >= required_gold;
+}
+
+void MoneyBundle::execute_reward(CommunityRewardContext& context) {
+    context.town.trigger_next_day_market_bonus();
+}
+
+CombatBundle::CombatBundle() : Bundle(BundleType::COMBAT, "Set de pelea") {}
+
+void CombatBundle::register_skeleton_kill(uint32_t player_id, uint8_t room_level) {
+    if (skeletons_completed) {
+        return;
+    }
+    std::vector<uint8_t>& rooms = player_skeleton_rooms[player_id];
+    bool already_visited = false;
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        if (rooms[index] == room_level) {
+            already_visited = true;
+            break;
+        }
+    }
+    if (!already_visited) {
+        rooms.push_back(room_level);
+    }
+
+    if (check_consecutive_skeleton_rooms(rooms)) {
+        skeletons_completed = true;
+        if (is_completed()) {
+            set_completed(true);
+        }
+    }
+}
+
+bool CombatBundle::check_consecutive_skeleton_rooms(const std::vector<uint8_t>& room_levels) const {
+    if (room_levels.size() < 3) {
+        return false;
+    }
+    for (std::size_t outer = 0; outer < room_levels.size(); ++outer) {
+        const uint8_t level = room_levels[outer];
+        bool has_next = false;
+        bool has_next_next = false;
+        for (std::size_t inner = 0; inner < room_levels.size(); ++inner) {
+            if (room_levels[inner] == level + 1) {
+                has_next = true;
+            }
+            if (room_levels[inner] == level + 2) {
+                has_next_next = true;
+            }
+        }
+        if (has_next && has_next_next) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void CombatBundle::register_vampire_kill(uint32_t player_id, uint32_t pair_id) {
+    if (vampires_completed) {
+        return;
+    }
+    uint32_t& kill_count = player_vampire_pair_kills[player_id][pair_id];
+    kill_count += 1;
+    if (kill_count >= 2) {
+        vampires_completed = true;
+        if (is_completed()) {
+            set_completed(true);
+        }
+    }
+}
+
+void CombatBundle::register_orc_kill(uint32_t player_id, uint32_t group_id) {
+    if (orcs_completed) {
+        return;
+    }
+    uint32_t& kill_count = player_orc_group_kills[player_id][group_id];
+    kill_count += 1;
+    if (kill_count >= 4) {
+        orcs_completed = true;
+        if (is_completed()) {
+            set_completed(true);
+        }
+    }
+}
+
+void CombatBundle::register_skull_survived(uint32_t) {
+    if (skull_completed) {
+        return;
+    }
+    skull_completed = true;
+    if (is_completed()) {
+        set_completed(true);
+    }
+}
+
+bool CombatBundle::has_skeletons_completed() const { return skeletons_completed; }
+
+bool CombatBundle::has_vampires_completed() const { return vampires_completed; }
+
+bool CombatBundle::has_orcs_completed() const { return orcs_completed; }
+
+bool CombatBundle::has_skull_completed() const { return skull_completed; }
+
+bool CombatBundle::is_completed() const {
+    if (Bundle::is_completed()) {
+        return true;
+    }
+    return skeletons_completed && vampires_completed && orcs_completed && skull_completed;
+}
+
+void CombatBundle::execute_reward(CommunityRewardContext& context) {
+    const uint16_t percentage = 25;
+    for (auto& pair : context.players.all()) {
+        pair.second.boost_vitality(percentage);
+    }
+}
+

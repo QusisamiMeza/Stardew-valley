@@ -98,8 +98,20 @@ public:
     void remove_player_gold(uint32_t id, uint32_t amount);
     void water_all_farm();
     const Farm& get_farm() const;
+    Farm& get_farm();
     const Dungeon& get_dungeon() const;
     Dungeon& get_dungeon();
+
+    Town& get_town();
+    const Town& get_town() const;
+
+    PlayerRegistry& get_players();
+    const PlayerRegistry& get_players() const;
+
+    CommunityRewardContext create_reward_context();
+
+    void complete_bundle(BundleType type);
+    void complete_all_bundles();
 
     // Encuentra a un NPC en el mundo
     Merchant* find_merchant(const std::string& name);

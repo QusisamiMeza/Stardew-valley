@@ -1,0 +1,158 @@
+#include "community_center.h"
+
+#include <utility>
+
+CommunityCenter::CommunityCenter() : rooms(), bundles_by_type(), rooms_by_type() {
+    initialize_rooms();
+}
+
+void CommunityCenter::initialize_rooms() {
+    rooms.reserve(4);
+
+    CommunityRoom pantry(CommunityRoomType::PANTRY, "Despensa");
+    pantry.add_bundle(std::make_unique<CropsBundle>());
+    pantry.add_bundle(std::make_unique<AnimalProductsBundle>());
+    rooms.push_back(std::move(pantry));
+
+    CommunityRoom boiler_room(CommunityRoomType::BOILER_ROOM, "Sala de calderas");
+    boiler_room.add_bundle(std::make_unique<MetalsBundle>());
+    rooms.push_back(std::move(boiler_room));
+
+    CommunityRoom crafts_room(CommunityRoomType::CRAFTS_ROOM, "Tablon de aventuras");
+    crafts_room.add_bundle(std::make_unique<CombatBundle>());
+    rooms.push_back(std::move(crafts_room));
+
+    CommunityRoom vault(CommunityRoomType::VAULT, "Boveda");
+    vault.add_bundle(std::make_unique<MoneyBundle>());
+    rooms.push_back(std::move(vault));
+
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        CommunityRoom& room = rooms[index];
+        rooms_by_type[room.get_type()] = &room;
+        for (const std::unique_ptr<Bundle>& bundle : room.get_bundles()) {
+            if (bundle != nullptr) {
+                bundles_by_type[bundle->get_type()] = bundle.get();
+            }
+        }
+    }
+}
+
+bool CommunityCenter::is_completed() const {
+    if (rooms.empty()) {
+        return false;
+    }
+    for (const CommunityRoom& room : rooms) {
+        if (!room.is_completed()) {
+            return false;
+        }
+    }
+    return true;
+}
+
+Bundle* CommunityCenter::find_bundle(BundleType type) {
+    auto iterator = bundles_by_type.find(type);
+    if (iterator == bundles_by_type.end()) {
+        return nullptr;
+    }
+    return iterator->second;
+}
+
+const Bundle* CommunityCenter::find_bundle(BundleType type) const {
+    auto iterator = bundles_by_type.find(type);
+    if (iterator == bundles_by_type.end()) {
+        return nullptr;
+    }
+    return iterator->second;
+}
+
+CommunityRoom* CommunityCenter::find_room(CommunityRoomType type) {
+    auto iterator = rooms_by_type.find(type);
+    if (iterator == rooms_by_type.end()) {
+        return nullptr;
+    }
+    return iterator->second;
+}
+
+const CommunityRoom* CommunityCenter::find_room(CommunityRoomType type) const {
+    auto iterator = rooms_by_type.find(type);
+    if (iterator == rooms_by_type.end()) {
+        return nullptr;
+    }
+    return iterator->second;
+}
+
+const std::vector<CommunityRoom>& CommunityCenter::get_rooms() const {
+    return rooms;
+}
+
+bool CommunityCenter::donate_item(BundleType bundle_type, ItemType item_type, uint32_t quantity,
+                                  Quality quality, CommunityRewardContext& context) {
+    auto iterator = bundles_by_type.find(bundle_type);
+    if (iterator == bundles_by_type.end()) {
+        return false;
+    }
+
+    ItemBundle* item_bundle = dynamic_cast<ItemBundle*>(iterator->second);
+    if (item_bundle == nullptr) {
+        return false;
+    }
+
+    const bool donated = item_bundle->donate_item(item_type, quantity, quality);
+    if (!donated) {
+        return false;
+    }
+
+    if (item_bundle->is_completed()) {
+        item_bundle->apply_reward(context);
+    }
+    return true;
+}
+
+bool CommunityCenter::donate_gold(uint32_t amount, CommunityRewardContext& context) {
+    auto iterator = bundles_by_type.find(BundleType::MONEY);
+    if (iterator == bundles_by_type.end()) {
+        return false;
+    }
+
+    MoneyBundle* money_bundle = dynamic_cast<MoneyBundle*>(iterator->second);
+    if (money_bundle == nullptr) {
+        return false;
+    }
+
+    const bool donated = money_bundle->donate_gold(amount);
+    if (!donated) {
+        return false;
+    }
+
+    if (money_bundle->is_completed()) {
+        money_bundle->apply_reward(context);
+    }
+    return true;
+}
+
+void CommunityCenter::complete_bundle(BundleType bundle_type, CommunityRewardContext& context) {
+    auto iterator = bundles_by_type.find(bundle_type);
+    if (iterator == bundles_by_type.end()) {
+        return;
+    }
+
+    Bundle* bundle = iterator->second;
+    if (bundle == nullptr) {
+        return;
+    }
+
+    bundle->force_complete();
+    bundle->apply_reward(context);
+}
+
+void CommunityCenter::complete_all_bundles(CommunityRewardContext& context) {
+    for (auto& pair : bundles_by_type) {
+        Bundle* bundle = pair.second;
+        if (bundle == nullptr) {
+            continue;
+        }
+        bundle->force_complete();
+        bundle->apply_reward(context);
+    }
+}
+

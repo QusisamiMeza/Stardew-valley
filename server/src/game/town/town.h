@@ -6,6 +6,7 @@
 #include <unordered_map>
 
 #include "../../config/economy_config.h"
+#include "community_center.h"
 #include "merchant/merchant.h"
 
 class Farm;
@@ -20,6 +21,13 @@ public:
     // cuando la Town se mueve junto con su World.
     void rebind_farm(Farm& farm);
 
+    CommunityCenter& get_community_center();
+    const CommunityCenter& get_community_center() const;
+
+    void trigger_next_day_market_bonus();
+    bool is_market_bonus_active() const;
+    void advance_day();
+
     Town(const Town&) = delete;
     Town& operator=(Town&) = delete;
     Town(Town&&) = default;
@@ -27,6 +35,9 @@ public:
 
 private:
     std::unordered_map<std::string, std::unique_ptr<Merchant>> merchants;
+    CommunityCenter community_center;
+    bool pending_market_bonus = false;
+    bool active_market_bonus = false;
 
     void initialize_merchants(const EconomyConfig& economy, Farm& farm);
 };

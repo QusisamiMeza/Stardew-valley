@@ -52,8 +52,14 @@ public:
     const Body& get_body() const;
 
     void set_health(uint16_t amount);
+    uint16_t get_health() const;
+    uint16_t get_max_health() const;
 
     void set_energy(uint16_t amount);
+    uint16_t get_energy() const;
+    uint16_t get_max_energy() const;
+
+    void boost_vitality(uint16_t percentage);
 
     // Deja vida y energia en la mitad del maximo. Es como despierta el
     // que no durmio en su cama (enunciado).

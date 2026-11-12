@@ -302,9 +302,33 @@ void World::water_all_farm() { farm.water_all(); }
 
 const Farm& World::get_farm() const { return farm; }
 
+Farm& World::get_farm() { return farm; }
+
 const Dungeon& World::get_dungeon() const { return dungeon; }
 
 Dungeon& World::get_dungeon() { return dungeon; }
+
+Town& World::get_town() { return town; }
+
+const Town& World::get_town() const { return town; }
+
+PlayerRegistry& World::get_players() { return players; }
+
+const PlayerRegistry& World::get_players() const { return players; }
+
+CommunityRewardContext World::create_reward_context() {
+    return CommunityRewardContext{players, farm, town};
+}
+
+void World::complete_bundle(BundleType type) {
+    CommunityRewardContext context = create_reward_context();
+    town.get_community_center().complete_bundle(type, context);
+}
+
+void World::complete_all_bundles() {
+    CommunityRewardContext context = create_reward_context();
+    town.get_community_center().complete_all_bundles(context);
+}
 
 Player* World::player(uint32_t id) { return players.find(id); }
 
@@ -467,6 +491,7 @@ WorldDayReport World::advance_day() {
     // arada se seca: los riegos se cuentan por dia.
     farm.advance_day();
     dungeon.advance_day(world_map);
+    town.advance_day();
 
     return report;
 }

@@ -25,6 +25,7 @@ add_executable(run_tests
     mineral_test.cpp
     gift_test.cpp
     dungeon_test.cpp
+    community_center_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
