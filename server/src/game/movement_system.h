@@ -17,6 +17,10 @@ public:
     bool can_stand_at(const Zone& zone, const Player& player_ref, Position feet,
                       const PlayerRegistry& registry) const;
 
+    bool overlaps_blocked_tile(const Zone& zone, const Body& body) const;
+
+    bool is_blocked_at(const Zone& zone, float x, float y) const;
+
     bool hits_another_player(const Player& to_move, const Body& candidate,
                              const PlayerRegistry& registry) const;
 };

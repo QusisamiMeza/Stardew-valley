@@ -164,6 +164,13 @@ bool Zone::object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& a
     return true;
 }
 
+bool Zone::is_occupied_at(uint16_t x, uint16_t y) const {
+    return std::any_of(entity_spawns.begin(), entity_spawns.end(),
+                       [this, x, y](const EntitySpawn& entity) {
+                           return is_solid_entity(entity.kind) && is_entity_in_cell(entity, x, y);
+                       });
+}
+
 bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
     if (!in_bounds(x, y)) {
         return true;

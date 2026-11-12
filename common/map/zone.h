@@ -97,6 +97,9 @@ public:
     // por encima o no.
     bool is_solid_at(uint16_t x, uint16_t y) const;
 
+    // Determina si la celda la ocupa una entidad que no se puede atravesar
+    bool is_occupied_at(uint16_t x, uint16_t y) const;
+
     // Devuelve true si la posicion cae adentro de la zona
     bool contains(float x, float y) const;
 
