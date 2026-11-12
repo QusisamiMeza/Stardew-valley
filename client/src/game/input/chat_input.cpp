@@ -53,6 +53,11 @@ void ChatInput::submit() {
     const std::string text = chat.take_draft();
     cancel();
 
+    if (const std::optional<Cheat> cheat = cheat_parser.parse(text)) {
+        network.send_cheat(*cheat);
+        return;
+    }
+
     const std::optional<ChatMessage> message = parser.parse(text);
     if (message) {
         network.send_chat(*message);

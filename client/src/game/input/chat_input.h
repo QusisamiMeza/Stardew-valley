@@ -8,6 +8,7 @@
 #include "../../network/client_network.h"
 #include "../chat/chat_box.h"
 #include "../chat/chat_parser.h"
+#include "../chat/cheat_parser.h"
 
 #include "input_layer.h"
 
@@ -23,6 +24,7 @@ private:
     ChatBox& chat;
     std::map<SDL_Keycode, std::function<void()>> key_handlers;
     ChatParser parser;
+    CheatParser cheat_parser;
 
     bool try_open(const SDL_Event& event);
     void submit();

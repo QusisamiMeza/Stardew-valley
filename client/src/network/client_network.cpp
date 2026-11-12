@@ -99,3 +99,5 @@ bool ClientNetwork::try_pop_multiplayer_status(MultiplayerStatus& status) {
 void ClientNetwork::send_chat(const ChatMessage& message) { send_queue.push(message); }
 
 bool ClientNetwork::try_pop_chat(ChatMessage& message) { return chat_queue.try_pop(message); }
+
+void ClientNetwork::send_cheat(const Cheat& cheat) { send_queue.push(cheat); }
