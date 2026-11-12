@@ -32,4 +32,6 @@ struct EntitySpawn {
 const char* entity_kind_name(EntityKind kind);
 bool entity_kind_from_name(const std::string& name, EntityKind& kind);
 
+bool is_solid_entity(EntityKind kind);
+
 #endif  // ENTITY_SPAWN_H

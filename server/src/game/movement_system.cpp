@@ -24,13 +24,32 @@ void MovementSystem::move_player(const Zone& zone, Player& player_ref, Position 
 
 bool MovementSystem::can_stand_at(const Zone& zone, const Player& player_ref, Position feet,
                                   const PlayerRegistry& registry) const {
-    if (zone.is_solid_at(tile_coord(feet.x), tile_coord(feet.y))) {
-        return false;
-    }
-
     Body candidate = player_ref.get_body();
     candidate.pos = feet;
+
+    if (overlaps_blocked_tile(zone, candidate)) {
+        return false;
+    }
     return !hits_another_player(player_ref, candidate, registry);
+}
+
+// Revisa si la hitbox del cuerpo toca alguna celda bloqueada.
+bool MovementSystem::overlaps_blocked_tile(const Zone& zone, const Body& body) const {
+    constexpr float EDGE_EPSILON = 1e-4f; // Margen chico para que un borde que cae entre 2 celdas no bloquee.
+
+    const float left = body.pos.x - body.footprint.half_width; // Borde izquierdo hitbox
+    const float right = body.pos.x + body.footprint.half_width - EDGE_EPSILON; // Borde derecho hitbox
+    const float top = body.pos.y - body.footprint.depth; // Borde de arriba hitbox
+    const float bottom = body.pos.y - EDGE_EPSILON; // Borde de abajo hitbox
+
+    return is_blocked_at(zone, left, top) || is_blocked_at(zone, right, top) ||
+           is_blocked_at(zone, left, bottom) || is_blocked_at(zone, right, bottom);
+}
+
+bool MovementSystem::is_blocked_at(const Zone& zone, float x, float y) const {
+    const uint16_t tile_x = tile_coord(x);
+    const uint16_t tile_y = tile_coord(y);
+    return zone.is_solid_at(tile_x, tile_y) || zone.is_occupied_at(tile_x, tile_y);
 }
 
 bool MovementSystem::hits_another_player(const Player& to_move, const Body& candidate,
