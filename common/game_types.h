@@ -50,6 +50,7 @@ struct PlayerSnapshot {
     Direction direction = Direction::DOWN;
     uint8_t current_action = 0;
     uint8_t equipped_item_id = 0;
+    uint32_t gold = 0;
     // El inventario queda fuera de este snapshot: es estado por jugador y creo
     // que seria mejor enviarlo aparte, ya que solo le importa al owner del
     // mismo y complicaria las cosas en el handler.

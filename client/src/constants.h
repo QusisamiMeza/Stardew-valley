@@ -16,5 +16,6 @@
 
 // hud
 #define HUD_BAR_SCALE 0.18f
+#define HUD_CLOCK_SCALE 3.0f
 
 #endif

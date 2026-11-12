@@ -18,6 +18,7 @@ const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::HOE, "icon_hoe"},
         {ItemType::PICKAXE, "icon_pickaxe"},
         {ItemType::WATERING_CAN, "icon_watering_can"},
+        {ItemType::SWORD, "icon_sword"},
         {ItemType::STRAWBERRY_SEED, "strawberry_seed"},
         {ItemType::GREEN_ONION_SEED, "green_onion_seed"},
         {ItemType::POTATO_SEED, "potato_seed"},
