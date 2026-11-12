@@ -15,6 +15,7 @@ struct CommandSender {
     void operator()(Action& action);
     void operator()(EnableMultiplayer& command);
     void operator()(ChatMessage& message);
+    void operator()(Cheat& cheat);
 };
 
 class SenderThread: public Thread {
