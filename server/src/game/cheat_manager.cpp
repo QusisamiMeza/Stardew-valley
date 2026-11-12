@@ -60,8 +60,14 @@ void CheatManager::handle_water_all_crops(uint32_t, int32_t) { world.water_all_f
 
 void CheatManager::handle_feed_all_animals(uint32_t, int32_t) {}
 
-void CheatManager::handle_complete_bundle(uint32_t, int32_t) {}
+void CheatManager::handle_complete_bundle(uint32_t, int32_t value) {
+    if (value > 0) {
+        world.complete_bundle(static_cast<BundleType>(value));
+    }
+}
 
-void CheatManager::handle_complete_all_bundles(uint32_t, int32_t) {}
+void CheatManager::handle_complete_all_bundles(uint32_t, int32_t) {
+    world.complete_all_bundles();
+}
 
 void CheatManager::handle_advance_dungeon_level(uint32_t, int32_t) {}

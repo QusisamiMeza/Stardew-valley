@@ -32,6 +32,8 @@ public:
 
     void set_energy(uint16_t amount);
 
+    void boost_max_stats(uint16_t percentage);
+
 private:
     uint16_t current_health;
     uint16_t max_health;

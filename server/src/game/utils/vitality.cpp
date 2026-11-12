@@ -55,3 +55,13 @@ void Vitality::set_energy(uint16_t amount) {
         max_energy = current_energy;
     }
 }
+
+void Vitality::boost_max_stats(uint16_t percentage) {
+    const uint32_t extra_health = (static_cast<uint32_t>(max_health) * percentage) / 100;
+    max_health += static_cast<uint16_t>(extra_health);
+    current_health += static_cast<uint16_t>(extra_health);
+
+    const uint32_t extra_energy = (static_cast<uint32_t>(max_energy) * percentage) / 100;
+    max_energy += static_cast<uint16_t>(extra_energy);
+    current_energy += static_cast<uint16_t>(extra_energy);
+}

@@ -54,7 +54,7 @@ private:
     bool reward_applied = false;
 };
 
-class ItemBundle : public Bundle {
+class ItemBundle: public Bundle {
 public:
     ItemBundle(BundleType type, std::string name);
 
@@ -70,7 +70,7 @@ private:
     std::unordered_map<ItemType, ItemRequirement> requirements;
 };
 
-class CropsBundle : public ItemBundle {
+class CropsBundle: public ItemBundle {
 public:
     CropsBundle();
 
@@ -78,7 +78,7 @@ protected:
     void execute_reward(CommunityRewardContext& context) override;
 };
 
-class MetalsBundle : public ItemBundle {
+class MetalsBundle: public ItemBundle {
 public:
     MetalsBundle();
 
@@ -86,7 +86,7 @@ protected:
     void execute_reward(CommunityRewardContext& context) override;
 };
 
-class AnimalProductsBundle : public ItemBundle {
+class AnimalProductsBundle: public ItemBundle {
 public:
     AnimalProductsBundle();
 
@@ -94,7 +94,7 @@ protected:
     void execute_reward(CommunityRewardContext& context) override;
 };
 
-class MoneyBundle : public Bundle {
+class MoneyBundle: public Bundle {
 public:
     MoneyBundle();
 
@@ -111,7 +111,7 @@ private:
     uint32_t donated_gold = 0;
 };
 
-class CombatBundle : public Bundle {
+class CombatBundle: public Bundle {
 public:
     CombatBundle();
 

@@ -98,8 +98,14 @@ Position Player::position() const { return body.pos; }
 const Body& Player::get_body() const { return body; }
 
 void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
+uint16_t Player::get_health() const { return vitals.get_health(); }
+uint16_t Player::get_max_health() const { return vitals.get_max_health(); }
 
 void Player::set_energy(uint16_t amount) { vitals.set_energy(amount); }
+uint16_t Player::get_energy() const { return vitals.get_energy(); }
+uint16_t Player::get_max_energy() const { return vitals.get_max_energy(); }
+
+void Player::boost_vitality(uint16_t percentage) { vitals.boost_max_stats(percentage); }
 
 void Player::restore_half() { vitals.restore_half(); }
 

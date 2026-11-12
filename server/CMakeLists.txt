@@ -39,6 +39,9 @@ add_library(server_core STATIC
     src/game/social/chat_manager.cpp
     src/game/social/gift_manager.cpp
     src/game/town/town.cpp
+    src/game/town/bundle.cpp
+    src/game/town/community_center.cpp
+    src/game/town/community_room.cpp
     src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp
     src/game/town/merchant/pierre.cpp

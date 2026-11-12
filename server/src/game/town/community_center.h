@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../../../common/protocol/protocol_enums.h"
+
 #include "community_room.h"
 
 class CommunityCenter {
@@ -23,8 +24,8 @@ public:
 
     const std::vector<CommunityRoom>& get_rooms() const;
 
-    bool donate_item(BundleType bundle_type, ItemType item_type, uint32_t quantity,
-                     Quality quality, CommunityRewardContext& context);
+    bool donate_item(BundleType bundle_type, ItemType item_type, uint32_t quantity, Quality quality,
+                     CommunityRewardContext& context);
 
     bool donate_gold(uint32_t amount, CommunityRewardContext& context);
 

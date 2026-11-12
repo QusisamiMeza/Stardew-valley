@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../../../common/protocol/protocol_enums.h"
+
 #include "bundle.h"
 
 enum class CommunityRoomType : uint8_t {
