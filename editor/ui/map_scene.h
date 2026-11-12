@@ -27,6 +27,7 @@ public:
     void clear_tiles();
 
     void set_portal(int row, int col, const QString& tooltip);
+    void set_portal(int row, int col, const QPixmap& pixmap, const QString& tooltip);
     void clear_portal(int row, int col);
     void clear_portals();
 
@@ -60,7 +61,7 @@ private:
     // TODO? Template Class??
     std::vector<QGraphicsPixmapItem*> ground_items;
     std::vector<QGraphicsPixmapItem*> object_items;
-    std::vector<QGraphicsRectItem*> portal_items;
+    std::vector<QGraphicsItem*> portal_items;
     std::vector<QGraphicsPixmapItem*> entity_items;
     std::vector<QGraphicsItem*> grid_items;
 

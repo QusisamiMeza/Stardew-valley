@@ -17,7 +17,6 @@
 
 #include "map_registry.h"
 
-// Id de la entrada a la mazmorra en make_minimal_valid_map
 constexpr uint16_t ENTRANCE_ID = 14;
 
 constexpr std::string_view GLYPH_POOL =
@@ -42,12 +41,13 @@ protected:
 
     // Mapa minimo valido: granja con spawn, pueblo con un NPC, granero (id 12) y casa con la
     // cama (id 13) conectados con la granja, y la mazmorra: entrada (id 14, nivel 0) conectada
-    // con el pueblo y niveles 1 a 10 (ids 2 a 11), cada uno con su portal next y su exit.
+    // con el pueblo y niveles 1 a 10 (ids 2 a 11), cada uno con su portal next, su exit y un cofre.
     Map make_minimal_valid_map() const {
         Map map("test");
 
         Zone farm(0, ZoneType::FARM, 0, 4, 4);
-        farm.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, 2.5f, 2.5f, 0, 0.0f, 0.0f, "", ""});
+        farm.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, 2.5f, 2.5f, 0, 0.0f, 0.0f,
+                                    PLAYER_SPAWN_LABEL, ""});
         farm.add_entity(EntitySpawn{EntityKind::PORTAL, 3.5f, 3.5f, 1, 1.5f, 1.5f, "", ""});
         farm.add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 0.5f, 12, 1.5f, 1.5f, "", ""});
         farm.add_entity(EntitySpawn{EntityKind::PORTAL, 1.5f, 0.5f, 13, 2.5f, 1.5f, "", ""});
@@ -67,6 +67,8 @@ protected:
                                            PORTAL_EXIT_LABEL, ""});
             dungeon.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, next_zone, 1.5f, 2.5f,
                                            PORTAL_NEXT_LABEL, ""});
+            dungeon.add_entity(
+                    EntitySpawn{EntityKind::CHEST, 0.5f, 3.5f, 0, 0.0f, 0.0f, CHEST_LABEL, ""});
             map.add_zone(dungeon);
         }
 
@@ -161,7 +163,7 @@ TEST_F(MapTest, PaletteIsSharedByEveryZone) {
 TEST_F(MapTest, EntityAssetPathIsParsed) {
     const Map map = parser.load(default_map_path());
 
-    const Zone* town = map.find_zone(1);
+    const Zone* town = map.find_zone(3);
     ASSERT_NE(town, nullptr);
 
     const std::vector<EntitySpawn>& entities = town->entities();
@@ -410,7 +412,7 @@ TEST_F(MapTest, LoadsDefaultMap) {
     EXPECT_EQ(farm->tile_at(5, 5, TileLayer::BACKGROUND).id, "grass");
     EXPECT_EQ(farm->tile_at(3, 3, TileLayer::BACKGROUND).id, "water");
 
-    const Zone* house = map.find_zone(13);
+    const Zone* house = map.find_zone(1);
     ASSERT_NE(house, nullptr);
     EXPECT_EQ(house->type(), ZoneType::HOUSE);
     const EntitySpawn* bed = house->find_entity(EntityKind::BED);
@@ -420,11 +422,12 @@ TEST_F(MapTest, LoadsDefaultMap) {
 
     const EntitySpawn* spawn = farm->find_entity(EntityKind::SPAWN_POINT);
     ASSERT_NE(spawn, nullptr);
+    EXPECT_EQ(spawn->label, PLAYER_SPAWN_LABEL);
     EXPECT_FLOAT_EQ(spawn->x, 8.5f);
 
     const EntitySpawn* portal = farm->find_entity(EntityKind::PORTAL);
     ASSERT_NE(portal, nullptr);
-    EXPECT_EQ(portal->target_zone, 1);
+    EXPECT_EQ(portal->target_zone, 3);  // el pueblo
     EXPECT_FLOAT_EQ(portal->target_x, 6.5f);
 }
 
@@ -451,7 +454,7 @@ TEST_F(MapTest, DefaultMapHasAllDungeonLevels) {
 TEST_F(MapTest, DefaultMapHasAllMerchants) {
     const Map map = parser.load(default_map_path());
 
-    const Zone* town = map.find_zone(1);
+    const Zone* town = map.find_zone(3);
     ASSERT_NE(town, nullptr);
     EXPECT_EQ(town->type(), ZoneType::TOWN);
 
@@ -651,6 +654,17 @@ TEST_F(MapTest, FarmWithoutSpawnIsInvalid) {
     EXPECT_TRUE(has_error_containing(errors, "aparicion"));
 }
 
+// Un SPAWN_POINT sin el label "player" no cuenta como punto de aparición del jugador.
+TEST_F(MapTest, FarmSpawnWithoutPlayerLabelIsInvalid) {
+    Map map = make_minimal_valid_map();
+    Zone& farm = map.zones()[0];
+    farm.remove_entity_at(EntityKind::SPAWN_POINT, 2, 2);
+    farm.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, 2.5f, 2.5f, 0, 0.0f, 0.0f, "", ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "falta el punto de aparicion del jugador"));
+}
+
 TEST_F(MapTest, MissingHouseIsInvalid) {
     Map map = make_minimal_valid_map();
     erase_zone(map, 13);
@@ -769,6 +783,53 @@ TEST_F(MapTest, DungeonEntranceWithoutExitToTownIsInvalid) {
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 0: falta la salida al pueblo"));
+}
+
+TEST_F(MapTest, DungeonLevelWithoutChestIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.find_zone(5)->remove_entity_at(EntityKind::CHEST, 0, 3);  // cofre del nivel 4
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 4: tiene que tener al menos 1 cofre"));
+}
+
+TEST_F(MapTest, DungeonLevelWithTooManyChestsIsInvalid) {
+    Map map = make_minimal_valid_map();
+    Zone& level4 = *map.find_zone(5);
+    for (float x: {0.5f, 1.5f, 2.5f}) {
+        level4.add_entity(EntitySpawn{EntityKind::CHEST, x, 0.5f, 0, 0.0f, 0.0f, CHEST_LABEL, ""});
+    }
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 4: tiene 4 cofres pero el maximo es 3"));
+}
+
+TEST_F(MapTest, ChestInDungeonEntranceIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.find_zone(ENTRANCE_ID)->add_entity(
+            EntitySpawn{EntityKind::CHEST, 0.5f, 3.5f, 0, 0.0f, 0.0f, CHEST_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "los cofres solo van en los niveles 1 a 10"));
+}
+
+TEST_F(MapTest, ChestInTownIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[1].add_entity(EntitySpawn{EntityKind::CHEST, 3.5f, 3.5f, 0, 0.0f, 0.0f, CHEST_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "pueblo 1: los cofres solo van en los niveles 1 a 10"));
+}
+
+TEST_F(MapTest, ChestSurvivesWritingAndReadingBack) {
+    const std::filesystem::path path =
+            std::filesystem::temp_directory_path() / "stardew_test_chests.toml";
+    writer.write(make_minimal_valid_map(), path.string());
+    const Map reloaded = parser.load(path.string());
+
+    const EntitySpawn* chest = reloaded.find_zone(2)->find_entity(EntityKind::CHEST);
+    ASSERT_NE(chest, nullptr);
+    EXPECT_EQ(chest->label, CHEST_LABEL);
 }
 
 TEST_F(MapTest, MissingBarnIsInvalid) {

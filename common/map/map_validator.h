@@ -27,6 +27,9 @@ private:
     // Cuenta las entidades de un tipo específico presentes en una zona.
     std::size_t count_entities(const Zone& zone, EntityKind kind) const;
 
+    // Cuenta las entidades de un tipo y con un label específicos presentes en una zona.
+    std::size_t count_entities(const Zone& zone, EntityKind kind, const std::string& label) const;
+
     // Verifica que las dimensiones de las zonas sean válidas.
     void check_zone_dimensions(const Zone& zone, std::vector<std::string>& errors) const;
 
@@ -56,6 +59,11 @@ private:
     // Verifica los portales de la mazmorra: la entrada tiene un next y la salida al pueblo, cada
     // nivel tiene un next y un exit, y el pueblo lleva a la entrada.
     void check_dungeon_portals(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que cada nivel (1 a 10) tenga entre MIN_CHESTS_PER_LEVEL y MAX_CHESTS_PER_LEVEL
+    // cofres, y que no haya cofres en otras zonas (incluida la entrada).
+    //TODO: Ver de agregar más reglas
+    void check_dungeon_chests(const Map& map, std::vector<std::string>& errors) const;
 
     // Verifica que el portal next lleve al nivel siguiente (o a la entrada desde el último).
     void check_next_portal_target(const Zone& zone, const Zone& target,

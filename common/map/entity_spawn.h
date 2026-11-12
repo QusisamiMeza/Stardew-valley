@@ -9,11 +9,14 @@ enum class EntityKind : uint8_t {
     SPAWN_POINT,
     PORTAL,
     NPC,
+    CHEST,
 };
 
-// Label de los portales de la mazmorra
+
 const std::string PORTAL_NEXT_LABEL = "next";  // al nivel siguiente (el 10 vuelve a la entrada)
 const std::string PORTAL_EXIT_LABEL = "exit";  // a la entrada
+const std::string CHEST_LABEL = "chest";
+const std::string PLAYER_SPAWN_LABEL = "player";
 
 struct EntitySpawn {
     EntityKind kind = EntityKind::BED;

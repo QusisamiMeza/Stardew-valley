@@ -15,6 +15,7 @@
 #include "game/social/chat_manager.h"
 #include "game/utils/position.h"
 #include "game/utils/tile_pos.h"
+#include "default_map_zones.h"
 #include "map/map.h"
 #include "map/map_parser.h"
 
@@ -192,7 +193,7 @@ TEST_F(WorldTest, PlayerSpawnsInFarmSpawnPoint) {
 
     const Player* ana = world.player(1);
     ASSERT_NE(ana, nullptr);
-    EXPECT_EQ(ana->zone_id(), 0u);
+    EXPECT_EQ(ana->zone_id(), default_map::ZONE_FARM);
     EXPECT_FLOAT_EQ(ana->position().x, 8.5f);
     EXPECT_FLOAT_EQ(ana->position().y, 8.5f);
 }
@@ -228,13 +229,13 @@ TEST_F(WorldTest, PortalTeleportsToTownWithoutBouncingBack) {
 
     const Player* ana = world.player(1);
     ASSERT_NE(ana, nullptr);
-    EXPECT_EQ(ana->zone_id(), 1u);
+    EXPECT_EQ(ana->zone_id(), default_map::ZONE_TOWN);
     EXPECT_FLOAT_EQ(ana->position().x, 6.5f);
     EXPECT_GE(ana->position().y, 2.5f);
     EXPECT_LT(ana->position().y, 3.0f);
 
     walk(world, 1, 0.0f, 0.0f, 2.0f);
-    EXPECT_EQ(ana->zone_id(), 1u);
+    EXPECT_EQ(ana->zone_id(), default_map::ZONE_TOWN);
     EXPECT_FLOAT_EQ(ana->position().x, 6.5f);
     EXPECT_LT(ana->position().y, 3.0f);
 }
@@ -249,13 +250,13 @@ TEST_F(WorldTest, PortalFromTownToDungeon) {
 
     const Player* ana = world.player(1);
     ASSERT_NE(ana, nullptr);
-    EXPECT_EQ(ana->zone_id(), 14u);
+    EXPECT_EQ(ana->zone_id(), default_map::ZONE_DUNGEON_ENTRANCE);
     EXPECT_FLOAT_EQ(ana->position().y, 1.5f);
     EXPECT_GE(ana->position().x, 2.0f);
     EXPECT_LT(ana->position().x, 2.6f);
 
     walk(world, 1, 0.0f, 0.0f, 1.0f);
-    EXPECT_EQ(ana->zone_id(), 14u);
+    EXPECT_EQ(ana->zone_id(), default_map::ZONE_DUNGEON_ENTRANCE);
 }
 
 TEST_F(WorldTest, SetMapIsIgnoredWithPlayersInside) {
@@ -400,7 +401,7 @@ TEST_F(WorldTest, HoeDoesNothingOutsideTheFarm) {
     World world = make_world();
     equip(world, 1, 2);
     walk(world, 1, 0.0f, 1.0f, 4.0f);
-    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+    ASSERT_EQ(world.player(1)->zone_id(), default_map::ZONE_TOWN);
 
     use_tool(world, 1);
 
@@ -610,7 +611,7 @@ TEST_F(WorldTest, WateringCanDoesNothingOutsideTheFarm) {
     // vuelve a esa columna y despues baja.
     walk(world, 1, 1.0f, 0.0f, 0.571f);
     walk(world, 1, 0.0f, 1.0f, 4.0f);
-    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+    ASSERT_EQ(world.player(1)->zone_id(), default_map::ZONE_TOWN);
 
     equip(world, 1, 1);
     const uint8_t energy_before = world.player(1)->to_snapshot().energy_percent;
@@ -780,7 +781,7 @@ TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
 TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
     World world = make_world();
     world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
-    world.player(1)->set_zone_id(1);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
 
     // Clickea la celda de la segunda vaca estando en el pueblo. Importa porque
     // la clave de la Farm es solo (x, y): sin el guard de zona, esa celda del
@@ -788,7 +789,7 @@ TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
     // Va la segunda y no la primera porque en la celda de la primera vive
     // Clint, y el NPC se resuelve antes: taparia el guard que se quiere probar.
     const Map town_map = load_default_map();
-    const Zone* town = town_map.find_zone(1);
+    const Zone* town = town_map.find_zone(default_map::ZONE_TOWN);
     ASSERT_NE(town, nullptr);
     ASSERT_EQ(town->find_entity_at(EntityKind::NPC, SECOND_COW_TILE.x, SECOND_COW_TILE.y), nullptr)
             << "si alguien mueve un NPC a esta celda, el test deja de probar el guard de zona";
@@ -834,9 +835,9 @@ TEST_F(WorldTest, InteractCollectsOnlyFromNearbyAnimalsNotFromAllFarm) {
 
 TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
     World world(load_default_map());
-    // Zona 1 es el pueblo; Pierre esta en (3.5, 7.5)
+    // Pierre vive en el pueblo: Pierre esta en (3.5, 7.5)
     ASSERT_TRUE(world.add_player(1, "alice"));
-    world.player(1)->set_zone_id(1);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
 
     // Cerca de Pierre: (3.5, 6.5) -> distancia = 1.0 <= 2.0
     world.player(1)->set_position(Position{3.5f, 6.5f});
@@ -848,8 +849,8 @@ TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
     world.player(1)->set_position(Position{10.0f, 10.0f});
     EXPECT_EQ(world.find_npc_in_reach(1, "pierre", 2.0f), nullptr);
 
-    // En otra zona (zona 0 es granja), aunque las coordenadas coincidan
-    world.player(1)->set_zone_id(0);
+    // En otra zona (ZONE_FARM), aunque las coordenadas coincidan
+    world.player(1)->set_zone_id(default_map::ZONE_FARM);
     world.player(1)->set_position(Position{3.5f, 6.5f});
     EXPECT_EQ(world.find_npc_in_reach(1, "pierre", 2.0f), nullptr);
 }
@@ -867,7 +868,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     // o no, no un monto absoluto.
     const uint32_t gold_before = world.player(1)->get_gold();
 
-    // Jugador en la granja (zona 0), Pierre esta en el pueblo (zona 1)
+    // Jugador en la granja (ZONE_FARM), Pierre esta en el pueblo (ZONE_TOWN)
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
                         .sender_name = "alice",
                         .target_name = "@pierre",
@@ -880,9 +881,9 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
             << "Actual: " << delegate.delivered[0].message;
     EXPECT_EQ(world.player(1)->get_gold(), gold_before);
 
-    // Movemos al jugador al pueblo (zona 1) junto a Pierre (3.5, 7.5)
+    // Movemos al jugador al pueblo (ZONE_TOWN) junto a Pierre (3.5, 7.5)
     delegate.delivered.clear();
-    world.player(1)->set_zone_id(1);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 7.0f});
 
     chat.handle(1, buy_cmd);
@@ -903,8 +904,8 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
     world.add_player_gold(1, 500);
     const uint32_t gold_before = world.player(1)->get_gold();
 
-    // Jugador en el pueblo (zona 1) junto a Pierre (3.5, 7.5)
-    world.player(1)->set_zone_id(1);
+    // Jugador en el pueblo (ZONE_TOWN) junto a Pierre (3.5, 7.5)
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 7.0f});
 
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
@@ -930,7 +931,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     world.add_player_gold(1, 500);
     const uint32_t gold_before = world.player(1)->get_gold();
 
-    // Jugador en la granja (zona 0), no hay comerciantes en esta zona
+    // Jugador en la granja (ZONE_FARM), no hay comerciantes en esta zona
     ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
                         .sender_name = "alice",
                         .target_name = "",
@@ -948,7 +949,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
 TEST_F(WorldTest, FindMerchantAtUsesClickedTileNotClosest) {
     World world(load_default_map());
     ASSERT_TRUE(world.add_player(1, "alice"));
-    world.player(1)->set_zone_id(1);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 8.5f});
 
     Merchant* nearest = world.find_merchant_in_reach(1, INTERACTION_REACH);
@@ -963,7 +964,7 @@ TEST_F(WorldTest, FindMerchantAtUsesClickedTileNotClosest) {
 TEST_F(WorldTest, InteractionReachRejectsFarTile) {
     World world(load_default_map());
     ASSERT_TRUE(world.add_player(1, "alice"));
-    world.player(1)->set_zone_id(1);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 7.0f});
 
     EXPECT_TRUE(world.is_interaction_in_reach(1, 3.5f, 7.5f, INTERACTION_REACH));
@@ -971,12 +972,13 @@ TEST_F(WorldTest, InteractionReachRejectsFarTile) {
     EXPECT_EQ(world.find_merchant_at(1, 10.5f, 10.5f, INTERACTION_REACH), nullptr);
 }
 
+
 TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {
     World world(load_default_map());
     ASSERT_TRUE(world.add_player(1, "alice"));
 
-    // Jugador en el pueblo (zona 1) al lado de Pierre (3.5, 7.5)
-    world.player(1)->set_zone_id(1);
+    // Jugador en el pueblo (ZONE_TOWN) al lado de Pierre (3.5, 7.5)
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 7.0f});
 
     Merchant* merchant = world.find_merchant_in_reach(1, INTERACTION_REACH);
@@ -1077,7 +1079,7 @@ TEST_F(WorldTest, SeedDoesNothingOutsideTheFarm) {
     World world = make_world();
     equip(world, 1, STRAWBERRY_SEED_SLOT);
     walk(world, 1, 0.0f, 1.0f, 4.0f);
-    ASSERT_EQ(world.player(1)->zone_id(), 1u);
+    ASSERT_EQ(world.player(1)->zone_id(), default_map::ZONE_TOWN);
     const uint8_t seeds_before = quantity_in_slot(world, 1, STRAWBERRY_SEED_SLOT);
 
     use_tool(world, 1);

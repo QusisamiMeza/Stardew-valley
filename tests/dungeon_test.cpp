@@ -2,6 +2,7 @@
 
 #include <gtest/gtest.h>
 
+#include "default_map_zones.h"
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
 #include "game/world.h"
@@ -42,7 +43,7 @@ TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
 
 TEST(DungeonTest, MineralsSpawnOnlyOnWalkableTiles) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);  // Nivel 1
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -60,7 +61,7 @@ TEST(DungeonTest, MineralsSpawnOnlyOnWalkableTiles) {
 
 TEST(DungeonTest, DestroyingRockClearsSolidTile) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);  // Nivel 1
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -101,15 +102,14 @@ TEST(DungeonTest, GoldOnlySpawnsFromLevelFive) {
 
 TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
-    // Agregamos un hint de cofre en (3, 3)
-    EntitySpawn chest_entity;
-    chest_entity.label = "chest";
-    chest_entity.x = 3.0f;
-    chest_entity.y = 3.0f;
-    dungeon_zone->add_entity(chest_entity);
+    // El nivel 1 del mapa ya trae un cofre: se usa ese.
+    const EntitySpawn* chest_entity = dungeon_zone->find_entity(EntityKind::CHEST);
+    ASSERT_NE(chest_entity, nullptr);
+    const TilePos chest_tile{static_cast<uint16_t>(chest_entity->x),
+                             static_cast<uint16_t>(chest_entity->y)};
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
     room.load_editor_hints(*dungeon_zone);
@@ -121,13 +121,13 @@ TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
     const uint32_t initial_gold = player.get_gold();
 
     // Primera apertura: exitosa y suma oro
-    EXPECT_TRUE(room.open_chest(player, TilePos{3, 3}));
+    EXPECT_TRUE(room.open_chest(player, chest_tile));
     EXPECT_GT(player.get_gold(), initial_gold);
     EXPECT_TRUE(room.get_chests()[0].opened);
 
     // Segunda apertura: rechazada porque ya está abierto
     const uint32_t gold_after_first = player.get_gold();
-    EXPECT_FALSE(room.open_chest(player, TilePos{3, 3}));
+    EXPECT_FALSE(room.open_chest(player, chest_tile));
     EXPECT_EQ(player.get_gold(), gold_after_first);
 }
 
@@ -142,7 +142,7 @@ TEST(DungeonTest, WorldIntegratesDungeonAndRegeneratesOnDayAdvance) {
 
 TEST(DungeonTest, HitEmptyTileReturnsFalse) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -155,7 +155,7 @@ TEST(DungeonTest, HitEmptyTileReturnsFalse) {
 
 TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -178,7 +178,7 @@ TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
 
 TEST(DungeonTest, ChestOnEmptyTileReturnsFalse) {
     Map map = load_test_map();
-    Zone* dungeon_zone = map.find_zone(2);
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
     ASSERT_NE(dungeon_zone, nullptr);
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
@@ -200,7 +200,7 @@ TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     // Jugador en la granja (zona 0)
-    world.player(1)->set_zone_id(0);
+    world.player(1)->set_zone_id(default_map::ZONE_FARM);
     world.player(1)->set_position(Position{5.0f, 5.0f});
 
     // Acción de usar herramienta en la granja

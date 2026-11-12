@@ -36,11 +36,10 @@
 
 const uint16_t MAX_MAP_SIZE = 128;
 const uint8_t MAP_TILE_SIZE = 24;
-const uint16_t MAP_HEIGHT = 24;
-const uint16_t MAP_WIDTH = 24;
+const uint16_t MAP_HEIGHT = 16;
+const uint16_t MAP_WIDTH = 16;
 
 const uint16_t DEFAULT_GROUND_INDEX = 0;
-const uint8_t DUNGEON_LEVELS = 10;
 const uint8_t ZONE_IMAGE_TILE_SIZE = 16;
 const uint8_t MAX_FULL_COLLISION_HEIGHT = 5;
 
@@ -48,7 +47,7 @@ const QString MAPS_DIR = QString(ASSETS_DIR) + "/maps";
 const QString MAP_FILE_FILTER = "Mapas (*.toml)";
 
 MapEditor::MapEditor(const QString& map_path, QWidget* parent):
-        QMainWindow(parent), map("Nuevo mapa") {
+        QMainWindow(parent), map("Nuevo mapa"), dungeon_editor(map) {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
 
@@ -98,15 +97,14 @@ void MapEditor::create_zones() {
     map.add_zone(Zone(id++, ZoneType::HOUSE, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::BARN, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::TOWN, 0, MAP_WIDTH, MAP_HEIGHT));
-    for (uint8_t level = 1; level <= DUNGEON_LEVELS; ++level) {
-        map.add_zone(Zone(id++, ZoneType::DUNGEON, level, MAP_WIDTH, MAP_HEIGHT));
-    }
+    dungeon_editor.create_dungeon(id, MAP_WIDTH, MAP_HEIGHT);
 
     // TODO: BORRAR (punto de spawn harcodeado)
     EntitySpawn spawn;
     spawn.kind = EntityKind::SPAWN_POINT;
     spawn.x = 4.5f;
     spawn.y = 4.5f;
+    spawn.label = PLAYER_SPAWN_LABEL;
     map.zones().front().add_entity(spawn);
 }
 
@@ -152,6 +150,8 @@ QWidget* MapEditor::create_top_toolbar() {
     PaintTool* portal = tools.back().get();
 
     auto* portal_button = new QPushButton("Crear Portal", toolbar);
+    portal_button->setObjectName("portal_button");
+    portal_button->setEnabled(dungeon_editor.can_create_portals_in(current_zone()));
     connect(portal_button, &QPushButton::clicked, this, [this, portal]() {
         if (active_tool == portal || !active_tool->deactivate()) {
             return;
@@ -299,6 +299,9 @@ void MapEditor::select_zone(uint16_t zone_id) {
     width_spin->setValue(zone.width());
     height_spin->setValue(zone.height());
 
+    findChild<QPushButton*>("portal_button")
+            ->setEnabled(dungeon_editor.can_create_portals_in(zone));
+
     assetsSet->show_zone_assets(zone.type());
     if (selected_asset && !belongs_to_zone(selected_asset->id, zone.type())) {
         selected_asset.reset();
@@ -367,7 +370,14 @@ void MapEditor::draw_portals() {
                                         .arg(target ? zone_name(*target) : "zona inexistente")
                                         .arg(int(std::floor(entity.target_x)))
                                         .arg(int(std::floor(entity.target_y)));
-        map_scene->set_portal(int(std::floor(entity.y)), int(std::floor(entity.x)), tooltip);
+        const int row = int(std::floor(entity.y));
+        const int col = int(std::floor(entity.x));
+        const auto asset = assetsSet->find_asset(QString::fromStdString(entity.asset_path));
+        if (asset) {
+            map_scene->set_portal(row, col, asset->pixmap, tooltip);
+        } else {
+            map_scene->set_portal(row, col, tooltip);
+        }
     }
 }
 
@@ -387,8 +397,10 @@ void MapEditor::draw_entities() {
 
 const EntitySpawn* MapEditor::entity_at(int row, int col) const {
     for (const EntitySpawn& entity: current_zone().entities()) {
-        // TODO: revisar si hay que borrar
-        if (entity.kind != EntityKind::PORTAL && entity.kind != EntityKind::SPAWN_POINT &&
+        const bool player_spawn =
+                entity.kind == EntityKind::SPAWN_POINT && entity.label == PLAYER_SPAWN_LABEL;
+        // TODO: revisar
+        if (entity.kind != EntityKind::PORTAL && !player_spawn &&
             int(std::floor(entity.x)) == col && int(std::floor(entity.y)) == row) {
             return &entity;
         }
@@ -398,6 +410,11 @@ const EntitySpawn* MapEditor::entity_at(int row, int col) const {
 
 void MapEditor::place_entity(int row, int col) {
     if (!selected_asset || !selected_asset->info.entity) {
+        return;
+    }
+
+    if (selected_asset->info.entity->kind == EntityKind::PORTAL) {
+        place_dungeon_portal(row, col);
         return;
     }
 
@@ -412,7 +429,32 @@ void MapEditor::place_entity(int row, int col) {
     map_scene->set_entity(row, col, selected_asset->pixmap, selected_asset->info.entity->label);
 }
 
+void MapEditor::place_dungeon_portal(int row, int col) {
+    if ((!is_walkable(row, col) && !is_object_base(row, col)) || has_portal(row, col)) {
+        show_warning("Portal", "El portal tiene que ir en una celda transitable o en la base de "
+                               "un objeto, sin otro portal.");
+        return;
+    }
+
+    try {
+        dungeon_editor.place_portal(current_zone(), row, col,
+                                    selected_asset->info.entity->label.toStdString(),
+                                    selected_asset->id.toStdString());
+    } catch (const DungeonEditError& error) {
+        show_warning("Portal", error.what());
+        return;
+    }
+    
+    map_scene->clear_portals();
+    draw_portals();
+}
+
 void MapEditor::remove_entity(int row, int col) {
+    if (has_portal(row, col)) {
+        remove_portal(row, col);
+        return;
+    }
+
     const EntitySpawn* entity = entity_at(row, col);
     if (!entity) {
         return;
@@ -467,6 +509,7 @@ void MapEditor::on_resize_clicked() {
 }
 
 void MapEditor::on_save_clicked() {
+    dungeon_editor.set_destination_cells();
     const std::vector<std::string> errors = MapValidator().validate(map);
     if (!errors.empty() && !confirm_invalid_save(errors)) {
         return;
@@ -519,7 +562,10 @@ QString MapEditor::zone_name(const Zone& zone) const {
         case ZoneType::TOWN:
             return "Pueblo";
         case ZoneType::DUNGEON:
-            return QString("Mazmorra %1").arg(zone.dungeon_level());
+            if (zone.dungeon_level() == DUNGEON_ENTRANCE_LEVEL) {
+                return "Mazmorra Entrada";
+            }
+            return QString("Mazmorra lvl %1").arg(zone.dungeon_level());
         case ZoneType::BARN:
             return "Granero";
         case ZoneType::HOUSE:
@@ -536,6 +582,13 @@ QString MapEditor::map_name_from_file(const QString& path) const {
     }
 
     return words.join(' ');
+}
+
+bool MapEditor::is_selectable_portal_destination(const Zone& zone) const {
+    const Zone& origin = current_zone();
+    const bool inside_dungeon =
+            origin.type() == ZoneType::DUNGEON && zone.type() == ZoneType::DUNGEON;
+    return zone.id() != current_zone_id && origin.can_connect_to(zone) && !inside_dungeon;
 }
 
 void MapEditor::paint_cell(int row, int col) {
@@ -644,9 +697,10 @@ std::optional<uint16_t> MapEditor::ask_destination_zone() {
     std::vector<uint16_t> ids;
 
     for (const Zone& zone: map.zones()) {
-        if (zone.id() == current_zone_id || !current_zone().can_connect_to(zone)) {
+        if (!is_selectable_portal_destination(zone)) {
             continue;
         }
+        
         names << zone_name(zone);
         ids.push_back(zone.id());
     }

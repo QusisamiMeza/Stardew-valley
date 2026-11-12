@@ -25,9 +25,12 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"cabin/bed", {Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
         {"town/ground", {Collision::NONE, TileLayer::BACKGROUND}},
         {"town/objects", {Collision::CELL, TileLayer::FOREGROUND}},
-        {"town/NPCs",
-         {Collision::CELL, TileLayer::FOREGROUND,
-          EntityInfo{EntityKind::NPC, ""}}},
+        {"town/buildings", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"town/NPCs", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::NPC, ""}}},
+        {"dungeon/ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"dungeon/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"dungeon/portals", {Collision::NONE, TileLayer::FOREGROUND, EntityInfo{EntityKind::PORTAL, ""}}},
+        {"dungeon/chest", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::CHEST, QString::fromStdString(CHEST_LABEL)}}},
 };
 
 AssetInfo get_asset_info(const QString& asset_type) {
@@ -47,6 +50,10 @@ QString npc_label(const QString& asset_id) {
     }
 
     return name.toLower();
+}
+
+QString portal_label(const QString& asset_id) {
+    return asset_id.section('/', -1).section('.', 0, 0);
 }
 
 bool belongs_to_zone(const QString& asset_path, ZoneType zone) {

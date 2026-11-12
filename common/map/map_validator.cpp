@@ -34,6 +34,15 @@ std::size_t MapValidator::count_entities(const Zone& zone, EntityKind kind) cons
                           [kind](const EntitySpawn& entity) { return entity.kind == kind; }));
 }
 
+std::size_t MapValidator::count_entities(const Zone& zone, EntityKind kind,
+                                         const std::string& label) const {
+    const std::vector<EntitySpawn>& entities = zone.entities();
+    return static_cast<std::size_t>(std::count_if(
+            entities.begin(), entities.end(), [kind, &label](const EntitySpawn& entity) {
+                return entity.kind == kind && entity.label == label;
+            }));
+}
+
 // Como se llama a cada tipo de entidad en los mensajes de error.
 std::string MapValidator::entity_label(EntityKind kind) const {
     switch (kind) {
@@ -45,6 +54,8 @@ std::string MapValidator::entity_label(EntityKind kind) const {
             return "Portal";
         case EntityKind::NPC:
             return "NPC";
+        case EntityKind::CHEST:
+            return "Cofre";
     }
     throw std::invalid_argument("MapValidator::entity_label: EntityKind desconocido");
 }
@@ -131,9 +142,9 @@ void MapValidator::check_farm(const Map& map, std::vector<std::string>& errors) 
         return;
     }
 
-    if (count_entities(*farm, EntityKind::SPAWN_POINT) == 0) {
+    if (count_entities(*farm, EntityKind::SPAWN_POINT, PLAYER_SPAWN_LABEL) == 0) {
         errors.push_back("la granja " + std::to_string(farm->id()) +
-                         ": falta el punto de aparicion");
+                         ": falta el punto de aparicion del jugador");
     }
 }
 
@@ -160,6 +171,30 @@ void MapValidator::check_town(const Map& map, std::vector<std::string>& errors) 
 void MapValidator::check_dungeon(const Map& map, std::vector<std::string>& errors) const {
     check_dungeon_levels(map, errors);
     check_dungeon_portals(map, errors);
+    check_dungeon_chests(map, errors);
+}
+
+void MapValidator::check_dungeon_chests(const Map& map, std::vector<std::string>& errors) const {
+    for (const Zone& zone: map.zones()) {
+        const std::size_t chests = count_entities(zone, EntityKind::CHEST);
+        const bool is_level = zone.type() == ZoneType::DUNGEON &&
+                              zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
+        if (!is_level) {
+            if (chests > 0) {
+                errors.push_back(zone_label(zone) +
+                                 ": los cofres solo van en los niveles 1 a 10 de la mazmorra");
+            }
+            continue;
+        }
+
+        if (chests < MIN_CHESTS_PER_LEVEL) {
+            errors.push_back(dungeon_label(zone) + ": tiene que tener al menos " +
+                             std::to_string(MIN_CHESTS_PER_LEVEL) + " cofre");
+        } else if (chests > MAX_CHESTS_PER_LEVEL) {
+            errors.push_back(dungeon_label(zone) + ": tiene " + std::to_string(chests) +
+                             " cofres pero el maximo es " + std::to_string(MAX_CHESTS_PER_LEVEL));
+        }
+    }
 }
 
 std::string MapValidator::dungeon_label(const Zone& zone) const {
@@ -388,7 +423,7 @@ void MapValidator::check_walkable_entities(const Map& map, std::vector<std::stri
         for (std::size_t j = 0; j < entities.size(); ++j) {
             const EntityKind kind = entities[j].kind;
             if (kind != EntityKind::BED && kind != EntityKind::SPAWN_POINT &&
-                kind != EntityKind::NPC) {
+                kind != EntityKind::NPC && kind != EntityKind::CHEST) {
                 continue;
             }
 

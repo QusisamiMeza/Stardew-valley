@@ -15,6 +15,8 @@ set(PROJECT_SOURCES
 
     model/assets_info.cpp
     model/assets_info.h
+    model/dungeon_editor.cpp
+    model/dungeon_editor.h
 
     tools/paint_tool.h
     tools/map_painter.h

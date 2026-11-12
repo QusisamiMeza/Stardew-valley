@@ -92,6 +92,9 @@ void AssetsSet::load_assets() {
             if (asset_info.entity && asset_info.entity->kind == EntityKind::NPC) {
                 asset_info.entity->label = npc_label(id);
             }
+            if (asset_info.entity && asset_info.entity->kind == EntityKind::PORTAL) {
+                asset_info.entity->label = portal_label(id);
+            }
             add_asset(list, id, pixmap, asset_info);
         }
     }
@@ -109,6 +112,7 @@ QListWidget* AssetsSet::create_tab(const QString& category) {
 
     QString title = category;
     addTab(list, title.replace("/", " / "));
+    
     return list;
 }
 

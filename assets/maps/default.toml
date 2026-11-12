@@ -92,7 +92,7 @@ solid = true
 asset_path = "town/objects/fence_1.png"
 
 # ---------------------------------------------------------------------------
-# Granja: donde vive el jugador. Contiene su cama y el punto de aparicion.
+# Granja: contiene el punto de aparicion y las entradas a la casa y al granero.
 # ---------------------------------------------------------------------------
 [[zones]]
 id = 0
@@ -138,6 +138,7 @@ objects = [
 
 [[zones.entities]]
 kind = "spawn"
+label = "player"
 x = 8.5
 y = 8.5
 
@@ -145,7 +146,7 @@ y = 8.5
 kind = "portal"
 x = 8.5
 y = 14.0
-target_zone = 1
+target_zone = 3
 target_x = 6.5
 target_y = 2.5
 
@@ -154,7 +155,7 @@ target_y = 2.5
 kind = "portal"
 x = 12.5
 y = 6.5
-target_zone = 12
+target_zone = 2
 target_x = 3.5
 target_y = 3.5
 
@@ -163,15 +164,95 @@ target_y = 3.5
 kind = "portal"
 x = 5.5
 y = 5.5
-target_zone = 13
+target_zone = 1
 target_x = 3.5
 target_y = 4.5
+
+# ---------------------------------------------------------------------------
+# Casa: interior de la cabaña con la cama del jugador. Solo se conecta con la granja.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 1
+type = "house"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "bed"
+asset_path = "cabin/bed/bed.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 0
+target_x = 5.5
+target_y = 6.5
+
+# ---------------------------------------------------------------------------
+# Granero: donde viven los animales. Solo se conecta con la granja.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 2
+type = "barn"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 0
+target_x = 12.5
+target_y = 7.5
 
 # ---------------------------------------------------------------------------
 # Pueblo: mercado (NPCs) y edificio del centro comunitario (bloque de paredes).
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 1
+id = 3
 type = "town"
 width = 12
 height = 12
@@ -216,7 +297,7 @@ target_y = 13.5
 kind = "portal"
 x = 6.5
 y = 10.5
-target_zone = 14
+target_zone = 4
 target_x = 2.5
 target_y = 1.5
 
@@ -249,563 +330,10 @@ y = 9.5
 asset_path = "town/NPCs/NPC_Robin.png"
 
 # ---------------------------------------------------------------------------
-# Mazmorra: 10 niveles encadenados por portales. Se entra por la entrada (nivel 0,
-# al final del archivo). Cada nivel tiene un portal next al siguiente y uno exit a la entrada.
-# Nivel 1
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 2
-type = "dungeon"
-level = 1
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 3
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 2
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 3
-type = "dungeon"
-level = 2
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 4
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 3
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 4
-type = "dungeon"
-level = 3
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 5
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 4
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 5
-type = "dungeon"
-level = 4
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 6
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 5
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 6
-type = "dungeon"
-level = 5
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 7
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 6
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 7
-type = "dungeon"
-level = 6
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 8
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 7
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 8
-type = "dungeon"
-level = 7
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 9
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 8
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 9
-type = "dungeon"
-level = 8
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 10
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 9
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 10
-type = "dungeon"
-level = 9
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 11
-target_x = 1.5
-target_y = 2.5
-
-# Nivel 10: el next vuelve a la entrada.
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 11
-type = "dungeon"
-level = 10
-width = 8
-height = 8
-ground = [
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-  "................",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-label = "exit"
-x = 1.5
-y = 1.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-[[zones.entities]]
-kind = "portal"
-label = "next"
-x = 6.5
-y = 6.5
-target_zone = 14
-target_x = 5.5
-target_y = 6.5
-
-# ---------------------------------------------------------------------------
-# Granero: donde viven los animales. Solo se conecta con la granja.
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 12
-type = "barn"
-width = 8
-height = 8
-ground = [
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "portal"
-x = 1.5
-y = 1.5
-target_zone = 0
-target_x = 12.5
-target_y = 7.5
-
-# ---------------------------------------------------------------------------
-# Casa: interior de la cabaña con la cama del jugador. Solo se conecta con la granja.
-# ---------------------------------------------------------------------------
-[[zones]]
-id = 13
-type = "house"
-width = 8
-height = 8
-ground = [
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-  "================",
-]
-objects = [
-  "################",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "##            ##",
-  "################",
-]
-
-[[zones.entities]]
-kind = "bed"
-asset_path = "cabin/bed/bed.png"
-x = 5.5
-y = 2.5
-
-[[zones.entities]]
-kind = "portal"
-x = 1.5
-y = 1.5
-target_zone = 0
-target_x = 5.5
-target_y = 6.5
-
-# ---------------------------------------------------------------------------
 # Entrada a la mazmorra (nivel 0): sin enemigos. Sale al pueblo y lleva al nivel 1.
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 14
+id = 4
 type = "dungeon"
 level = 0
 width = 8
@@ -836,7 +364,7 @@ objects = [
 kind = "portal"
 x = 1.5
 y = 1.5
-target_zone = 1
+target_zone = 3
 target_x = 6.5
 target_y = 9.5
 
@@ -845,6 +373,559 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 2
+target_zone = 5
 target_x = 1.5
 target_y = 2.5
+
+# ---------------------------------------------------------------------------
+# Mazmorra: 10 niveles encadenados por portales. Se entra por la entrada (nivel 0,
+# zona anterior). Cada nivel tiene un portal next al siguiente y uno exit a la entrada.
+# Nivel 1
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 5
+type = "dungeon"
+level = 1
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 6
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 2
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 6
+type = "dungeon"
+level = 2
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 7
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 3
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 7
+type = "dungeon"
+level = 3
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 8
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 4
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 8
+type = "dungeon"
+level = 4
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 9
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 5
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 9
+type = "dungeon"
+level = 5
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 10
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 6
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 10
+type = "dungeon"
+level = 6
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 11
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 7
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 11
+type = "dungeon"
+level = 7
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 12
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 8
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 12
+type = "dungeon"
+level = 8
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 13
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 9
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 13
+type = "dungeon"
+level = 9
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 14
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+# Nivel 10: el next vuelve a la entrada.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 14
+type = "dungeon"
+level = 10
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 4
+target_x = 5.5
+target_y = 6.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
