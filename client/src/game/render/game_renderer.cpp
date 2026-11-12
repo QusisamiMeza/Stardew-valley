@@ -29,6 +29,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         sprites(textures),
         animal_renderer(sprites),
         crop_renderer(sprites),
+        rock_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
         inventory_bar(sprites, text),
@@ -80,6 +81,10 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
         animal_renderer.collect(snapshot.animals, camera, drawables);
+    }
+
+    if (zone != nullptr && zone->type() == ZoneType::DUNGEON) {
+        rock_renderer.collect(snapshot.objects, camera, drawables);
     }
 
     std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
