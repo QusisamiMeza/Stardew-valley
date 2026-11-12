@@ -1,0 +1,49 @@
+#include "settings_input.h"
+
+#include <unordered_set>
+
+namespace {
+const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTINPUT,
+                                              SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
+}  // namespace
+
+SettingsInput::SettingsInput(ClientNetwork& network, SettingsMenu& menu):
+        network(network), menu(menu) {}
+
+bool SettingsInput::captures_keyboard() const { return menu.is_open(); }
+
+bool SettingsInput::handle_event(const SDL_Event& event) {
+    if (!menu.is_open()) {
+        return try_open(event);
+    }
+    return handle_open(event);
+}
+
+bool SettingsInput::try_open(const SDL_Event& event) {
+    if (event.type != SDL_MOUSEBUTTONDOWN || event.button.button != SDL_BUTTON_LEFT ||
+        !menu.hit_gear(event.button.x, event.button.y)) {
+        return false;
+    }
+    menu.toggle();
+    return true;
+}
+
+bool SettingsInput::handle_open(const SDL_Event& event) {
+    if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE) {
+        menu.close();
+        return true;
+    }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
+        menu.hit_gear(event.button.x, event.button.y)) {
+        menu.toggle();
+        return true;
+    }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
+        menu.hit_multiplayer_button(event.button.x, event.button.y)) {
+        network.enable_multiplayer();
+        return true;
+    }
+    return SWALLOWED.count(event.type) > 0;
+}

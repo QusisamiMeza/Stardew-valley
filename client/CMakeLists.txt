@@ -62,6 +62,8 @@ add_executable(client
       src/game/input/animal_input.cpp
       src/game/hud/clock_hud.cpp
       src/game/hud/money_hud.cpp
+      src/game/settings/settings_menu.cpp
+      src/game/input/settings_input.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

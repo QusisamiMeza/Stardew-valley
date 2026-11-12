@@ -1,0 +1,35 @@
+#ifndef SETTINGS_MENU_H
+#define SETTINGS_MENU_H
+
+#include <string>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "../render/text_renderer.h"
+#include "messages/multiplayer_status.h"
+
+class SettingsMenu {
+public:
+    SettingsMenu(SDL2pp::Texture& panel, TextRenderer& text);
+
+    void toggle();
+    void close();
+    bool is_open() const;
+
+    bool hit_multiplayer_button(int x, int y) const;
+    void show_multiplayer_status(const MultiplayerStatus& status);
+    void draw(SDL2pp::Renderer& renderer);
+    bool hit_gear(int x, int y) const;
+
+private:
+    SDL2pp::Texture& panel;
+    TextRenderer& text;
+    bool opened = false;
+    std::string message;
+    SDL2pp::Rect button;
+    SDL2pp::Rect gear;
+
+    void draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area) const;
+};
+
+#endif  // SETTINGS_MENU_H

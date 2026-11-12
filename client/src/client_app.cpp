@@ -11,6 +11,7 @@
 #include "game/input/chat_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
+#include "game/input/settings_input.h"
 #include "game/input/slot_input.h"
 #include "game/input/world_input.h"
 #include "game/render/game_renderer.h"
@@ -44,6 +45,7 @@ int ClientApp::run(const LauncherResult& result) {
         Inventory last_inventory{};
 
         InputRouter router(network);
+        router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
@@ -68,6 +70,11 @@ int ClientApp::run(const LauncherResult& result) {
             ChatMessage chat;
             while (network.try_pop_chat(chat)) {
                 game_renderer.chat().add(chat);
+            }
+
+            MultiplayerStatus status;
+            while (network.try_pop_multiplayer_status(status)) {
+                game_renderer.settings().show_multiplayer_status(status);
             }
 
             game_renderer.render(last_snapshot, last_inventory);
