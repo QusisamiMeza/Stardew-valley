@@ -24,7 +24,6 @@ set(CMAKE_AUTORCC ON)
 add_executable(client
       src/main.cpp
       src/client_app.cpp
-      src/network/client_identity.cpp
       src/network/client_network.cpp
       src/network/receiver.cpp
       src/network/sender.cpp

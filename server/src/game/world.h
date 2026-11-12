@@ -16,10 +16,10 @@
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../game_config.h"
+#include "dungeon/dungeon.h"
 #include "farm/animal_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
-#include "dungeon/dungeon.h"
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
@@ -65,7 +65,7 @@ public:
 
     // Agrega un jugador en el punto de aparición inicial. Retorna false si el ID ya existe.
     bool add_player(uint32_t id, const std::string& name, PlayerAppearance appearance = {},
-                    std::string token_hash = "");
+                    std::string username = "");
 
     // Remueve un jugador del mundo.
     void remove_player(uint32_t id);

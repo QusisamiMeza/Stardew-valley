@@ -20,6 +20,8 @@ private:
     SenderThread sender;
     ReceiverThread receiver;
 
+    std::string get_default_username() const;
+
 public:
     ClientNetwork(const char* hostname, const char* servername);
 

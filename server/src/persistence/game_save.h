@@ -10,8 +10,8 @@
 #include "../../../common/protocol/protocol_enums.h"
 
 struct PlayerSave {
+    std::string username;
     std::string name;
-    std::string token_hash;
     PlayerAppearance appearance;
     float pos_x = 0.0f;
     float pos_y = 0.0f;
@@ -48,6 +48,7 @@ struct GameSave {
     std::string game_name;
     std::string invite_code;
     std::string map_id;
+    std::string owner_username;
     std::string owner_name;
     PlayerAppearance owner_appearance;
     bool multiplayer = false;
