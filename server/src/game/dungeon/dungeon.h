@@ -4,10 +4,12 @@
 #include <cstdint>
 #include <vector>
 
-#include "map/map.h"
-#include "map/zone.h"
+#include "../../../../common/protocol/messages/world_snapshot.h"
 #include "../player.h"
 #include "../utils/tile_pos.h"
+#include "map/map.h"
+#include "map/zone.h"
+
 #include "mineral_catalog.h"
 #include "room.h"
 
@@ -36,6 +38,9 @@ public:
     const std::vector<Room>& get_rooms() const;
     const MineralCatalog& get_catalog() const;
 
+    // Vuelca todas las rocas vivas del dungeon en snapshot.objects.
+    void fill_snapshot(WorldSnapshot& out) const;
+
     Dungeon(const Dungeon&) = delete;
     Dungeon& operator=(const Dungeon&) = delete;
 
@@ -50,4 +55,3 @@ private:
 };
 
 #endif  // DUNGEON_H
-

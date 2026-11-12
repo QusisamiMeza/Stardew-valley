@@ -404,8 +404,8 @@ void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/)
 }
 
 void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
-    const auto tile = interaction::requested_tile(
-            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    const auto tile = interaction::requested_tile(zone, actor, action.target_x, action.target_y,
+                                                  INTERACTION_REACH);
     if (!tile.has_value()) {
         return;
     }
@@ -607,4 +607,5 @@ void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType)
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());
+    dungeon.fill_snapshot(out);
 }

@@ -69,7 +69,17 @@ enum class CropType : uint8_t {
 
 enum class AnimalType : uint8_t { NONE = 0x00, COW = 0x01, HEN = 0x02 };
 
-enum class ObjectType : uint8_t { CHEST = 0x01, BED = 0x02, FURNITURE = 0x03, SPIKE_TRAP = 0x04 };
+enum class ObjectType : uint8_t {
+    CHEST = 0x01,
+    BED = 0x02,
+    FURNITURE = 0x03,
+    SPIKE_TRAP = 0x04,
+    // Rocas minerales del dungeon (ItemType COAL/LAPIS/SILVER/GOLD → ObjectType)
+    ROCK_COAL = 0x05,
+    ROCK_LAPIS = 0x06,
+    ROCK_SILVER = 0x07,
+    ROCK_GOLD = 0x08,
+};
 
 enum class BundleType : uint8_t {
     CROPS = 0x01,            // set de cultivos

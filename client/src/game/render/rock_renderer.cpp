@@ -1,11 +1,12 @@
 #include "rock_renderer.h"
 
+#include <map>
 #include <string>
-#include <unordered_map>
 
 namespace {
 // Diccionario en vez de switch (convención del proyecto).
-const std::unordered_map<ObjectType, std::string> ROCK_SPRITE{
+// Se usa std::map porque ObjectType es un enum class sin std::hash.
+const std::map<ObjectType, std::string> ROCK_SPRITE{
         {ObjectType::ROCK_COAL, "ore_coal"},
         {ObjectType::ROCK_LAPIS, "ore_lapis"},
         {ObjectType::ROCK_SILVER, "ore_silver"},
