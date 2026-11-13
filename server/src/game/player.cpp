@@ -16,7 +16,8 @@ Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint1
         appearance(appearance),
         body(start, Hitbox(HALFWIDTH, DEPTH), zone_id),
         vitals(config.life, config.life, config.energy, config.energy),
-        speed(config.speed) {}
+        speed(config.speed),
+        sword_damage(config.sword_damage) {}
 
 float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
@@ -95,7 +96,16 @@ uint16_t Player::zone_id() const { return body.player_zone_id; }
 
 Position Player::position() const { return body.pos; }
 
+Body& Player::get_body() { return body; }
+
 const Body& Player::get_body() const { return body; }
+
+uint16_t Player::get_damage() const {
+    if (vitals.is_badly_hurt() || vitals.is_exhausted()) {
+        return std::max(1, sword_damage / 2);
+    }
+    return sword_damage;
+}
 
 void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
 uint16_t Player::get_health() const { return vitals.get_health(); }
@@ -331,7 +341,11 @@ bool Player::is_action_in_progress() const { return current_action != PlayerActi
 
 void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
 
+void Player::take_damage(uint16_t amount) { vitals.take_damage(amount); }
+
 bool Player::is_unconscious() const { return vitals.is_unconscious(); }
+
+uint8_t Player::get_health_percent() const { return vitals.health_percent(); }
 
 void Player::select_slot(uint8_t slot) {
     if (is_action_in_progress()) {

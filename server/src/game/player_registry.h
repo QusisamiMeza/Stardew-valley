@@ -37,6 +37,9 @@ public:
     std::vector<PlayerSave> to_saves() const;
     void fill_snapshot(WorldSnapshot& out) const;
 
+    // Agrega el cuerpo de cada jugador a out, para usarlos como obstaculos.
+    void collect_bodies(std::vector<const Body*>& out) const;
+
     PlayerRegistry(const PlayerRegistry&) = delete;
     PlayerRegistry& operator=(const PlayerRegistry&) = delete;
     PlayerRegistry(PlayerRegistry&&) = default;
