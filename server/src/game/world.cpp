@@ -404,8 +404,8 @@ void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/)
 }
 
 void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
-    const auto tile = interaction::requested_tile(
-            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    const auto tile = interaction::requested_tile(zone, actor, action.target_x, action.target_y,
+                                                  INTERACTION_REACH);
     if (!tile.has_value()) {
         return;
     }
@@ -439,6 +439,13 @@ void World::interact_in_dungeon(Player& actor, const Zone& zone, const Action& a
     }
 }
 
+std::vector<const Body*> World::collect_obstacles() const {
+    std::vector<const Body*> obstacles;
+    players.collect_bodies(obstacles);
+    dungeon.collect_bodies(obstacles);
+    return obstacles;
+}
+
 WorldUpdateResult World::update(float delta_seconds) {
     // El reloj se detiene solo al llegar a las 2:00. Terminar el dia no es
     // decision del World: el enunciado pide el Ok de todos los jugadores
@@ -453,15 +460,41 @@ WorldUpdateResult World::update(float delta_seconds) {
                 result.inventory_changed_players.push_back(id);
             }
         }
+    }
 
+    // Obstaculos del tick: los cuerpos de todos los jugadores y enemigos
+    std::vector<const Body*> obstacles = collect_obstacles();
+    std::vector<Zone*> zones_to_reset;
+
+    for (auto& [id, current_player]: players.all()) {
         const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
             continue;
         }
-        movement_system.move_player(*zone, current_player,
-                                    current_player.next_position(delta_seconds), players);
+        movement_system.move(*zone, current_player.get_body(),
+                             current_player.next_position(delta_seconds), obstacles);
+        const uint16_t current_zone = current_player.zone_id();
         portal_manager.check_portal(current_player, world_map);
+        const uint16_t new_zone_id = current_player.zone_id();
+
+        if (current_zone != new_zone_id &&
+            is_only_player_in_zone(current_player.get_id(), new_zone_id)) {
+            Zone* dest_zone = world_map.find_zone(new_zone_id);
+            if (dest_zone != nullptr && dest_zone->type() == ZoneType::DUNGEON) {
+                zones_to_reset.push_back(dest_zone);
+            }
+        }
     }
+
+    if (!zones_to_reset.empty()) {
+        for (Zone* dest_zone: zones_to_reset) {
+            dungeon.reset_room(*dest_zone);
+        }
+
+        obstacles = collect_obstacles();
+    }
+
+    dungeon.update(delta_seconds, world_map, players, obstacles, movement_system);
 
     return result;
 }
@@ -508,6 +541,16 @@ Position World::spawn_point_in(const Zone& zone) const {
     return Position(spawn->x, spawn->y);
 }
 
+// Asume que el player con ese id esta en zone
+bool World::is_only_player_in_zone(uint32_t player_id, uint16_t zone_id) const {
+    for (const auto& [id, player]: players.all()) {
+        if (id != player_id && player.zone_id() == zone_id) {
+            return false;
+        }
+    }
+    return true;
+}
+
 std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
     // Tabla declarada como static constexpr para que viva en el segmento de
     // datos de solo lectura y no se reconstruya en cada llamada. No es
@@ -516,8 +559,10 @@ std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
     static constexpr std::array<ToolOption, 8> TABLE = {{
             {ItemType::HOE, PlayerAction::USE_TOOL, &World::till_tile, false},
             {ItemType::WATERING_CAN, PlayerAction::USE_TOOL, &World::water_tile, false},
-            {ItemType::PICKAXE, PlayerAction::USE_TOOL, &World::swing_pickaxe, false},
-            {ItemType::SWORD, PlayerAction::USE_TOOL, &World::swing_sword, false},
+            // Picar mineral lo anade al inventario
+            {ItemType::PICKAXE, PlayerAction::USE_TOOL, &World::swing_pickaxe, true},
+            // Puede anadir plata de los enemigos al inventario
+            {ItemType::SWORD, PlayerAction::USE_TOOL, &World::swing_sword, true},
             {ItemType::STRAWBERRY_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
             {ItemType::POTATO_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
             {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
@@ -599,7 +644,13 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
     }
 }
 
-void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
+void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    if (zone.type() == ZoneType::DUNGEON) {
+        Zone* mutable_zone = world_map.find_zone(zone.id());
+        if (mutable_zone != nullptr) {
+            dungeon.handle_sword(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
+        }
+    }
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";
 }
@@ -607,4 +658,5 @@ void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType)
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());
+    dungeon.fill_snapshot(out);
 }

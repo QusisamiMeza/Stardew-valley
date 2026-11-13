@@ -16,10 +16,10 @@
 #include "../../../common/protocol/messages/action.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../game_config.h"
+#include "dungeon/dungeon.h"
 #include "farm/animal_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
-#include "dungeon/dungeon.h"
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
@@ -209,6 +209,10 @@ private:
 
     void interact_in_farm(Player& actor, const Zone& zone, const Action& action);
     void interact_in_dungeon(Player& actor, const Zone& zone, const Action& action);
+
+    bool is_only_player_in_zone(uint32_t player_id, uint16_t zone_id) const;
+
+    std::vector<const Body*> collect_obstacles() const;
 
     // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);

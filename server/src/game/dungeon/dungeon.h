@@ -4,10 +4,11 @@
 #include <cstdint>
 #include <vector>
 
-#include "map/map.h"
-#include "map/zone.h"
 #include "../player.h"
 #include "../utils/tile_pos.h"
+#include "map/map.h"
+#include "map/zone.h"
+
 #include "mineral_catalog.h"
 #include "room.h"
 
@@ -27,14 +28,23 @@ public:
     // Procesa el picado de una roca en la zona dada
     bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost = 2);
 
+    bool handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost = 2);
+
     // Procesa la interacción con objetos (cofres) en la zona dada
-    bool handle_interaction(Player& player, Zone& zone, TilePos tile);
+    bool handle_interaction(Player& player, const Zone& zone, TilePos tile);
 
     // Regeneración diaria de minerales y respawn de enemigos
     void advance_day(Map& world_map);
 
+    void reset_room(Zone& zone);
+
     const std::vector<Room>& get_rooms() const;
     const MineralCatalog& get_catalog() const;
+
+    void collect_bodies(std::vector<const Body*>& out) const;
+    void update(float delta_time, const Map& map, PlayerRegistry& players,
+                const std::vector<const Body*>& obstacles, const MovementSystem& movement);
+    void fill_snapshot(WorldSnapshot& out) const;
 
     Dungeon(const Dungeon&) = delete;
     Dungeon& operator=(const Dungeon&) = delete;
@@ -50,4 +60,3 @@ private:
 };
 
 #endif  // DUNGEON_H
-

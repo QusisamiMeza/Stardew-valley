@@ -1,12 +1,21 @@
 #ifndef ROOM_H
 #define ROOM_H
 
+#include <cstddef>
 #include <cstdint>
+#include <memory>
+#include <random>
+#include <set>
 #include <vector>
 
-#include "map/zone.h"
+#include "../../config/combat_config.h"
+#include "../movement_system.h"
 #include "../player.h"
+#include "../player_registry.h"
 #include "../utils/tile_pos.h"
+#include "enemy/enemy.h"
+#include "map/zone.h"
+
 #include "mineral_catalog.h"
 #include "mineral_rock.h"
 
@@ -19,7 +28,7 @@ struct DungeonChest {
 // Administra un piso o nivel específico de la mazmorra.
 class Room {
 public:
-    Room(uint16_t zone_id, uint8_t room_level);
+    Room(uint16_t zone_id, uint8_t room_level, CombatConfig config = CombatConfig());
 
     ~Room() = default;
 
@@ -37,18 +46,35 @@ public:
     bool hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
                   uint16_t energy_cost = 2);
 
+    bool hit_enemy(Player& player, TilePos tile, uint16_t energy_cost = 2);
     // Abre un cofre abandonado en la posición tile y otorga su recompensa de oro al jugador.
     bool open_chest(Player& player, TilePos tile);
 
-    // Spawnea enemigos alrededor de los hints del editor
+    // Spawnea enemigos alrededor de los hints del editor.
+    // Si ya habia enemigos, los limpia y spawnea//
+    // Si no hay hints del editor, usa todas las celdas
     void spawn_enemies(Zone& zone);
+
+    // Pone un enemigo del tipo dado en el centro de la celda, sin validarla.
+    // Un vampiro queda sin pareja. Devuelve el enemigo creado.
+    // Pensado para los tests: evita el azar del spawn.
+    Enemy* place_enemy(const Zone& zone, EnemyType type, TilePos tile);
 
     // Limpia las rocas existentes de la sala
     void clear_minerals(Zone& zone);
 
+    void collect_bodies(std::vector<const Body*>& out) const;
+
+    void update(float delta_time, const Zone& zone, PlayerRegistry& players,
+                const std::vector<const Body*>& obstacles, const MovementSystem& movement);
+
+    void reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count);
+    void fill_snapshot(WorldSnapshot& out) const;
     const std::vector<MineralRock>& get_rocks() const;
     const std::vector<TilePos>& get_enemy_spawn_hints() const;
     const std::vector<DungeonChest>& get_chests() const;
+    const std::vector<std::unique_ptr<Enemy>>& get_enemies() const;
+    const std::vector<Projectile>& get_projectiles() const;
 
     Room(const Room&) = delete;
     Room& operator=(const Room&) = delete;
@@ -59,16 +85,55 @@ public:
 private:
     uint16_t zone_id;
     uint8_t room_level;
+    // Grupos por sala
+    uint8_t min_groups_per_level = 1;
+    uint8_t max_groups_per_level = 2;
+    uint32_t next_enemy_id = 1;
+    uint32_t next_spawn_group_id = 1;
+    uint32_t next_projectile_id = 1;
     uint32_t next_rock_id;
     std::vector<MineralRock> rocks;
     std::vector<TilePos> enemy_spawn_hints;
     std::vector<DungeonChest> chests;
-
+    std::vector<std::unique_ptr<Enemy>> enemies;
+    std::vector<Projectile> projectiles;
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
-    bool is_tile_occupied(TilePos tile) const;
+    bool is_tile_occupied(const Zone& zone, TilePos tile) const;
     std::vector<TilePos> collect_walkable_tiles(const Zone& zone) const;
+
+    // Celdas donde puede pararse un enemigo: las transitables sin roca ni
+    // ninguna entidad (portal, cofre) encima.
+    std::vector<TilePos> collect_spawnable_tiles(const Zone& zone) const;
+
+    void damage_player(Player& victim, uint16_t damage);
+
+    void update_projectiles(float delta_time, const Zone& zone, PlayerRegistry& players,
+                            const MovementSystem& movement);
+
+    void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id,
+                     std::mt19937& gen);
+
+    // La pareja de vampiros: uno de cada sexo, enlazados entre si.
+    void spawn_vampire_pair(const Zone& zone, const TilePos center, uint32_t group_id);
+
+    void add_enemy(const Zone& zone, std::unique_ptr<Enemy> enemy);
+
+    void check_blood_spilled(const Player& player);
+
+    std::vector<TilePos> find_free_cluster(const Zone& zone, TilePos center,
+                                           std::size_t needed) const;
+
+    Player* find_closest_prey(Position from, PlayerRegistry& players) const;
+
+    Enemy* find_alive_enemy_at(TilePos tile);
+    bool has_enemy_at(TilePos tile) const;
+
+    uint32_t take_enemy_id();
+    uint32_t take_group_id();
+
+
+    CombatConfig config;
 };
 
 #endif  // ROOM_H
-
