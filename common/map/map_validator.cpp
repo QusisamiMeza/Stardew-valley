@@ -472,8 +472,7 @@ void MapValidator::check_walkable_entities(const Map& map, std::vector<std::stri
         for (std::size_t j = 0; j < entities.size(); ++j) {
             const EntityKind kind = entities[j].kind;
             if (kind != EntityKind::BED && kind != EntityKind::SPAWN_POINT &&
-                kind != EntityKind::NPC && kind != EntityKind::CHEST &&
-                kind != EntityKind::BUNDLE) {
+                kind != EntityKind::NPC && kind != EntityKind::CHEST) {
                 continue;
             }
 
