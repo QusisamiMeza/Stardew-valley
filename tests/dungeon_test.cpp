@@ -1,10 +1,13 @@
 #include "game/dungeon/dungeon.h"
 
+#include <cstddef>
+
 #include <gtest/gtest.h>
 
 #include "default_map_zones.h"
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
+#include "game/game_limits.h"
 #include "game/world.h"
 #include "map/map_parser.h"
 
@@ -12,7 +15,7 @@ namespace {
 
 Map load_test_map() {
     MapParser parser;
-    return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml");
+    return parser.load(std::string(TEST_MAPS_DIR) + "/prueba_editor.toml");
 }
 
 Player make_test_player() {
@@ -222,5 +225,165 @@ TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {
         } else {
             EXPECT_EQ(room.get_rocks().size(), 5u);
         }
+    }
+}
+
+// ============================================================
+// INTEGRACION CON EL WORLD: ENEMIGOS
+// ============================================================
+
+namespace {
+
+const uint32_t HERO_ID = 1;
+const uint32_t SIDEKICK_ID = 2;
+const uint8_t SWORD_SLOT = 3;
+// Mas enemigos de los que el spawn pone en una sala: si siguen todos, la sala
+// no se volvio a poblar.
+const std::size_t PLACED_CROWD = 30;
+
+Room& room_of(World& world, uint16_t zone_id) {
+    Room* room = world.get_dungeon().find_room(zone_id);
+    EXPECT_NE(room, nullptr);
+    return *room;
+}
+
+const Zone& zone_of(const Map& map, uint16_t zone_id) {
+    const Zone* zone = map.find_zone(zone_id);
+    EXPECT_NE(zone, nullptr);
+    return *zone;
+}
+
+// Una celda transitable con su vecina de la derecha tambien libre.
+TilePos free_pair_start(const Zone& zone) {
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x + 1 < zone.width(); ++x) {
+            const bool free = !zone.is_solid_at(x, y) && !zone.is_solid_at(x + 1, y) &&
+                              !zone.is_occupied_at(x, y) && !zone.is_occupied_at(x + 1, y) &&
+                              zone.find_entity_at(EntityKind::PORTAL, x, y) == nullptr &&
+                              zone.find_entity_at(EntityKind::PORTAL, x + 1, y) == nullptr;
+            if (free) {
+                return TilePos{x, y};
+            }
+        }
+    }
+    ADD_FAILURE() << "La zona no tiene dos celdas libres seguidas";
+    return TilePos{0, 0};
+}
+
+void place_crowd(World& world, const Map& map, uint16_t zone_id) {
+    Room& room = room_of(world, zone_id);
+    const Zone& zone = zone_of(map, zone_id);
+    const TilePos tile = free_pair_start(zone);
+    for (std::size_t i = 0; i < PLACED_CROWD; ++i) {
+        room.place_enemy(zone, EnemyType::SKELETON, tile);
+    }
+}
+
+// Deja al jugador parado sobre el portal "next" de la entrada, que lleva al nivel 1.
+void stand_on_entrance_portal(World& world, const Map& map, uint32_t id) {
+    const EntitySpawn* portal =
+            zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE)
+                    .find_entity_by_label(EntityKind::PORTAL, PORTAL_NEXT_LABEL);
+    ASSERT_NE(portal, nullptr);
+    ASSERT_EQ(portal->target_zone, default_map::ZONE_DUNGEON_LEVEL_1);
+    world.player(id)->set_zone_id(default_map::ZONE_DUNGEON_ENTRANCE);
+    world.player(id)->set_position(Position{portal->x, portal->y});
+}
+
+void swing_sword_at(World& world, uint32_t id, TilePos tile) {
+    world.apply_action(id, Action{.type = ActionType::SELECT_SLOT,
+                                  .target_x = 0.0f,
+                                  .target_y = 0.0f,
+                                  .target_entity_id = 0,
+                                  .item_slot = SWORD_SLOT});
+    world.apply_action(id, Action{.type = ActionType::USE_TOOL,
+                                  .target_x = static_cast<float>(tile.x) + 0.5f,
+                                  .target_y = static_cast<float>(tile.y) + 0.5f,
+                                  .target_entity_id = 0,
+                                  .item_slot = 0});
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+}
+
+}  // namespace
+
+TEST(DungeonWorldTest, EnteringAnEmptyRoomRepopulatesIt) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    place_crowd(world, map, default_map::ZONE_DUNGEON_LEVEL_1);
+    stand_on_entrance_portal(world, map, HERO_ID);
+
+    world.update(0.05f);
+
+    ASSERT_EQ(world.player(HERO_ID)->zone_id(), default_map::ZONE_DUNGEON_LEVEL_1);
+    EXPECT_LT(room_of(world, default_map::ZONE_DUNGEON_LEVEL_1).get_enemies().size(), PLACED_CROWD);
+}
+
+TEST(DungeonWorldTest, EnteringAnOccupiedRoomKeepsItsEnemies) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    ASSERT_TRUE(world.add_player(SIDEKICK_ID, "bob"));
+    world.player(SIDEKICK_ID)->set_zone_id(default_map::ZONE_DUNGEON_LEVEL_1);
+    world.player(SIDEKICK_ID)->set_position(Position{4.5f, 4.5f});
+    place_crowd(world, map, default_map::ZONE_DUNGEON_LEVEL_1);
+    stand_on_entrance_portal(world, map, HERO_ID);
+
+    world.update(0.05f);
+
+    ASSERT_EQ(world.player(HERO_ID)->zone_id(), default_map::ZONE_DUNGEON_LEVEL_1);
+    EXPECT_GE(room_of(world, default_map::ZONE_DUNGEON_LEVEL_1).get_enemies().size(), PLACED_CROWD);
+}
+
+// La entrada no tiene enemigos propios: el unico es el que pone el test.
+TEST(DungeonWorldTest, SwordKillsEnemyInTheDungeon) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
+    const TilePos hero_tile = free_pair_start(entrance);
+    const TilePos target{static_cast<uint16_t>(hero_tile.x + 1), hero_tile.y};
+    world.player(HERO_ID)->set_zone_id(entrance.id());
+    world.player(HERO_ID)->set_position(Position{static_cast<float>(hero_tile.x) + 0.5f,
+                                                 static_cast<float>(hero_tile.y) + 0.5f});
+    const Enemy* skeleton =
+            room_of(world, entrance.id()).place_enemy(entrance, EnemyType::SKELETON, target);
+
+    for (int swing = 0; swing < 20 && skeleton->is_alive(); ++swing) {
+        swing_sword_at(world, HERO_ID, target);
+    }
+
+    EXPECT_FALSE(skeleton->is_alive());
+    EXPECT_LT(world.player(HERO_ID)->get_energy(), world.player(HERO_ID)->get_max_energy());
+}
+
+TEST(DungeonWorldTest, SwordOutsideTheDungeonDoesNothing) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    world.player(HERO_ID)->set_zone_id(default_map::ZONE_FARM);
+    world.player(HERO_ID)->set_position(Position{5.5f, 5.5f});
+    const uint16_t energy = world.player(HERO_ID)->get_energy();
+
+    swing_sword_at(world, HERO_ID, TilePos{6, 5});
+
+    EXPECT_EQ(world.player(HERO_ID)->get_energy(), energy);
+}
+
+TEST(DungeonWorldTest, WorldSnapshotIncludesDungeonEnemies) {
+    World world(load_test_map());
+    std::size_t expected = 0;
+    for (const Room& room: world.get_dungeon().get_rooms()) {
+        expected += room.get_enemies().size();
+    }
+    ASSERT_GT(expected, 0u);
+
+    WorldSnapshot out;
+    world.fill_snapshot(out);
+
+    EXPECT_EQ(out.enemies.size(), expected);
+    for (const EnemySnapshot& enemy: out.enemies) {
+        const Room* room = world.get_dungeon().find_room(enemy.zone_id);
+        EXPECT_NE(room, nullptr) << "Enemigo en la zona " << enemy.zone_id;
     }
 }
