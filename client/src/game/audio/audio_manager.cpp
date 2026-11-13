@@ -1,38 +1,83 @@
 #include "audio_manager.h"
 
+#include <iostream>
+
+const int DEFAULT_MUSIC_VOLUME = MIX_MAX_VOLUME / 16;
+const int DEFAULT_EFFECTS_VOLUME = MIX_MAX_VOLUME / 8;
+
+const int STEPS_CHANNEL = 0;
+
 AudioManager::AudioManager(SDL2pp::Mixer& mixer, const Map& map, uint32_t local_player_id):
-        music(mixer), map(map), local_player_id(local_player_id) {}
+        mixer(mixer),
+        catalog(sounds),
+        music(mixer),
+        map(map),
+        local_player_id(local_player_id) {
+    music.set_volume(DEFAULT_MUSIC_VOLUME);
+    mixer.SetVolume(-1, DEFAULT_EFFECTS_VOLUME);
+    mixer.ReserveChannels(1);
+}
 
 void AudioManager::update(const WorldSnapshot& snapshot) {
-    for (const PlayerSnapshot& player: snapshot.players) {
-        if (player.player_id != local_player_id) {
-            continue;
-        }
-
-        if (last_zone == player.zone_id) {
-            return;
-        }
-
-        last_zone = player.zone_id;
-
-        if (const Zone* zone = map.find_zone(player.zone_id)) {
-            music.play(track_for(zone->type()));
-        }
-        
+    if (last_tick == snapshot.current_tick) {
         return;
+    }
+    last_tick = snapshot.current_tick;
+
+    const std::optional<PlayerSnapshot> now = find_snapshot(snapshot);
+    if (!now) {
+        return;
+    }
+
+    if (!last_snapshot || last_snapshot->zone_id != now->zone_id) {
+        update_music(*now);
+    }
+
+    if (last_snapshot) {
+        update_effects(*last_snapshot, *now);
+    }
+
+    last_snapshot = *now;
+}
+
+std::optional<PlayerSnapshot> AudioManager::find_snapshot(const WorldSnapshot& snapshot) const {
+    for (const PlayerSnapshot& player: snapshot.players) {
+        if (player.player_id == local_player_id) {
+            return player;
+        }
+    }
+
+    return std::nullopt;
+}
+
+void AudioManager::update_music(const PlayerSnapshot& now) {
+    if (const Zone* zone = map.find_zone(now.zone_id)) {
+        music.play(catalog.music_for(zone->type()));
     }
 }
 
-const char* AudioManager::track_for(ZoneType type) {
-    switch (type) {
-        case ZoneType::DUNGEON:
-            return "music/dungeon.ogg";
-        case ZoneType::TOWN:
-            return "music/town.ogg";
-        case ZoneType::FARM:
-        case ZoneType::BARN:
-        case ZoneType::HOUSE:
-        default:
-            return "music/farm.ogg";
+void AudioManager::update_effects(const PlayerSnapshot& before, const PlayerSnapshot& now) {
+    update_steps(before, now);
+}
+
+void AudioManager::update_steps(const PlayerSnapshot& before, const PlayerSnapshot& now) {
+    const bool moving = before.pos_x != now.pos_x || before.pos_y != now.pos_y;
+
+    if (moving && !steps_playing) {
+        play_effect("steps", STEPS_CHANNEL, -1);  // -1 = loop hasta que se detenga
+        steps_playing = true;
+
+    } else if (!moving && steps_playing) {
+        mixer.HaltChannel(STEPS_CHANNEL);
+        steps_playing = false;
+    }
+}
+
+void AudioManager::play_effect(const std::string& id, int channel, int loops) {
+    try {
+        mixer.PlayChannel(channel, catalog.effect(id), loops);
+    } catch (const SDL2pp::Exception& e) {
+        // Un sonido faltante (o sin canales libres), se catchea el error y continua la ejecución.
+        std::cerr << "No se pudo reproducir el sonido '" << id << "': " << e.what() << '\n';
     }
 }
