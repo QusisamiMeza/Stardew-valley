@@ -26,7 +26,7 @@ AssetInfo get_asset_info(const QString& asset_type);
 
 QString npc_label(const QString& asset_id);
 
-QString portal_label(const QString& asset_id);
+QString label_from_file_name(const QString& asset_id);
 
 bool belongs_to_zone(const QString& asset_path, ZoneType zone);
 

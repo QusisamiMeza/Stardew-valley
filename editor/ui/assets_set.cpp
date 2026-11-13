@@ -89,12 +89,16 @@ void AssetsSet::load_assets() {
             if (asset_info.collision != Collision::NONE && collision_by_id.contains(id)) {
                 asset_info.collision = collision_by_id.value(id);
             }
+
             if (asset_info.entity && asset_info.entity->kind == EntityKind::NPC) {
                 asset_info.entity->label = npc_label(id);
             }
-            if (asset_info.entity && asset_info.entity->kind == EntityKind::PORTAL) {
-                asset_info.entity->label = portal_label(id);
+
+            if (asset_info.entity && (asset_info.entity->kind == EntityKind::PORTAL ||
+                                      asset_info.entity->kind == EntityKind::BUNDLE)) {
+                asset_info.entity->label = label_from_file_name(id);
             }
+            
             add_asset(list, id, pixmap, asset_info);
         }
     }
