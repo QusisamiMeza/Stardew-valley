@@ -670,7 +670,7 @@ TEST_F(MapTest, MissingHouseIsInvalid) {
     erase_zone(map, 13);
 
     const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "no tiene una zona casa"));
+    EXPECT_TRUE(has_error_containing(errors, "granja 0: tiene que tener una zona casa y el mapa tiene 0"));
 }
 
 TEST_F(MapTest, HouseWithoutBedIsInvalid) {
@@ -837,7 +837,7 @@ TEST_F(MapTest, MissingBarnIsInvalid) {
     erase_zone(map, 12);
 
     const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "no tiene una zona granero"));
+    EXPECT_TRUE(has_error_containing(errors, "granja 0: tiene que tener una zona granero y el mapa tiene 0"));
 }
 
 TEST_F(MapTest, TwoBarnsAreInvalid) {
@@ -848,7 +848,7 @@ TEST_F(MapTest, TwoBarnsAreInvalid) {
     map.zones()[0].add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 1.5f, 15, 1.5f, 1.5f, "", ""});
 
     const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "2 zonas granero"));
+    EXPECT_TRUE(has_error_containing(errors, "tiene que tener una zona granero y el mapa tiene 2"));
 }
 
 TEST_F(MapTest, BarnPortalToTownIsInvalid) {
@@ -872,7 +872,7 @@ TEST_F(MapTest, BarnWithoutEntranceFromFarmIsInvalid) {
     map.zones()[0].remove_entity_at(EntityKind::PORTAL, 0, 0);
 
     const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "ningun portal de la granja"));
+    EXPECT_TRUE(has_error_containing(errors, "granja 0: ningun portal lleva a la zona granero"));
 }
 
 TEST_F(MapTest, BarnZoneTypeSurvivesWritingAndReadingBack) {
