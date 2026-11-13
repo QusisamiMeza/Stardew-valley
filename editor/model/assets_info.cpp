@@ -62,9 +62,20 @@ QString label_from_file_name(const QString& asset_id) {
     return asset_id.section('/', -1).section('.', 0, 0);
 }
 
+bool is_zone_category(const QString& asset_path) {
+    return ZONE_ASSET_FOLDERS.values().contains(asset_path.section('/', 0, 0));
+}
+
+bool shows_general_assets(ZoneType zone) {
+    return zone == ZoneType::FARM || zone == ZoneType::TOWN;
+}
+
 bool belongs_to_zone(const QString& asset_path, ZoneType zone) {
-    const QString folder = asset_path.section('/', 0, 0);
-    return folder == ZONE_ASSET_FOLDERS.value(zone) || !ZONE_ASSET_FOLDERS.values().contains(folder);
+    if (!is_zone_category(asset_path)) {
+        return shows_general_assets(zone);
+    }
+    
+    return asset_path.section('/', 0, 0) == ZONE_ASSET_FOLDERS.value(zone);
 }
 
 uint8_t footprint_cells(int pixels) {

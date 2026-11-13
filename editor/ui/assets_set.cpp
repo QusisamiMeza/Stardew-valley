@@ -114,10 +114,17 @@ QListWidget* AssetsSet::create_tab(const QString& category) {
     connect(list, &QListWidget::itemClicked, this, &AssetsSet::on_item_clicked);
     list->setProperty(CATEGORY_PROPERTY, category);
 
-    QString title = category;
-    addTab(list, title.replace("/", " / "));
-    
+    addTab(list, tab_title(category));
+
     return list;
+}
+
+QString AssetsSet::tab_title(const QString& category) const {
+    if (!is_zone_category(category)) {
+        return "general_ground";
+    }
+
+    return category.section('/', 1).replace("/", " / ");
 }
 
 void AssetsSet::add_asset(QListWidget* list, const QString& id, const QPixmap& asset,
