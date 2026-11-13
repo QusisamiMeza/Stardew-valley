@@ -54,6 +54,9 @@ void ServerProtocol::send_enemy_snapshot(const EnemySnapshot& enemy) {
     uint32_t enemy_id_net = htonl(enemy.enemy_id);
     socket.sendall(&enemy_id_net, sizeof(enemy_id_net));
 
+    uint16_t zone_net = htons(enemy.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
     uint8_t type = static_cast<uint8_t>(enemy.type);
     socket.sendall(&type, sizeof(type));
 
@@ -129,7 +132,11 @@ void ServerProtocol::send_projectile_snapshot(const ProjectileSnapshot& proj) {
     uint32_t projectile_id_net = htonl(proj.projectile_id);
     socket.sendall(&projectile_id_net, sizeof(projectile_id_net));
 
-    socket.sendall(&proj.type, sizeof(proj.type));
+    uint16_t zone_net = htons(proj.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
+    uint8_t type = static_cast<uint8_t>(proj.type);
+    socket.sendall(&type, sizeof(type));
     socket.sendall(&proj.pos_x, sizeof(proj.pos_x));
     socket.sendall(&proj.pos_y, sizeof(proj.pos_y));
 }
