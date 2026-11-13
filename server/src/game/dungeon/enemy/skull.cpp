@@ -23,6 +23,13 @@ void Skull::perform_attack() {
     const float flame_spd =
             (chosen == ProjectileType::GREEN_FLAME) ? base_flame_speed * 0.5f : base_flame_speed;
 
-    pending_projectile = Projectile{origin, flame_dir, flame_spd, flame_dmg, chosen};
+    Projectile flame;
+    flame.body = Body(position(), Hitbox(0.15f, 0.15f), get_zone_id());
+    flame.direction = flame_dir;
+    flame.speed = flame_spd;
+    flame.damage = flame_dmg;
+    flame.type = chosen;
+
+    pending_projectile = flame;
     action_time_left = attack_cooldown;
 }

@@ -20,6 +20,8 @@ Position Enemy::position() const { return body.pos; }
 
 const Body& Enemy::get_body() const { return body; }
 
+Body& Enemy::get_body() { return body; }
+
 void Enemy::set_position(Position new_pos) { body.pos = new_pos; }
 
 void Enemy::move_towards(Position target) {
@@ -156,4 +158,12 @@ Direction Enemy::direction_from_vector(const Position& direction_vector) const {
         return direction_vector.x > 0.0f ? Direction::RIGHT : Direction::LEFT;
     }
     return direction_vector.y > 0.0f ? Direction::DOWN : Direction::UP;
+}
+
+EnemySnapshot Enemy::to_snapshot() const {
+    const Position pos = position();
+    return EnemySnapshot{
+            get_id(), get_zone_id(),    get_type(),  pos.x,
+            pos.y,    health_percent(), body.facing, get_state(),
+    };
 }

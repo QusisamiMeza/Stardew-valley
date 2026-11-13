@@ -34,7 +34,7 @@ public:
     void bind_partner(Vampire* other);
 
     // Llamado por la sala/mapa cuando cae sangre cerca de su cadaver.
-    void notify_blood_nearby();
+    void notify_blood_nearby() override;
 
     EnemyState get_state() const override;
 
