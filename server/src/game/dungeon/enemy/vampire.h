@@ -8,16 +8,6 @@
 
 enum class VampireGender { MALE, FEMALE };
 
-/*
- Vampiro. Del enunciado:
-   - Combate: cuerpo a cuerpo
-   - Dificultad: alta
-   - Spawnean: en pareja, una vampira y un vampiro
-   - La vampira es mas rapida, el vampiro golpea mas fuerte
-   - Al morir uno, el otro entra en frenesi y duplica su habilidad especial
-   - Particularidad: al morir, si un jugador muere o queda gravemente herido
-     cerca, cae sangre y revive pasados unos segundos
-*/
 class Vampire: public Enemy {
 public:
     Vampire(uint32_t enemy_id, uint32_t group_id, uint16_t room_level, VampireGender gender,
@@ -39,7 +29,7 @@ public:
     EnemyState get_state() const override;
 
 protected:
-    void on_death(std::vector<ItemDropped>& drops) override;
+    void on_death(std::vector<ItemDropped>& drops, std::mt19937& gen) override;
     void update_dead(float delta_time) override;
 
 private:

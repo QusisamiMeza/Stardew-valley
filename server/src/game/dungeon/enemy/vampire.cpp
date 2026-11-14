@@ -24,7 +24,7 @@ void Vampire::notify_blood_nearby() {
     }
 }
 
-void Vampire::on_death(std::vector<ItemDropped>& /*drops*/) {
+void Vampire::on_death(std::vector<ItemDropped>& /*drops*/, std::mt19937& /*gen*/) {
     reviving_by_blood = false;
     if (partner != nullptr) {
         partner->refresh_stats();

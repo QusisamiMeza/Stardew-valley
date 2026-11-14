@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <cstdlib>
 
 uint32_t Enemy::get_id() const { return enemy_id; }
 
@@ -28,7 +27,7 @@ void Enemy::move_towards(Position target) {
     set_move_dir(Position(target.x - body.pos.x, target.y - body.pos.y));
 }
 
-void Enemy::update(float delta_time) {
+void Enemy::update(float delta_time, std::mt19937& gen) {
     if (action_time_left > 0.0f) {
         action_time_left = std::max(0.0f, action_time_left - delta_time);
     }
@@ -39,12 +38,12 @@ void Enemy::update(float delta_time) {
     }
 
     if (approach_prey(attack_reach)) {
-        perform_attack();
+        perform_attack(gen);
     }
 }
 
 
-void Enemy::take_damage(uint16_t amount, uint32_t player_id) {
+void Enemy::take_damage(uint16_t amount, uint32_t player_id, std::mt19937& gen) {
     if (!is_alive()) {
         return;
     }
@@ -56,18 +55,19 @@ void Enemy::take_damage(uint16_t amount, uint32_t player_id) {
 
     stop();
     std::vector<ItemDropped> drops;
-    if (std::rand() % 100 < 50) {  // 50% prob dropear oro
+    std::uniform_int_distribution<int> chance_dist(1, 100);
+    if (chance_dist(gen) <= 50) {  // 50% prob dropear oro
         drops.push_back(
                 {ItemType::GOLD, 1,
                  TilePos(static_cast<uint16_t>(body.pos.x), static_cast<uint16_t>(body.pos.y))});
     }
 
-    on_death(drops);
+    on_death(drops, gen);
     pending_death_event =
             DeathEvent{enemy_id, type, room_level, spawn_group_id, player_id, std::move(drops)};
 }
 
-void Enemy::perform_attack() {
+void Enemy::perform_attack(std::mt19937& /*gen*/) {
     if (action_time_left > 0.0f) {
         return;
     }

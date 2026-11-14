@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <optional>
+#include <random>
 #include <set>
 #include <string>
 #include <vector>
@@ -84,6 +85,7 @@ protected:
     TilePos start{0, 0};
     PlayerRegistry players;
     MovementSystem movement;
+    std::mt19937 gen;
 
     void SetUp() override {
         zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
@@ -442,7 +444,7 @@ TEST_F(RoomTest, FlameDisappearsAgainstWalls) {
 TEST_F(RoomTest, BadlyHurtPlayerRevivesDeadVampire) {
     Room room = make_room();
     Enemy* vampire = room.place_enemy(*zone, EnemyType::MALE_VAMPIRE, right_of(start, 6));
-    vampire->take_damage(LETHAL_DAMAGE, HERO_ID);
+    vampire->take_damage(LETHAL_DAMAGE, HERO_ID, gen);
     room.place_enemy(*zone, EnemyType::SKELETON, start);
     Player& hero = add_player(HERO_ID, right_of(start, 1));
     // Un golpe del esqueleto lo deja debajo del 20%.
@@ -456,7 +458,7 @@ TEST_F(RoomTest, BadlyHurtPlayerRevivesDeadVampire) {
 TEST_F(RoomTest, HealthyPlayerDoesNotSpillBlood) {
     Room room = make_room();
     Enemy* vampire = room.place_enemy(*zone, EnemyType::MALE_VAMPIRE, right_of(start, 6));
-    vampire->take_damage(LETHAL_DAMAGE, HERO_ID);
+    vampire->take_damage(LETHAL_DAMAGE, HERO_ID, gen);
     room.place_enemy(*zone, EnemyType::SKELETON, start);
     const Player& hero = add_player(HERO_ID, right_of(start, 1));
 

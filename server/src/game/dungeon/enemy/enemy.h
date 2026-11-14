@@ -89,9 +89,10 @@ public:
     void chase(const Body& prey_body);
     void forget_prey();
 
-    virtual void update(float delta_time);
+    // El motor es el de la sala: lo usan los drops y el ataque de la calavera.
+    virtual void update(float delta_time, std::mt19937& gen);
     // Un enemigo que nunca muere descarta el daño recibido.
-    virtual void take_damage(uint16_t amount, uint32_t player_id);
+    virtual void take_damage(uint16_t amount, uint32_t player_id, std::mt19937& gen);
     virtual void notify_blood_nearby() {}
 
     EnemySnapshot to_snapshot() const;
@@ -124,13 +125,13 @@ protected:
             room_level(room_level),
             type(type) {}
 
-    virtual void perform_attack();
+    virtual void perform_attack(std::mt19937& gen);
 
     // Lo que hace estando muerto: el que no revive no hace nada.
     virtual void update_dead(float /*delta_time*/) {}
 
     // Para dropear items o avisarle a otro enemigo. Por defecto no dropea nada.
-    virtual void on_death(std::vector<ItemDropped>& /*drops*/) {}
+    virtual void on_death(std::vector<ItemDropped>& /*drops*/, std::mt19937& /*gen*/) {}
 
     bool has_prey() const;
     Position get_prey() const;

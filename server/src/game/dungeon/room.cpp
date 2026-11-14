@@ -49,6 +49,7 @@ TilePos tile_of(const Enemy& enemy) {
 Room::Room(uint16_t zone_id, uint8_t room_level, CombatConfig config):
         zone_id(zone_id),
         room_level(room_level),
+        gen(std::random_device{}()),
         next_rock_id(1),
         rocks(),
         enemy_spawn_hints(),
@@ -141,8 +142,6 @@ void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t cou
         return;
     }
 
-    std::random_device rd;
-    std::mt19937 gen(rd());
     std::shuffle(candidates.begin(), candidates.end(), gen);
 
     const std::size_t spawn_total = std::min(static_cast<std::size_t>(count), candidates.size());
@@ -191,22 +190,16 @@ bool Room::hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatal
 
     player.spend_energy(energy_cost);
 
-    const MineResult result = rock->hit(1, catalog);
+    const MineResult result = rock->hit(1, catalog, gen);
     if (result.rock_destroyed) {
         zone.clear_tile(tile.x, tile.y, TileLayer::FOREGROUND);
 
         if (result.dropped_item != ItemType::NONE && result.quantity > 0) {
             player.add_item(result.dropped_item, result.quantity);
+        }
 
-            // tiro prob de que aparezcan orcos
-            if (result.dropped_item == ItemType::SILVER) {
-                std::random_device rd;
-                std::mt19937 gen(rd());
-                std::uniform_int_distribution<int> chance_dist(1, 100);
-                if (chance_dist(gen) <= 10) {
-                    spawn_group(zone, EnemyType::ORC, tile, take_group_id(), gen);
-                }
-            }
+        if (result.triggered_orc_ambush) {
+            spawn_group(zone, EnemyType::ORC, tile, take_group_id());
         }
     }
 
@@ -239,7 +232,7 @@ bool Room::hit_enemy(Player& player, TilePos tile, uint16_t energy_cost) {
     }
 
     uint16_t damage = player.get_damage();
-    hit_target->take_damage(damage, player.get_id());
+    hit_target->take_damage(damage, player.get_id(), gen);
     player.spend_energy(energy_cost);
 
     if (const auto death = hit_target->pop_death_event(); death.has_value()) {
@@ -342,17 +335,15 @@ void Room::spawn_vampire_pair(const Zone& zone, TilePos center, uint32_t group_i
 }
 
 
-void Room::spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id,
-                       std::mt19937& gen) {
+void Room::spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id) {
     if (is_vampire(type)) {
         spawn_vampire_pair(zone, center, group_id);
         return;
     }
 
     const EnemyConfig stats = config.for_type(type);
-    std::uniform_int_distribution<unsigned> size_dist(stats.group_min,
-                                                      std::max(stats.group_min, stats.group_max));
-    const std::size_t wanted = static_cast<std::size_t>(size_dist(gen));
+    std::uniform_int_distribution<std::size_t> size_dist(stats.group_min, stats.group_max);
+    const std::size_t wanted = size_dist(gen);
 
     const std::vector<TilePos> spots = find_free_cluster(zone, center, wanted);
     if (spots.size() < stats.group_min) {
@@ -385,21 +376,17 @@ void Room::spawn_enemies(Zone& zone) {
         return;
     }
 
-    std::random_device rd;
-    std::mt19937 gen(rd());
     std::shuffle(candidates.begin(), candidates.end(), gen);
 
-    std::uniform_int_distribution<unsigned> groups_dist(
-            min_groups_per_level, std::max(min_groups_per_level, max_groups_per_level));
-
-    const std::size_t groups =
-            std::min(static_cast<std::size_t>(groups_dist(gen)), candidates.size());
+    std::uniform_int_distribution<std::size_t> groups_dist(min_groups_per_level,
+                                                           max_groups_per_level);
+    const std::size_t groups = std::min(groups_dist(gen), candidates.size());
 
     for (std::size_t i = 0; i < groups && !available.empty(); ++i) {
         std::uniform_int_distribution<std::size_t> type_dist(0, available.size() - 1);
         const EnemyType chosen_type = available[type_dist(gen)];
 
-        spawn_group(zone, chosen_type, candidates[i], take_group_id(), gen);
+        spawn_group(zone, chosen_type, candidates[i], take_group_id());
 
         if (chosen_type == EnemyType::SKULL) {
             std::erase(available, EnemyType::SKULL);
@@ -469,7 +456,7 @@ void Room::update(float delta_time, const Zone& zone, PlayerRegistry& players,
             enemy->forget_prey();
         }
 
-        enemy->update(delta_time);
+        enemy->update(delta_time, gen);
 
         if (enemy->is_alive() && enemy->is_moving()) {
             movement.move(zone, enemy->get_body(), enemy->next_position(delta_time), obstacles);
@@ -507,17 +494,14 @@ void Room::update_projectiles(float delta_time, const Zone& zone, PlayerRegistry
                               const MovementSystem& movement) {
     auto it = projectiles.begin();
     while (it != projectiles.end()) {
-        // 1. Avanzar la posicion directamente en su Body
         it->update(delta_time);
 
-        // 2. Choque contra bordes de la sala o paredes/objetos solidos
         if (!zone.contains(it->body.pos.x, it->body.pos.y) ||
             movement.overlaps_blocked_tile(zone, it->body)) {
             it = projectiles.erase(it);
             continue;
         }
 
-        // 3. Choque contra jugadores vivos (collides_with ya valida que esten en la misma zona)
         bool hit_player = false;
         for (auto& [id, player]: players.all()) {
             if (player.is_unconscious()) {

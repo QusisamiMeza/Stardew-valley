@@ -85,6 +85,7 @@ public:
 private:
     uint16_t zone_id;
     uint8_t room_level;
+    std::mt19937 gen;
     // Grupos por sala
     uint8_t min_groups_per_level = 1;
     uint8_t max_groups_per_level = 2;
@@ -111,8 +112,7 @@ private:
     void update_projectiles(float delta_time, const Zone& zone, PlayerRegistry& players,
                             const MovementSystem& movement);
 
-    void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id,
-                     std::mt19937& gen);
+    void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id);
 
     // La pareja de vampiros: uno de cada sexo, enlazados entre si.
     void spawn_vampire_pair(const Zone& zone, const TilePos center, uint32_t group_id);
