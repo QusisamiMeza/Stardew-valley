@@ -64,6 +64,10 @@ add_executable(client
       src/game/hud/clock_hud.cpp
       src/game/hud/money_hud.cpp
       src/game/chat/cheat_parser.cpp
+      src/game/audio/music_player.cpp
+      src/game/audio/audio_manager.cpp
+      src/game/audio/sound_manager.cpp
+      src/game/audio/sound_catalog.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

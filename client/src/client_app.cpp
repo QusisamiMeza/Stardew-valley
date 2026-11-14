@@ -7,6 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "game/audio/audio_manager.h"
 #include "game/input/animal_input.h"
 #include "game/input/chat_input.h"
 #include "game/input/input_router.h"
@@ -28,14 +29,16 @@ int ClientApp::run(const LauncherResult& result) {
                   << "(Comparte este código para que otros jugadores se unan)\n"
                   << "=======================================================\n";
 
-        SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+        SDL2pp::SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
         SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,
                               600, SDL_WINDOW_RESIZABLE);
         SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);
+        SDL2pp::Mixer mixer(MIX_DEFAULT_FREQUENCY, MIX_DEFAULT_FORMAT, MIX_DEFAULT_CHANNELS, 2048);
 
         const Map map =
                 MapParser().load(std::string(MAPS_PATH) + "/" + join_res.map_name + ".toml");
         GameRenderer game_renderer(renderer, map, join_res.assigned_player_id);
+        AudioManager audio(mixer, map, join_res.assigned_player_id);
 
         bool is_running = true;
         network.start();
@@ -71,6 +74,7 @@ int ClientApp::run(const LauncherResult& result) {
             }
 
             game_renderer.render(last_snapshot, last_inventory);
+            audio.update(last_snapshot);
             SDL_Delay(16);  // aprox 60FPS
         }
         network.stop();
