@@ -10,8 +10,9 @@ const uint16_t ZONE_FARM = 0;
 const uint16_t ZONE_HOUSE = 1;
 const uint16_t ZONE_BARN = 2;
 const uint16_t ZONE_TOWN = 3;
-const uint16_t ZONE_DUNGEON_ENTRANCE = 4;  // Nivel 0
-const uint16_t ZONE_DUNGEON_LEVEL_1 = 5;
+const uint16_t ZONE_COMMUNITY_CENTER = 4;
+const uint16_t ZONE_DUNGEON_ENTRANCE = 5;  // Nivel 0
+const uint16_t ZONE_DUNGEON_LEVEL_1 = 6;
 
 }  // namespace default_map
 

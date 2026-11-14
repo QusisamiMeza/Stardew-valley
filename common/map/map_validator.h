@@ -73,9 +73,22 @@ private:
     void check_portal_count(const Zone& zone, const std::string& label, std::size_t count,
                             std::vector<std::string>& errors) const;
 
-    // Verifica que haya una única zona del tipo (granero, casa) y que la granja tenga al menos
-    // un portal hacia ella.
-    void check_farm_interior(const Map& map, ZoneType type, std::vector<std::string>& errors) const;
+    // Por cada zona de REQUIRED_INTERIORS, sus zonas interiores existen, son únicas y tienen un portal a cada uno.
+    void check_interiors(const Map& map, std::vector<std::string>& errors) const;
+
+    // La zona tiene exactamente un zona interior de ese tipo en el mapa y un portal que lleva a él.
+    void check_interior(const Map& map, const Zone& zone, ZoneType interior_zone,
+                        std::vector<std::string>& errors) const;
+
+    // Cantidad de zonas de type en el mapa.
+    std::size_t count_zones(const Map& map, ZoneType type) const;
+
+    // La zona tiene al menos un portal que lleva a una zona target_type.
+    bool has_portal_to(const Map& map, const Zone& zone, ZoneType target_type) const;
+
+    // Verifica que el centro comunitario tenga exactamente un set de cada tipo (BUNDLE_LABELS),
+    // sin sets desconocidos, y que no haya sets fuera de él.
+    void check_community_center_bundles(const Map& map, std::vector<std::string>& errors) const;
 
     // Verifica que la casa tenga la cama del jugador y que no haya camas fuera de ella.
     void check_beds(const Map& map, std::vector<std::string>& errors) const;

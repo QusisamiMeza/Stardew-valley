@@ -10,6 +10,7 @@ const QString NPC_FILE_PREFIX = "NPC_";
 const QMap<ZoneType, QString> ZONE_ASSET_FOLDERS = {
         {ZoneType::FARM, "farm"},   {ZoneType::HOUSE, "cabin"},     {ZoneType::BARN, "barn"},
         {ZoneType::TOWN, "town"},   {ZoneType::DUNGEON, "dungeon"},
+        {ZoneType::COMMUNITY_CENTER, "community_center"},
 };
 
 const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
@@ -31,6 +32,11 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"dungeon/wall", {Collision::FULL, TileLayer::FOREGROUND}},
         {"dungeon/portals", {Collision::NONE, TileLayer::FOREGROUND, EntityInfo{EntityKind::PORTAL, ""}}},
         {"dungeon/chest", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::CHEST, QString::fromStdString(CHEST_LABEL)}}},
+        {"community_center/ground", {Collision::NONE, TileLayer::BACKGROUND}},
+        {"community_center/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"community_center/objects", {Collision::CELL, TileLayer::FOREGROUND}},
+        {"community_center/decoration", {Collision::NONE, TileLayer::FOREGROUND}},
+        {"community_center/bundles", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BUNDLE, ""}}},
 };
 
 AssetInfo get_asset_info(const QString& asset_type) {
@@ -52,13 +58,24 @@ QString npc_label(const QString& asset_id) {
     return name.toLower();
 }
 
-QString portal_label(const QString& asset_id) {
+QString label_from_file_name(const QString& asset_id) {
     return asset_id.section('/', -1).section('.', 0, 0);
 }
 
+bool is_zone_category(const QString& asset_path) {
+    return ZONE_ASSET_FOLDERS.values().contains(asset_path.section('/', 0, 0));
+}
+
+bool shows_general_assets(ZoneType zone) {
+    return zone == ZoneType::FARM || zone == ZoneType::TOWN;
+}
+
 bool belongs_to_zone(const QString& asset_path, ZoneType zone) {
-    const QString folder = asset_path.section('/', 0, 0);
-    return folder == ZONE_ASSET_FOLDERS.value(zone) || !ZONE_ASSET_FOLDERS.values().contains(folder);
+    if (!is_zone_category(asset_path)) {
+        return shows_general_assets(zone);
+    }
+    
+    return asset_path.section('/', 0, 0) == ZONE_ASSET_FOLDERS.value(zone);
 }
 
 uint8_t footprint_cells(int pixels) {

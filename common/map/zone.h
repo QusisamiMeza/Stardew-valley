@@ -18,6 +18,7 @@ enum class ZoneType : uint8_t {
     DUNGEON,
     BARN,
     HOUSE,
+    COMMUNITY_CENTER,
 };
 
 // Niveles de la mazmorra: 0 es la entrada (sin enemigos), del 1 al 10 son los niveles

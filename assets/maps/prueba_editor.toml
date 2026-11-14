@@ -848,7 +848,6 @@ solid = true
 [[palette]]
 asset_path = 'farm/objects/well.png'
 char = 'bN'
-footprint_h = 5
 footprint_w = 3
 id = 'farm/objects/well.png'
 layer = 'object'
@@ -1050,6 +1049,444 @@ id = 'dungeon/wall/wall30.png'
 layer = 'object'
 solid = true
 
+[[palette]]
+asset_path = 'community_center/wall/wall1.png'
+char = 'b:'
+id = 'community_center/wall/wall1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall22.png'
+char = 'b;'
+id = 'community_center/wall/wall22.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall23.png'
+char = 'b+'
+id = 'community_center/wall/wall23.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall25.png'
+char = 'b('
+id = 'community_center/wall/wall25.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall18.png'
+char = 'b)'
+id = 'community_center/wall/wall18.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall19.png'
+char = 'b@'
+id = 'community_center/wall/wall19.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall20.png'
+char = 'b%'
+id = 'community_center/wall/wall20.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall14.png'
+char = 'b&'
+id = 'community_center/wall/wall14.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall13.png'
+char = 'b?'
+id = 'community_center/wall/wall13.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall7.png'
+char = 'ca'
+id = 'community_center/wall/wall7.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall8.png'
+char = 'cb'
+id = 'community_center/wall/wall8.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall3.png'
+char = 'cc'
+id = 'community_center/wall/wall3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall5.png'
+char = 'cd'
+id = 'community_center/wall/wall5.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall6.png'
+char = 'ce'
+id = 'community_center/wall/wall6.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall2.png'
+char = 'cf'
+id = 'community_center/wall/wall2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall104.png'
+char = 'cg'
+id = 'community_center/wall/wall104.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall108.png'
+char = 'ch'
+id = 'community_center/wall/wall108.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall24.png'
+char = 'ci'
+id = 'community_center/wall/wall24.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall12.png'
+char = 'cj'
+id = 'community_center/wall/wall12.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall10.png'
+char = 'ck'
+id = 'community_center/wall/wall10.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall21.png'
+char = 'cl'
+id = 'community_center/wall/wall21.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall17.png'
+char = 'cm'
+id = 'community_center/wall/wall17.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/wall/wall26.png'
+char = 'cn'
+id = 'community_center/wall/wall26.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/ground/wall6.png'
+char = 'co'
+id = 'community_center/ground/wall6.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/ground/wall54.png'
+char = 'cp'
+id = 'community_center/ground/wall54.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/ground/wall71.png'
+char = 'cq'
+id = 'community_center/ground/wall71.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_3.png'
+char = 'cr'
+footprint_w = 3
+id = 'community_center/decoration/deco_3.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_6.png'
+char = 'cs'
+footprint_w = 3
+id = 'community_center/decoration/deco_6.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_12.png'
+char = 'ct'
+footprint_w = 4
+id = 'community_center/decoration/deco_12.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_8.png'
+char = 'cu'
+footprint_w = 4
+id = 'community_center/decoration/deco_8.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_9.png'
+char = 'cv'
+footprint_w = 8
+id = 'community_center/decoration/deco_9.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_28.png'
+char = 'cw'
+id = 'community_center/decoration/deco_28.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/objects/object14.png'
+char = 'cx'
+id = 'community_center/objects/object14.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object32.png'
+char = 'cy'
+footprint_h = 3
+footprint_w = 5
+id = 'community_center/objects/object32.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object7.png'
+char = 'cz'
+footprint_h = 3
+footprint_w = 3
+id = 'community_center/objects/object7.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object8.png'
+char = 'cA'
+id = 'community_center/objects/object8.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object9.png'
+char = 'cB'
+id = 'community_center/objects/object9.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object10.png'
+char = 'cC'
+id = 'community_center/objects/object10.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object11.png'
+char = 'cD'
+id = 'community_center/objects/object11.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object19.png'
+char = 'cE'
+footprint_w = 2
+id = 'community_center/objects/object19.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object18.png'
+char = 'cF'
+id = 'community_center/objects/object18.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object6.png'
+char = 'cG'
+footprint_h = 3
+footprint_w = 3
+id = 'community_center/objects/object6.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object3.png'
+char = 'cH'
+footprint_h = 2
+footprint_w = 3
+id = 'community_center/objects/object3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object1.png'
+char = 'cI'
+id = 'community_center/objects/object1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object5.png'
+char = 'cJ'
+footprint_h = 3
+footprint_w = 3
+id = 'community_center/objects/object5.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_20.png'
+char = 'cK'
+id = 'community_center/decoration/deco_20.png'
+layer = 'object'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/objects/object20.png'
+char = 'cL'
+footprint_w = 2
+id = 'community_center/objects/object20.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object33.png'
+char = 'cM'
+id = 'community_center/objects/object33.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object24.png'
+char = 'cN'
+id = 'community_center/objects/object24.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object25.png'
+char = 'cO'
+id = 'community_center/objects/object25.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'dungeon/wall/wall52.png'
+char = 'cP'
+id = 'dungeon/wall/wall52.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'dungeon/wall/wall50.png'
+char = 'cQ'
+id = 'dungeon/wall/wall50.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'dungeon/wall/wall40.png'
+char = 'cR'
+id = 'dungeon/wall/wall40.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/ground/wall80.png'
+char = 'cS'
+id = 'community_center/ground/wall80.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/objects/object17.png'
+char = 'cT'
+footprint_w = 2
+id = 'community_center/objects/object17.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object26.png'
+char = 'cU'
+id = 'community_center/objects/object26.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object100.png'
+char = 'cV'
+id = 'community_center/objects/object100.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object35.png'
+char = 'cW'
+id = 'community_center/objects/object35.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object36.png'
+char = 'cX'
+id = 'community_center/objects/object36.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object22.png'
+char = 'cY'
+id = 'community_center/objects/object22.png'
+layer = 'object'
+solid = true
+
 [[zones]]
 ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(..................................',
@@ -1100,11 +1537,11 @@ objects = [
     'ar            aq                                              bMbHbHbHbH          bHbHbHbHbK  ar',
     'ar                                                                                            ar',
     'ar                                                        aq                                  ar',
-    'ar  aq                                                                    bN            aq    ar',
+    'ar  aq                                                                                  aq    ar',
     'ar                                                                                            ar',
     'ar                                                                                            ar',
     'ar                                                                                            ar',
-    'ar                                                                                            ar',
+    'ar                                                                        bN                  ar',
     'ar              aq                                                                            ar',
     'ar                                            aq                                      ak      ar',
     'ar      aq                    an                            ak                                ar',
@@ -1446,7 +1883,7 @@ width = 32
     kind = 'portal'
     target_x = 2.5
     target_y = 1.5
-    target_zone = 4
+    target_zone = 5
     x = 16.5
     y = 31.5
 
@@ -1454,49 +1891,65 @@ width = 32
     kind = 'portal'
     target_x = 2.5
     target_y = 1.5
-    target_zone = 4
+    target_zone = 5
     x = 15.5
     y = 31.5
 
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 23.5
+    target_y = 21.5
+    target_zone = 4
+    x = 24.5
+    y = 9.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 24.5
+    target_y = 21.5
+    target_zone = 4
+    x = 25.5
+    y = 9.5
+
 [[zones]]
 ground = [
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4'
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    'b4b4b4b4b4b4b4b4b4b4............',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '................................',
+    '................................'
 ]
 height = 16
-id = 4
+id = 5
 level = 0
 objects = [
-    'b5b5    b5b5b5b5b5b5b5b5b5b5b5b5',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7                            b6',
-    'b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b6'
+    'b5b5    b5b5b5b5b5cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'b7                cPb3b3b3b3b3b3',
+    'cQbXbXbXbXbXbXbXbXcRb3b3b3b3b3b3',
+    'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
+    'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
+    'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
+    'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
+    'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3'
 ]
 type = 'dungeon'
 width = 16
@@ -1523,9 +1976,9 @@ width = 16
     label = 'next'
     target_x = 4.5
     target_y = 4.5
-    target_zone = 5
-    x = 13.5
-    y = 14.5
+    target_zone = 6
+    x = 7.5
+    y = 8.5
 
 [[zones]]
 ground = [
@@ -1563,7 +2016,7 @@ ground = [
     '................................................................'
 ]
 height = 32
-id = 5
+id = 6
 level = 1
 objects = [
     'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b3',
@@ -1613,9 +2066,9 @@ width = 32
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 4.5
     y = 3.5
 
@@ -1625,7 +2078,7 @@ width = 32
     label = 'next'
     target_x = 26.5
     target_y = 28.5
-    target_zone = 6
+    target_zone = 7
     x = 20.5
     y = 28.5
 
@@ -1665,7 +2118,7 @@ ground = [
     'b4b4b4b4b4b4b4b4b4b4..b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4..'
 ]
 height = 32
-id = 6
+id = 7
 level = 2
 objects = [
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
@@ -1715,9 +2168,9 @@ width = 32
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 26.5
     y = 27.5
 
@@ -1727,7 +2180,7 @@ width = 32
     label = 'next'
     target_x = 8.5
     target_y = 4.5
-    target_zone = 7
+    target_zone = 8
     x = 21.5
     y = 21.5
 
@@ -1751,7 +2204,7 @@ ground = [
     '................................'
 ]
 height = 16
-id = 7
+id = 8
 level = 3
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -1787,7 +2240,7 @@ width = 16
     label = 'next'
     target_x = 3.5
     target_y = 4.5
-    target_zone = 8
+    target_zone = 9
     x = 8.5
     y = 14.5
 
@@ -1795,9 +2248,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 8.5
     y = 3.5
 
@@ -1821,7 +2274,7 @@ ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4'
 ]
 height = 16
-id = 8
+id = 9
 level = 4
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -1857,7 +2310,7 @@ width = 16
     label = 'next'
     target_x = 3.5
     target_y = 4.5
-    target_zone = 9
+    target_zone = 10
     x = 11.5
     y = 13.5
 
@@ -1865,9 +2318,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 3.5
     y = 3.5
 
@@ -1891,7 +2344,7 @@ ground = [
     '................................'
 ]
 height = 16
-id = 9
+id = 10
 level = 5
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -1927,7 +2380,7 @@ width = 16
     label = 'next'
     target_x = 6.5
     target_y = 4.5
-    target_zone = 10
+    target_zone = 11
     x = 12.5
     y = 13.5
 
@@ -1935,9 +2388,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 3.5
     y = 3.5
 
@@ -1961,7 +2414,7 @@ ground = [
     '................................'
 ]
 height = 16
-id = 10
+id = 11
 level = 6
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -1995,9 +2448,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 6.5
     y = 3.5
 
@@ -2007,7 +2460,7 @@ width = 16
     label = 'next'
     target_x = 7.5
     target_y = 4.5
-    target_zone = 11
+    target_zone = 12
     x = 12.5
     y = 12.5
 
@@ -2031,7 +2484,7 @@ ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4'
 ]
 height = 16
-id = 11
+id = 12
 level = 7
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2065,9 +2518,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 7.5
     y = 3.5
 
@@ -2077,7 +2530,7 @@ width = 16
     label = 'next'
     target_x = 4.5
     target_y = 4.5
-    target_zone = 12
+    target_zone = 13
     x = 9.5
     y = 14.5
 
@@ -2101,7 +2554,7 @@ ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4'
 ]
 height = 16
-id = 12
+id = 13
 level = 8
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2135,9 +2588,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 4.5
     y = 3.5
 
@@ -2147,7 +2600,7 @@ width = 16
     label = 'next'
     target_x = 4.5
     target_y = 4.5
-    target_zone = 13
+    target_zone = 14
     x = 10.5
     y = 13.5
 
@@ -2171,7 +2624,7 @@ ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4'
 ]
 height = 16
-id = 13
+id = 14
 level = 9
 objects = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2205,9 +2658,9 @@ width = 16
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 4.5
     y = 3.5
 
@@ -2217,7 +2670,7 @@ width = 16
     label = 'next'
     target_x = 13.5
     target_y = 4.5
-    target_zone = 14
+    target_zone = 15
     x = 10.5
     y = 13.5
 
@@ -2257,7 +2710,7 @@ ground = [
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................'
 ]
 height = 32
-id = 14
+id = 15
 level = 10
 objects = [
     'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b3b3b3',
@@ -2314,9 +2767,9 @@ width = 32
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 13.5
     y = 3.5
 
@@ -2324,8 +2777,117 @@ width = 32
     asset_path = 'dungeon/portals/next.png'
     kind = 'portal'
     label = 'next'
-    target_x = 13.5
-    target_y = 13.5
-    target_zone = 4
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
     x = 15.5
     y = 30.5
+
+[[zones]]
+ground = [
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '................................................................................................',
+    '..cocqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
+    '................................................................................................'
+]
+height = 24
+id = 4
+objects = [
+    '  cdcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfce  ',
+    '  cacgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcb  ',
+    '  cacgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcb  ',
+    '  cachchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchcb  ',
+    '  ca              cj              cjcN            cNcj                      cj              cb  ',
+    '  ca              cj              cj                cj                      cj              cb  ',
+    '  ca              cj              cj                cj                      cj              cb  ',
+    '  ca              cj              cj                cj                      cj              cb  ',
+    '  cacicicicn  cicicmcncncn    cicncmci    cib(b(b(b(cmb(b(b(b(    b(b(b(b(b(cmb(b(cn    cib(cb  ',
+    '  ca  cL              cE                      cF                    cT  cYcT                cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca          cz                          cH    cH                                        cMcb  ',
+    '  ca        cA      cC                                                                      cb  ',
+    '  ca        cA      cC                    cG    cG                        cy                cb  ',
+    '  ca            cD                                                                        cVcb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca      cJ                                                                                cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca  cI                                    ct                                              cb  ',
+    '  ca                                                                                      cMcb  ',
+    '  b?b&b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(ci    cib(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b)b@b%  ',
+    '                                                                                                '
+]
+type = 'community_center'
+width = 48
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/combat.png'
+    kind = 'bundle'
+    label = 'combat'
+    x = 13.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/crops.png'
+    kind = 'bundle'
+    label = 'crops'
+    x = 21.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/money.png'
+    kind = 'bundle'
+    label = 'money'
+    x = 42.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/metals.png'
+    kind = 'bundle'
+    label = 'metals'
+    x = 32.5
+    y = 2.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 24.5
+    target_y = 10.5
+    target_zone = 3
+    x = 23.5
+    y = 22.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 24.5
+    target_y = 10.5
+    target_zone = 3
+    x = 24.5
+    y = 22.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/animal_products.png'
+    kind = 'bundle'
+    label = 'animal_products'
+    x = 5.5
+    y = 2.5

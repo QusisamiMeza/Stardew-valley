@@ -89,12 +89,16 @@ void AssetsSet::load_assets() {
             if (asset_info.collision != Collision::NONE && collision_by_id.contains(id)) {
                 asset_info.collision = collision_by_id.value(id);
             }
+
             if (asset_info.entity && asset_info.entity->kind == EntityKind::NPC) {
                 asset_info.entity->label = npc_label(id);
             }
-            if (asset_info.entity && asset_info.entity->kind == EntityKind::PORTAL) {
-                asset_info.entity->label = portal_label(id);
+
+            if (asset_info.entity && (asset_info.entity->kind == EntityKind::PORTAL ||
+                                      asset_info.entity->kind == EntityKind::BUNDLE)) {
+                asset_info.entity->label = label_from_file_name(id);
             }
+            
             add_asset(list, id, pixmap, asset_info);
         }
     }
@@ -110,10 +114,17 @@ QListWidget* AssetsSet::create_tab(const QString& category) {
     connect(list, &QListWidget::itemClicked, this, &AssetsSet::on_item_clicked);
     list->setProperty(CATEGORY_PROPERTY, category);
 
-    QString title = category;
-    addTab(list, title.replace("/", " / "));
-    
+    addTab(list, tab_title(category));
+
     return list;
+}
+
+QString AssetsSet::tab_title(const QString& category) const {
+    if (!is_zone_category(category)) {
+        return "general_ground";
+    }
+
+    return category.section('/', 1).replace("/", " / ");
 }
 
 void AssetsSet::add_asset(QListWidget* list, const QString& id, const QPixmap& asset,
