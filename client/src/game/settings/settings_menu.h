@@ -10,7 +10,7 @@
 
 class SettingsMenu {
 public:
-    SettingsMenu(SDL2pp::Texture& panel, TextRenderer& text);
+    SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon, TextRenderer& text);
 
     void toggle();
     void close();
@@ -23,13 +23,14 @@ public:
 
 private:
     SDL2pp::Texture& panel;
+    SDL2pp::Texture& gear_icon;
     TextRenderer& text;
     bool opened = false;
     std::string message;
     SDL2pp::Rect button;
     SDL2pp::Rect gear;
 
-    void draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area) const;
+    void draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int scale) const;
 };
 
 #endif  // SETTINGS_MENU_H

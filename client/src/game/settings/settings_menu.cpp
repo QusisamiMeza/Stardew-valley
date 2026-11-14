@@ -13,18 +13,20 @@ constexpr int SCALE = SPRITE_SCALE;
 constexpr int PANEL_W = 360;
 constexpr int PANEL_H = 200;
 constexpr int BUTTON_W = 280;
-constexpr int BUTTON_H = 36;
+constexpr int BUTTON_H = 48;
+constexpr int BUTTON_SCALE = 2;
 constexpr SDL_Color BROWN{60, 30, 10, 255};
 
-constexpr int GEAR_SIZE = 40;
+constexpr int GEAR_SIZE = 44;
 constexpr int GEAR_MARGIN = 12;
 
 const std::unordered_map<JoinStatus, std::string> STATUS_TEXT = {
-        {JoinStatus::NOT_AUTHORIZED, "Solo el dueño puede hacerlo"},
+        {JoinStatus::NOT_AUTHORIZED, "Solo el duenio puede hacerlo"},
 };
 }  // namespace
 
-SettingsMenu::SettingsMenu(SDL2pp::Texture& panel, TextRenderer& text): panel(panel), text(text) {}
+SettingsMenu::SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon, TextRenderer& text):
+        panel(panel), gear_icon(gear_icon), text(text) {}
 
 void SettingsMenu::toggle() { opened = !opened; }
 void SettingsMenu::close() { opened = false; }
@@ -44,8 +46,9 @@ void SettingsMenu::show_multiplayer_status(const MultiplayerStatus& status) {
     message = it != STATUS_TEXT.end() ? it->second : "No se pudo activar el multijugador";
 }
 
-void SettingsMenu::draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area) const {
-    const int corner = CORNER * SCALE;
+void SettingsMenu::draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area,
+                              int scale) const {
+    const int corner = CORNER * scale;
     // Columnas y filas: {origen en el PNG, tamaño en el PNG, origen en pantalla, tamaño en
     // pantalla}
     const int src_x[3] = {0, CORNER, CORNER + STRETCH};
@@ -70,9 +73,7 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
 
     const SDL2pp::Point view = renderer.GetOutputSize();
     gear = SDL2pp::Rect(GEAR_MARGIN, view.y - GEAR_SIZE - GEAR_MARGIN, GEAR_SIZE, GEAR_SIZE);
-    renderer.SetDrawColor(120, 80, 40, 255);
-    renderer.FillRect(gear);  // provisorio, luego un ícono
-    text.draw("Cfg", gear.x + 6, gear.y + 10, SDL_Color{255, 255, 255, 255});
+    renderer.Copy(gear_icon, SDL2pp::NullOpt, gear);
 
     if (!opened) {
         return;
@@ -81,15 +82,19 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     const SDL2pp::Rect area((view.x - PANEL_W) / 2, (view.y - PANEL_H) / 2, PANEL_W, PANEL_H);
     button = SDL2pp::Rect(area.x + (PANEL_W - BUTTON_W) / 2, area.y + 70, BUTTON_W, BUTTON_H);
 
-    draw_panel(renderer, area);
+    draw_panel(renderer, area, SCALE);
+    draw_panel(renderer, button, BUTTON_SCALE);
 
     renderer.SetDrawColor(120, 80, 40, 255);
-    renderer.FillRect(button);  // PEOVISORIO lo cambiamos por un sprite
+    renderer.FillRect(button);
 
-    text.draw("Código multijugador:", area.x + 24, area.y + 28, BROWN);
-    text.draw("Activar", button.x + 100, button.y + 8, SDL_Color{255, 255, 255, 255});
+    const std::string title = "Codigo multijugador:";
+    text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + 28, BROWN);
+    text.draw("Activar", button.x + (button.w - text.width_of("Activar")) / 2,
+              button.y + (button.h - text.height()) / 2, BROWN);
+
     if (!message.empty()) {
-        text.draw(message, area.x + 24, area.y + 130, BROWN);
+        text.draw(message, area.x + (area.w - text.width_of(message)) / 2, area.y + 130, BROWN);
     }
 }
 
