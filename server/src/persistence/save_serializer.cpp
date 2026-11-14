@@ -117,6 +117,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     tbl.insert_or_assign("game_name", save.game_name);
     tbl.insert_or_assign("invite_code", save.invite_code);
     tbl.insert_or_assign("map_id", save.map_id);
+    tbl.insert_or_assign("owner_username", save.owner_username);
     tbl.insert_or_assign("owner_name", save.owner_name);
     tbl.insert_or_assign("multiplayer", save.multiplayer);
 
@@ -130,8 +131,8 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     toml::array players_arr;
     for (const auto& player: save.players) {
         toml::table p_tbl;
+        p_tbl.insert_or_assign("username", player.username);
         p_tbl.insert_or_assign("name", player.name);
-        p_tbl.insert_or_assign("token_hash", player.token_hash);
         p_tbl.insert_or_assign("pos_x", static_cast<double>(player.pos_x));
         p_tbl.insert_or_assign("pos_y", static_cast<double>(player.pos_y));
         p_tbl.insert_or_assign("zone_id", static_cast<int64_t>(player.zone_id));
@@ -208,6 +209,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
     save.game_name = tbl["game_name"].value_or("");
     save.invite_code = tbl["invite_code"].value_or("");
     save.map_id = tbl["map_id"].value_or("");
+    save.owner_username = tbl["owner_username"].value_or("");
     save.owner_name = tbl["owner_name"].value_or("");
     save.multiplayer = tbl["multiplayer"].value_or(false);
 
@@ -224,8 +226,8 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             if (!p_tbl)
                 continue;
             PlayerSave p;
+            p.username = (*p_tbl)["username"].value_or("");
             p.name = (*p_tbl)["name"].value_or("");
-            p.token_hash = (*p_tbl)["token_hash"].value_or("");
             p.pos_x = static_cast<float>((*p_tbl)["pos_x"].value_or<double>(0.0));
             p.pos_y = static_cast<float>((*p_tbl)["pos_y"].value_or<double>(0.0));
             p.zone_id = parse_uint16((*p_tbl)["zone_id"].value_or<int64_t>(0));

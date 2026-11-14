@@ -207,23 +207,23 @@ void ClientProtocol::send_create_game(const CreateGame& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::CREATE_GAME);
     socket.sendall(&opcode, sizeof(opcode));
 
+    send_string(dto.username);
     send_string(dto.player_name);
     send_player_appearance(dto.appearance);
     send_string(dto.game_name);
     send_string(dto.map_name);
     uint8_t multiplayer_raw = dto.multiplayer ? 1 : 0;
     socket.sendall(&multiplayer_raw, sizeof(multiplayer_raw));
-    send_string(dto.token);
 }
 
 void ClientProtocol::send_join_game(const JoinGame& dto) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::JOIN_GAME);
     socket.sendall(&opcode, sizeof(opcode));
 
+    send_string(dto.username);
     send_string(dto.player_name);
     send_player_appearance(dto.appearance);
     send_string(dto.game_code);
-    send_string(dto.token);
 }
 
 void ClientProtocol::send_move_input(const MoveInput& dto) {
@@ -283,10 +283,10 @@ void ClientProtocol::send_list_worlds() {
     socket.sendall(&opcode, sizeof(opcode));
 }
 
-void ClientProtocol::send_list_games(const std::string& token) {
+void ClientProtocol::send_list_games(const std::string& username) {
     uint8_t opcode = static_cast<uint8_t>(CommandType::LIST_GAMES);
     socket.sendall(&opcode, sizeof(opcode));
-    send_string(token);
+    send_string(username);
 }
 
 void ClientProtocol::send_enable_multiplayer() {
