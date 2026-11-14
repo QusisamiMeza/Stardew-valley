@@ -39,6 +39,7 @@ private:
     void load_collisions();
     void load_assets();
     QListWidget* create_tab(const QString& category);
+    QString tab_title(const QString& category) const;
     void add_asset(QListWidget* list, const QString& id, const QPixmap& asset,
                    const AssetInfo& info);
 };

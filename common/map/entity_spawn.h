@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 enum class EntityKind : uint8_t {
     BED = 0,
@@ -10,6 +11,7 @@ enum class EntityKind : uint8_t {
     PORTAL,
     NPC,
     CHEST,
+    BUNDLE,
 };
 
 
@@ -17,6 +19,14 @@ const std::string PORTAL_NEXT_LABEL = "next";  // al nivel siguiente (el 10 vuel
 const std::string PORTAL_EXIT_LABEL = "exit";  // a la entrada
 const std::string CHEST_LABEL = "chest";
 const std::string PLAYER_SPAWN_LABEL = "player";
+const std::string BUNDLE_CROPS_LABEL = "crops";
+const std::string BUNDLE_METALS_LABEL = "metals";
+const std::string BUNDLE_ANIMAL_PRODUCTS_LABEL = "animal_products";
+const std::string BUNDLE_COMBAT_LABEL = "combat";
+const std::string BUNDLE_MONEY_LABEL = "money";
+const std::vector<std::string> BUNDLE_LABELS = {BUNDLE_CROPS_LABEL, BUNDLE_METALS_LABEL,
+                                                BUNDLE_ANIMAL_PRODUCTS_LABEL, BUNDLE_COMBAT_LABEL,
+                                                BUNDLE_MONEY_LABEL};
 
 struct EntitySpawn {
     EntityKind kind = EntityKind::BED;

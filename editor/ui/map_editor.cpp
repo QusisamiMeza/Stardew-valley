@@ -97,6 +97,7 @@ void MapEditor::create_zones() {
     map.add_zone(Zone(id++, ZoneType::HOUSE, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::BARN, 0, MAP_WIDTH, MAP_HEIGHT));
     map.add_zone(Zone(id++, ZoneType::TOWN, 0, MAP_WIDTH, MAP_HEIGHT));
+    map.add_zone(Zone(id++, ZoneType::COMMUNITY_CENTER, 0, MAP_WIDTH, MAP_HEIGHT));
     dungeon_editor.create_dungeon(id, MAP_WIDTH, MAP_HEIGHT);
 
     // TODO: BORRAR (punto de spawn harcodeado)
@@ -555,6 +556,7 @@ bool MapEditor::confirm_invalid_save(const std::vector<std::string>& errors) {
     return box.exec() == QMessageBox::Yes;
 }
 
+// TODO: cambiar switch
 QString MapEditor::zone_name(const Zone& zone) const {
     switch (zone.type()) {
         case ZoneType::FARM:
@@ -570,7 +572,10 @@ QString MapEditor::zone_name(const Zone& zone) const {
             return "Granero";
         case ZoneType::HOUSE:
             return "Casa";
+        case ZoneType::COMMUNITY_CENTER:
+            return "Centro Comunitario";
     }
+
     return "Zona";
 }
 
@@ -651,6 +656,7 @@ void MapEditor::erase_cell(int row, int col) {
         remove_portal(row, col);
         return;
     }
+
     if (entity_at(row, col)) {
         remove_entity(row, col);
         return;

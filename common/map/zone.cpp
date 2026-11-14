@@ -16,6 +16,7 @@ const std::map<ZoneType, const char*> ZONE_TYPE_NAMES = {
         {ZoneType::DUNGEON, "dungeon"},
         {ZoneType::BARN, "barn"},
         {ZoneType::HOUSE, "house"},
+        {ZoneType::COMMUNITY_CENTER, "community_center"},
 };
 
 const std::map<std::string, ZoneType> ZONE_TYPE_BY_NAME = {
@@ -24,15 +25,18 @@ const std::map<std::string, ZoneType> ZONE_TYPE_BY_NAME = {
         {"dungeon", ZoneType::DUNGEON},
         {"barn", ZoneType::BARN},
         {"house", ZoneType::HOUSE},
+        {"community_center", ZoneType::COMMUNITY_CENTER},
 };
 
 // Tipos de zona a los que puede llevar un portal desde cada tipo de zona.
 const std::map<ZoneType, std::set<ZoneType>> CONNECTABLE_ZONES = {
         {ZoneType::FARM, {ZoneType::FARM, ZoneType::TOWN, ZoneType::BARN, ZoneType::HOUSE}},
-        {ZoneType::TOWN, {ZoneType::FARM, ZoneType::TOWN, ZoneType::DUNGEON}},
+        {ZoneType::TOWN,
+         {ZoneType::FARM, ZoneType::TOWN, ZoneType::DUNGEON, ZoneType::COMMUNITY_CENTER}},
         {ZoneType::DUNGEON, {ZoneType::TOWN, ZoneType::DUNGEON}},
         {ZoneType::BARN, {ZoneType::FARM}},
         {ZoneType::HOUSE, {ZoneType::FARM}},
+        {ZoneType::COMMUNITY_CENTER, {ZoneType::TOWN}},
 };
 
 // Definición de celda por defecto para índices fuera de la paleta.
