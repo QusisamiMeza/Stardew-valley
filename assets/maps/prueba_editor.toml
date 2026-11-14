@@ -848,7 +848,6 @@ solid = true
 [[palette]]
 asset_path = 'farm/objects/well.png'
 char = 'bN'
-footprint_h = 5
 footprint_w = 3
 id = 'farm/objects/well.png'
 layer = 'object'
@@ -1289,6 +1288,8 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object32.png'
 char = 'cy'
+footprint_h = 3
+footprint_w = 5
 id = 'community_center/objects/object32.png'
 layer = 'object'
 solid = true
@@ -1296,6 +1297,8 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object7.png'
 char = 'cz'
+footprint_h = 3
+footprint_w = 3
 id = 'community_center/objects/object7.png'
 layer = 'object'
 solid = true
@@ -1331,6 +1334,7 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object19.png'
 char = 'cE'
+footprint_w = 2
 id = 'community_center/objects/object19.png'
 layer = 'object'
 solid = true
@@ -1345,6 +1349,8 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object6.png'
 char = 'cG'
+footprint_h = 3
+footprint_w = 3
 id = 'community_center/objects/object6.png'
 layer = 'object'
 solid = true
@@ -1352,6 +1358,8 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object3.png'
 char = 'cH'
+footprint_h = 2
+footprint_w = 3
 id = 'community_center/objects/object3.png'
 layer = 'object'
 solid = true
@@ -1366,6 +1374,8 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object5.png'
 char = 'cJ'
+footprint_h = 3
+footprint_w = 3
 id = 'community_center/objects/object5.png'
 layer = 'object'
 solid = true
@@ -1380,6 +1390,7 @@ solid = false
 [[palette]]
 asset_path = 'community_center/objects/object20.png'
 char = 'cL'
+footprint_w = 2
 id = 'community_center/objects/object20.png'
 layer = 'object'
 solid = true
@@ -1423,6 +1434,56 @@ solid = true
 asset_path = 'dungeon/wall/wall40.png'
 char = 'cR'
 id = 'dungeon/wall/wall40.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/ground/wall80.png'
+char = 'cS'
+id = 'community_center/ground/wall80.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/objects/object17.png'
+char = 'cT'
+footprint_w = 2
+id = 'community_center/objects/object17.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object26.png'
+char = 'cU'
+id = 'community_center/objects/object26.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object100.png'
+char = 'cV'
+id = 'community_center/objects/object100.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object35.png'
+char = 'cW'
+id = 'community_center/objects/object35.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object36.png'
+char = 'cX'
+id = 'community_center/objects/object36.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/object22.png'
+char = 'cY'
+id = 'community_center/objects/object22.png'
 layer = 'object'
 solid = true
 
@@ -1476,11 +1537,11 @@ objects = [
     'ar            aq                                              bMbHbHbHbH          bHbHbHbHbK  ar',
     'ar                                                                                            ar',
     'ar                                                        aq                                  ar',
-    'ar  aq                                                                    bN            aq    ar',
+    'ar  aq                                                                                  aq    ar',
     'ar                                                                                            ar',
     'ar                                                                                            ar',
     'ar                                                                                            ar',
-    'ar                                                                                            ar',
+    'ar                                                                        bN                  ar',
     'ar              aq                                                                            ar',
     'ar                                            aq                                      ak      ar',
     'ar      aq                    an                            ak                                ar',
@@ -2761,20 +2822,20 @@ objects = [
     '  ca              cj              cj                cj                      cj              cb  ',
     '  ca              cj              cj                cj                      cj              cb  ',
     '  cacicicicn  cicicmcncncn    cicncmci    cib(b(b(b(cmb(b(b(b(    b(b(b(b(b(cmb(b(cn    cib(cb  ',
-    '  ca                  cE                      cF        cx            cL                    cb  ',
+    '  ca  cL              cE                      cF                    cT  cYcT                cb  ',
     '  ca                                                                                        cb  ',
     '  ca                                                                                        cb  ',
-    '  ca            cB                                                                        cMcb  ',
-    '  ca        cA      cC                      cH    cH                                        cb  ',
-    '  ca        cA  cz  cC                                                                      cb  ',
-    '  ca            cD                          cG    cG                                        cb  ',
-    '  ca                                                                        cy              cb  ',
+    '  ca          cz                          cH    cH                                        cMcb  ',
+    '  ca        cA      cC                                                                      cb  ',
+    '  ca        cA      cC                    cG    cG                        cy                cb  ',
+    '  ca            cD                                                                        cVcb  ',
     '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca      cJ                                                                                cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca  cI                                    ct                                              cb  ',
     '  ca                                                                                      cMcb  ',
-    '  ca                                                                                        cb  ',
-    '  ca  cI    cJ                                                                              cb  ',
-    '  ca                                    cv                                                  cb  ',
-    '  b?b&b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(ci    cib(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b@b%  ',
+    '  b?b&b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(ci    cib(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b)b@b%  ',
     '                                                                                                '
 ]
 type = 'community_center'
