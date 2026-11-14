@@ -41,8 +41,8 @@ public:
     PlayerSave to_save() const;
     void restore_from_save(const PlayerSave& save);
     void set_facing(Direction dir);
-    const std::string& get_token_hash() const { return token_hash; }
-    void set_token_hash(std::string hash) { token_hash = std::move(hash); }
+    const std::string& get_username() const { return username; }
+    void set_username(std::string name) { username = std::move(name); }
 
     uint32_t get_id() const;
     const std::string& name() const;
@@ -181,7 +181,7 @@ public:
 private:
     uint32_t id;
     std::string player_name;
-    std::string token_hash;
+    std::string username;
     PlayerAppearance appearance;
     Body body;
 

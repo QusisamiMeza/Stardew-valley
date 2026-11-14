@@ -8,6 +8,7 @@
 
 #include "../chat/chat_box.h"
 #include "../hud/hud.h"
+#include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
 #include "map/map.h"
@@ -28,6 +29,7 @@ public:
     void render(const WorldSnapshot& snapshot, const Inventory& inventory);
     const Camera& get_camera() const;
     ChatBox& chat();
+    SettingsMenu& settings();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
@@ -46,6 +48,7 @@ private:
     uint32_t local_player_id;
     Camera camera;
     const Map& map;
+    SettingsMenu settings_menu;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

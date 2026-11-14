@@ -128,7 +128,7 @@ bool World::set_map(const Map& new_map) {
 }
 
 bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance,
-                       std::string token_hash) {
+                       std::string username) {
     if (players.contains(id)) {
         return false;
     }
@@ -143,7 +143,7 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     const uint16_t spawn_zone_id = spawn_zone->id();
     Player new_player = Player(id, name, appearance, spawn_zone_id, spawn, config.player);
     new_player.set_bed_slot(bed_slot);
-    new_player.set_token_hash(std::move(token_hash));
+    new_player.set_username(std::move(username));
     // añadir sus herramientas por default;
     for (ItemType tool: STARTING_TOOLS) {
         new_player.add_item(tool, 1);

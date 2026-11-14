@@ -7,13 +7,14 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     save.game_name = "PelicanFarm";
     save.invite_code = "K8X2P9";
     save.map_id = "default";
+    save.owner_username = "FarmerJohn";
     save.owner_name = "FarmerJohn";
     save.owner_appearance = PlayerAppearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
     save.multiplayer = true;
 
     PlayerSave player;
+    player.username = "FarmerJohn";
     player.name = "FarmerJohn";
-    player.token_hash = "abcdef0123456789";
     player.appearance = PlayerAppearance{.hat = 5, .hair = 6, .shirt = 7, .pants = 8};
     player.pos_x = 10.5f;
     player.pos_y = 20.25f;
@@ -53,14 +54,15 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.game_name, save.game_name);
     EXPECT_EQ(restored.invite_code, save.invite_code);
     EXPECT_EQ(restored.map_id, save.map_id);
+    EXPECT_EQ(restored.owner_username, save.owner_username);
     EXPECT_EQ(restored.owner_name, save.owner_name);
     EXPECT_EQ(restored.owner_appearance.hat, save.owner_appearance.hat);
     EXPECT_EQ(restored.multiplayer, save.multiplayer);
 
     ASSERT_EQ(restored.players.size(), 1u);
     const PlayerSave& restored_player = restored.players[0];
+    EXPECT_EQ(restored_player.username, player.username);
     EXPECT_EQ(restored_player.name, player.name);
-    EXPECT_EQ(restored_player.token_hash, player.token_hash);
     EXPECT_FLOAT_EQ(restored_player.pos_x, player.pos_x);
     EXPECT_FLOAT_EQ(restored_player.pos_y, player.pos_y);
     EXPECT_EQ(restored_player.zone_id, player.zone_id);

@@ -11,6 +11,7 @@
 #include "game/input/chat_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
+#include "game/input/settings_input.h"
 #include "game/input/slot_input.h"
 #include "game/input/world_input.h"
 #include "game/render/game_renderer.h"
@@ -21,12 +22,6 @@ ClientApp::ClientApp(ClientNetwork& network): network(network) {}
 int ClientApp::run(const LauncherResult& result) {
     try {
         const JoinResponse& join_res = *result.joinResponse;
-
-        std::cout << "=======================================================\n"
-                  << "PARTIDA INICIADA CON ÉXITO\n"
-                  << "CÓDIGO DE INVITACIÓN MULTIPLAYER: " << join_res.game_code << '\n'
-                  << "(Comparte este código para que otros jugadores se unan)\n"
-                  << "=======================================================\n";
 
         SDL2pp::SDL sdl(SDL_INIT_VIDEO);
         SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,
@@ -44,6 +39,7 @@ int ClientApp::run(const LauncherResult& result) {
         Inventory last_inventory{};
 
         InputRouter router(network);
+        router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
@@ -68,6 +64,11 @@ int ClientApp::run(const LauncherResult& result) {
             ChatMessage chat;
             while (network.try_pop_chat(chat)) {
                 game_renderer.chat().add(chat);
+            }
+
+            MultiplayerStatus status;
+            while (network.try_pop_multiplayer_status(status)) {
+                game_renderer.settings().show_multiplayer_status(status);
             }
 
             game_renderer.render(last_snapshot, last_inventory);

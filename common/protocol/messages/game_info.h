@@ -8,7 +8,7 @@
 #include "../../game_types.h"
 
 struct ListGames {
-    std::string token;
+    std::string username;
 };
 
 struct GameInfo {

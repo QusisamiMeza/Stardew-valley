@@ -10,9 +10,9 @@
 #include "../../common/socket.h"
 #include "../../common/thread.h"
 #include "client_handler/lobby_command.h"
-#include "invite_code_generator.h"
 #include "persistence/save_repository.h"
 
+#include "invite_code_generator.h"
 #include "map_registry.h"
 #include "matches_monitor.h"
 
@@ -46,13 +46,10 @@ private:
     std::string generate_invite_code();
     bool is_invite_code_taken(const std::string& invite_code) const;
 
-    std::optional<JoinStatus> resolve_join(uint32_t client_id, const JoinGame& payload,
-                                           const std::string& token_hash);
-    std::optional<JoinStatus> resolve_saved_join(uint32_t client_id, const JoinGame& payload,
-                                                 const std::string& token_hash);
-    JoinStatus join_loaded_save(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
-                                const std::string& token_hash);
-    bool save_has_token(const GameSave& save, const std::string& token_hash) const;
+    std::optional<JoinStatus> resolve_join(uint32_t client_id, const JoinGame& payload);
+    std::optional<JoinStatus> resolve_saved_join(uint32_t client_id, const JoinGame& payload);
+    JoinStatus join_loaded_save(uint32_t client_id, const JoinGame& payload, GameSave loaded_save);
+    bool save_has_user(const GameSave& save, const std::string& username) const;
 
     void handle_payload(uint32_t client_id, const CreateGame& payload);
     void handle_payload(uint32_t client_id, const JoinGame& payload);

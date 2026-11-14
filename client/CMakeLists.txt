@@ -24,7 +24,6 @@ set(CMAKE_AUTORCC ON)
 add_executable(client
       src/main.cpp
       src/client_app.cpp
-      src/network/client_identity.cpp
       src/network/client_network.cpp
       src/network/receiver.cpp
       src/network/sender.cpp
@@ -63,6 +62,8 @@ add_executable(client
       src/game/input/animal_input.cpp
       src/game/hud/clock_hud.cpp
       src/game/hud/money_hud.cpp
+      src/game/settings/settings_menu.cpp
+      src/game/input/settings_input.cpp
       src/game/chat/cheat_parser.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)

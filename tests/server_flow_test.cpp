@@ -20,14 +20,13 @@
 #include "../server/src/client_handler/game_command.h"
 #include "../server/src/client_handler/lobby_command.h"
 #include "../server/src/game/clients_monitor.h"
-#include "../server/src/persistence/token_hash.h"
 
 #include "client_protocol.h"
 #include "server.h"
 
 namespace {
-const char* const FLOW_TEST_TOKEN_A = "0123456789abcdef0123456789abcdef";
-const char* const FLOW_TEST_TOKEN_B = "fedcba9876543210fedcba9876543210";
+const char* const USER_A = "alice";
+const char* const USER_B = "bob";
 
 std::string hex_of(const std::string& input) {
     std::ostringstream ss;
@@ -130,16 +129,17 @@ protected:
     // despues de esto el servidor le manda snapshots.
     bool create_client(ClientProtocol& client, const std::string& player_name,
                        const std::string& game_code, const std::string& map_name = DEFAULT_MAP_NAME,
-                       bool multiplayer = true, std::string token = "") {
-        if (token.empty()) {
-            token = FLOW_TEST_TOKEN_A;
+                       bool multiplayer = true, std::string username = "") {
+        if (username.empty()) {
+            username = player_name;
         }
         client.send_create_game(CreateGame{
+                .username = username,
                 .player_name = player_name,
+                .appearance = {},
                 .game_name = game_code,
                 .map_name = map_name,
                 .multiplayer = multiplayer,
-                .token = token,
         });
         if (client.receive_event_type() != ServerEventType::JOIN_RESPONSE) {
             return false;
@@ -163,19 +163,15 @@ protected:
 
     // Une a un cliente a una partida YA existente (handshake con JOIN_GAME).
     bool join_client(ClientProtocol& client, const std::string& player_name,
-                     const std::string& game_code, std::string token = "") {
-        if (token.empty()) {
-            std::string hex_suffix = "00000000000000000000000000000000";
-            token = hex_suffix.substr(0, 32 - std::min<size_t>(32, player_name.size())) +
-                    player_name;
-            std::replace_if(
-                    token.begin(), token.end(), [](unsigned char ch) { return !std::isxdigit(ch); },
-                    'a');
+                     const std::string& game_code, std::string username = "") {
+        if (username.empty()) {
+            username = player_name;
         }
         client.send_join_game(JoinGame{
+                .username = username,
                 .player_name = player_name,
+                .appearance = {},
                 .game_code = invite_code_for(game_code),
-                .token = token,
         });
         if (client.receive_event_type() != ServerEventType::JOIN_RESPONSE) {
             return false;
@@ -564,12 +560,12 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinReservesName) {
 
     auto [server_a, client_a] = make_socket_pair("48100");
     auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
-    ASSERT_EQ(monitor.reserve_client(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler_a, "user_alice", "alice"), JoinStatus::SUCCESS);
     EXPECT_TRUE(monitor.has_player_name("alice"));
 
     auto [server_b, client_b] = make_socket_pair("48101");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A),
+    EXPECT_EQ(monitor.reserve_client(handler_b, "user_bob", "alice"),
               JoinStatus::PLAYER_NAME_TAKEN);
 
     client_a.close();
@@ -586,13 +582,13 @@ TEST_F(ServerFlowTest, ClientsMonitorFailedJoinReleasesReservation) {
 
     auto [server_a, client_a] = make_socket_pair("48102");
     auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
-    ASSERT_EQ(monitor.reserve_client(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler_a, "user_alice", "alice"), JoinStatus::SUCCESS);
 
-    monitor.respond_join(1, JoinStatus::GAME_FULL, "", "", ServerMessage{});
+    monitor.respond_join(1, JoinStatus::GAME_FULL, "alice", "user_alice", ServerMessage{});
 
     auto [server_b, client_b] = make_socket_pair("48103");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler_b, "user_alice", "alice"), JoinStatus::SUCCESS);
 
     client_a.close();
     client_b.close();
@@ -608,18 +604,18 @@ TEST_F(ServerFlowTest, ClientsMonitorSuccessfulJoinConfirmsReservation) {
 
     auto [server_a, client_a] = make_socket_pair("48104");
     auto handler_a = std::make_unique<ClientHandler>(std::move(server_a), 1, handler_queue);
-    ASSERT_EQ(monitor.reserve_client(handler_a, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler_a, "user_alice", "alice"), JoinStatus::SUCCESS);
 
-    monitor.respond_join(1, JoinStatus::SUCCESS, "alice", FLOW_TEST_TOKEN_A, ServerMessage{});
+    monitor.respond_join(1, JoinStatus::SUCCESS, "alice", "user_alice", ServerMessage{});
 
     EXPECT_TRUE(monitor.has_player_name("alice"));
     EXPECT_EQ(monitor.client_count(), 1u);
 
     auto [server_b, client_b] = make_socket_pair("48105");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A),
+    EXPECT_EQ(monitor.reserve_client(handler_b, "user_bob", "alice"),
               JoinStatus::PLAYER_NAME_TAKEN);
-    EXPECT_EQ(monitor.reserve_client(handler_b, "bob", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler_b, "user_bob", "bob"), JoinStatus::SUCCESS);
 
     client_a.close();
     client_b.close();
@@ -639,7 +635,8 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
         auto [server_side, client_side] = make_socket_pair(port.c_str());
         auto handler = std::make_unique<ClientHandler>(std::move(server_side),
                                                        static_cast<uint32_t>(i + 1), handler_queue);
-        ASSERT_EQ(monitor.reserve_client(handler, "player" + std::to_string(i), FLOW_TEST_TOKEN_A),
+        ASSERT_EQ(monitor.reserve_client(handler, "user" + std::to_string(i),
+                                         "player" + std::to_string(i)),
                   JoinStatus::SUCCESS);
         client_side.close();
     }
@@ -648,8 +645,7 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
     auto [server_side, client_side] = make_socket_pair(port.c_str());
     auto overflow = std::make_unique<ClientHandler>(
             std::move(server_side), static_cast<uint32_t>(capacity + 1), handler_queue);
-    EXPECT_EQ(monitor.reserve_client(overflow, "overflow", FLOW_TEST_TOKEN_A),
-              JoinStatus::GAME_FULL);
+    EXPECT_EQ(monitor.reserve_client(overflow, "user_overflow", "overflow"), JoinStatus::GAME_FULL);
     client_side.close();
 }
 
@@ -657,18 +653,17 @@ TEST_F(ServerFlowTest, ClientsMonitorSingleplayerOnlyAllowsOwner) {
     Queue<GameCommand> match_queue;
     Queue<LobbyCommand> handler_queue;
     GameSave save;
+    save.owner_username = "alice";
     save.owner_name = "alice";
     save.multiplayer = false;
 
-    const std::string owner_token = compute_token_hash(FLOW_TEST_TOKEN_A);
-    const std::string other_token = compute_token_hash(FLOW_TEST_TOKEN_B);
-    ClientsMonitor monitor(match_queue, save, owner_token);
+    ClientsMonitor monitor(match_queue, save, "alice");
 
     auto [server_side, client_side] = make_socket_pair("48120");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
-    EXPECT_EQ(monitor.reserve_client(handler, "bob", other_token), JoinStatus::NOT_AUTHORIZED);
-    EXPECT_EQ(monitor.reserve_client(handler, "alice", other_token), JoinStatus::NOT_AUTHORIZED);
-    EXPECT_EQ(monitor.reserve_client(handler, "alice", owner_token), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler, "bob", "bob"), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.reserve_client(handler, "bob", "alice"), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.reserve_client(handler, "alice", "alice"), JoinStatus::SUCCESS);
     client_side.close();
 }
 
@@ -676,22 +671,21 @@ TEST_F(ServerFlowTest, ClientsMonitorMultiplayerRejectsImpersonation) {
     Queue<GameCommand> match_queue;
     Queue<LobbyCommand> handler_queue;
     GameSave save;
+    save.owner_username = "alice";
     save.owner_name = "alice";
     save.multiplayer = true;
 
     PlayerSave owner;
+    owner.username = "alice";
     owner.name = "alice";
-    owner.token_hash = compute_token_hash(FLOW_TEST_TOKEN_A);
     save.players.push_back(owner);
 
-    ClientsMonitor monitor(match_queue, save, owner.token_hash);
+    ClientsMonitor monitor(match_queue, save, "alice");
 
     auto [server_side, client_side] = make_socket_pair("48121");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
-    EXPECT_EQ(monitor.reserve_client(handler, "alice", compute_token_hash(FLOW_TEST_TOKEN_B)),
-              JoinStatus::NOT_AUTHORIZED);
-    EXPECT_EQ(monitor.reserve_client(handler, "bob", compute_token_hash(FLOW_TEST_TOKEN_B)),
-              JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler, "bob", "alice"), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.reserve_client(handler, "bob", "bob"), JoinStatus::SUCCESS);
     client_side.close();
 }
 
@@ -706,7 +700,7 @@ TEST_F(ServerFlowTest, ClientsMonitorReapReleasesPendingReservation) {
     auto [server_side, client_side] = make_socket_pair("48122");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
     handler->start();
-    ASSERT_EQ(monitor.reserve_client(handler, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    ASSERT_EQ(monitor.reserve_client(handler, "alice", "alice"), JoinStatus::SUCCESS);
 
     client_side.close();
 
@@ -726,7 +720,7 @@ TEST_F(ServerFlowTest, ClientsMonitorReapReleasesPendingReservation) {
 
     auto [server_b, client_b] = make_socket_pair("48123");
     auto handler_b = std::make_unique<ClientHandler>(std::move(server_b), 2, handler_queue);
-    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", FLOW_TEST_TOKEN_A), JoinStatus::SUCCESS);
+    EXPECT_EQ(monitor.reserve_client(handler_b, "alice", "alice"), JoinStatus::SUCCESS);
     client_b.close();
 }
 
@@ -745,8 +739,10 @@ TEST_F(ServerFlowTest, JoinWithUnknownCodeIsRejected) {
 
     auto client = connect_client(port);
 
-    client->send_join_game(JoinGame{
-            .player_name = "bruno", .game_code = "otro-codigo", .token = FLOW_TEST_TOKEN_A});
+    client->send_join_game(JoinGame{.username = "bruno",
+                                    .player_name = "bruno",
+                                    .appearance = {},
+                                    .game_code = "otro-codigo"});
     ASSERT_EQ(client->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client->receive_join_response().status, JoinStatus::GAME_NOT_FOUND);
 
@@ -768,8 +764,10 @@ TEST_F(ServerFlowTest, JoinWithEmptyNameIsRejected) {
     auto client_b = connect_client(port);
     ASSERT_TRUE(create_client(*client_a, "ana", "granja"));
 
-    client_b->send_join_game(JoinGame{
-            .player_name = "", .game_code = invite_code_for("granja"), .token = FLOW_TEST_TOKEN_B});
+    client_b->send_join_game(JoinGame{.username = "user_b",
+                                      .player_name = "",
+                                      .appearance = {},
+                                      .game_code = invite_code_for("granja")});
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::INVALID_NAME);
 
@@ -812,15 +810,15 @@ TEST_F(ServerFlowTest, LobbyCommandInGameIsDiscardedWithoutDesync) {
     auto client = connect_client(port);
     ASSERT_TRUE(create_client(*client, "bruno", "partida-game"));
 
-    client->send_list_games(FLOW_TEST_TOKEN_A);
+    client->send_list_games("bruno");
     EXPECT_TRUE(move_and_read_snapshot(*client));
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
 // Un nombre activo no se puede reclamar bajo ningun concepto: la sesion de ese
-// personaje ya esta ocupada, aunque quien intenta entrar tenga su mismo token.
-TEST_F(ServerFlowTest, ActivePlayerNameIsTakenEvenWithSameToken) {
+// personaje ya esta ocupada, aunque quien intenta entrar tenga su mismo usuario.
+TEST_F(ServerFlowTest, ActivePlayerNameIsTakenEvenWithSameUser) {
     const char* port = "48023";
 
     ServerApp server(port, TEST_MAPS_DIR);
@@ -828,15 +826,23 @@ TEST_F(ServerFlowTest, ActivePlayerNameIsTakenEvenWithSameToken) {
 
     auto client_a = connect_client(port);
     auto client_b = connect_client(port);
-    ASSERT_TRUE(
-            create_client(*client_a, "ana", "granja", DEFAULT_MAP_NAME, true, FLOW_TEST_TOKEN_A));
+    ASSERT_TRUE(create_client(*client_a, "ana", "granja", DEFAULT_MAP_NAME, true, "ana_user"));
 
-    for (const char* token: {FLOW_TEST_TOKEN_A, FLOW_TEST_TOKEN_B}) {
-        client_b->send_join_game(JoinGame{
-                .player_name = "ana", .game_code = invite_code_for("granja"), .token = token});
-        ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
-        EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
-    }
+    // Mismo usuario ya conectado da USER_ALREADY_CONNECTED
+    client_b->send_join_game(JoinGame{.username = "ana_user",
+                                      .player_name = "ana",
+                                      .appearance = {},
+                                      .game_code = invite_code_for("granja")});
+    ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::USER_ALREADY_CONNECTED);
+
+    // Otro usuario intentando usar el nombre de personaje activo da PLAYER_NAME_TAKEN
+    client_b->send_join_game(JoinGame{.username = "other_user",
+                                      .player_name = "ana",
+                                      .appearance = {},
+                                      .game_code = invite_code_for("granja")});
+    ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
 
     // Sigue en el lobby y puede entrar con un nombre libre.
     EXPECT_TRUE(join_client(*client_b, "beto", "granja"));
@@ -858,11 +864,12 @@ TEST_F(ServerFlowTest, DisconnectDuringJoinKeepsServerAlive) {
     {
         auto ghost = connect_client(port);
         ghost->send_create_game(CreateGame{
+                .username = "fantasma",
                 .player_name = "fantasma",
+                .appearance = {},
                 .game_name = "fantasma",
                 .map_name = DEFAULT_MAP_NAME,
                 .multiplayer = false,
-                .token = FLOW_TEST_TOKEN_A,
         });
         // Se va sin leer la JoinResponse: el game loop puede estar por
         // responderle cuando el socket ya cerro.
@@ -921,11 +928,12 @@ TEST_F(ServerFlowTest, CreateWithDuplicateCodeIsRejected) {
     ASSERT_TRUE(create_client(*client_a, "primera", "repetida"));
 
     client_b->send_create_game(CreateGame{
+            .username = "segunda_user",
             .player_name = "segunda",
+            .appearance = {},
             .game_name = "repetida",
             .map_name = DEFAULT_MAP_NAME,
             .multiplayer = false,
-            .token = FLOW_TEST_TOKEN_B,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::GAME_ALREADY_EXISTS);
@@ -940,10 +948,10 @@ TEST_F(ServerFlowTest, CreateWithDuplicateCodeIsRejected) {
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
-// Con la partida llena, la validacion de nombre/token tiene prioridad sobre la
+// Con la partida llena, la validacion de nombre/usuario tiene prioridad sobre la
 // capacidad: un nombre activo sigue dando PLAYER_NAME_TAKEN y un personaje
-// desconectado con token ajeno sigue dando NOT_AUTHORIZED. Solo un nombre
-// nuevo (o el duenio con su token) llega a evaluar la capacidad.
+// desconectado con usuario ajeno sigue dando NOT_AUTHORIZED. Solo un nombre
+// nuevo (o el duenio con su usuario) llega a evaluar la capacidad.
 TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     const char* port = "48022";
     constexpr int kPlayers = 8;  // GameConfig{}.session.max_players
@@ -957,42 +965,47 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
         clients.push_back(connect_client(port));
     }
 
-    ASSERT_TRUE(create_client(*clients[0], "p0", "partida-llena"));
+    ASSERT_TRUE(
+            create_client(*clients[0], "p0", "partida-llena", DEFAULT_MAP_NAME, true, "p0_user"));
     for (int i = 1; i < kPlayers; ++i) {
-        ASSERT_TRUE(join_client(*clients[i], "p" + std::to_string(i), "partida-llena"));
+        ASSERT_TRUE(join_client(*clients[i], "p" + std::to_string(i), "partida-llena",
+                                "user_p" + std::to_string(i)));
     }
 
     auto extra = connect_client(port);
 
-    // Nombre activo con su mismo token: la sesion ya esta ocupada.
+    // Mismo usuario ya conectado: la sesion ya esta ocupada.
     extra->send_join_game(JoinGame{
+            .username = "p0_user",
             .player_name = "p0",
+            .appearance = {},
             .game_code = invite_code_for("partida-llena"),
-            .token = FLOW_TEST_TOKEN_A,
     });
     ASSERT_EQ(extra->receive_event_type(), ServerEventType::JOIN_RESPONSE);
-    EXPECT_EQ(extra->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
+    EXPECT_EQ(extra->receive_join_response().status, JoinStatus::USER_ALREADY_CONNECTED);
 
     // Nombre nuevo: recien ahora importa que no haya lugar.
     extra->send_join_game(JoinGame{
+            .username = "recien_llegado_user",
             .player_name = "recien-llegado",
+            .appearance = {},
             .game_code = invite_code_for("partida-llena"),
-            .token = FLOW_TEST_TOKEN_B,
     });
     ASSERT_EQ(extra->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(extra->receive_join_response().status, JoinStatus::GAME_FULL);
 
     // Se desconecta p1. Mientras el reaping no lo libere, el nombre sigue
-    // activo y da PLAYER_NAME_TAKEN. Una vez libre, el token ajeno da
+    // activo y da PLAYER_NAME_TAKEN. Una vez libre, el usuario ajeno da
     // NOT_AUTHORIZED incluso con la sala llena (la identidad va antes).
     clients[1].reset();
     const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(3);
     JoinStatus status = JoinStatus::PLAYER_NAME_TAKEN;
     while (std::chrono::steady_clock::now() < deadline) {
         extra->send_join_game(JoinGame{
+                .username = "otro_user",
                 .player_name = "p1",
+                .appearance = {},
                 .game_code = invite_code_for("partida-llena"),
-                .token = FLOW_TEST_TOKEN_B,
         });
         ASSERT_EQ(extra->receive_event_type(), ServerEventType::JOIN_RESPONSE);
         status = extra->receive_join_response().status;
@@ -1004,8 +1017,8 @@ TEST_F(ServerFlowTest, FullMatchValidatesNameBeforeCapacity) {
     }
     EXPECT_EQ(status, JoinStatus::NOT_AUTHORIZED);
 
-    // La recuperacion del personaje con el token correcto ya esta cubierta por
-    // TokenBCannotImpersonatePlayerA; no se repite aca para no depender del
+    // La recuperacion del personaje con el usuario correcto ya esta cubierta por
+    // UserBCannotImpersonatePlayerA; no se repite aca para no depender del
     // instante exacto en que el GameLoop procesa el PlayerLeft.
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(10)));
@@ -1214,8 +1227,8 @@ TEST_F(ServerFlowTest, PublicChatStaysInItsMatch) {
 // IDENTIDAD Y CONTROL DE ACCESO
 // ============================================================
 
-// Token B no ve en ListGames las partidas de Token A (tanto en RAM como en disco).
-TEST_F(ServerFlowTest, TokenBCannotSeeGameOfTokenAInListGames) {
+// Usuario B no ve en ListGames las partidas de Usuario A (tanto en RAM como en disco).
+TEST_F(ServerFlowTest, UserBCannotSeeGameOfUserAInListGames) {
     const char* port = "48019";
 
     ServerApp server(port, TEST_MAPS_DIR);
@@ -1224,22 +1237,22 @@ TEST_F(ServerFlowTest, TokenBCannotSeeGameOfTokenAInListGames) {
     auto client_a = connect_client(port);
     auto client_b = connect_client(port);
 
-    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string username_a = "alice";
+    const std::string username_b = "bob";
 
-    ASSERT_TRUE(
-            create_client(*client_a, "alice", "partida-alice", DEFAULT_MAP_NAME, false, token_a));
+    ASSERT_TRUE(create_client(*client_a, "alice", "partida-alice", DEFAULT_MAP_NAME, false,
+                              username_a));
 
-    // Client B consulta partidas con token_b
-    client_b->send_list_games(token_b);
+    // Client B consulta partidas con username_b
+    client_b->send_list_games(username_b);
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::GAME_LIST);
     GameList list_b = client_b->receive_game_list();
     EXPECT_TRUE(list_b.games.empty());
 
-    // Client A (otra conexion del mismo duenio en el lobby) consulta partidas con token_a y ve su
-    // partida
+    // Client A (otra conexion del mismo duenio en el lobby) consulta partidas con username_a y ve
+    // su partida
     auto client_a_lobby = connect_client(port);
-    client_a_lobby->send_list_games(token_a);
+    client_a_lobby->send_list_games(username_a);
     ASSERT_EQ(client_a_lobby->receive_event_type(), ServerEventType::GAME_LIST);
     GameList list_a = client_a_lobby->receive_game_list();
     ASSERT_EQ(list_a.games.size(), 1u);
@@ -1248,8 +1261,8 @@ TEST_F(ServerFlowTest, TokenBCannotSeeGameOfTokenAInListGames) {
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
-// Token B no puede unirse a la partida Singleplayer de Token A.
-TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
+// Usuario B no puede unirse a la partida Singleplayer de Usuario A.
+TEST_F(ServerFlowTest, UserBCannotJoinSingleplayerOfUserA) {
     const char* port = "48020";
 
     ServerApp server(port, TEST_MAPS_DIR);
@@ -1258,29 +1271,31 @@ TEST_F(ServerFlowTest, TokenBCannotJoinSingleplayerOfTokenA) {
     auto client_a = connect_client(port);
     auto client_b = connect_client(port);
 
-    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string username_a = "alice";
+    const std::string username_b = "bob";
 
     // Client A crea una partida Singleplayer (multiplayer = false)
-    ASSERT_TRUE(
-            create_client(*client_a, "alice", "singleplayer-a", DEFAULT_MAP_NAME, false, token_a));
+    ASSERT_TRUE(create_client(*client_a, "alice", "singleplayer-a", DEFAULT_MAP_NAME, false,
+                              username_a));
 
     // Client B intenta unirse con otro nombre por codigo a singleplayer -> GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
+            .username = username_b,
             .player_name = "bob",
+            .appearance = {},
             .game_code = invite_code_for("singleplayer-a"),
-            .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res_bob = client_b->receive_join_response();
     EXPECT_EQ(res_bob.status, JoinStatus::GAME_NOT_FOUND);
 
-    // Client B intenta unirse con el nombre del duenio pero por codigo a singleplayer ->
-    // GAME_NOT_FOUND
+    // Client B intenta unirse con el nombre del duenio pero con otro user por codigo a singleplayer
+    // -> GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
+            .username = username_b,
             .player_name = "alice",
+            .appearance = {},
             .game_code = invite_code_for("singleplayer-a"),
-            .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res_alice = client_b->receive_join_response();
@@ -1309,19 +1324,20 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
     saved.game_name = "guardada-single";
     saved.invite_code = "LOAD01";
     saved.map_id = DEFAULT_MAP_NAME;
+    saved.owner_username = "alice";
     saved.owner_name = "alice";
     saved.multiplayer = false;
     PlayerSave owner;
+    owner.username = "alice";
     owner.name = "alice";
-    owner.token_hash = compute_token_hash(FLOW_TEST_TOKEN_A);
     saved.players.push_back(owner);
 
-    const std::string intruder_token = FLOW_TEST_TOKEN_B;
-    const JoinGame payload{
-            .player_name = "bob", .game_code = saved.invite_code, .token = intruder_token};
+    const JoinGame payload{.username = "bob",
+                           .player_name = "bob",
+                           .appearance = {},
+                           .game_code = saved.invite_code};
 
-    const JoinStatus status = monitor.join_loaded_match(1, payload, saved, *initial_map,
-                                                        compute_token_hash(intruder_token));
+    const JoinStatus status = monitor.join_loaded_match(1, payload, saved, *initial_map);
     EXPECT_EQ(status, JoinStatus::NOT_AUTHORIZED);
     EXPECT_FALSE(monitor.has_match(saved.game_name));
     EXPECT_FALSE(monitor.has_invite_code(saved.invite_code));
@@ -1331,38 +1347,39 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
     monitor.join_all();
 }
 
-// Token B no puede usurpar el personaje de Token A ingresando su nombre.
-TEST_F(ServerFlowTest, TokenBCannotImpersonatePlayerA) {
+// Usuario B no puede usurpar el personaje de Usuario A ingresando su nombre.
+TEST_F(ServerFlowTest, UserBCannotImpersonatePlayerA) {
     const char* port = "48021";
 
     ServerApp server(port, TEST_MAPS_DIR);
     server.start();
 
-    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string username_a = "alice";
+    const std::string username_b = "bob";
 
     {
         auto client_a = connect_client(port);
         ASSERT_TRUE(create_client(*client_a, "alice", "multiplayer-a", DEFAULT_MAP_NAME, true,
-                                  token_a));
+                                  username_a));
         // Client A se desconecta; alice queda en pending_players
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(150));
 
-    // Client B intenta usurpar a "alice" con token_b
+    // Client B intenta usurpar a "alice" con username_b
     auto client_b = connect_client(port);
     client_b->send_join_game(JoinGame{
+            .username = username_b,
             .player_name = "alice",
+            .appearance = {},
             .game_code = invite_code_for("multiplayer-a"),
-            .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res = client_b->receive_join_response();
     EXPECT_EQ(res.status, JoinStatus::NOT_AUTHORIZED);
 
-    // Client A legitimo se reconecta con token_a y recupera a "alice"
+    // Client A legitimo se reconecta con username_a y recupera a "alice"
     auto client_a_again = connect_client(port);
-    EXPECT_TRUE(join_client(*client_a_again, "alice", "multiplayer-a", token_a));
+    EXPECT_TRUE(join_client(*client_a_again, "alice", "multiplayer-a", username_a));
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
@@ -1380,7 +1397,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
                                             ("stardew_e2e_saves_" + std::to_string(::getpid()));
     std::filesystem::remove_all(saves_dir);
 
-    const std::string token = FLOW_TEST_TOKEN_A;
+    const std::string username = USER_A;
     const std::string game_name = "mi-granja";
     std::string saved_invite_code;
 
@@ -1390,7 +1407,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
         server.start();
 
         auto client = connect_client(port1);
-        ASSERT_TRUE(create_client(*client, "alice", game_name, DEFAULT_MAP_NAME, false, token));
+        ASSERT_TRUE(create_client(*client, "alice", game_name, DEFAULT_MAP_NAME, false, username));
         saved_invite_code = invite_code_for(game_name);
         ASSERT_TRUE(move_and_read_snapshot(*client));
 
@@ -1408,17 +1425,19 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     auto client = connect_client(port2);
 
     // La partida guardada se lista con su nombre y duenio reales.
-    client->send_list_games(token);
+    client->send_list_games(username);
     ASSERT_EQ(client->receive_event_type(), ServerEventType::GAME_LIST);
     GameList list = client->receive_game_list();
     ASSERT_EQ(list.games.size(), 1u);
     EXPECT_EQ(list.games[0].game_name, game_name);
     EXPECT_EQ(list.games[0].owner_name, "alice");
 
-    // Retomar (Load Game): se usa game_name y solo funciona porque el token ya
+    // Retomar (Load Game): se usa game_name y solo funciona porque el username ya
     // pertenece al save; el codigo de invitacion es el de la partida original.
-    client->send_join_game(
-            JoinGame{.player_name = "alice", .game_code = game_name, .token = token});
+    client->send_join_game(JoinGame{.username = username,
+                                    .player_name = "alice",
+                                    .appearance = {},
+                                    .game_code = game_name});
     ASSERT_EQ(client->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res = client->receive_join_response();
     EXPECT_EQ(res.status, JoinStatus::SUCCESS);
@@ -1441,17 +1460,17 @@ TEST_F(ServerFlowTest, NewGameDefaultsToSingleplayerAndCanBeEnabled) {
     auto client_a = connect_client(port);
     auto client_b = connect_client(port);
 
-    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string username_a = "alice";
+    const std::string username_b = "bob";
     const std::string game_name = "single-to-multi";
 
     // Client A crea la partida por defecto (CreateGame.multiplayer es false)
     CreateGame create_dto{
+            .username = username_a,
             .player_name = "alice",
             .appearance = {},
             .game_name = game_name,
             .map_name = DEFAULT_MAP_NAME,
-            .token = token_a,
     };
     EXPECT_FALSE(create_dto.multiplayer);
     client_a->send_create_game(create_dto);
@@ -1463,9 +1482,10 @@ TEST_F(ServerFlowTest, NewGameDefaultsToSingleplayerAndCanBeEnabled) {
 
     // Client B intenta unirse por invite_code mientras es single -> GAME_NOT_FOUND
     client_b->send_join_game(JoinGame{
+            .username = username_b,
             .player_name = "bob",
+            .appearance = {},
             .game_code = invite_code,
-            .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res_b = client_b->receive_join_response();
@@ -1508,9 +1528,10 @@ TEST_F(ServerFlowTest, NewGameDefaultsToSingleplayerAndCanBeEnabled) {
 
     // Ahora Client B puede unirse exitosamente por invite_code
     client_b->send_join_game(JoinGame{
+            .username = username_b,
             .player_name = "bob",
+            .appearance = {},
             .game_code = invite_code,
-            .token = token_b,
     });
     ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
     JoinResponse res_b_multi = client_b->receive_join_response();
@@ -1542,8 +1563,8 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
     std::filesystem::create_directories(saves_dir);
 
     const char* port1 = "48046";
-    const std::string token_a = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
-    const std::string token_b = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+    const std::string username_a = "alice";
+    const std::string username_b = "bob";
     const std::string game_name = "mp-persist-game";
     std::string saved_code;
 
@@ -1553,11 +1574,11 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
 
         auto client_a = connect_client(port1);
         CreateGame create_dto{
+                .username = username_a,
                 .player_name = "alice",
                 .appearance = {},
                 .game_name = game_name,
                 .map_name = DEFAULT_MAP_NAME,
-                .token = token_a,
         };
         client_a->send_create_game(create_dto);
         ASSERT_EQ(client_a->receive_event_type(), ServerEventType::JOIN_RESPONSE);
@@ -1594,9 +1615,10 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
 
         // Bob se une directamente por invite_code a la partida guardada
         client_b->send_join_game(JoinGame{
+                .username = username_b,
                 .player_name = "bob",
+                .appearance = {},
                 .game_code = saved_code,
-                .token = token_b,
         });
         ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
         JoinResponse res_b = client_b->receive_join_response();
