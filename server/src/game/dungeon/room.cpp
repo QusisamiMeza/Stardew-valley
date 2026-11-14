@@ -269,7 +269,6 @@ void Room::clear_minerals(Zone& zone) {
     rocks.clear();
 }
 
-
 std::vector<TilePos> Room::find_free_cluster(const Zone& zone, TilePos center,
                                              std::size_t needed) const {
     std::vector<TilePos> spots;

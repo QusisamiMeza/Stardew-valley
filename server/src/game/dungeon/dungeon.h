@@ -2,6 +2,7 @@
 #define DUNGEON_H
 
 #include <cstdint>
+#include <set>
 #include <vector>
 
 #include "../player.h"
@@ -43,8 +44,9 @@ public:
 
     void collect_bodies(std::vector<const Body*>& out) const;
     void update(float delta_time, const Map& map, PlayerRegistry& players,
-                const std::vector<const Body*>& obstacles, const MovementSystem& movement);
-    void fill_snapshot(WorldSnapshot& out) const;
+                const std::vector<const Body*>& obstacles, const MovementSystem& movement,
+                const std::set<uint16_t>& occupied_zones);
+    void fill_snapshot(WorldSnapshot& out, const std::set<uint16_t>& occupied_zones) const;
 
     Dungeon(const Dungeon&) = delete;
     Dungeon& operator=(const Dungeon&) = delete;

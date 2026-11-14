@@ -494,7 +494,8 @@ WorldUpdateResult World::update(float delta_seconds) {
         obstacles = collect_obstacles();
     }
 
-    dungeon.update(delta_seconds, world_map, players, obstacles, movement_system);
+    dungeon.update(delta_seconds, world_map, players, obstacles, movement_system,
+                   players.occupied_zones());
 
     return result;
 }
@@ -658,5 +659,5 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());
-    dungeon.fill_snapshot(out);
+    dungeon.fill_snapshot(out, players.occupied_zones());
 }

@@ -65,3 +65,11 @@ void PlayerRegistry::collect_bodies(std::vector<const Body*>& out) const {
         out.push_back(&player.get_body());
     }
 }
+
+std::set<uint16_t> PlayerRegistry::occupied_zones() const {
+    std::set<uint16_t> zones;
+    for (const auto& [id, player]: players) {
+        zones.insert(player.zone_id());
+    }
+    return zones;
+}

@@ -90,16 +90,23 @@ void Dungeon::collect_bodies(std::vector<const Body*>& out) const {
 }
 
 void Dungeon::update(float delta_time, const Map& map, PlayerRegistry& players,
-                     const std::vector<const Body*>& obstacles, const MovementSystem& movement) {
+                     const std::vector<const Body*>& obstacles, const MovementSystem& movement,
+                     const std::set<uint16_t>& occupied_zones) {
     for (auto& room: rooms) {
+        if (!occupied_zones.contains(room.get_zone_id())) {
+            continue;
+        }
         if (const Zone* zone = map.find_zone(room.get_zone_id()); zone != nullptr) {
             room.update(delta_time, *zone, players, obstacles, movement);
         }
     }
 }
 
-void Dungeon::fill_snapshot(WorldSnapshot& out) const {
+void Dungeon::fill_snapshot(WorldSnapshot& out, const std::set<uint16_t>& occupied_zones) const {
     for (const auto& room: rooms) {
+        if (!occupied_zones.contains(room.get_zone_id())) {
+            continue;
+        }
         room.fill_snapshot(out);
     }
 }

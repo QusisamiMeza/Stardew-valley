@@ -370,20 +370,25 @@ TEST(DungeonWorldTest, SwordOutsideTheDungeonDoesNothing) {
     EXPECT_EQ(world.player(HERO_ID)->get_energy(), energy);
 }
 
-TEST(DungeonWorldTest, WorldSnapshotIncludesDungeonEnemies) {
+TEST(DungeonWorldTest, WorldSnapshotOnlyIncludesOccupiedRooms) {
     World world(load_test_map());
-    std::size_t expected = 0;
-    for (const Room& room: world.get_dungeon().get_rooms()) {
-        expected += room.get_enemies().size();
-    }
-    ASSERT_GT(expected, 0u);
+    ASSERT_TRUE(world.add_player(1, "alice"));
 
-    WorldSnapshot out;
-    world.fill_snapshot(out);
+    // En la granja: ninguna sala tiene jugadores, no viaja ningun enemigo.
+    WorldSnapshot from_farm;
+    world.fill_snapshot(from_farm);
+    EXPECT_TRUE(from_farm.enemies.empty());
 
-    EXPECT_EQ(out.enemies.size(), expected);
-    for (const EnemySnapshot& enemy: out.enemies) {
-        const Room* room = world.get_dungeon().find_room(enemy.zone_id);
-        EXPECT_NE(room, nullptr) << "Enemigo en la zona " << enemy.zone_id;
+    const Room* room = world.get_dungeon().find_room(default_map::ZONE_DUNGEON_LEVEL_1);
+    ASSERT_NE(room, nullptr);
+    ASSERT_GT(room->get_enemies().size(), 0u);
+    world.player(1)->set_zone_id(default_map::ZONE_DUNGEON_LEVEL_1);
+
+    // En el nivel 1: solo los enemigos de esa sala.
+    WorldSnapshot from_room;
+    world.fill_snapshot(from_room);
+    EXPECT_EQ(from_room.enemies.size(), room->get_enemies().size());
+    for (const EnemySnapshot& enemy: from_room.enemies) {
+        EXPECT_EQ(enemy.zone_id, default_map::ZONE_DUNGEON_LEVEL_1);
     }
 }
