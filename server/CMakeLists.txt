@@ -28,6 +28,7 @@ add_library(server_core STATIC
     src/game/farm/crop.cpp
     src/game/farm/quality.cpp
     src/game/farm/farming_system.cpp
+    src/game/housing/bed_manager.cpp
     src/game/match.cpp
     src/game/movement_system.cpp
     src/game/player.cpp
@@ -41,6 +42,7 @@ add_library(server_core STATIC
     src/game/town/town.cpp
     src/game/town/bundle.cpp
     src/game/town/community_center.cpp
+    src/game/town/community_center_command.cpp
     src/game/town/community_room.cpp
     src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp

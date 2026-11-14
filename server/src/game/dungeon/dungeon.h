@@ -4,10 +4,11 @@
 #include <cstdint>
 #include <vector>
 
-#include "map/map.h"
-#include "map/zone.h"
 #include "../player.h"
 #include "../utils/tile_pos.h"
+#include "map/map.h"
+#include "map/zone.h"
+
 #include "mineral_catalog.h"
 #include "room.h"
 
@@ -33,6 +34,9 @@ public:
     // Regeneración diaria de minerales y respawn de enemigos
     void advance_day(Map& world_map);
 
+    // Cambia de nivel en la mazmorra teletransportando al jugador (cheat).
+    bool change_level(Player& player, const Map& world_map, int32_t levels_delta);
+
     const std::vector<Room>& get_rooms() const;
     const MineralCatalog& get_catalog() const;
 
@@ -50,4 +54,3 @@ private:
 };
 
 #endif  // DUNGEON_H
-

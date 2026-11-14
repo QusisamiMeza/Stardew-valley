@@ -23,6 +23,7 @@ struct PlayerSave {
     uint16_t energy_max = 0;
     uint32_t gold = 0;
     uint8_t equipped_slot = 0;
+    int16_t bed_slot = -1;
     std::vector<InventorySlot> inventory;
 };
 
@@ -41,6 +42,7 @@ struct AnimalSave {
     uint8_t days_since_product = 0;
     float pos_x = 0.0f;
     float pos_y = 0.0f;
+    uint16_t zone_id = 0;
 };
 
 struct GameSave {

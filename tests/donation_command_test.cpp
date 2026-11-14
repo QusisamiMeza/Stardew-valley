@@ -1,0 +1,137 @@
+#include <gtest/gtest.h>
+
+#include "game/farm/quality.h"
+#include "game/town/community_center_command.h"
+#include "game/world.h"
+#include "map/map_parser.h"
+
+#include "default_map_zones.h"
+
+#ifndef TEST_MAPS_DIR
+#define TEST_MAPS_DIR "tests/maps"
+#endif
+
+class DonationCommandTest: public ::testing::Test {
+protected:
+    MapParser parser;
+
+    Map load_default_map() { return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"); }
+
+    World make_world() {
+        World world(load_default_map());
+        world.add_player(1, "donante");
+        return world;
+    }
+};
+
+TEST_F(DonationCommandTest, RejectsDonationOutsideCommunityCenter) {
+    World world = make_world();
+    CommunityCenterCommand command(world);
+
+    // El jugador spawnea en la granja
+    const std::string result = command.execute(1, "metales carbon 1");
+    EXPECT_NE(result.find("centro comunitario"), std::string::npos);
+}
+
+TEST_F(DonationCommandTest, RejectsInvalidBundleOrItem) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    CommunityCenterCommand command(world);
+
+    const std::string invalid_bundle = command.execute(1, "inexistente carbon 1");
+    EXPECT_NE(invalid_bundle.find("Bundle no reconocido"), std::string::npos);
+
+    const std::string invalid_item = command.execute(1, "metales piedra 1");
+    EXPECT_NE(invalid_item.find("Item no reconocido"), std::string::npos);
+}
+
+TEST_F(DonationCommandTest, DonatesGoldWhenInCommunityCenter) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    world.player(1)->add_gold(1000);
+    const uint32_t gold_before = world.player(1)->get_gold();
+
+    CommunityCenterCommand command(world);
+    const std::string result = command.execute(1, "dinero 500");
+
+    EXPECT_NE(result.find("Donaste 500 de oro"), std::string::npos);
+    EXPECT_EQ(world.player(1)->get_gold(), gold_before - 500);
+}
+
+TEST_F(DonationCommandTest, ClampsGoldDonationToRemainingAndKeepsExcess) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    world.player(1)->remove_gold(world.player(1)->get_gold());
+    world.player(1)->add_gold(10000);
+
+    CommunityCenterCommand command(world);
+    ASSERT_NE(command.execute(1, "dinero 9800").find("Donaste 9800"), std::string::npos);
+    world.player(1)->add_gold(800);
+
+    const std::string result = command.execute(1, "dinero 500");
+
+    EXPECT_NE(result.find("Donaste 200 de oro"), std::string::npos);
+    EXPECT_EQ(world.player(1)->get_gold(), 800u);
+}
+
+TEST_F(DonationCommandTest, RejectsGoldDonationIfInsufficientFunds) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    world.player(1)->remove_gold(world.player(1)->get_gold());
+
+    CommunityCenterCommand command(world);
+    const std::string result = command.execute(1, "dinero 100");
+
+    EXPECT_NE(result.find("No pudiste donar"), std::string::npos);
+}
+
+TEST_F(DonationCommandTest, DonatesMetalsWhenHoldingRequiredItems) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    world.player(1)->add_item(ItemType::COAL, 5);
+
+    CommunityCenterCommand command(world);
+    const std::string result = command.execute(1, "metales carbon 3");
+
+    EXPECT_NE(result.find("con exito"), std::string::npos);
+    EXPECT_EQ(world.player(1)->count_item(ItemType::COAL), 2u);
+}
+
+TEST_F(DonationCommandTest, ClampsItemDonationToRemainingAndKeepsExcess) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    world.player(1)->add_item(ItemType::COAL, 15);
+
+    CommunityCenterCommand command(world);
+    const std::string result = command.execute(1, "metales carbon 15");
+
+    EXPECT_NE(result.find("Donaste 10 unidades"), std::string::npos);
+    EXPECT_EQ(world.player(1)->count_item(ItemType::COAL), 5u);
+}
+
+TEST_F(DonationCommandTest, RejectsCropsWithInsufficientQuality) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    // Frutilla con calidad base (0)
+    world.player(1)->add_item(ItemType::STRAWBERRY, 3, static_cast<uint8_t>(Quality::BASE));
+
+    CommunityCenterCommand command(world);
+    // El bundle de cultivos pide calidad increíble (3)
+    const std::string result = command.execute(1, "cultivos frutilla 1");
+
+    EXPECT_NE(result.find("calidad requerida"), std::string::npos);
+    EXPECT_EQ(world.player(1)->count_item(ItemType::STRAWBERRY), 3u);
+}
+
+TEST_F(DonationCommandTest, AcceptsCropsWithIncredibleQuality) {
+    World world = make_world();
+    world.player(1)->set_zone_id(default_map::ZONE_COMMUNITY_CENTER);
+    // Frutilla con calidad increíble (AMAZING = 3)
+    world.player(1)->add_item(ItemType::STRAWBERRY, 3, static_cast<uint8_t>(Quality::AMAZING));
+
+    CommunityCenterCommand command(world);
+    const std::string result = command.execute(1, "cultivos frutilla 2");
+
+    EXPECT_NE(result.find("con exito"), std::string::npos);
+    EXPECT_EQ(world.player(1)->count_item(ItemType::STRAWBERRY), 1u);
+}

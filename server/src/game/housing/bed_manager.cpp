@@ -1,0 +1,109 @@
+#include "bed_manager.h"
+
+#include <cmath>
+
+#include "map/zone.h"
+
+BedManager::BedManager(): slots() { initialize(nullptr); }
+
+void BedManager::initialize(const Zone* house_zone) {
+    std::vector<std::string> assigned(4, "");
+    for (std::size_t i = 0; i < slots.size() && i < 4; ++i) {
+        assigned[i] = slots[i].assigned_player;
+    }
+
+    slots.clear();
+    slots.reserve(4);
+
+    float base_x = 5.5f;
+    float base_y = 2.5f;
+
+    if (house_zone != nullptr) {
+        const EntitySpawn* bed_entity = house_zone->find_entity(EntityKind::BED);
+        if (bed_entity != nullptr) {
+            base_x = bed_entity->x;
+            base_y = bed_entity->y;
+        }
+    }
+
+    for (int16_t i = 0; i < 4; ++i) {
+        const float x = base_x - static_cast<float>(i);
+        const float y = base_y;
+        const auto tile_x = static_cast<uint16_t>(std::floor(x));
+        const auto tile_y = static_cast<uint16_t>(std::floor(y));
+        const Position wake_pos(x, y + 1.0f);
+        slots.push_back(BedSlot{i, TilePos(tile_x, tile_y), wake_pos,
+                                assigned[static_cast<std::size_t>(i)]});
+    }
+}
+
+int16_t BedManager::assign_bed(const std::string& player_name) {
+    if (player_name.empty()) {
+        return -1;
+    }
+
+    const int16_t existing_slot = find_bed_by_player(player_name);
+    if (existing_slot != -1) {
+        return existing_slot;
+    }
+
+    for (std::size_t index = 0; index < slots.size(); ++index) {
+        BedSlot& current_slot = slots[index];
+        if (current_slot.assigned_player.empty()) {
+            current_slot.assigned_player = player_name;
+            return current_slot.slot_id;
+        }
+    }
+
+    return -1;
+}
+
+void BedManager::register_bed_assignment(int16_t slot, const std::string& player_name) {
+    if (!is_valid_slot(slot)) {
+        return;
+    }
+    const std::size_t index = static_cast<std::size_t>(slot);
+    slots[index].assigned_player = player_name;
+}
+
+int16_t BedManager::find_bed_by_player(const std::string& player_name) const {
+    if (player_name.empty()) {
+        return -1;
+    }
+
+    for (std::size_t index = 0; index < slots.size(); ++index) {
+        const BedSlot& current_slot = slots[index];
+        if (current_slot.assigned_player == player_name) {
+            return current_slot.slot_id;
+        }
+    }
+
+    return -1;
+}
+
+Position BedManager::get_wake_position(int16_t slot) const {
+    if (!is_valid_slot(slot)) {
+        // Posicion de fallback dentro de la casa
+        return Position(5.5f, 3.5f);
+    }
+    const std::size_t index = static_cast<std::size_t>(slot);
+    return slots[index].wake_position;
+}
+
+TilePos BedManager::get_bed_tile(int16_t slot) const {
+    if (!is_valid_slot(slot)) {
+        return TilePos(5, 2);
+    }
+    const std::size_t index = static_cast<std::size_t>(slot);
+    return slots[index].bed_tile;
+}
+
+bool BedManager::is_valid_slot(int16_t slot) const {
+    if (slot < 0) {
+        return false;
+    }
+    const std::size_t index = static_cast<std::size_t>(slot);
+    return index < slots.size();
+}
+
+std::size_t BedManager::total_beds() const { return slots.size(); }

@@ -2,11 +2,13 @@
 
 #include <gtest/gtest.h>
 
-#include "default_map_zones.h"
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
 #include "game/world.h"
 #include "map/map_parser.h"
+#include "map/zone.h"
+
+#include "default_map_zones.h"
 
 namespace {
 
@@ -17,6 +19,15 @@ Map load_test_map() {
 
 Player make_test_player() {
     return Player(1, "alice", PlayerAppearance{}, 2, Position{1.0f, 1.0f});
+}
+
+const Zone* find_dungeon_zone(const Map& map, uint8_t level) {
+    for (const Zone& zone: map.zones()) {
+        if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == level) {
+            return &zone;
+        }
+    }
+    return nullptr;
 }
 
 }  // namespace
@@ -193,6 +204,76 @@ TEST(DungeonTest, FindRoomWithInvalidZoneReturnsNullptr) {
     dungeon.initialize(map);
 
     EXPECT_EQ(dungeon.find_room(999), nullptr);
+}
+
+TEST(DungeonTest, ChangeLevelClampsToDungeonBounds) {
+    Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    const Zone* level_one = find_dungeon_zone(map, 1);
+    ASSERT_NE(level_one, nullptr);
+    world.player(1)->set_zone_id(level_one->id());
+
+    world.advance_player_dungeon_level(1, -1000);
+
+    const Zone* entrance = map.find_zone(world.player(1)->zone_id());
+    ASSERT_NE(entrance, nullptr);
+    EXPECT_EQ(entrance->dungeon_level(), DUNGEON_ENTRANCE_LEVEL);
+    EXPECT_FLOAT_EQ(world.player(1)->position().x, 2.5f);
+    EXPECT_FLOAT_EQ(world.player(1)->position().y, 1.5f);
+
+    world.advance_player_dungeon_level(1, 1000);
+
+    const Zone* last_level = map.find_zone(world.player(1)->zone_id());
+    ASSERT_NE(last_level, nullptr);
+    EXPECT_EQ(last_level->dungeon_level(), DUNGEON_LAST_LEVEL);
+    EXPECT_FLOAT_EQ(world.player(1)->position().x, 1.5f);
+    EXPECT_FLOAT_EQ(world.player(1)->position().y, 2.5f);
+}
+
+TEST(DungeonTest, ChangeLevelDoesNotMoveWhenAlreadyAtClampedLevel) {
+    Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    const Zone* entrance = find_dungeon_zone(map, DUNGEON_ENTRANCE_LEVEL);
+    ASSERT_NE(entrance, nullptr);
+    world.player(1)->set_zone_id(entrance->id());
+    world.player(1)->set_position(Position{4.0f, 3.0f});
+
+    world.advance_player_dungeon_level(1, -1);
+
+    EXPECT_EQ(world.player(1)->zone_id(), entrance->id());
+    EXPECT_FLOAT_EQ(world.player(1)->position().x, 4.0f);
+    EXPECT_FLOAT_EQ(world.player(1)->position().y, 3.0f);
+
+    const Zone* last_level = find_dungeon_zone(map, DUNGEON_LAST_LEVEL);
+    ASSERT_NE(last_level, nullptr);
+    world.player(1)->set_zone_id(last_level->id());
+    world.player(1)->set_position(Position{4.0f, 3.0f});
+
+    world.advance_player_dungeon_level(1, 1);
+
+    EXPECT_EQ(world.player(1)->zone_id(), last_level->id());
+    EXPECT_FLOAT_EQ(world.player(1)->position().x, 4.0f);
+    EXPECT_FLOAT_EQ(world.player(1)->position().y, 3.0f);
+}
+
+TEST(DungeonTest, ChangeLevelMovesByRequestedDeltaWithinBounds) {
+    Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    const Zone* level_one = find_dungeon_zone(map, 1);
+    ASSERT_NE(level_one, nullptr);
+    world.player(1)->set_zone_id(level_one->id());
+
+    world.advance_player_dungeon_level(1, 2);
+
+    const Zone* destination = map.find_zone(world.player(1)->zone_id());
+    ASSERT_NE(destination, nullptr);
+    EXPECT_EQ(destination->dungeon_level(), 3);
 }
 
 TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {

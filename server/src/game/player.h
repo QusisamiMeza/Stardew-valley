@@ -65,6 +65,12 @@ public:
     // que no durmio en su cama (enunciado).
     void restore_half();
 
+    // Restablece vida y energia al maximo (despertar en su propia cama).
+    void restore_full();
+
+    int16_t get_bed_slot() const;
+    void set_bed_slot(int16_t slot);
+
     void add_gold(uint32_t amount);
     void remove_gold(uint32_t amount);
     uint32_t get_gold() const;
@@ -110,10 +116,16 @@ public:
     // sumando todos los slots donde aparezca.
     uint32_t count_item(ItemType type) const;
 
+    // Cuenta la cantidad de items de ese tipo con calidad igual o superior a la requerida.
+    uint32_t count_item(ItemType type, Quality minimum_quality) const;
+
     // Remueve una cantidad de items de ese tipo del inventario.
     // Retorna false si no tiene suficiente cantidad (sin modificar nada),
     // o true si se removieron con exito.
     bool remove_item(ItemType type, uint32_t quantity);
+
+    // Remueve items con calidad minima requerida.
+    bool remove_item(ItemType type, uint32_t quantity, Quality minimum_quality);
 
     // Cambia el slot equipado. Se ignora si hay una accion en curso, para que
     // el slot equipado no cambie entre el inicio y el consumo de la semilla.
@@ -187,6 +199,7 @@ private:
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;
+    int16_t bed_slot = -1;
 
     PlayerAction current_action = PlayerAction::NONE;
     float action_time_left = 0.0f;

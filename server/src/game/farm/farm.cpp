@@ -4,6 +4,8 @@
 #include <iostream>
 #include <vector>
 
+#include "map/zone.h"
+
 #include "crop.h"
 
 std::vector<FarmTileSave> Farm::to_save() const {
@@ -44,44 +46,180 @@ std::vector<AnimalSave> Farm::animals_to_save() const {
         // cppcheck-suppress useStlAlgorithm
         const TilePos p = animal.get_position();
         result.push_back(AnimalSave{animal.get_type(), animal.get_days_since_product(),
-                                    static_cast<float>(p.x), static_cast<float>(p.y)});
+                                    static_cast<float>(p.x), static_cast<float>(p.y),
+                                    animal.get_zone_id()});
     }
     return result;
 }
 
+void Farm::configure_barn_zone(const Zone& barn_zone) {
+    barn_zone_id = barn_zone.id();
+    barn_walkable_tiles.clear();
+    barn_spawn_candidates.clear();
+
+    std::vector<TilePos> corral_candidates;
+    for (uint16_t y = 0; y < barn_zone.height(); ++y) {
+        for (uint16_t x = 0; x < barn_zone.width(); ++x) {
+            if (barn_zone.is_solid_at(x, y) || barn_zone.is_occupied_at(x, y)) {
+                continue;
+            }
+            if (barn_zone.find_entity_at(EntityKind::PORTAL, x, y) != nullptr) {
+                continue;
+            }
+
+            const TilePos pos(x, y);
+            barn_walkable_tiles.push_back(pos);
+
+            if (!barn_zone.has_tile_at(x, y, TileLayer::BACKGROUND)) {
+                continue;
+            }
+            const Tile& tile = barn_zone.tile_at(x, y, TileLayer::BACKGROUND);
+            if (tile.asset_path.find("floor6") != std::string::npos ||
+                tile.id.find("floor6") != std::string::npos) {
+                corral_candidates.push_back(pos);
+            }
+        }
+    }
+
+    if (!corral_candidates.empty()) {
+        uint16_t min_x = corral_candidates.front().x;
+        uint16_t min_y = corral_candidates.front().y;
+        for (const auto& pos: corral_candidates) {
+            min_x = std::min(min_x, pos.x);
+            min_y = std::min(min_y, pos.y);
+        }
+
+        barn_spawn_candidates = corral_candidates;
+        cow_spawn_base = TilePos(min_x + 1, min_y + 2);
+        hen_spawn_base = TilePos(min_x + 1, min_y + 4);
+    } else {
+        barn_spawn_candidates = barn_walkable_tiles;
+        cow_spawn_base = TilePos(2, 2);
+        hen_spawn_base = TilePos(2, 3);
+    }
+
+    if (barn_spawn_candidates.empty()) {
+        return;
+    }
+
+    const auto candidate_exists = [this](TilePos tile) {
+        for (const TilePos& candidate: barn_spawn_candidates) {
+            if (candidate == tile) {
+                return true;
+            }
+        }
+        return false;
+    };
+
+    if (!candidate_exists(cow_spawn_base)) {
+        cow_spawn_base = barn_spawn_candidates.front();
+    }
+    if (!candidate_exists(hen_spawn_base)) {
+        hen_spawn_base = barn_spawn_candidates.front();
+    }
+}
+
 void Farm::restore_animals(const std::vector<AnimalSave>& saved_animals) {
     animals.clear();
+
     for (const AnimalSave& saved: saved_animals) {
         if (animal_data(saved.type) == nullptr) {
             continue;
         }
-        TilePos pos(tile_coord(saved.pos_x), tile_coord(saved.pos_y));
-        if (pos.x == 0 && pos.y == 0) {
-            pos = default_spawn_position(saved.type, animals.size());
+
+        const TilePos pos(tile_coord(saved.pos_x), tile_coord(saved.pos_y));
+
+        if (barn_zone_id != 0) {
+            if (saved.zone_id != barn_zone_id || !is_barn_walkable_tile(pos) ||
+                animal_at(barn_zone_id, pos) != nullptr) {
+                continue;
+            }
+            animals.emplace_back(saved.type, pos, saved.days_since_product, barn_zone_id);
+        } else {
+            if (animal_at(pos) != nullptr) {
+                continue;
+            }
+            animals.emplace_back(saved.type, pos, saved.days_since_product, saved.zone_id);
         }
-        animals.emplace_back(saved.type, pos, saved.days_since_product);
     }
 }
 
 TilePos Farm::default_spawn_position(AnimalType type, std::size_t index) const {
-    const uint16_t offset = static_cast<uint16_t>(index);
-    const std::map<AnimalType, TilePos> base_positions = {
-            {AnimalType::COW, TilePos(8, 7)},
-            {AnimalType::HEN, TilePos(7, 8)},
-    };
-    const auto it = base_positions.find(type);
-    if (it != base_positions.end()) {
-        return TilePos{static_cast<uint16_t>(it->second.x + offset), it->second.y};
+    if (type == AnimalType::COW) {
+        const uint16_t x = static_cast<uint16_t>(cow_spawn_base.x + (index % 5));
+        const uint16_t y = static_cast<uint16_t>(cow_spawn_base.y + (index / 5));
+        return TilePos(x, y);
+    }
+    if (type == AnimalType::HEN) {
+        const uint16_t x = static_cast<uint16_t>(hen_spawn_base.x + (index % 5));
+        const uint16_t y = static_cast<uint16_t>(hen_spawn_base.y + (index / 5));
+        return TilePos(x, y);
     }
     return TilePos(0, 0);
+}
+
+std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
+    if (animal_data(type) == nullptr) {
+        return std::nullopt;
+    }
+
+    if (barn_zone_id == 0) {
+        constexpr std::size_t MAX_FALLBACK_ATTEMPTS = 256;
+        const std::size_t start = animal_count(type);
+        for (std::size_t attempt = 0; attempt < MAX_FALLBACK_ATTEMPTS; ++attempt) {
+            const TilePos candidate = default_spawn_position(type, start + attempt);
+            if (animal_at(candidate) == nullptr) {
+                return candidate;
+            }
+        }
+        return std::nullopt;
+    }
+
+    if (barn_spawn_candidates.empty()) {
+        return std::nullopt;
+    }
+
+    const TilePos base = type == AnimalType::COW ? cow_spawn_base : hen_spawn_base;
+    const auto find_from = [this, &base](bool from_base) -> std::optional<TilePos> {
+        for (const TilePos& candidate: barn_spawn_candidates) {
+            const bool comes_after_base =
+                    candidate.y > base.y || (candidate.y == base.y && candidate.x >= base.x);
+            if (comes_after_base != from_base) {
+                continue;
+            }
+            if (animal_at(candidate) == nullptr) {
+                return candidate;
+            }
+        }
+        return std::nullopt;
+    };
+
+    const std::optional<TilePos> after_base = find_from(true);
+    if (after_base.has_value()) {
+        return after_base;
+    }
+    return find_from(false);
+}
+
+bool Farm::is_barn_walkable_tile(TilePos tile) const {
+    for (const TilePos& candidate: barn_walkable_tiles) {
+        if (candidate == tile) {
+            return true;
+        }
+    }
+    return false;
 }
 
 bool Farm::add_animal(AnimalType type) {
     if (animal_capacity(type) == 0) {
         return false;
     }
-    const TilePos pos = default_spawn_position(type, animal_count(type));
-    return add_animal(type, pos);
+
+    const std::optional<TilePos> pos = next_free_spawn_position(type);
+    if (!pos.has_value()) {
+        return false;
+    }
+    return add_animal(type, *pos);
 }
 
 bool Farm::add_animal(AnimalType type, TilePos pos) {
@@ -89,11 +227,15 @@ bool Farm::add_animal(AnimalType type, TilePos pos) {
         return false;
     }
 
+    if (barn_zone_id != 0 && !is_barn_walkable_tile(pos)) {
+        return false;
+    }
+
     if (animal_at(pos) != nullptr) {
         return false;
     }
 
-    animals.emplace_back(type, pos);
+    animals.emplace_back(type, pos, 0, barn_zone_id);
     return true;
 }
 
@@ -149,39 +291,6 @@ std::size_t Farm::animal_capacity(AnimalType type) const {
 
 const std::vector<Animal>& Farm::get_animals() const { return animals; }
 
-std::vector<Animal*> Farm::find_animals_in_reach(Position player_pos, float reach) {
-    std::vector<Animal*> nearby;
-    const float square_reach = reach * reach;
-    for (Animal& animal: animals) {
-        const TilePos animal_pos = animal.get_position();
-        // Al centro de la celda del animal, la misma vara que usa
-        // interaction::is_in_reach para las celdas y la que usaban estas
-        // cuentas cuando el animal guardaba un Position centrado.
-        const float dx = player_pos.x - (static_cast<float>(animal_pos.x) + 0.5f);
-        const float dy = player_pos.y - (static_cast<float>(animal_pos.y) + 0.5f);
-        const float square_dist = (dx * dx) + (dy * dy);
-        if (square_dist <= square_reach) {
-            nearby.push_back(&animal);
-        }
-    }
-    return nearby;
-}
-
-std::vector<const Animal*> Farm::find_animals_in_reach(Position player_pos, float reach) const {
-    std::vector<const Animal*> nearby;
-    const float square_reach = reach * reach;
-    for (const Animal& animal: animals) {
-        const TilePos animal_pos = animal.get_position();
-        const float dx = player_pos.x - (static_cast<float>(animal_pos.x) + 0.5f);
-        const float dy = player_pos.y - (static_cast<float>(animal_pos.y) + 0.5f);
-        const float square_dist = (dx * dx) + (dy * dy);
-        if (square_dist <= square_reach) {
-            nearby.push_back(&animal);
-        }
-    }
-    return nearby;
-}
-
 AnimalDayReport Farm::advance_animals_day() {
     AnimalDayReport report;
     for (Animal& animal: animals) {
@@ -196,6 +305,15 @@ AnimalDayReport Farm::advance_animals_day() {
         }
     }
     return report;
+}
+
+bool Farm::has_animal_at(uint16_t zone_id, TilePos tile) const {
+    for (const Animal& animal: animals) {
+        if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
+            return true;
+        }
+    }
+    return false;
 }
 
 const Animal* Farm::animal_at(TilePos tile) const {
@@ -216,6 +334,30 @@ Animal* Farm::animal_at(TilePos tile) {
         }
     }
     return nullptr;
+}
+
+const Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) const {
+    for (const Animal& animal: animals) {
+        if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
+            return &animal;
+        }
+    }
+    return nullptr;
+}
+
+Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) {
+    for (Animal& animal: animals) {
+        if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
+            return &animal;
+        }
+    }
+    return nullptr;
+}
+
+void Farm::feed_all_animals() {
+    for (Animal& animal: animals) {
+        animal.make_ready();
+    }
 }
 
 

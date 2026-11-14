@@ -62,6 +62,7 @@ PlayerSave Player::to_save() const {
     save.energy_max = vitals.get_max_energy();
     save.gold = gold;
     save.equipped_slot = equipped_slot;
+    save.bed_slot = bed_slot;
     save.inventory.assign(slots.begin(), slots.end());
     return save;
 }
@@ -72,6 +73,7 @@ void Player::restore_from_save(const PlayerSave& save) {
                          save.energy_max);
     gold = save.gold;
     equipped_slot = save.equipped_slot < INVENTORY_SIZE ? save.equipped_slot : 0;
+    bed_slot = save.bed_slot;
     body.pos = Position(save.pos_x, save.pos_y);
     body.player_zone_id = save.zone_id;
     body.facing = save.facing;
@@ -108,6 +110,12 @@ uint16_t Player::get_max_energy() const { return vitals.get_max_energy(); }
 void Player::boost_vitality(uint16_t percentage) { vitals.boost_max_stats(percentage); }
 
 void Player::restore_half() { vitals.restore_half(); }
+
+void Player::restore_full() { vitals.restore_full(); }
+
+int16_t Player::get_bed_slot() const { return bed_slot; }
+
+void Player::set_bed_slot(int16_t slot) { bed_slot = slot; }
 
 void Player::add_gold(uint32_t amount) { gold += amount; }
 
@@ -248,6 +256,18 @@ uint32_t Player::count_item(ItemType type) const {
     return total;
 }
 
+uint32_t Player::count_item(ItemType type, Quality minimum_quality) const {
+    uint32_t total = 0;
+    const uint8_t min_qual = static_cast<uint8_t>(minimum_quality);
+    for (const InventorySlot& slot: slots) {
+        if (slot.type == type && slot.quality >= min_qual) {
+            // cppcheck-suppress useStlAlgorithm
+            total += static_cast<uint32_t>(slot.quantity);
+        }
+    }
+    return total;
+}
+
 bool Player::remove_item(ItemType type, uint32_t quantity) {
     if (quantity == 0) {
         return true;
@@ -264,6 +284,38 @@ bool Player::remove_item(ItemType type, uint32_t quantity) {
         }
 
         if (slot.type != type) {
+            continue;
+        }
+
+        if (slot.quantity <= remaining_to_remove) {
+            remaining_to_remove -= slot.quantity;
+            slot = InventorySlot{};
+        } else {
+            slot.quantity = static_cast<uint8_t>(slot.quantity - remaining_to_remove);
+            remaining_to_remove = 0;
+        }
+    }
+
+    return true;
+}
+
+bool Player::remove_item(ItemType type, uint32_t quantity, Quality minimum_quality) {
+    if (quantity == 0) {
+        return true;
+    }
+
+    if (count_item(type, minimum_quality) < quantity) {
+        return false;
+    }
+
+    const uint8_t min_qual = static_cast<uint8_t>(minimum_quality);
+    uint32_t remaining_to_remove = quantity;
+    for (InventorySlot& slot: slots) {
+        if (remaining_to_remove == 0) {
+            break;
+        }
+
+        if (slot.type != type || slot.quality < min_qual) {
             continue;
         }
 

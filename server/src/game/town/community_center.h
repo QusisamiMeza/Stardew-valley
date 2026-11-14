@@ -24,6 +24,11 @@ public:
 
     const std::vector<CommunityRoom>& get_rooms() const;
 
+    uint32_t remaining_item_quantity(BundleType bundle_type, ItemType item_type,
+                                     Quality quality) const;
+
+    uint32_t remaining_gold() const;
+
     bool donate_item(BundleType bundle_type, ItemType item_type, uint32_t quantity, Quality quality,
                      CommunityRewardContext& context);
 
