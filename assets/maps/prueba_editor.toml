@@ -1564,8 +1564,8 @@ width = 48
     [[zones.entities]]
     kind = 'spawn'
     label = 'player'
-    x = 4.5
-    y = 4.5
+    x = 23.5
+    y = 8.5
 
     [[zones.entities]]
     kind = 'portal'
@@ -1685,6 +1685,24 @@ width = 24
     asset_path = 'cabin/bed/bed.png'
     kind = 'bed'
     x = 17.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'cabin/bed/bed.png'
+    kind = 'bed'
+    x = 14.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'cabin/bed/bed.png'
+    kind = 'bed'
+    x = 11.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'cabin/bed/bed.png'
+    kind = 'bed'
+    x = 8.5
     y = 7.5
 
 [[zones]]

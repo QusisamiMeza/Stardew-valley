@@ -93,3 +93,23 @@ TEST(BedManagerTest, InitializesFromZoneWithBedEntity) {
     EXPECT_FLOAT_EQ(bed_manager.get_wake_position(1).x, 16.5f);
     EXPECT_FLOAT_EQ(bed_manager.get_wake_position(1).y, 8.5f);
 }
+
+TEST(BedManagerTest, InitializesFromMultipleBedEntities) {
+    Zone house_zone(1, ZoneType::HOUSE, 0, 24, 24);
+    house_zone.add_entity(EntitySpawn{EntityKind::BED, 17.5f, 7.5f});
+    house_zone.add_entity(EntitySpawn{EntityKind::BED, 14.5f, 7.5f});
+    house_zone.add_entity(EntitySpawn{EntityKind::BED, 11.5f, 7.5f});
+    house_zone.add_entity(EntitySpawn{EntityKind::BED, 8.5f, 7.5f});
+
+    BedManager bed_manager;
+    bed_manager.initialize(&house_zone);
+
+    EXPECT_EQ(bed_manager.get_bed_tile(0), (TilePos{17, 7}));
+    EXPECT_FLOAT_EQ(bed_manager.get_wake_position(0).x, 17.5f);
+    EXPECT_EQ(bed_manager.get_bed_tile(1), (TilePos{14, 7}));
+    EXPECT_FLOAT_EQ(bed_manager.get_wake_position(1).x, 14.5f);
+    EXPECT_EQ(bed_manager.get_bed_tile(2), (TilePos{11, 7}));
+    EXPECT_FLOAT_EQ(bed_manager.get_wake_position(2).x, 11.5f);
+    EXPECT_EQ(bed_manager.get_bed_tile(3), (TilePos{8, 7}));
+    EXPECT_FLOAT_EQ(bed_manager.get_wake_position(3).x, 8.5f);
+}

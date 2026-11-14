@@ -15,15 +15,34 @@ void BedManager::initialize(const Zone* house_zone) {
     slots.clear();
     slots.reserve(4);
 
+    std::vector<const EntitySpawn*> bed_entities;
+    if (house_zone != nullptr) {
+        for (const EntitySpawn& entity: house_zone->entities()) {
+            if (entity.kind == EntityKind::BED) {
+                bed_entities.push_back(&entity);
+            }
+        }
+    }
+
+    if (bed_entities.size() >= 4) {
+        for (int16_t i = 0; i < 4; ++i) {
+            const float x = bed_entities[static_cast<std::size_t>(i)]->x;
+            const float y = bed_entities[static_cast<std::size_t>(i)]->y;
+            const auto tile_x = static_cast<uint16_t>(std::floor(x));
+            const auto tile_y = static_cast<uint16_t>(std::floor(y));
+            const Position wake_pos(x, y + 1.0f);
+            slots.push_back(BedSlot{i, TilePos(tile_x, tile_y), wake_pos,
+                                    assigned[static_cast<std::size_t>(i)]});
+        }
+        return;
+    }
+
     float base_x = 5.5f;
     float base_y = 2.5f;
 
-    if (house_zone != nullptr) {
-        const EntitySpawn* bed_entity = house_zone->find_entity(EntityKind::BED);
-        if (bed_entity != nullptr) {
-            base_x = bed_entity->x;
-            base_y = bed_entity->y;
-        }
+    if (!bed_entities.empty()) {
+        base_x = bed_entities[0]->x;
+        base_y = bed_entities[0]->y;
     }
 
     for (int16_t i = 0; i < 4; ++i) {
