@@ -37,10 +37,10 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
         map(map),
-        settings_menu(textures.load("sprites/menu_panel.png"),
+        settings_menu(textures.load("sprites/menu/menu_panel.png"),
                       textures.load("sprites/hud/gear_cream.png"),
                       textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
-                      text) {}
+                      textures.load("sprites/menu/menu_slot.png"), text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(

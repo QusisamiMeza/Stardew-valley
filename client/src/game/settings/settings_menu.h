@@ -11,7 +11,7 @@
 class SettingsMenu {
 public:
     SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon, SDL2pp::Texture& minus_icon,
-                 SDL2pp::Texture& plus_icon, TextRenderer& text);
+                 SDL2pp::Texture& plus_icon, SDL2pp::Texture& slot_frame, TextRenderer& text);
 
     void toggle();
     void close();
@@ -35,11 +35,10 @@ private:
     SDL2pp::Rect gear;
     SDL2pp::Texture& minus_icon;
     SDL2pp::Texture& plus_icon;
+    SDL2pp::Texture& slot_frame;
     int music_level = 0;
     SDL2pp::Rect music_down;
     SDL2pp::Rect music_up;
-
-    void draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int scale) const;
 };
 
 #endif  // SETTINGS_MENU_H

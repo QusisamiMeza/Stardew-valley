@@ -24,19 +24,45 @@ constexpr int ICON_SIZE = 32;
 constexpr int MUSIC_ROW_Y = 170;
 constexpr int MUSIC_ROW_MARGIN = 60;
 
+constexpr int SLOT_CORNER = 1;
+constexpr int SLOT_STRETCH = 14;
+constexpr int SLOT_SCALE = 3;
+
 const std::unordered_map<JoinStatus, std::string> STATUS_TEXT = {
         {JoinStatus::NOT_AUTHORIZED, "Solo el creador puede hacerlo"},
 };
+
+void draw_nine_slice(SDL2pp::Renderer& renderer, SDL2pp::Texture& texture, const SDL2pp::Rect& area,
+                     int corner, int stretch, int scale) {
+    const int c = corner * scale;
+    const int src_x[3] = {0, corner, corner + stretch};
+    const int src_w[3] = {corner, stretch, corner};
+    const int dst_x[3] = {area.x, area.x + c, area.x + area.w - c};
+    const int dst_w[3] = {c, area.w - 2 * c, c};
+
+    const int src_y[3] = {0, corner, corner + stretch};
+    const int src_h[3] = {corner, stretch, corner};
+    const int dst_y[3] = {area.y, area.y + c, area.y + area.h - c};
+    const int dst_h[3] = {c, area.h - 2 * c, c};
+
+    for (int row = 0; row < 3; ++row) {
+        for (int col = 0; col < 3; ++col) {
+            renderer.Copy(texture, SDL2pp::Rect(src_x[col], src_y[row], src_w[col], src_h[row]),
+                          SDL2pp::Rect(dst_x[col], dst_y[row], dst_w[col], dst_h[row]));
+        }
+    }
+}
 }  // namespace
 
 SettingsMenu::SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon,
                            SDL2pp::Texture& minus_icon, SDL2pp::Texture& plus_icon,
-                           TextRenderer& text):
+                           SDL2pp::Texture& slot_frame, TextRenderer& text):
         panel(panel),
         gear_icon(gear_icon),
+        text(text),
         minus_icon(minus_icon),
         plus_icon(plus_icon),
-        text(text) {
+        slot_frame(slot_frame) {
     minus_icon.SetColorMod(BROWN.r, BROWN.g, BROWN.b);
     plus_icon.SetColorMod(BROWN.r, BROWN.g, BROWN.b);
 }
@@ -59,29 +85,6 @@ void SettingsMenu::show_multiplayer_status(const MultiplayerStatus& status) {
     message = it != STATUS_TEXT.end() ? it->second : "No se pudo activar el multijugador";
 }
 
-void SettingsMenu::draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area,
-                              int scale) const {
-    const int corner = CORNER * scale;
-    // Columnas y filas: {origen en el PNG, tamaño en el PNG, origen en pantalla, tamaño en
-    // pantalla}
-    const int src_x[3] = {0, CORNER, CORNER + STRETCH};
-    const int src_w[3] = {CORNER, STRETCH, CORNER};
-    const int dst_x[3] = {area.x, area.x + corner, area.x + area.w - corner};
-    const int dst_w[3] = {corner, area.w - 2 * corner, corner};
-
-    const int src_y[3] = {0, CORNER, CORNER + STRETCH};
-    const int src_h[3] = {CORNER, STRETCH, CORNER};
-    const int dst_y[3] = {area.y, area.y + corner, area.y + area.h - corner};
-    const int dst_h[3] = {corner, area.h - 2 * corner, corner};
-
-    for (int row = 0; row < 3; ++row) {
-        for (int col = 0; col < 3; ++col) {
-            renderer.Copy(panel, SDL2pp::Rect(src_x[col], src_y[row], src_w[col], src_h[row]),
-                          SDL2pp::Rect(dst_x[col], dst_y[row], dst_w[col], dst_h[row]));
-        }
-    }
-}
-
 void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
 
     const SDL2pp::Point view = renderer.GetOutputSize();
@@ -95,20 +98,14 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     const SDL2pp::Rect area((view.x - PANEL_W) / 2, (view.y - PANEL_H) / 2, PANEL_W, PANEL_H);
     button = SDL2pp::Rect(area.x + (PANEL_W - BUTTON_W) / 2, area.y + 70, BUTTON_W, BUTTON_H);
 
-    draw_panel(renderer, area, SCALE);
-    draw_panel(renderer, button, BUTTON_SCALE);
-
-    renderer.SetDrawColor(120, 80, 40, 255);
-    renderer.FillRect(button);
+    draw_nine_slice(renderer, panel, area, CORNER, STRETCH, SCALE);
+    draw_nine_slice(renderer, slot_frame, button, SLOT_CORNER, SLOT_STRETCH, SLOT_SCALE);
 
     const std::string title = "Codigo multijugador:";
     text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + 28, BROWN);
-    text.draw("Activar", button.x + (button.w - text.width_of("Activar")) / 2,
+    const std::string& button_text = message.empty() ? "Activar" : message;
+    text.draw(button_text, button.x + (button.w - text.width_of(button_text)) / 2,
               button.y + (button.h - text.height()) / 2, BROWN);
-
-    if (!message.empty()) {
-        text.draw(message, area.x + (area.w - text.width_of(message)) / 2, area.y + 130, BROWN);
-    }
 
     const int row_y = area.y + MUSIC_ROW_Y;
     music_down = SDL2pp::Rect(area.x + MUSIC_ROW_MARGIN, row_y, ICON_SIZE, ICON_SIZE);
