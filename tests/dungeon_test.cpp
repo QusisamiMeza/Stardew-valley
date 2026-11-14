@@ -4,12 +4,13 @@
 
 #include <gtest/gtest.h>
 
-#include "default_map_zones.h"
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
 #include "game/game_limits.h"
 #include "game/world.h"
 #include "map/map_parser.h"
+
+#include "default_map_zones.h"
 
 namespace {
 

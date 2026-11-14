@@ -433,10 +433,7 @@ void World::interact_in_dungeon(Player& actor, const Zone& zone, const Action& a
         return;
     }
 
-    Zone* mutable_zone = world_map.find_zone(zone.id());
-    if (mutable_zone != nullptr) {
-        dungeon.handle_interaction(actor, *mutable_zone, *tile);
-    }
+    dungeon.handle_interaction(actor, zone, *tile);
 }
 
 std::vector<const Body*> World::collect_obstacles() const {
@@ -471,6 +468,8 @@ WorldUpdateResult World::update(float delta_seconds) {
         if (zone == nullptr) {
             continue;
         }
+
+        current_player.refresh_facing();
         movement_system.move(*zone, current_player.get_body(),
                              current_player.next_position(delta_seconds), obstacles);
         const uint16_t current_zone = current_player.zone_id();
@@ -647,10 +646,7 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
 
 void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
     if (zone.type() == ZoneType::DUNGEON) {
-        Zone* mutable_zone = world_map.find_zone(zone.id());
-        if (mutable_zone != nullptr) {
-            dungeon.handle_sword(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
-        }
+        dungeon.handle_sword(player_ref, zone, tile, config.player.tool_energy_cost);
     }
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";

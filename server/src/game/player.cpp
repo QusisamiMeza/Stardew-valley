@@ -145,7 +145,8 @@ void Player::set_move_input(const MoveInput& input) {
 
 void Player::refresh_facing() {
     // Si esta quieto, facing no se toca y sigue mirando hacia donde miraba.
-    if (is_moving()) {
+    // Durante una accion tampoco: el sprite no gira a mitad del golpe.
+    if (is_moving() && !is_action_in_progress()) {
         body.facing = direction_from_vector(move_dir);
     }
 }
