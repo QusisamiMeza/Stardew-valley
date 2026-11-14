@@ -23,12 +23,6 @@ int ClientApp::run(const LauncherResult& result) {
     try {
         const JoinResponse& join_res = *result.joinResponse;
 
-        std::cout << "=======================================================\n"
-                  << "PARTIDA INICIADA CON ÉXITO\n"
-                  << "CÓDIGO DE INVITACIÓN MULTIPLAYER: " << join_res.game_code << '\n'
-                  << "(Comparte este código para que otros jugadores se unan)\n"
-                  << "=======================================================\n";
-
         SDL2pp::SDL sdl(SDL_INIT_VIDEO);
         SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,
                               600, SDL_WINDOW_RESIZABLE);
