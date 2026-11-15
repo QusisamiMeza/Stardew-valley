@@ -210,6 +210,10 @@ private:
     void interact_in_farm(Player& actor, const Zone& zone, const Action& action);
     void interact_in_dungeon(Player& actor, const Zone& zone, const Action& action);
 
+    bool is_only_player_in_zone(uint32_t player_id, uint16_t zone_id) const;
+
+    std::vector<const Body*> collect_obstacles() const;
+
     // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 

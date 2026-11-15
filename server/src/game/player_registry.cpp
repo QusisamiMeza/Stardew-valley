@@ -59,3 +59,17 @@ void PlayerRegistry::fill_snapshot(WorldSnapshot& out) const {
         out.players.push_back(player.to_snapshot());
     }
 }
+
+void PlayerRegistry::collect_bodies(std::vector<const Body*>& out) const {
+    for (const auto& [id, player]: players) {
+        out.push_back(&player.get_body());
+    }
+}
+
+std::set<uint16_t> PlayerRegistry::occupied_zones() const {
+    std::set<uint16_t> zones;
+    for (const auto& [id, player]: players) {
+        zones.insert(player.zone_id());
+    }
+    return zones;
+}

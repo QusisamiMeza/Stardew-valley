@@ -13,11 +13,11 @@ public:
             base_flame_speed(stats.projectile_speed) {}
 
     // No puede ser asesinada: descarta el daño.
-    void take_damage(uint16_t /*amount*/, uint32_t /*player_id*/) override {}
+    void take_damage(uint16_t /*amount*/, uint32_t /*player_id*/, std::mt19937& /*gen*/) override {}
 
 protected:
     // Dispara en vez de pegar: deja un proyectil pendiente y no un golpe.
-    void perform_attack() override;
+    void perform_attack(std::mt19937& gen) override;
 
 private:
     float base_flame_speed;
