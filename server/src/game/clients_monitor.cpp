@@ -18,6 +18,10 @@ ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& 
             saved_player_users[player.name] = player.username;
         }
     }
+
+    if (!owner_name_val.empty() && !owner_user_val.empty()) {
+        saved_player_users.emplace(owner_name_val, owner_user_val);
+    }
 }
 
 JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handler,
@@ -48,7 +52,7 @@ JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handle
     }
 
     auto saved = saved_player_users.find(player_name);
-    if (saved != saved_player_users.end() && !username.empty() && saved->second != username) {
+    if (saved != saved_player_users.end() && !saved->second.empty() && saved->second != username) {
         return JoinStatus::NOT_AUTHORIZED;
     }
 
@@ -223,6 +227,22 @@ bool ClientsMonitor::has_user(const std::string& username) const {
         }
     }
     return false;
+}
+
+std::string ClientsMonitor::player_name_for_user(const std::string& username) const {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    for (const auto& [player_name, user]: saved_player_users) {
+        if (user == username) {
+            return player_name;
+        }
+    }
+
+    if (!owner_user_val.empty() && owner_user_val == username) {
+        return owner_name_val;
+    }
+
+    return "";
 }
 
 bool ClientsMonitor::is_user_connected(const std::string& username) const {

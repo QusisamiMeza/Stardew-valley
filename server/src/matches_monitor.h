@@ -81,6 +81,10 @@ private:
 
     Match* find_match_by_invite_code_locked(const std::string& invite_code) const;
 
+    bool save_has_user(const GameSave& save, const std::string& username) const;
+    std::string save_player_name(const GameSave& save, const std::string& username) const;
+    GameInfo build_game_info(const GameSave& save, const std::string& username) const;
+
     JoinStatus transfer_client_to_match_locked(uint32_t client_id, Match& match,
                                                const JoinGame& payload);
 };

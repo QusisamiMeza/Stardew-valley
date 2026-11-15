@@ -685,6 +685,7 @@ TEST_F(ServerFlowTest, ClientsMonitorMultiplayerRejectsImpersonation) {
     auto [server_side, client_side] = make_socket_pair("48121");
     auto handler = std::make_unique<ClientHandler>(std::move(server_side), 1, handler_queue);
     EXPECT_EQ(monitor.reserve_client(handler, "bob", "alice"), JoinStatus::NOT_AUTHORIZED);
+    EXPECT_EQ(monitor.reserve_client(handler, "", "alice"), JoinStatus::NOT_AUTHORIZED);
     EXPECT_EQ(monitor.reserve_client(handler, "bob", "bob"), JoinStatus::SUCCESS);
     client_side.close();
 }
@@ -1431,6 +1432,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     ASSERT_EQ(list.games.size(), 1u);
     EXPECT_EQ(list.games[0].game_name, game_name);
     EXPECT_EQ(list.games[0].owner_name, "alice");
+    EXPECT_EQ(list.games[0].player_name, "alice");
 
     // Retomar (Load Game): se usa game_name y solo funciona porque el username ya
     // pertenece al save; el codigo de invitacion es el de la partida original.
@@ -1448,6 +1450,85 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     ASSERT_TRUE(move_and_read_snapshot(*client));
 
     EXPECT_TRUE(stop_and_join_within(server2, std::chrono::seconds(5)));
+
+    std::filesystem::remove_all(saves_dir);
+}
+
+TEST_F(ServerFlowTest, MultiplayerSavedGameListsAndLoadsOwnCharacter) {
+    const std::filesystem::path saves_dir = std::filesystem::temp_directory_path() /
+                                            ("stardew_e2e_multi_" + std::to_string(::getpid()));
+    std::filesystem::remove_all(saves_dir);
+
+    const char* port1 = "48032";
+    const char* port2 = "48033";
+    const std::string game_name = "coop-guardada";
+    const PlayerAppearance bob_appearance{.hat = 3, .hair = 5, .shirt = 7, .pants = 2};
+    std::string saved_invite_code;
+
+    {
+        ServerApp server(port1, TEST_MAPS_DIR, saves_dir.string());
+        server.start();
+
+        auto client_alice = connect_client(port1);
+        ASSERT_TRUE(
+                create_client(*client_alice, "Alice", game_name, DEFAULT_MAP_NAME, true, "alice"));
+        saved_invite_code = invite_code_for(game_name);
+
+        auto client_bob = connect_client(port1);
+        client_bob->send_join_game(JoinGame{.username = "bob",
+                                            .player_name = "Bobby",
+                                            .appearance = bob_appearance,
+                                            .game_code = saved_invite_code});
+        ASSERT_EQ(client_bob->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+        const JoinResponse bob_join = client_bob->receive_join_response();
+        ASSERT_EQ(bob_join.status, JoinStatus::SUCCESS);
+        ASSERT_TRUE(read_inventory(*client_bob));
+        ASSERT_TRUE(move_and_read_snapshot(*client_bob));
+
+        ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+    }
+
+    {
+        ServerApp server(port2, TEST_MAPS_DIR, saves_dir.string());
+        server.start();
+
+        auto client_bob = connect_client(port2);
+        client_bob->send_list_games("bob");
+        ASSERT_EQ(client_bob->receive_event_type(), ServerEventType::GAME_LIST);
+        const GameList list = client_bob->receive_game_list();
+        ASSERT_EQ(list.games.size(), 1u);
+        EXPECT_EQ(list.games[0].game_name, game_name);
+        EXPECT_EQ(list.games[0].owner_name, "Alice");
+        EXPECT_EQ(list.games[0].player_name, "Bobby");
+
+        client_bob->send_join_game(JoinGame{.username = "bob",
+                                            .player_name = "Alice",
+                                            .appearance = {},
+                                            .game_code = game_name});
+        ASSERT_EQ(client_bob->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+        const JoinResponse load_response = client_bob->receive_join_response();
+        EXPECT_EQ(load_response.status, JoinStatus::SUCCESS);
+        EXPECT_EQ(load_response.game_code, saved_invite_code);
+        ASSERT_TRUE(read_inventory(*client_bob));
+
+        WorldSnapshot snapshot;
+        ASSERT_TRUE(read_world_snapshot(*client_bob, snapshot));
+        bool found_bob = false;
+        for (const auto& player: snapshot.players) {
+            if (player.player_id != load_response.assigned_player_id) {
+                continue;
+            }
+            found_bob = true;
+            EXPECT_EQ(player.appearance.hat, bob_appearance.hat);
+            EXPECT_EQ(player.appearance.hair, bob_appearance.hair);
+            EXPECT_EQ(player.appearance.shirt, bob_appearance.shirt);
+            EXPECT_EQ(player.appearance.pants, bob_appearance.pants);
+            break;
+        }
+        EXPECT_TRUE(found_bob);
+
+        ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+    }
 
     std::filesystem::remove_all(saves_dir);
 }

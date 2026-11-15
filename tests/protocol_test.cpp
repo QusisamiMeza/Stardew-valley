@@ -375,7 +375,7 @@ TEST_F(ProtocolTest, ListGames_RoundTrip) {
 
     PlayerAppearance appearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
     GameList sent;
-    sent.games.push_back(GameInfo{"Farm", "Owner", appearance, true});
+    sent.games.push_back(GameInfo{"Farm", "Owner", appearance, true, "Farmer"});
 
     server_proto->send_game_list(sent);
     EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::GAME_LIST);
@@ -386,6 +386,7 @@ TEST_F(ProtocolTest, ListGames_RoundTrip) {
     EXPECT_EQ(received.games[0].owner_name, sent.games[0].owner_name);
     expect_appearance_eq(received.games[0].owner_appearance, sent.games[0].owner_appearance);
     EXPECT_EQ(received.games[0].multiplayer, sent.games[0].multiplayer);
+    EXPECT_EQ(received.games[0].player_name, sent.games[0].player_name);
 }
 
 // ============================================================

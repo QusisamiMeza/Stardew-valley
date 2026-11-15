@@ -147,7 +147,13 @@ std::optional<JoinStatus> MatchesMonitor::resume_active_match_by_name(uint32_t c
         return JoinStatus::GAME_NOT_FOUND;
     }
 
-    return transfer_client_to_match_locked(client_id, match, payload);
+    JoinGame resolved = payload;
+    const std::string saved_name = match.player_name_for_user(payload.username);
+    if (!saved_name.empty()) {
+        resolved.player_name = saved_name;
+    }
+
+    return transfer_client_to_match_locked(client_id, match, resolved);
 }
 
 JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame& payload,
@@ -189,35 +195,23 @@ std::vector<GameInfo> MatchesMonitor::list(const std::string& username,
     std::lock_guard<std::mutex> lock(mtx);
     std::map<std::string, GameInfo> merged_games;
 
-    // Partidas guardadas en disco que no estén activas en memoria
-    for (const auto& s: saved) {
-        if (matches.count(s.game_name) != 0) {
+    for (const auto& save: saved) {
+        if (matches.count(save.game_name) != 0) {
             continue;
         }
-
-        bool matches_user = false;
-        if (!s.owner_username.empty() && s.owner_username == username) {
-            matches_user = true;
-        } else {
-            for (const auto& player: s.players) {
-                if (player.username == username) {
-                    matches_user = true;
-                    break;
-                }
-            }
+        if (!save_has_user(save, username)) {
+            continue;
         }
-
-        if (matches_user) {
-            merged_games[s.game_name] =
-                    GameInfo{s.game_name, s.owner_name, s.owner_appearance, s.multiplayer};
-        }
+        merged_games[save.game_name] = build_game_info(save, username);
     }
 
-    // Partidas activas en memoria
     for (const auto& [code, match]: matches) {
-        if (match->has_user(username)) {
-            merged_games[code] = match->get_game_info();
+        if (!match->has_user(username)) {
+            continue;
         }
+        GameInfo info = match->get_game_info();
+        info.player_name = match->player_name_for_user(username);
+        merged_games[code] = std::move(info);
     }
 
     std::vector<GameInfo> result;
@@ -227,6 +221,47 @@ std::vector<GameInfo> MatchesMonitor::list(const std::string& username,
     }
 
     return result;
+}
+
+bool MatchesMonitor::save_has_user(const GameSave& save, const std::string& username) const {
+    if (username.empty()) {
+        return false;
+    }
+    if (!save.owner_username.empty() && save.owner_username == username) {
+        return true;
+    }
+    for (const auto& player: save.players) {
+        if (player.username == username) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string MatchesMonitor::save_player_name(const GameSave& save,
+                                             const std::string& username) const {
+    if (username.empty()) {
+        return "";
+    }
+    for (const auto& player: save.players) {
+        if (player.username == username) {
+            return player.name;
+        }
+    }
+    if (!save.owner_username.empty() && save.owner_username == username) {
+        return save.owner_name;
+    }
+    return "";
+}
+
+GameInfo MatchesMonitor::build_game_info(const GameSave& save, const std::string& username) const {
+    GameInfo info;
+    info.game_name = save.game_name;
+    info.owner_name = save.owner_name;
+    info.owner_appearance = save.owner_appearance;
+    info.multiplayer = save.multiplayer;
+    info.player_name = save_player_name(save, username);
+    return info;
 }
 
 bool MatchesMonitor::is_user_online(const std::string& username) const {
