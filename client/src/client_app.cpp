@@ -42,7 +42,7 @@ int ClientApp::run(const LauncherResult& result) {
         Inventory last_inventory{};
 
         InputRouter router(network);
-        router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings()));
+        router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));

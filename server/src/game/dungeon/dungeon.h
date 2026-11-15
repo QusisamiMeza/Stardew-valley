@@ -2,6 +2,7 @@
 #define DUNGEON_H
 
 #include <cstdint>
+#include <set>
 #include <vector>
 
 #include "../player.h"
@@ -28,17 +29,26 @@ public:
     // Procesa el picado de una roca en la zona dada
     bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost = 2);
 
+    bool handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost = 2);
+
     // Procesa la interacción con objetos (cofres) en la zona dada
-    bool handle_interaction(Player& player, Zone& zone, TilePos tile);
+    bool handle_interaction(Player& player, const Zone& zone, TilePos tile);
 
     // Regeneración diaria de minerales y respawn de enemigos
     void advance_day(Map& world_map);
 
     // Cambia de nivel en la mazmorra teletransportando al jugador (cheat).
     bool change_level(Player& player, const Map& world_map, int32_t levels_delta);
+    void reset_room(Zone& zone);
 
     const std::vector<Room>& get_rooms() const;
     const MineralCatalog& get_catalog() const;
+
+    void collect_bodies(std::vector<const Body*>& out) const;
+    void update(float delta_time, const Map& map, PlayerRegistry& players,
+                const std::vector<const Body*>& obstacles, const MovementSystem& movement,
+                const std::set<uint16_t>& occupied_zones);
+    void fill_snapshot(WorldSnapshot& out, const std::set<uint16_t>& occupied_zones) const;
 
     Dungeon(const Dungeon&) = delete;
     Dungeon& operator=(const Dungeon&) = delete;

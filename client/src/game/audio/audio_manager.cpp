@@ -1,19 +1,18 @@
 #include "audio_manager.h"
 
+#include <algorithm>
 #include <iostream>
 
-const int DEFAULT_MUSIC_VOLUME = MIX_MAX_VOLUME / 16;
+const int MUSIC_LEVELS = 16;
+const int DEFAULT_MUSIC_LEVEL = 1;
 const int DEFAULT_EFFECTS_VOLUME = MIX_MAX_VOLUME / 8;
 
 const int STEPS_CHANNEL = 0;
 
 AudioManager::AudioManager(SDL2pp::Mixer& mixer, const Map& map, uint32_t local_player_id):
-        mixer(mixer),
-        catalog(sounds),
-        music(mixer),
-        map(map),
-        local_player_id(local_player_id) {
-    music.set_volume(DEFAULT_MUSIC_VOLUME);
+        mixer(mixer), catalog(sounds), music(mixer), map(map), local_player_id(local_player_id) {
+    level = DEFAULT_MUSIC_LEVEL;
+    music.set_volume(level * MIX_MAX_VOLUME / MUSIC_LEVELS);
     mixer.SetVolume(-1, DEFAULT_EFFECTS_VOLUME);
     mixer.ReserveChannels(1);
 }
@@ -41,13 +40,14 @@ void AudioManager::update(const WorldSnapshot& snapshot) {
 }
 
 std::optional<PlayerSnapshot> AudioManager::find_snapshot(const WorldSnapshot& snapshot) const {
-    for (const PlayerSnapshot& player: snapshot.players) {
-        if (player.player_id == local_player_id) {
-            return player;
-        }
-    }
+    const auto it = std::find_if(
+            snapshot.players.begin(), snapshot.players.end(),
+            [this](const PlayerSnapshot& player) { return player.player_id == local_player_id; });
 
-    return std::nullopt;
+    if (it == snapshot.players.end()) {
+        return std::nullopt;
+    }
+    return *it;
 }
 
 void AudioManager::update_music(const PlayerSnapshot& now) {
@@ -81,3 +81,10 @@ void AudioManager::play_effect(const std::string& id, int channel, int loops) {
         std::cerr << "No se pudo reproducir el sonido '" << id << "': " << e.what() << '\n';
     }
 }
+
+void AudioManager::change_music_level(int delta) {
+    level = std::clamp(level + delta, 0, MUSIC_LEVELS);
+    music.set_volume(level * MIX_MAX_VOLUME / MUSIC_LEVELS);
+}
+
+int AudioManager::music_level() const { return level; }

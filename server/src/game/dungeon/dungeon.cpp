@@ -23,6 +23,7 @@ void Dungeon::initialize(Map& world_map) {
 }
 
 Room* Dungeon::find_room(uint16_t zone_id) {
+    // cppcheck-suppress useStlAlgorithm
     for (auto& room: rooms) {
         if (room.get_zone_id() == zone_id) {
             return &room;
@@ -40,7 +41,16 @@ bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t 
     return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
 }
 
-bool Dungeon::handle_interaction(Player& player, Zone& zone, TilePos tile) {
+bool Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
+    Room* room = find_room(zone.id());
+    if (room == nullptr) {
+        return false;
+    }
+
+    return room->hit_enemy(player, tile, energy_cost);
+}
+
+bool Dungeon::handle_interaction(Player& player, const Zone& zone, TilePos tile) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
         return false;
@@ -56,9 +66,7 @@ void Dungeon::advance_day(Map& world_map) {
             continue;
         }
 
-        room.clear_minerals(*zone);
-        room.spawn_minerals(*zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM);
-        room.spawn_enemies(*zone);
+        reset_room(*zone);
     }
 }
 

@@ -50,6 +50,7 @@ protected:
                              float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
                              Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
         return EnemySnapshot{.enemy_id = id,
+                             .zone_id = 4,
                              .type = type,
                              .pos_x = x,
                              .pos_y = y,
@@ -698,11 +699,33 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.enemies.size(), 1u);
     EXPECT_EQ(received.enemies[0].enemy_id, 99u);
+    EXPECT_EQ(received.enemies[0].zone_id, 4u);
     EXPECT_EQ(received.enemies[0].type, EnemyType::MALE_VAMPIRE);
     EXPECT_FLOAT_EQ(received.enemies[0].pos_x, 50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
     EXPECT_EQ(received.enemies[0].direction, Direction::LEFT);
     EXPECT_EQ(received.enemies[0].state, EnemyState::RAGE);
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_ProjectileRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    sent.projectiles.push_back(ProjectileSnapshot{.projectile_id = 7,
+                                                  .zone_id = 5,
+                                                  .type = ProjectileType::GREEN_FLAME,
+                                                  .pos_x = 12.5f,
+                                                  .pos_y = 3.25f});
+
+    server_proto->send_world_snapshot(sent);
+    client_proto->receive_event_type();
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.projectiles.size(), 1u);
+    EXPECT_EQ(received.projectiles[0].projectile_id, 7u);
+    EXPECT_EQ(received.projectiles[0].zone_id, 5u);
+    EXPECT_EQ(received.projectiles[0].type, ProjectileType::GREEN_FLAME);
+    EXPECT_FLOAT_EQ(received.projectiles[0].pos_x, 12.5f);
+    EXPECT_FLOAT_EQ(received.projectiles[0].pos_y, 3.25f);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {

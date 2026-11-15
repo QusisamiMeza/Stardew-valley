@@ -49,7 +49,9 @@ public:
     const PlayerAppearance& get_appearance() const;
     uint16_t zone_id() const;
     Position position() const;
+    Body& get_body();
     const Body& get_body() const;
+    uint16_t get_damage() const;
 
     void set_health(uint16_t amount);
     uint16_t get_health() const;
@@ -159,9 +161,15 @@ public:
     // Gasta energia. El enunciado: toda accion cansa al jugador.
     void spend_energy(uint16_t amount);
 
+    // Distinto al set
+    void take_damage(uint16_t amount);
+
     // True si se quedo sin vida o sin energia. Un jugador inconsciente no
     // puede actuar: su dia termino.
     bool is_unconscious() const;
+
+    // Vida en porcentaje (0 a 100), la misma que va al snapshot.
+    uint8_t get_health_percent() const;
 
     PlayerSnapshot to_snapshot() const;
 
@@ -196,6 +204,8 @@ private:
     Position move_dir = Position(0.0f, 0.0f);
     // Tiles por segundo. Sale del GameConfig.
     float speed;
+
+    uint16_t sword_damage;
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;

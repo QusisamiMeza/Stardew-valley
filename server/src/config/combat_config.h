@@ -1,8 +1,10 @@
 #ifndef COMBAT_CONFIG_H
 #define COMBAT_CONFIG_H
 
+#include <algorithm>
 #include <cstdint>
 #include <unordered_map>
+#include <vector>
 
 #include "../../../common/protocol/protocol_enums.h"
 
@@ -66,6 +68,17 @@ struct CombatConfig {
     EnemyConfig for_type(EnemyType type) const {
         const auto it = enemies.find(type);
         return it != enemies.end() ? it->second : EnemyConfig();
+    }
+
+    std::vector<EnemyType> for_level(uint16_t room_level) const {
+        std::vector<EnemyType> availables;
+
+        for (const auto& [type, stats]: enemies) {
+            if (room_level >= stats.min_room_level) {
+                availables.push_back(type);
+            }
+        }
+        return availables;
     }
 };
 
