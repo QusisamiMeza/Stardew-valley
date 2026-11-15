@@ -19,6 +19,8 @@ public:
     AudioManager(SDL2pp::Mixer& mixer, const Map& map, uint32_t local_player_id);
 
     void update(const WorldSnapshot& snapshot);
+    void change_music_level(int delta);
+    int music_level() const;
 
     AudioManager(const AudioManager&) = delete;
     AudioManager& operator=(const AudioManager&) = delete;
@@ -33,6 +35,7 @@ private:
     std::optional<uint32_t> last_tick;
     std::optional<PlayerSnapshot> last_snapshot;
     bool steps_playing = false;
+    int level = 0;
 
     std::optional<PlayerSnapshot> find_snapshot(const WorldSnapshot& snapshot) const;
     void update_music(const PlayerSnapshot& now);

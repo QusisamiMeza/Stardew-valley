@@ -7,8 +7,10 @@ const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTIN
                                               SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
 }  // namespace
 
-SettingsInput::SettingsInput(ClientNetwork& network, SettingsMenu& menu):
-        network(network), menu(menu) {}
+SettingsInput::SettingsInput(ClientNetwork& network, SettingsMenu& menu, AudioManager& audio):
+        network(network), menu(menu), audio(audio) {
+    menu.set_music_level(audio.music_level());
+}
 
 bool SettingsInput::captures_keyboard() const { return menu.is_open(); }
 
@@ -45,5 +47,17 @@ bool SettingsInput::handle_open(const SDL_Event& event) {
         network.enable_multiplayer();
         return true;
     }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+        const int delta = menu.hit_music_up(event.button.x, event.button.y)   ? 1 :
+                          menu.hit_music_down(event.button.x, event.button.y) ? -1 :
+                                                                                0;
+        if (delta != 0) {
+            audio.change_music_level(delta);
+            menu.set_music_level(audio.music_level());
+            return true;
+        }
+    }
+
     return SWALLOWED.count(event.type) > 0;
 }
