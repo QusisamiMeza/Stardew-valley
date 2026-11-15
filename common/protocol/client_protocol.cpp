@@ -70,6 +70,10 @@ EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
     socket.recvall(&enemy_id_net, sizeof(enemy_id_net));
     enemy.enemy_id = ntohl(enemy_id_net);
 
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    enemy.zone_id = ntohs(zone_net);
+
     uint8_t type_raw;
     socket.recvall(&type_raw, sizeof(type_raw));
     enemy.type = static_cast<EnemyType>(type_raw);
@@ -181,7 +185,13 @@ ProjectileSnapshot ClientProtocol::receive_projectile_snapshot() {
     socket.recvall(&projectile_id_net, sizeof(projectile_id_net));
     proj.projectile_id = ntohl(projectile_id_net);
 
-    socket.recvall(&proj.type, sizeof(proj.type));
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    proj.zone_id = ntohs(zone_net);
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    proj.type = static_cast<ProjectileType>(type_raw);
     socket.recvall(&proj.pos_x, sizeof(proj.pos_x));
     socket.recvall(&proj.pos_y, sizeof(proj.pos_y));
 

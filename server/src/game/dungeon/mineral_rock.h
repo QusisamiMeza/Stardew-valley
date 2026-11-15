@@ -2,9 +2,11 @@
 #define MINERAL_ROCK_H
 
 #include <cstdint>
+#include <random>
 
 #include "../../../../common/protocol/protocol_enums.h"
 #include "../utils/tile_pos.h"
+
 #include "mineral_catalog.h"
 #include "mineral_data.h"
 
@@ -20,7 +22,7 @@ public:
 
     // Aplica un golpe con el pico.
     // Retorna el MineResult con los drops y eventos generados al destruirse.
-    MineResult hit(uint8_t tool_power, const MineralCatalog& catalog);
+    MineResult hit(uint8_t tool_power, const MineralCatalog& catalog, std::mt19937& gen);
 
     uint32_t get_id() const;
     ItemType get_type() const;
@@ -35,9 +37,8 @@ private:
     uint8_t hits_remaining;
     bool destroyed;
 
-    MineResult resolve_destruction(const MineralData& data);
-    bool check_probability(uint8_t chance_percent) const;
+    MineResult resolve_destruction(const MineralData& data, std::mt19937& gen);
+    bool check_probability(uint8_t chance_percent, std::mt19937& gen) const;
 };
 
 #endif  // MINERAL_ROCK_H
-

@@ -12,7 +12,7 @@ public:
             Enemy(enemy_id, group_id, room_level, EnemyType::ORC, start, stats) {}
 
 protected:
-    void on_death(std::vector<ItemDropped>& drops) override;
+    void on_death(std::vector<ItemDropped>& drops, std::mt19937& gen) override;
 };
 
 #endif  // ORC_H

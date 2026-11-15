@@ -1,7 +1,9 @@
-#include "game/dungeon/mineral_catalog.h"
-#include "game/dungeon/mineral_rock.h"
+#include <random>
 
 #include <gtest/gtest.h>
+
+#include "game/dungeon/mineral_catalog.h"
+#include "game/dungeon/mineral_rock.h"
 
 TEST(MineralTest, CatalogMatchesEnunciadoSpecs) {
     MineralCatalog catalog;
@@ -57,13 +59,14 @@ TEST(MineralTest, GoldOnlySpawnsFromRoomLevelFive) {
 }
 
 TEST(MineralTest, CoalRockHitCycle) {
+    std::mt19937 gen;
     MineralCatalog catalog;
     MineralRock coal_rock(1, ItemType::COAL, TilePos{2, 3}, catalog);
 
     EXPECT_FALSE(coal_rock.is_destroyed());
     EXPECT_EQ(coal_rock.get_hits_remaining(), 1);
 
-    MineResult result = coal_rock.hit(1, catalog);
+    MineResult result = coal_rock.hit(1, catalog, gen);
     EXPECT_TRUE(result.rock_destroyed);
     EXPECT_TRUE(coal_rock.is_destroyed());
     EXPECT_EQ(coal_rock.get_hits_remaining(), 0);
@@ -71,35 +74,35 @@ TEST(MineralTest, CoalRockHitCycle) {
     EXPECT_EQ(result.quantity, 1u);
 
     // Golpear una roca destruida no genera nada adicional
-    MineResult second_hit = coal_rock.hit(1, catalog);
+    MineResult second_hit = coal_rock.hit(1, catalog, gen);
     EXPECT_FALSE(second_hit.rock_destroyed);
     EXPECT_EQ(second_hit.quantity, 0u);
 }
 
 TEST(MineralTest, SilverRockRequiresThreeHits) {
+    std::mt19937 gen;
     MineralCatalog catalog;
     MineralRock silver_rock(2, ItemType::SILVER, TilePos{5, 5}, catalog);
 
     EXPECT_EQ(silver_rock.get_hits_remaining(), 3);
 
     // Golpe 1
-    MineResult hit1 = silver_rock.hit(1, catalog);
+    MineResult hit1 = silver_rock.hit(1, catalog, gen);
     EXPECT_FALSE(hit1.rock_destroyed);
     EXPECT_FALSE(silver_rock.is_destroyed());
     EXPECT_EQ(silver_rock.get_hits_remaining(), 2);
 
     // Golpe 2
-    MineResult hit2 = silver_rock.hit(1, catalog);
+    MineResult hit2 = silver_rock.hit(1, catalog, gen);
     EXPECT_FALSE(hit2.rock_destroyed);
     EXPECT_FALSE(silver_rock.is_destroyed());
     EXPECT_EQ(silver_rock.get_hits_remaining(), 1);
 
     // Golpe 3: se destruye
-    MineResult hit3 = silver_rock.hit(1, catalog);
+    MineResult hit3 = silver_rock.hit(1, catalog, gen);
     EXPECT_TRUE(hit3.rock_destroyed);
     EXPECT_TRUE(silver_rock.is_destroyed());
     EXPECT_EQ(silver_rock.get_hits_remaining(), 0);
     EXPECT_EQ(hit3.dropped_item, ItemType::SILVER);
     EXPECT_EQ(hit3.quantity, 1u);
 }
-

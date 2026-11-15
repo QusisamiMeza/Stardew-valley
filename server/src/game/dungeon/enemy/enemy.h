@@ -7,6 +7,8 @@
 #include <utility>
 #include <vector>
 
+#include "../../../../../common/protocol/messages/enemy_snapshot.h"
+#include "../../../../../common/protocol/messages/projectile_snapshot.h"
 #include "../../../../../common/protocol/protocol_enums.h"
 #include "../../../config/config_types.h"
 #include "../../utils/body.h"
@@ -25,15 +27,29 @@ struct ItemDropped {
     TilePos tile;
 };
 
-enum class ProjectileType { BLUE_FLAME, GREEN_FLAME };
-
-
+// TODO: Sacar a su propio archivo
 struct Projectile {
-    Position origin = Position();
+    uint32_t id = 0;
+    Body body = Body(Position(), Hitbox(0.15f, 0.15f), 0);
     Position direction = Position();
     float speed = 0.0f;
     uint16_t damage = 0;
     ProjectileType type = ProjectileType::BLUE_FLAME;
+
+    void update(float delta_time) {
+        body.pos.x += direction.x * speed * delta_time;
+        body.pos.y += direction.y * speed * delta_time;
+    }
+
+    ProjectileSnapshot to_snapshot() const {
+        ProjectileSnapshot snapshot;
+        snapshot.projectile_id = id;
+        snapshot.zone_id = body.player_zone_id;
+        snapshot.type = type;
+        snapshot.pos_x = body.pos.x;
+        snapshot.pos_y = body.pos.y;
+        return snapshot;
+    }
 };
 
 
@@ -58,6 +74,7 @@ public:
     void set_zone_id(uint16_t new_zone);
     Position position() const;
     const Body& get_body() const;
+    Body& get_body();
     void set_position(Position new_pos);
     void move_towards(Position target);
     void set_move_dir(Position direction);
@@ -72,9 +89,13 @@ public:
     void chase(const Body& prey_body);
     void forget_prey();
 
-    virtual void update(float delta_time);
+    // El motor es el de la sala: lo usan los drops y el ataque de la calavera.
+    virtual void update(float delta_time, std::mt19937& gen);
     // Un enemigo que nunca muere descarta el daño recibido.
-    virtual void take_damage(uint16_t amount, uint32_t player_id);
+    virtual void take_damage(uint16_t amount, uint32_t player_id, std::mt19937& gen);
+    virtual void notify_blood_nearby() {}
+
+    EnemySnapshot to_snapshot() const;
 
     std::optional<DeathEvent> pop_death_event();
 
@@ -104,13 +125,13 @@ protected:
             room_level(room_level),
             type(type) {}
 
-    virtual void perform_attack();
+    virtual void perform_attack(std::mt19937& gen);
 
     // Lo que hace estando muerto: el que no revive no hace nada.
     virtual void update_dead(float /*delta_time*/) {}
 
     // Para dropear items o avisarle a otro enemigo. Por defecto no dropea nada.
-    virtual void on_death(std::vector<ItemDropped>& /*drops*/) {}
+    virtual void on_death(std::vector<ItemDropped>& /*drops*/, std::mt19937& /*gen*/) {}
 
     bool has_prey() const;
     Position get_prey() const;

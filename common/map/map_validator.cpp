@@ -17,6 +17,13 @@ const std::map<ZoneType, std::string> ZONE_TYPE_LABELS = {
         {ZoneType::DUNGEON, "mazmorra"},
         {ZoneType::BARN, "granero"},
         {ZoneType::HOUSE, "casa"},
+        {ZoneType::COMMUNITY_CENTER, "centro comunitario"},
+};
+
+// Interiores que tiene que tener cada tipo de zona (un portal de la zona lleva a cada uno)
+const std::map<ZoneType, std::vector<ZoneType>> REQUIRED_INTERIORS = {
+        {ZoneType::FARM, {ZoneType::HOUSE, ZoneType::BARN}},
+        {ZoneType::TOWN, {ZoneType::COMMUNITY_CENTER}},
 };
 
 MapValidator::MapValidator() {}
@@ -56,6 +63,8 @@ std::string MapValidator::entity_label(EntityKind kind) const {
             return "NPC";
         case EntityKind::CHEST:
             return "Cofre";
+        case EntityKind::BUNDLE:
+            return "Set";
     }
     throw std::invalid_argument("MapValidator::entity_label: EntityKind desconocido");
 }
@@ -319,39 +328,79 @@ void MapValidator::check_portal_count(const Zone& zone, const std::string& label
     }
 }
 
-void MapValidator::check_farm_interior(const Map& map, ZoneType type,
-                                       std::vector<std::string>& errors) const {
-    const std::vector<Zone>& zones = map.zones();
-    const std::string label = ZONE_TYPE_LABELS.at(type);
-    const std::size_t count = static_cast<std::size_t>(std::count_if(
-            zones.begin(), zones.end(), [type](const Zone& zone) { return zone.type() == type; }));
-
-    if (count == 0) {
-        errors.push_back("el mapa no tiene una zona " + label);
-        return;
-    }
-    if (count > 1) {
-        errors.push_back("el mapa tiene " + std::to_string(count) + " zonas " + label +
-                         " pero deberia tener una");
-    }
-
-    // Portales de la granja que llevan a cada zona del tipo
-    std::map<uint16_t, std::size_t> entrances;
-    for (const Zone& zone: zones) {
-        if (zone.type() != ZoneType::FARM) {
-            continue;
-        }
-        for (const EntitySpawn& entity: zone.entities()) {
-            const Zone* target = map.find_zone(entity.target_zone);
-            if (entity.kind == EntityKind::PORTAL && target != nullptr && target->type() == type) {
-                ++entrances[target->id()];
+void MapValidator::check_interiors(const Map& map, std::vector<std::string>& errors) const {
+    for (const auto& [parent_type, interiors]: REQUIRED_INTERIORS) {
+        for (const Zone& parent: map.zones()) {
+            if (parent.type() != parent_type) {
+                continue;
+            }
+            for (ZoneType interior: interiors) {
+                check_interior(map, parent, interior, errors);
             }
         }
     }
+}
 
-    for (const Zone& zone: zones) {
-        if (zone.type() == type && entrances[zone.id()] == 0) {
-            errors.push_back(zone_label(zone) + ": ningun portal de la granja lleva a esta zona");
+void MapValidator::check_interior(const Map& map, const Zone& zone, ZoneType interior_zone,
+                                  std::vector<std::string>& errors) const {
+    const std::size_t count = count_zones(map, interior_zone);
+    if (count != 1) {
+        errors.push_back(zone_label(zone) + ": tiene que tener una zona " +
+                         ZONE_TYPE_LABELS.at(interior_zone) + " y el mapa tiene " +
+                         std::to_string(count));
+        return;
+    }
+    if (!has_portal_to(map, zone, interior_zone)) {
+        errors.push_back(zone_label(zone) + ": ningun portal lleva a la zona " +
+                         ZONE_TYPE_LABELS.at(interior_zone));
+    }
+}
+
+std::size_t MapValidator::count_zones(const Map& map, ZoneType type) const {
+    const std::vector<Zone>& zones = map.zones();
+    return static_cast<std::size_t>(std::count_if(
+            zones.begin(), zones.end(), [type](const Zone& zone) { return zone.type() == type; }));
+}
+
+bool MapValidator::has_portal_to(const Map& map, const Zone& zone, ZoneType target_type) const {
+    for (const EntitySpawn& entity: zone.entities()) {
+        const Zone* target = map.find_zone(entity.target_zone);
+        if (entity.kind == EntityKind::PORTAL && target != nullptr &&
+            target->type() == target_type) {
+            return true;
+        }
+    }
+    return false;
+}
+
+void MapValidator::check_community_center_bundles(const Map& map,
+                                                  std::vector<std::string>& errors) const {
+    for (const Zone& zone: map.zones()) {
+        if (zone.type() != ZoneType::COMMUNITY_CENTER) {
+            if (count_entities(zone, EntityKind::BUNDLE) > 0) {
+                errors.push_back(zone_label(zone) +
+                                 ": los sets solo van en el centro comunitario");
+            }
+            continue;
+        }
+
+        for (const std::string& label: BUNDLE_LABELS) {
+            const std::size_t count = count_entities(zone, EntityKind::BUNDLE, label);
+            if (count == 0) {
+                errors.push_back(zone_label(zone) + ": falta el set " + label);
+            } else if (count > 1) {
+                errors.push_back(zone_label(zone) + ": tiene " + std::to_string(count) +
+                                 " sets " + label);
+            }
+        }
+        
+        for (const EntitySpawn& entity: zone.entities()) {
+            const bool known = std::find(BUNDLE_LABELS.begin(), BUNDLE_LABELS.end(),
+                                         entity.label) != BUNDLE_LABELS.end();
+            if (entity.kind == EntityKind::BUNDLE && !known) {
+                errors.push_back(zone_label(zone) + ": el set '" + entity.label +
+                                 "' no existe");
+            }
         }
     }
 }
@@ -460,8 +509,8 @@ std::vector<std::string> MapValidator::validate(const Map& map) const {
     check_farm(map, errors);
     check_town(map, errors);
     check_dungeon(map, errors);
-    check_farm_interior(map, ZoneType::BARN, errors);
-    check_farm_interior(map, ZoneType::HOUSE, errors);
+    check_interiors(map, errors);
+    check_community_center_bundles(map, errors);
     check_beds(map, errors);
     check_portals(map, errors);
     check_npc_names(map, errors);

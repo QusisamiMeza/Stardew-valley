@@ -1,0 +1,30 @@
+#ifndef SOUND_CATALOG_H
+#define SOUND_CATALOG_H
+
+#include <optional>
+#include <string>
+#include <unordered_map>
+
+#include <SDL2pp/SDL2pp.hh>
+
+#include "map/zone.h"
+
+#include "protocol_enums.h"
+#include "sound_manager.h"
+
+class SoundCatalog {
+public:
+    explicit SoundCatalog(SoundManager& sounds);
+
+    SDL2pp::Chunk& effect(const std::string& id) const;
+    const std::string& music_for(ZoneType type) const;
+    std::optional<std::string> effect_for(ItemType tool) const; 
+
+private:
+    SoundManager& sounds;
+    std::unordered_map<std::string, std::string> effects;
+    std::unordered_map<ZoneType, std::string> music;
+    std::unordered_map<ItemType, std::string> tool_effects;
+};
+
+#endif

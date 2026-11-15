@@ -4,6 +4,8 @@
 
 # Colisionan con toda la base: el ancho del sprite
 base_collision = [
+    "farm/objects/well.png",
+    "barn/objects/bebedero",
     "town/objects/bench.png",
     "town/objects/fence_1.png",
     "town/objects/fence_2.png",
@@ -18,15 +20,34 @@ base_collision = [
     "town/objects/statue.png",
     "town/objects/tickets_sign.png",
     "town/objects/tree.png",
-    "barn/objects/bebedero"
+    "community_center/objects/object14.png",
+    "community_center/objects/object15.png",
+    "community_center/objects/object16.png",
+    "community_center/objects/object17.png",
+    "community_center/objects/object19.png",
+    "community_center/objects/object20.png",
+    "community_center/objects/object21.png",
+    "community_center/objects/object25.png",
+    "community_center/objects/object27.png",
+    "community_center/objects/object28.png",
+    "community_center/objects/object31.png",
+    "community_center/objects/object35.png",
+    "community_center/objects/object36.png"
 ]
 
 # Colisionan con todo el sprite
 full_collision = [
-    "farm/objects/well.png",
     "town/objects/fountain.png",
     "town/objects/left_bench.png",
     "town/objects/right_bench.png",
     "town/objects/decoration_3.png",
     "cabin/objects/bed",
+    "community_center/objects/object2.png",
+    "community_center/objects/object3.png",
+    "community_center/objects/object4.png",
+    "community_center/objects/object5.png",
+    "community_center/objects/object6.png",
+    "community_center/objects/object7.png",
+    "community_center/objects/object30.png",
+    "community_center/objects/object32.png",
 ]

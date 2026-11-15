@@ -25,6 +25,7 @@ enum class PlayerAction : uint8_t {
     USE_TOOL = 0x01,
 };
 
+enum class ProjectileType : uint8_t { BLUE_FLAME, GREEN_FLAME };
 struct MoveInput {
     float dir_x = 0.0f;
     float dir_y = 0.0f;
