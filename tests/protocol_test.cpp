@@ -13,7 +13,7 @@ protected:
     std::unique_ptr<ServerProtocol> server_proto;
 
     void SetUp() override {
-        const char* test_port = "8080";
+        const char* test_port = "48999";
 
         Socket listener(test_port);
 
@@ -109,23 +109,23 @@ TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
             .shirt = 5,
             .pants = 8,
     };
-    CreateGame sent{.player_name = "FarmerJohn",
+    CreateGame sent{.username = "user123",
+                    .player_name = "FarmerJohn",
                     .appearance = appearance,
                     .game_name = "PelicanFarm",
                     .map_name = "Standard",
-                    .multiplayer = true,
-                    .token = "tok123"};
+                    .multiplayer = true};
 
     client_proto->send_create_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CREATE_GAME);
 
     CreateGame received = server_proto->receive_create_game();
+    EXPECT_EQ(received.username, sent.username);
     EXPECT_EQ(received.player_name, sent.player_name);
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_name, sent.game_name);
     EXPECT_EQ(received.map_name, sent.map_name);
     EXPECT_EQ(received.multiplayer, sent.multiplayer);
-    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
@@ -161,19 +161,19 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
             .shirt = 2,
             .pants = 14,
     };
-    JoinGame sent{.player_name = "Pandamos",
+    JoinGame sent{.username = "user_join",
+                  .player_name = "Pandamos",
                   .appearance = appearance,
-                  .game_code = "ABC123",
-                  .token = "tok_join"};
+                  .game_code = "ABC123"};
 
     client_proto->send_join_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::JOIN_GAME);
 
     JoinGame received = server_proto->receive_join_game();
+    EXPECT_EQ(received.username, sent.username);
     EXPECT_EQ(received.player_name, sent.player_name);
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_code, sent.game_code);
-    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, JoinGame_EmptyCodeRoundTrip) {
@@ -369,10 +369,10 @@ TEST_F(ProtocolTest, ListWorlds_RoundTrip) {
 }
 
 TEST_F(ProtocolTest, ListGames_RoundTrip) {
-    client_proto->send_list_games("my_token");
+    client_proto->send_list_games("my_username");
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_GAMES);
     ListGames lg = server_proto->receive_list_games();
-    EXPECT_EQ(lg.token, "my_token");
+    EXPECT_EQ(lg.username, "my_username");
 
     PlayerAppearance appearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
     GameList sent;

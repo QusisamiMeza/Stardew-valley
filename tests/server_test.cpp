@@ -7,8 +7,8 @@
 #include "client_protocol.h"
 
 namespace {
-const char* const TEST_TOKEN = "0123456789abcdef0123456789abcdef";
-const char* const OTHER_TOKEN = "fedcba9876543210fedcba9876543210";
+const char* const TEST_USER = "user_a";
+const char* const OTHER_USER = "user_b";
 }  // namespace
 
 // El cliente crea una partida con CREATE_GAME (mapa por defecto) y recibe
@@ -26,11 +26,11 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
     ClientProtocol client(Socket("127.0.0.1", port));
 
     client.send_create_game(CreateGame{
+            .username = TEST_USER,
             .player_name = "bruno",
             .game_name = "partida de prueba",
             .map_name = "",
             .multiplayer = false,
-            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     const JoinResponse response = client.receive_join_response();
@@ -80,22 +80,22 @@ TEST(ServerIntegrationTest, CreateGameWithUnknownMapIsRejected) {
     ClientProtocol client(Socket("127.0.0.1", port));
 
     client.send_create_game(CreateGame{
+            .username = TEST_USER,
             .player_name = "bruno",
             .game_name = "fallida",
             .map_name = "mapa-que-no-existe",
             .multiplayer = false,
-            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::GAME_NOT_FOUND);
 
     // Con el mapa por defecto explicito si entra, en una partida nueva.
     client.send_create_game(CreateGame{
+            .username = TEST_USER,
             .player_name = "bruno",
             .game_name = "partida-2",
             .map_name = DEFAULT_MAP_NAME,
             .multiplayer = false,
-            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::SUCCESS);
@@ -120,11 +120,11 @@ TEST(ServerIntegrationTest, CreateGameWithInvalidPlayerNameIsRejected) {
     ClientProtocol client(Socket("127.0.0.1", port));
 
     client.send_create_game(CreateGame{
+            .username = TEST_USER,
             .player_name = "",
             .game_name = "partida",
             .map_name = "",
             .multiplayer = false,
-            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::INVALID_NAME);
@@ -132,11 +132,11 @@ TEST(ServerIntegrationTest, CreateGameWithInvalidPlayerNameIsRejected) {
     // Mismo game_name, ahora con nombre valido: entra, lo que prueba que la
     // partida rechazada no se creo (el codigo no quedo tomado).
     client.send_create_game(CreateGame{
+            .username = TEST_USER,
             .player_name = "bruno",
             .game_name = "partida",
             .map_name = "",
             .multiplayer = false,
-            .token = TEST_TOKEN,
     });
     ASSERT_EQ(client.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(client.receive_join_response().status, JoinStatus::SUCCESS);
@@ -158,11 +158,11 @@ TEST(ServerIntegrationTest, JoinGameRequiresInviteCode) {
 
     ClientProtocol creator(Socket("127.0.0.1", port));
     creator.send_create_game(CreateGame{
+            .username = TEST_USER,
             .player_name = "ana",
             .game_name = "partida-estricta",
             .map_name = "",
             .multiplayer = true,
-            .token = TEST_TOKEN,
     });
     ASSERT_EQ(creator.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     const JoinResponse created = creator.receive_join_response();
@@ -172,17 +172,17 @@ TEST(ServerIntegrationTest, JoinGameRequiresInviteCode) {
 
     ClientProtocol joiner(Socket("127.0.0.1", port));
     joiner.send_join_game(JoinGame{
+            .username = OTHER_USER,
             .player_name = "beto",
             .game_code = "partida-estricta",
-            .token = OTHER_TOKEN,
     });
     ASSERT_EQ(joiner.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(joiner.receive_join_response().status, JoinStatus::GAME_NOT_FOUND);
 
     joiner.send_join_game(JoinGame{
+            .username = OTHER_USER,
             .player_name = "beto",
             .game_code = created.game_code,
-            .token = OTHER_TOKEN,
     });
     ASSERT_EQ(joiner.receive_event_type(), ServerEventType::JOIN_RESPONSE);
     EXPECT_EQ(joiner.receive_join_response().status, JoinStatus::SUCCESS);

@@ -82,6 +82,14 @@ En otra terminal, levantar el cliente con la IP/host y el puerto del servidor:
 ./build/client/client <ip> <puerto> # ej: ./build/client/client localhost 8080
 ```
 
+Por defecto, esto levanta el cliente asociándolo automáticamente a tu usuario de Linux (obtenido de la variable `$USER`). El servidor utiliza este usuario para identificar tu cuenta y listar tus partidas.
+
+Para ejecutar múltiples clientes concurrentes en la misma máquina (por ejemplo, para probar multijugador) sin que colisionen por tener la misma cuenta conectada, se puede especificar un usuario distinto definiendo `USER` al iniciar:
+
+```zsh
+USER=jugador2 ./build/client/client <ip> <puerto>
+```
+
 ## Testing
 
 Para compilar y ejecutar la suite de pruebas unitarias del proyecto desarrolladas con GoogleTest, se utilizan las herramientas estándar de CMake y CTest.

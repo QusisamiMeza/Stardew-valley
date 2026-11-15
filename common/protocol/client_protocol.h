@@ -38,7 +38,7 @@ public:
     void send_cheat(const Cheat& dto);
     void send_end_day_ok();
     void send_list_worlds();
-    void send_list_games(const std::string& token = "");
+    void send_list_games(const std::string& username = "");
     void send_enable_multiplayer();
 
     // Recepciones (s->c)

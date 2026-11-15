@@ -65,7 +65,7 @@ public:
 
     // Agrega un jugador en el punto de aparición inicial. Retorna false si el ID ya existe.
     bool add_player(uint32_t id, const std::string& name, PlayerAppearance appearance = {},
-                    std::string token_hash = "");
+                    std::string username = "");
 
     // Remueve un jugador del mundo.
     void remove_player(uint32_t id);

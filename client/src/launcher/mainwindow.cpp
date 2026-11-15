@@ -18,6 +18,9 @@ MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
                 {JoinStatus::GAME_FULL, "Game is full"},
                 {JoinStatus::INVALID_NAME, "Invalid name"},
                 {JoinStatus::NOT_AUTHORIZED, "Not authorized for this game"},
+                {JoinStatus::GAME_ALREADY_EXISTS, "Game already exists"},
+                {JoinStatus::PLAYER_NAME_TAKEN, "Character name already taken"},
+                {JoinStatus::USER_ALREADY_CONNECTED, "User already connected"},
         }) {
     ui->setupUi(this);
     startScreen = new StartScreen(this);

@@ -21,9 +21,9 @@ struct EndDayOk {};
 // Evento interno: el lobby ya reservo el lugar y le pide al game loop que
 // incorpore al jugador al mundo.
 struct PlayerJoinRequest {
+    std::string username;
     std::string player_name;
     PlayerAppearance appearance{};
-    std::string token_hash;
 };
 
 using GamePayload = std::variant<MoveInput, Action, PlayerLeft, ChatMessage, Cheat, EndDayOk,

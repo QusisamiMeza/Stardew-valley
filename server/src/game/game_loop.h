@@ -69,15 +69,15 @@ private:
 
     void handle_payload(uint32_t client_id, const EnableMultiplayer& payload);
 
-    JoinStatus validate_player_admission(const std::string& player_name,
-                                         const std::string& token_hash) const;
+    JoinStatus validate_player_admission(const std::string& username,
+                                         const std::string& player_name) const;
 
-    bool spawn_player(uint32_t client_id, const std::string& player_name,
-                      const PlayerAppearance& appearance, const std::string& token_hash);
+    bool spawn_player(uint32_t client_id, const std::string& username,
+                      const std::string& player_name, const PlayerAppearance& appearance);
 
     // Valida e intenta incorporar un nuevo jugador al mundo.
-    void admit_player(uint32_t client_id, const std::string& player_name,
-                      const PlayerAppearance& appearance, const std::string& token_hash);
+    void admit_player(uint32_t client_id, const std::string& username,
+                      const std::string& player_name, const PlayerAppearance& appearance);
 
     // Si el jugador está al alcance del NPC clickeado, le entrega su saludo.
     // Si el tile está fuera de alcance, envía un aviso al jugador.

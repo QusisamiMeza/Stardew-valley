@@ -189,7 +189,7 @@ void GameLoop::handle_payload(uint32_t client_id, const ChatMessage& payload) {
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const PlayerJoinRequest& payload) {
-    admit_player(client_id, payload.player_name, payload.appearance, payload.token_hash);
+    admit_player(client_id, payload.username, payload.player_name, payload.appearance);
 }
 
 void GameLoop::handle_payload(uint32_t, const EndDayOk&) {
@@ -204,8 +204,8 @@ void GameLoop::handle_payload(uint32_t client_id, const EnableMultiplayer& /*pay
     persistence.persist(metadata, world, pending_players, match_code);
 }
 
-JoinStatus GameLoop::validate_player_admission(const std::string& player_name,
-                                               const std::string& token_hash) const {
+JoinStatus GameLoop::validate_player_admission(const std::string& username,
+                                               const std::string& player_name) const {
     if (player_name.empty() || player_name.size() > MAX_PLAYER_NAME_LENGTH) {
         return JoinStatus::INVALID_NAME;
     }
@@ -216,17 +216,17 @@ JoinStatus GameLoop::validate_player_admission(const std::string& player_name,
         return JoinStatus::PLAYER_NAME_TAKEN;
     }
     auto it = pending_players.find(player_name);
-    if (it != pending_players.end() && it->second.token_hash != token_hash) {
+    if (it != pending_players.end() && !username.empty() && it->second.username != username) {
         return JoinStatus::NOT_AUTHORIZED;
     }
     return JoinStatus::SUCCESS;
 }
 
-bool GameLoop::spawn_player(uint32_t client_id, const std::string& player_name,
-                            const PlayerAppearance& appearance, const std::string& token_hash) {
+bool GameLoop::spawn_player(uint32_t client_id, const std::string& username,
+                            const std::string& player_name, const PlayerAppearance& appearance) {
     auto it = pending_players.find(player_name);
     if (it == pending_players.end()) {
-        return world.add_player(client_id, player_name, appearance, token_hash);
+        return world.add_player(client_id, player_name, appearance, username);
     }
 
     if (!world.add_player_from_save(client_id, it->second)) {
@@ -236,20 +236,20 @@ bool GameLoop::spawn_player(uint32_t client_id, const std::string& player_name,
     return true;
 }
 
-void GameLoop::admit_player(uint32_t client_id, const std::string& player_name,
-                            const PlayerAppearance& appearance, const std::string& token_hash) {
-    const JoinStatus status = validate_player_admission(player_name, token_hash);
+void GameLoop::admit_player(uint32_t client_id, const std::string& username,
+                            const std::string& player_name, const PlayerAppearance& appearance) {
+    const JoinStatus status = validate_player_admission(username, player_name);
     if (status != JoinStatus::SUCCESS) {
         delegate.respond_join(client_id, status, "");
         return;
     }
 
-    if (!spawn_player(client_id, player_name, appearance, token_hash)) {
+    if (!spawn_player(client_id, username, player_name, appearance)) {
         delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
         return;
     }
 
-    delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, token_hash);
+    delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, username);
     send_inventory_to(client_id);
     persistence.persist(metadata, world, pending_players, match_code);
 }
