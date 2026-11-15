@@ -15,7 +15,7 @@ public:
 
 protected:
     // Arranca la cuenta para revivir.
-    void on_death(std::vector<ItemDropped>& drops) override;
+    void on_death(std::vector<ItemDropped>& drops, std::mt19937& gen) override;
 
     void update_dead(float delta_time) override;
 

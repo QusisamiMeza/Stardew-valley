@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <set>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -36,6 +37,12 @@ public:
 
     std::vector<PlayerSave> to_saves() const;
     void fill_snapshot(WorldSnapshot& out) const;
+
+    // Agrega el cuerpo de cada jugador a out, para usarlos como obstaculos.
+    void collect_bodies(std::vector<const Body*>& out) const;
+
+    // Zonas donde hay al menos un jugador, consciente o no.
+    std::set<uint16_t> occupied_zones() const;
 
     PlayerRegistry(const PlayerRegistry&) = delete;
     PlayerRegistry& operator=(const PlayerRegistry&) = delete;
