@@ -24,7 +24,7 @@ int ClientApp::run(const LauncherResult& result) {
     try {
         const JoinResponse& join_res = *result.joinResponse;
 
-        SDL2pp::SDL sdl(SDL_INIT_VIDEO);
+        SDL2pp::SDL sdl(SDL_INIT_VIDEO | SDL_INIT_AUDIO);
         SDL2pp::Window window("Stardew Valley", SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, 800,
                               600, SDL_WINDOW_RESIZABLE);
         SDL2pp::Renderer renderer(window, -1, SDL_RENDERER_ACCELERATED);

@@ -522,12 +522,9 @@ WorldUpdateResult World::update(float delta_seconds) {
         if (zone == nullptr) {
             continue;
         }
-        movement_system.move_player(*zone, current_player,
-                                    current_player.next_position(delta_seconds), players, &farm);
-
         current_player.refresh_facing();
         movement_system.move(*zone, current_player.get_body(),
-                             current_player.next_position(delta_seconds), obstacles);
+                             current_player.next_position(delta_seconds), obstacles, &farm);
         const uint16_t current_zone = current_player.zone_id();
         portal_manager.check_portal(current_player, world_map);
         const uint16_t new_zone_id = current_player.zone_id();

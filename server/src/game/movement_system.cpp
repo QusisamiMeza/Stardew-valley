@@ -3,37 +3,26 @@
 #include "farm/farm.h"
 #include "utils/tile_pos.h"
 
-void MovementSystem::move_player(const Zone& zone, Player& player_ref, Position target,
-                                 const PlayerRegistry& registry, const Farm* farm) const {
 void MovementSystem::move(const Zone& zone, Body& moving, Position target,
-                          const std::vector<const Body*>& obstacles) const {
-
-
+                          const std::vector<const Body*>& obstacles, const Farm* farm) const {
     Position current = moving.pos;
 
     // Se prueba eje por eje: aunque X no entre, se prueba Y sobre la X que
     // quedo, y asi contra un obstaculo el jugador desliza en vez de trabarse.
-    if (can_stand_at(zone, player_ref, Position(target.x, current.y), registry, farm)) {
+    if (can_stand_at(zone, moving, Position(target.x, current.y), obstacles, farm)) {
         current.x = target.x;
     }
 
-    if (can_stand_at(zone, player_ref, Position(current.x, target.y), registry, farm)) {
-    if (can_stand_at(zone, moving, Position(target.x, current.y), obstacles)) {
-        current.x = target.x;
-    }
-
-    if (can_stand_at(zone, moving, Position(current.x, target.y), obstacles)) {
+    if (can_stand_at(zone, moving, Position(current.x, target.y), obstacles, farm)) {
         current.y = target.y;
     }
 
     moving.pos = current;
 }
 
-bool MovementSystem::can_stand_at(const Zone& zone, const Player& player_ref, Position feet,
-                                  const PlayerRegistry& registry, const Farm* farm) const {
-    Body candidate = player_ref.get_body();
 bool MovementSystem::can_stand_at(const Zone& zone, const Body& moving, Position feet,
-                                  const std::vector<const Body*>& obstacles) const {
+                                  const std::vector<const Body*>& obstacles,
+                                  const Farm* farm) const {
     Body candidate = moving;
     candidate.pos = feet;
 
@@ -47,8 +36,6 @@ bool MovementSystem::can_stand_at(const Zone& zone, const Body& moving, Position
 bool MovementSystem::overlaps_blocked_tile(const Zone& zone, const Body& body,
                                            const Farm* farm) const {
     const float edge_epsilon =
-bool MovementSystem::overlaps_blocked_tile(const Zone& zone, const Body& body) const {
-    constexpr float EDGE_EPSILON =
             1e-4f;  // Margen chico para que un borde que cae entre 2 celdas no bloquee.
 
     const float left = body.pos.x - body.footprint.half_width;  // Borde izquierdo hitbox
@@ -56,9 +43,6 @@ bool MovementSystem::overlaps_blocked_tile(const Zone& zone, const Body& body) c
             body.pos.x + body.footprint.half_width - edge_epsilon;  // Borde derecho hitbox
     const float top = body.pos.y - body.footprint.depth;            // Borde de arriba hitbox
     const float bottom = body.pos.y - edge_epsilon;                 // Borde de abajo hitbox
-            body.pos.x + body.footprint.half_width - EDGE_EPSILON;  // Borde derecho hitbox
-    const float top = body.pos.y - body.footprint.depth;            // Borde de arriba hitbox
-    const float bottom = body.pos.y - EDGE_EPSILON;                 // Borde de abajo hitbox
 
     return is_blocked_at(zone, left, top, farm) || is_blocked_at(zone, right, top, farm) ||
            is_blocked_at(zone, left, bottom, farm) || is_blocked_at(zone, right, bottom, farm);
