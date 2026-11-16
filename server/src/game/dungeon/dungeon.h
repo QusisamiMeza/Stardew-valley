@@ -43,7 +43,7 @@ public:
 
     // Cambia de nivel en la mazmorra teletransportando al jugador (cheat).
     bool change_level(Player& player, const Map& world_map, int32_t levels_delta);
-    void reset_room(Zone& zone);
+    void reset_room(Zone& zone, const Map& world_map);
 
     const std::vector<Room>& get_rooms() const;
     const MineralCatalog& get_catalog() const;
@@ -65,6 +65,13 @@ private:
     std::vector<Room> rooms;
 
     const uint8_t DEFAULT_MINERALS_PER_ROOM = 5;
+
+    std::set<TilePos> reserved_mineral_tiles(const Zone& zone, const Map& world_map) const;
+    void reserve_portal_targets(const Zone& zone, const Map& world_map,
+                                std::set<TilePos>& reserved) const;
+    void reserve_next_portal_access(const Zone& zone, std::set<TilePos>& reserved) const;
+    void reserve_walkable_neighbors(const Zone& zone, TilePos center,
+                                    std::set<TilePos>& reserved) const;
 };
 
 #endif  // DUNGEON_H

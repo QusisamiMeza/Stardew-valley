@@ -91,9 +91,20 @@ bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
     Player player(id, save.name, save.appearance, target_zone->id(), target_pos, config.player);
     player.restore_from_save(save);
     player.set_bed_slot(bed_slot);
-    player.set_position(target_pos);
-    player.set_zone_id(target_zone->id());
-    player.set_portal_latched(true);
+
+    const bool was_unconscious = player.is_unconscious();
+    if (was_unconscious) {
+        player.restore_half();
+    }
+
+    const Zone* house_zone = was_unconscious ? find_house_zone() : nullptr;
+    if (house_zone != nullptr) {
+        wake_player_in_house(player, *house_zone, bed_slot);
+    } else {
+        player.set_position(target_pos);
+        player.set_zone_id(target_zone->id());
+        player.set_portal_latched(true);
+    }
 
     players.add(std::move(player));
     return true;
@@ -549,7 +560,7 @@ WorldUpdateResult World::update(float delta_seconds) {
 
     if (!zones_to_reset.empty()) {
         for (Zone* dest_zone: zones_to_reset) {
-            dungeon.reset_room(*dest_zone);
+            dungeon.reset_room(*dest_zone, world_map);
         }
 
         obstacles = collect_obstacles();
@@ -570,13 +581,7 @@ bool World::is_day_ending() const { return clock.is_day_over(); }
 WorldDayReport World::advance_day() {
     clock.start_new_day();
 
-    const Zone* house_zone = nullptr;
-    for (const Zone& zone: world_map.zones()) {
-        if (zone.type() == ZoneType::HOUSE) {
-            house_zone = &zone;
-            break;
-        }
-    }
+    const Zone* house_zone = find_house_zone();
 
     for (auto& [id, player]: players.all()) {
         const std::optional<uint16_t> bed_slot = player.get_bed_slot();
@@ -597,14 +602,7 @@ WorldDayReport World::advance_day() {
         }
 
         if (house_zone != nullptr) {
-            Position wake_pos(5.5f, 3.5f);
-            if (bed_slot.has_value()) {
-                wake_pos = bed_manager.get_wake_position(*bed_slot);
-            }
-            player.set_zone_id(house_zone->id());
-            player.set_position(wake_pos);
-            player.set_move_input(MoveInput{0, 0});
-            player.set_portal_latched(true);
+            wake_player_in_house(player, *house_zone, bed_slot);
         }
     }
 
@@ -620,6 +618,28 @@ WorldDayReport World::advance_day() {
 
 const Zone* World::zone_of(const Player& player_ref) const {
     return world_map.find_zone(player_ref.zone_id());
+}
+
+const Zone* World::find_house_zone() const {
+    for (const Zone& zone: world_map.zones()) {
+        if (zone.type() == ZoneType::HOUSE) {
+            return &zone;
+        }
+    }
+    return nullptr;
+}
+
+void World::wake_player_in_house(Player& player_ref, const Zone& house_zone,
+                                 std::optional<uint16_t> bed_slot) {
+    Position wake_position(5.5f, 3.5f);
+    if (bed_slot.has_value()) {
+        wake_position = bed_manager.get_wake_position(*bed_slot);
+    }
+
+    player_ref.set_zone_id(house_zone.id());
+    player_ref.set_position(wake_position);
+    player_ref.set_move_input(MoveInput{0, 0});
+    player_ref.set_portal_latched(true);
 }
 
 Position World::spawn_point_in(const Zone& zone) const {

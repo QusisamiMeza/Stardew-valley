@@ -196,6 +196,13 @@ private:
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
 
+    // Retorna la casa del mapa, o nullptr si no existe.
+    const Zone* find_house_zone() const;
+
+    // Despierta al jugador junto a su cama, dentro de la casa.
+    void wake_player_in_house(Player& player_ref, const Zone& house_zone,
+                              std::optional<uint16_t> bed_slot);
+
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 

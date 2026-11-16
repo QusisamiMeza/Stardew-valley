@@ -95,12 +95,16 @@ bool Room::is_tile_occupied(const Zone& zone, TilePos tile) const {
     return false;
 }
 
-std::vector<TilePos> Room::collect_walkable_tiles(const Zone& zone) const {
+std::vector<TilePos> Room::collect_walkable_tiles(const Zone& zone,
+                                                  const std::set<TilePos>& reserved) const {
     std::vector<TilePos> candidates;
 
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
             const TilePos pos{x, y};
+            if (reserved.contains(pos)) {
+                continue;
+            }
             if (!zone.is_solid_at(x, y) && !is_tile_occupied(zone, pos)) {
                 candidates.push_back(pos);
             }
@@ -122,10 +126,11 @@ std::vector<TilePos> Room::collect_spawnable_tiles(const Zone& zone) const {
             return valid_hints;
         }
     }
-    return collect_walkable_tiles(zone);
+    return collect_walkable_tiles(zone, {});
 }
 
-void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count) {
+void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count,
+                          const std::set<TilePos>& reserved) {
     if (room_level == DUNGEON_ENTRANCE_LEVEL) {
         return;
     }
@@ -137,7 +142,7 @@ void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t cou
         return;
     }
 
-    std::vector<TilePos> candidates = collect_walkable_tiles(zone);
+    std::vector<TilePos> candidates = collect_walkable_tiles(zone, reserved);
     if (candidates.empty()) {
         return;
     }
@@ -145,8 +150,10 @@ void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t cou
     std::shuffle(candidates.begin(), candidates.end(), gen);
 
     const std::size_t spawn_total = std::min(static_cast<std::size_t>(count), candidates.size());
-    // TODO: cambiar el id
-    const int rock_tile_idx = zone.tile_index_of("farm/objects/rock.png");
+    int rock_tile_idx = zone.tile_index_of_asset_path("farm/objects/rock.png");
+    if (rock_tile_idx == -1) {
+        rock_tile_idx = zone.tile_index_of("rock");
+    }
 
     std::uniform_int_distribution<std::size_t> type_dist(0, available.size() - 1);
 
@@ -523,11 +530,12 @@ void Room::update_projectiles(float delta_time, const Zone& zone, PlayerRegistry
     }
 }
 
-void Room::reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count) {
+void Room::reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count,
+                 const std::set<TilePos>& reserved) {
     // TODO: ver si es necesario que respawneen minerales tambien
     enemies.clear();
     damaged_players.clear();
-    spawn_minerals(zone, catalog, mineral_count);
+    spawn_minerals(zone, catalog, mineral_count, reserved);
     spawn_enemies(zone);
 }
 

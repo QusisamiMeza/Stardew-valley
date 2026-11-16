@@ -47,7 +47,8 @@ public:
     void load_editor_hints(const Zone& zone);
 
     // Spawnea rocas minerales en celdas transitables de la zona
-    void spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count);
+    void spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count,
+                        const std::set<TilePos>& reserved = {});
 
     // Aplica el golpe del pico a una roca en la posición tile.
     // Si la roca es destruida, libera el tile en la zona para que vuelva a ser transitable.
@@ -80,7 +81,8 @@ public:
     void update(float delta_time, const Zone& zone, PlayerRegistry& players,
                 const std::vector<const Body*>& obstacles, const MovementSystem& movement);
 
-    void reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count);
+    void reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count,
+               const std::set<TilePos>& reserved = {});
     void fill_snapshot(WorldSnapshot& out) const;
     const std::vector<MineralRock>& get_rocks() const;
     const std::vector<TilePos>& get_enemy_spawn_hints() const;
@@ -114,7 +116,8 @@ private:
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;
-    std::vector<TilePos> collect_walkable_tiles(const Zone& zone) const;
+    std::vector<TilePos> collect_walkable_tiles(const Zone& zone,
+                                                const std::set<TilePos>& reserved) const;
 
     // Celdas donde puede pararse un enemigo: las transitables sin roca ni
     // ninguna entidad (portal, cofre) encima.
