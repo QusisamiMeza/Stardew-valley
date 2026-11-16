@@ -6,6 +6,7 @@
 #include <memory>
 #include <random>
 #include <set>
+#include <unordered_set>
 #include <vector>
 
 #include "../../config/combat_config.h"
@@ -23,6 +24,13 @@ struct DungeonChest {
     TilePos position;
     uint16_t gold_reward = 100;
     bool opened = false;
+};
+
+struct HitEnemyResult {
+    bool hit_occurred = false;
+    std::optional<DeathEvent> death_event = std::nullopt;
+
+    operator bool() const { return hit_occurred; }
 };
 
 // Administra un piso o nivel específico de la mazmorra.
@@ -46,9 +54,13 @@ public:
     bool hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
                   uint16_t energy_cost = 2);
 
-    bool hit_enemy(Player& player, TilePos tile, uint16_t energy_cost = 2);
+    HitEnemyResult hit_enemy(Player& player, TilePos tile, uint16_t energy_cost = 2);
     // Abre un cofre abandonado en la posición tile y otorga su recompensa de oro al jugador.
     bool open_chest(Player& player, TilePos tile);
+
+    bool has_skull() const;
+    bool player_took_damage(uint32_t player_id) const;
+    void clear_player_damage_status(uint32_t player_id);
 
     // Spawnea enemigos alrededor de los hints del editor.
     // Si ya habia enemigos, los limpia y spawnea//
@@ -98,6 +110,7 @@ private:
     std::vector<DungeonChest> chests;
     std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<Projectile> projectiles;
+    std::unordered_set<uint32_t> damaged_players;
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;

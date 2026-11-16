@@ -13,6 +13,17 @@ MineralRock::MineralRock(uint32_t rock_id, ItemType type, TilePos pos,
 
 uint32_t MineralRock::get_id() const { return rock_id; }
 
+MineralSnapshot MineralRock::to_snapshot(uint16_t zone_id) const {
+    MineralSnapshot snapshot;
+    snapshot.rock_id = rock_id;
+    snapshot.zone_id = zone_id;
+    snapshot.mineral_type = mineral_type;
+    snapshot.pos_x = static_cast<float>(position.x);
+    snapshot.pos_y = static_cast<float>(position.y);
+    snapshot.hits_remaining = hits_remaining;
+    return snapshot;
+}
+
 ItemType MineralRock::get_type() const { return mineral_type; }
 
 TilePos MineralRock::get_position() const { return position; }

@@ -49,9 +49,9 @@ bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
         return false;
     }
 
-    int16_t bed_slot = save.bed_slot;
-    if (bed_slot >= 0) {
-        bed_manager.register_bed_assignment(bed_slot, save.name);
+    std::optional<uint16_t> bed_slot = save.bed_slot;
+    if (bed_slot.has_value()) {
+        bed_manager.register_bed_assignment(*bed_slot, save.name);
     } else {
         bed_slot = bed_manager.assign_bed(save.name);
     }
@@ -76,7 +76,9 @@ bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
 
     if (pos_invalid) {
         if (target_zone->type() == ZoneType::HOUSE) {
-            target_pos = bed_manager.get_wake_position(bed_slot);
+            if (bed_slot.has_value()) {
+                target_pos = bed_manager.get_wake_position(*bed_slot);
+            }
         } else {
             const Zone* farm_zone = world_map.farm_zone();
             if (farm_zone != nullptr) {
@@ -139,7 +141,7 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     }
 
     const Position spawn = spawn_point_in(*spawn_zone);
-    const int16_t bed_slot = bed_manager.assign_bed(name);
+    const std::optional<uint16_t> bed_slot = bed_manager.assign_bed(name);
     const uint16_t spawn_zone_id = spawn_zone->id();
     Player new_player = Player(id, name, appearance, spawn_zone_id, spawn, config.player);
     new_player.set_bed_slot(bed_slot);
@@ -353,6 +355,10 @@ const Dungeon& World::get_dungeon() const { return dungeon; }
 
 Dungeon& World::get_dungeon() { return dungeon; }
 
+const Map& World::get_map() const { return world_map; }
+
+Map& World::get_map() { return world_map; }
+
 Town& World::get_town() { return town; }
 
 const Town& World::get_town() const { return town; }
@@ -494,6 +500,7 @@ std::vector<const Body*> World::collect_obstacles() const {
     std::vector<const Body*> obstacles;
     players.collect_bodies(obstacles);
     dungeon.collect_bodies(obstacles);
+    farm.collect_bodies(obstacles);
     return obstacles;
 }
 
@@ -524,16 +531,18 @@ WorldUpdateResult World::update(float delta_seconds) {
         }
         current_player.refresh_facing();
         movement_system.move(*zone, current_player.get_body(),
-                             current_player.next_position(delta_seconds), obstacles, &farm);
+                             current_player.next_position(delta_seconds), obstacles);
         const uint16_t current_zone = current_player.zone_id();
         portal_manager.check_portal(current_player, world_map);
         const uint16_t new_zone_id = current_player.zone_id();
 
-        if (current_zone != new_zone_id &&
-            is_only_player_in_zone(current_player.get_id(), new_zone_id)) {
-            Zone* dest_zone = world_map.find_zone(new_zone_id);
-            if (dest_zone != nullptr && dest_zone->type() == ZoneType::DUNGEON) {
-                zones_to_reset.push_back(dest_zone);
+        if (current_zone != new_zone_id) {
+            check_skull_survival(current_player, current_zone);
+            if (is_only_player_in_zone(current_player.get_id(), new_zone_id)) {
+                Zone* dest_zone = world_map.find_zone(new_zone_id);
+                if (dest_zone != nullptr && dest_zone->type() == ZoneType::DUNGEON) {
+                    zones_to_reset.push_back(dest_zone);
+                }
             }
         }
     }
@@ -570,13 +579,16 @@ WorldDayReport World::advance_day() {
     }
 
     for (auto& [id, player]: players.all()) {
-        const int16_t bed_slot = player.get_bed_slot();
-        const TilePos bed_tile = bed_manager.get_bed_tile(bed_slot);
+        const std::optional<uint16_t> bed_slot = player.get_bed_slot();
+        TilePos bed_tile(5, 2);
+        if (bed_slot.has_value()) {
+            bed_tile = bed_manager.get_bed_tile(*bed_slot);
+        }
         const Position player_pos = player.position();
         const TilePos player_tile(tile_coord(player_pos.x), tile_coord(player_pos.y));
 
         const bool is_in_house = (house_zone != nullptr && player.zone_id() == house_zone->id());
-        const bool is_on_bed = (is_in_house && player_tile == bed_tile);
+        const bool is_on_bed = (is_in_house && bed_slot.has_value() && player_tile == bed_tile);
 
         if (!player.is_unconscious() && is_on_bed) {
             player.restore_full();
@@ -585,7 +597,10 @@ WorldDayReport World::advance_day() {
         }
 
         if (house_zone != nullptr) {
-            const Position wake_pos = bed_manager.get_wake_position(bed_slot);
+            Position wake_pos(5.5f, 3.5f);
+            if (bed_slot.has_value()) {
+                wake_pos = bed_manager.get_wake_position(*bed_slot);
+            }
             player.set_zone_id(house_zone->id());
             player.set_position(wake_pos);
             player.set_move_input(MoveInput{0, 0});
@@ -718,9 +733,28 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
     }
 }
 
+void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {
+    if (player.is_unconscious()) {
+        return;
+    }
+    if (!dungeon.is_skull_room(previous_zone_id)) {
+        return;
+    }
+    if (dungeon.player_took_damage_in_room(previous_zone_id, player.get_id())) {
+        return;
+    }
+    CommunityRewardContext reward_context = create_reward_context();
+    town.get_community_center().register_skull_survived(player.get_id(), reward_context);
+}
+
 void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
     if (zone.type() == ZoneType::DUNGEON) {
-        dungeon.handle_sword(player_ref, zone, tile, config.player.tool_energy_cost);
+        const HitEnemyResult result =
+                dungeon.handle_sword(player_ref, zone, tile, config.player.tool_energy_cost);
+        if (result.death_event.has_value()) {
+            CommunityRewardContext reward_context = create_reward_context();
+            town.get_community_center().register_enemy_kill(*result.death_event, reward_context);
+        }
     }
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";

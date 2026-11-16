@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <random>
 
+#include "../../../../common/protocol/messages/mineral_snapshot.h"
 #include "../../../../common/protocol/protocol_enums.h"
 #include "../utils/tile_pos.h"
 
@@ -23,6 +24,8 @@ public:
     // Aplica un golpe con el pico.
     // Retorna el MineResult con los drops y eventos generados al destruirse.
     MineResult hit(uint8_t tool_power, const MineralCatalog& catalog, std::mt19937& gen);
+
+    MineralSnapshot to_snapshot(uint16_t zone_id) const;
 
     uint32_t get_id() const;
     ItemType get_type() const;

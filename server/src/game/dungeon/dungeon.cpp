@@ -41,13 +41,38 @@ bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t 
     return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
 }
 
-bool Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
+HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
-        return false;
+        return HitEnemyResult{false, std::nullopt};
     }
 
     return room->hit_enemy(player, tile, energy_cost);
+}
+
+bool Dungeon::is_skull_room(uint16_t zone_id) const {
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        if (rooms[index].get_zone_id() == zone_id) {
+            return rooms[index].has_skull();
+        }
+    }
+    return false;
+}
+
+bool Dungeon::player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) const {
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        if (rooms[index].get_zone_id() == zone_id) {
+            return rooms[index].player_took_damage(player_id);
+        }
+    }
+    return false;
+}
+
+void Dungeon::clear_player_damage_in_room(uint16_t zone_id, uint32_t player_id) {
+    Room* room = find_room(zone_id);
+    if (room != nullptr) {
+        room->clear_player_damage_status(player_id);
+    }
 }
 
 bool Dungeon::handle_interaction(Player& player, const Zone& zone, TilePos tile) {

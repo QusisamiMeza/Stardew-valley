@@ -224,29 +224,30 @@ bool Room::has_enemy_at(TilePos tile) const {
     return false;
 }
 
-bool Room::hit_enemy(Player& player, TilePos tile, uint16_t energy_cost) {
+HitEnemyResult Room::hit_enemy(Player& player, TilePos tile, uint16_t energy_cost) {
     Enemy* hit_target = find_alive_enemy_at(tile);
 
     if (hit_target == nullptr) {
-        return false;
+        return HitEnemyResult{false, std::nullopt};
     }
 
     uint16_t damage = player.get_damage();
     hit_target->take_damage(damage, player.get_id(), gen);
     player.spend_energy(energy_cost);
 
-    if (const auto death = hit_target->pop_death_event(); death.has_value()) {
-        for (const ItemDropped& drop: death->drops) {
+    std::optional<DeathEvent> death_event = hit_target->pop_death_event();
+    if (death_event.has_value()) {
+        for (std::size_t index = 0; index < death_event->drops.size(); ++index) {
+            const ItemDropped& drop = death_event->drops[index];
             if (drop.item == ItemType::GOLD) {
                 player.add_gold(drop.quantity);
             } else if (drop.item != ItemType::NONE && drop.quantity > 0) {
                 player.add_item(drop.item, drop.quantity);
             }
         }
-        // TODO: registrar lo necesario para el bundle
     }
 
-    return true;
+    return HitEnemyResult{true, death_event};
 }
 
 bool Room::open_chest(Player& player, TilePos tile) {
@@ -434,6 +435,7 @@ Player* Room::find_closest_prey(Position from, PlayerRegistry& players) const {
 
 void Room::damage_player(Player& victim, uint16_t damage) {
     victim.take_damage(damage);
+    damaged_players.insert(victim.get_id());
 
     // Solo cae sangre en el instante en que un golpe deja al jugador <= 20% (o muerto)
     // Si el jugador ya tenia menos de 20 antes de ser atacado,el golpe tambien lo hace sangrar.
@@ -524,22 +526,48 @@ void Room::update_projectiles(float delta_time, const Zone& zone, PlayerRegistry
 void Room::reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count) {
     // TODO: ver si es necesario que respawneen minerales tambien
     enemies.clear();
+    damaged_players.clear();
     spawn_minerals(zone, catalog, mineral_count);
     spawn_enemies(zone);
 }
 
 
 void Room::fill_snapshot(WorldSnapshot& out) const {
-    for (const auto& enemy: enemies) {
-        if (enemy == nullptr) {
-            continue;
+    for (std::size_t index = 0; index < enemies.size(); ++index) {
+        const auto& enemy = enemies[index];
+        if (enemy != nullptr) {
+            out.enemies.push_back(enemy->to_snapshot());
         }
-        out.enemies.push_back(enemy->to_snapshot());
     }
 
-    for (const auto& proj: projectiles) {
-        out.projectiles.push_back(proj.to_snapshot());
+    for (std::size_t index = 0; index < projectiles.size(); ++index) {
+        out.projectiles.push_back(projectiles[index].to_snapshot());
     }
+
+    for (std::size_t index = 0; index < rocks.size(); ++index) {
+        const MineralRock& rock = rocks[index];
+        if (!rock.is_destroyed()) {
+            out.minerals.push_back(rock.to_snapshot(zone_id));
+        }
+    }
+}
+
+bool Room::has_skull() const {
+    for (std::size_t index = 0; index < enemies.size(); ++index) {
+        const auto& enemy = enemies[index];
+        if (enemy != nullptr && enemy->get_type() == EnemyType::SKULL) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Room::player_took_damage(uint32_t player_id) const {
+    return damaged_players.contains(player_id);
+}
+
+void Room::clear_player_damage_status(uint32_t player_id) {
+    damaged_players.erase(player_id);
 }
 
 const std::vector<MineralRock>& Room::get_rocks() const { return rocks; }

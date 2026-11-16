@@ -107,6 +107,9 @@ public:
     const Dungeon& get_dungeon() const;
     Dungeon& get_dungeon();
 
+    const Map& get_map() const;
+    Map& get_map();
+
     Town& get_town();
     const Town& get_town() const;
 
@@ -199,6 +202,8 @@ private:
     // Retorna el NPC más cercano en la zona dentro del radio reach, o nullptr si no hay ninguno.
     const EntitySpawn* find_closest_npc_in_reach(const Player& player, const Zone& zone,
                                                  float reach) const;
+
+    void check_skull_survival(const Player& player, uint16_t previous_zone_id);
 
     using ActionHandler = void (World::*)(Player&, const Action&);
     using InteractionHandler = void (World::*)(Player&, const Zone&, const Action&);

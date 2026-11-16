@@ -2,6 +2,7 @@
 #define GAME_SAVE_H
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -23,7 +24,7 @@ struct PlayerSave {
     uint16_t energy_max = 0;
     uint32_t gold = 0;
     uint8_t equipped_slot = 0;
-    int16_t bed_slot = -1;
+    std::optional<uint16_t> bed_slot = std::nullopt;
     std::vector<InventorySlot> inventory;
 };
 

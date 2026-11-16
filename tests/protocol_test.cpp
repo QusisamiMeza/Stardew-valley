@@ -776,6 +776,49 @@ TEST_F(ProtocolTest, WorldSnapshot_EmptyVectorsRoundTrip) {
     EXPECT_EQ(received.dropped_items.size(), 0u);
     EXPECT_EQ(received.objects.size(), 0u);
     EXPECT_EQ(received.projectiles.size(), 0u);
+    EXPECT_EQ(received.minerals.size(), 0u);
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_MineralRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+
+    sent.minerals.push_back(MineralSnapshot{
+            .rock_id = 101,
+            .zone_id = 7,
+            .mineral_type = ItemType::SILVER,
+            .pos_x = 12.0f,
+            .pos_y = 18.0f,
+            .hits_remaining = 3,
+    });
+    sent.minerals.push_back(MineralSnapshot{
+            .rock_id = 102,
+            .zone_id = 7,
+            .mineral_type = ItemType::GOLD,
+            .pos_x = 15.0f,
+            .pos_y = 20.0f,
+            .hits_remaining = 4,
+    });
+
+    server_proto->send_world_snapshot(sent);
+    client_proto->receive_event_type();
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.minerals.size(), 2u);
+
+    EXPECT_EQ(received.minerals[0].rock_id, 101u);
+    EXPECT_EQ(received.minerals[0].zone_id, 7u);
+    EXPECT_EQ(received.minerals[0].mineral_type, ItemType::SILVER);
+    EXPECT_FLOAT_EQ(received.minerals[0].pos_x, 12.0f);
+    EXPECT_FLOAT_EQ(received.minerals[0].pos_y, 18.0f);
+    EXPECT_EQ(received.minerals[0].hits_remaining, 3u);
+
+    EXPECT_EQ(received.minerals[1].rock_id, 102u);
+    EXPECT_EQ(received.minerals[1].zone_id, 7u);
+    EXPECT_EQ(received.minerals[1].mineral_type, ItemType::GOLD);
+    EXPECT_FLOAT_EQ(received.minerals[1].pos_x, 15.0f);
+    EXPECT_FLOAT_EQ(received.minerals[1].pos_y, 20.0f);
+    EXPECT_EQ(received.minerals[1].hits_remaining, 4u);
 }
 
 // ============================================================

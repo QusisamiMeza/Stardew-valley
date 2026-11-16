@@ -778,7 +778,7 @@ TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
     });
     world.player(1)->set_zone_id(default_map::ZONE_BARN);
     world.player(1)->set_position(Position(2.5f, 2.5f));
-    ASSERT_NE(world.get_farm().animal_at(SECOND_COW_TILE), nullptr)
+    ASSERT_NE(world.get_farm().animal_at(default_map::ZONE_BARN, SECOND_COW_TILE), nullptr)
             << "las dos vacas tienen que caer en celdas distintas";
 
     world.apply_action(1, interact_action(FIRST_COW_TILE));
@@ -1273,4 +1273,18 @@ TEST_F(WorldTest, InteractDuringAnotherActionIsIgnored) {
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, PlayerMovementIsBlockedByAnimalObstacle) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 0, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    const Position initial_pos(2.5f, 1.5f);
+    world.player(1)->set_position(initial_pos);
+
+    world.apply_move_input(1, MoveInput{0, 1});
+    world.update(0.5f);
+
+    const Position new_pos = world.player(1)->position();
+    EXPECT_LT(new_pos.y, 2.5f);
 }

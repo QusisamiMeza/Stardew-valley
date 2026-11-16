@@ -39,6 +39,7 @@ add_executable(client
       assets/launcher/resources.qrc
       src/game/render/map_renderer.cpp
       src/game/render/crop_renderer.cpp
+      src/game/render/mineral_renderer.cpp
       src/game/render/camera.cpp
       src/game/sprites/texture_manager.cpp
       src/game/sprites/sprite_catalog.cpp

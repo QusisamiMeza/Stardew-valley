@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
+#include "../utils/body.h"
 #include "../utils/position.h"
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"
@@ -53,15 +54,14 @@ public:
 
     const std::vector<Animal>& get_animals() const;
 
+    void collect_bodies(std::vector<const Body*>& out) const;
+
     AnimalDayReport advance_animals_day();
 
     void configure_barn_zone(const Zone& barn_zone);
 
     // Determina si hay un animal en la celda y zona indicadas (para colisiones).
     bool has_animal_at(uint16_t zone_id, TilePos tile) const;
-
-    Animal* animal_at(TilePos tile);
-    const Animal* animal_at(TilePos tile) const;
 
     Animal* animal_at(uint16_t zone_id, TilePos tile);
     const Animal* animal_at(uint16_t zone_id, TilePos tile) const;
@@ -113,6 +113,9 @@ public:
     const std::map<TilePos, SoilTile>& soil() const;
 
 private:
+    Animal* animal_at(TilePos tile);
+    const Animal* animal_at(TilePos tile) const;
+
     TilePos default_spawn_position(AnimalType type, std::size_t index) const;
     std::optional<TilePos> next_free_spawn_position(AnimalType type) const;
     bool is_barn_walkable_tile(TilePos tile) const;

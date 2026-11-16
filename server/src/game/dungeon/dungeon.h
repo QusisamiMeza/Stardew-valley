@@ -29,7 +29,11 @@ public:
     // Procesa el picado de una roca en la zona dada
     bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost = 2);
 
-    bool handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost = 2);
+    HitEnemyResult handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost = 2);
+
+    bool is_skull_room(uint16_t zone_id) const;
+    bool player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) const;
+    void clear_player_damage_in_room(uint16_t zone_id, uint32_t player_id);
 
     // Procesa la interacción con objetos (cofres) en la zona dada
     bool handle_interaction(Player& player, const Zone& zone, TilePos tile);

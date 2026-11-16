@@ -265,3 +265,113 @@ TEST_F(CommunityCenterTest, CheatManagerCanCompleteIndividualAndAllBundles) {
     cheat_manager.handle(1, Cheat{CheatType::COMPLETE_ALL_BUNDLES, 0});
     EXPECT_TRUE(center.is_completed());
 }
+
+TEST_F(CommunityCenterTest, RegisterEnemyKillThroughCommunityCenterDispatchesCorrectly) {
+    World world = make_world_with_players();
+    CommunityCenter& center = world.get_town().get_community_center();
+    CommunityRewardContext context = world.create_reward_context();
+
+    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
+    ASSERT_NE(combat_bundle, nullptr);
+
+    // 4 orcs of the same group
+    for (uint32_t i = 0; i < 4; ++i) {
+        DeathEvent orc_death{
+                .enemy_id = 10 + i,
+                .type = EnemyType::ORC,
+                .room_level = 1,
+                .spawn_group_id = 50,
+                .player_id = 1,
+                .drops = {}
+        };
+        center.register_enemy_kill(orc_death, context);
+    }
+    EXPECT_TRUE(combat_bundle->has_orcs_completed());
+
+    // 2 vampires of the same pair (one male, one female)
+    DeathEvent male_vampire_death{
+            .enemy_id = 20,
+            .type = EnemyType::MALE_VAMPIRE,
+            .room_level = 2,
+            .spawn_group_id = 77,
+            .player_id = 2,
+            .drops = {}
+    };
+    DeathEvent female_vampire_death{
+            .enemy_id = 21,
+            .type = EnemyType::FEMALE_VAMPIRE,
+            .room_level = 2,
+            .spawn_group_id = 77,
+            .player_id = 2,
+            .drops = {}
+    };
+    center.register_enemy_kill(male_vampire_death, context);
+    center.register_enemy_kill(female_vampire_death, context);
+    EXPECT_TRUE(combat_bundle->has_vampires_completed());
+
+    // 3 skeletons in consecutive rooms
+    for (uint8_t room_lvl = 1; room_lvl <= 3; ++room_lvl) {
+        DeathEvent skeleton_death{
+                .enemy_id = static_cast<uint32_t>(30 + room_lvl),
+                .type = EnemyType::SKELETON,
+                .room_level = room_lvl,
+                .spawn_group_id = static_cast<uint32_t>(100 + room_lvl),
+                .player_id = 3,
+                .drops = {}
+        };
+        center.register_enemy_kill(skeleton_death, context);
+    }
+    EXPECT_TRUE(combat_bundle->has_skeletons_completed());
+
+    EXPECT_FALSE(combat_bundle->is_completed());
+
+    // Skull survived
+    center.register_skull_survived(1, context);
+    EXPECT_TRUE(combat_bundle->has_skull_completed());
+    EXPECT_TRUE(combat_bundle->is_completed());
+}
+
+TEST_F(CommunityCenterTest, WorldCombatActionAdvancesCombatBundle) {
+    World world = make_world_with_players();
+    CommunityCenter& center = world.get_town().get_community_center();
+    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
+    ASSERT_NE(combat_bundle, nullptr);
+
+    Zone* dungeon_zone = nullptr;
+    const std::vector<Room>& rooms = world.get_dungeon().get_rooms();
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        dungeon_zone = world.get_map().find_zone(rooms[index].get_zone_id());
+        if (dungeon_zone != nullptr) {
+            break;
+        }
+    }
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room* room = world.get_dungeon().find_room(dungeon_zone->id());
+    ASSERT_NE(room, nullptr);
+
+    const TilePos spawn_tile{5, 5};
+    Enemy* placed = room->place_enemy(*dungeon_zone, EnemyType::ORC, spawn_tile);
+    ASSERT_NE(placed, nullptr);
+
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(dungeon_zone->id());
+    player->set_position(Position{static_cast<float>(spawn_tile.x), static_cast<float>(spawn_tile.y)});
+
+    while (placed->is_alive()) {
+        world.apply_action(1, Action{.type = ActionType::SELECT_SLOT,
+                                     .target_x = 0.0f,
+                                     .target_y = 0.0f,
+                                     .target_entity_id = 0,
+                                     .item_slot = 3});
+        world.apply_action(1, Action{.type = ActionType::USE_TOOL,
+                                     .target_x = static_cast<float>(spawn_tile.x) + 0.5f,
+                                     .target_y = static_cast<float>(spawn_tile.y) + 0.5f,
+                                     .target_entity_id = 0,
+                                     .item_slot = 0});
+        world.update(0.35f);
+    }
+
+    EXPECT_FALSE(combat_bundle->has_orcs_completed());
+}
