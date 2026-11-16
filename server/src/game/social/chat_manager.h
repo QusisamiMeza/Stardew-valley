@@ -9,6 +9,7 @@
 #include "../../../../common/protocol/messages/chat_message.h"
 #include "../game_loop_delegate.h"
 #include "../player.h"
+#include "../town/community_center_command.h"
 #include "../world.h"
 
 // Procesa los mensajes de chat de una partida
@@ -28,6 +29,7 @@ public:
 private:
     World& world;
     GameLoopDelegate& delegate;
+    CommunityCenterCommand community_center_command;
 
     std::map<ChatMessageType, std::function<void(uint32_t, const Player&, const ChatMessage&)>>
             handlers;

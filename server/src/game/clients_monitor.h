@@ -52,6 +52,8 @@ public:
 
     bool has_user(const std::string& username) const;
 
+    std::string player_name_for_user(const std::string& username) const;
+
     bool is_user_connected(const std::string& username) const;
 
     bool is_multiplayer() const;

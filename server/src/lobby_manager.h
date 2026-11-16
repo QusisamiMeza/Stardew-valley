@@ -50,6 +50,7 @@ private:
     std::optional<JoinStatus> resolve_saved_join(uint32_t client_id, const JoinGame& payload);
     JoinStatus join_loaded_save(uint32_t client_id, const JoinGame& payload, GameSave loaded_save);
     bool save_has_user(const GameSave& save, const std::string& username) const;
+    std::string player_name_in_save(const GameSave& save, const std::string& username) const;
 
     void handle_payload(uint32_t client_id, const CreateGame& payload);
     void handle_payload(uint32_t client_id, const JoinGame& payload);

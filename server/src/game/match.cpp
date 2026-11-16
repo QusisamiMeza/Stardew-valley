@@ -41,6 +41,10 @@ std::string Match::owner_username() const { return clients.owner_username(); }
 
 bool Match::has_user(const std::string& username) const { return clients.has_user(username); }
 
+std::string Match::player_name_for_user(const std::string& username) const {
+    return clients.player_name_for_user(username);
+}
+
 bool Match::is_user_connected(const std::string& username) const {
     return clients.is_user_connected(username);
 }

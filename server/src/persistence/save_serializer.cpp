@@ -143,6 +143,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         p_tbl.insert_or_assign("energy_max", static_cast<int64_t>(player.energy_max));
         p_tbl.insert_or_assign("gold", static_cast<int64_t>(player.gold));
         p_tbl.insert_or_assign("equipped_slot", static_cast<int64_t>(player.equipped_slot));
+        p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(player.bed_slot));
 
         toml::table app;
         app.insert_or_assign("hat", player.appearance.hat);
@@ -187,6 +188,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
                                static_cast<int64_t>(animal.days_since_product));
         a_tbl.insert_or_assign("pos_x", static_cast<double>(animal.pos_x));
         a_tbl.insert_or_assign("pos_y", static_cast<double>(animal.pos_y));
+        a_tbl.insert_or_assign("zone_id", static_cast<int64_t>(animal.zone_id));
         animals_arr.push_back(std::move(a_tbl));
     }
     tbl.insert_or_assign("animals", std::move(animals_arr));
@@ -246,6 +248,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                                  p.energy_max));
             p.gold = parse_gold((*p_tbl)["gold"].value_or<int64_t>(0));
             p.equipped_slot = parse_uint8((*p_tbl)["equipped_slot"].value_or<int64_t>(0));
+            p.bed_slot = static_cast<int16_t>((*p_tbl)["bed_slot"].value_or<int64_t>(-1));
 
             if (const auto* app = (*p_tbl)["appearance"].as_table()) {
                 p.appearance.hat = parse_uint8((*app)["hat"].value_or<int64_t>(0));
@@ -303,6 +306,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                     parse_uint8((*a_tbl)["days_since_product"].value_or<int64_t>(0));
             animal.pos_x = static_cast<float>((*a_tbl)["pos_x"].value_or<double>(0.0));
             animal.pos_y = static_cast<float>((*a_tbl)["pos_y"].value_or<double>(0.0));
+            animal.zone_id = parse_uint16((*a_tbl)["zone_id"].value_or<int64_t>(0));
             if (animal.type == AnimalType::NONE) {
                 continue;
             }

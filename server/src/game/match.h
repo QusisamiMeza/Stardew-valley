@@ -33,6 +33,7 @@ public:
     std::string owner_name() const;
     std::string owner_username() const;
     bool has_user(const std::string& username) const;
+    std::string player_name_for_user(const std::string& username) const;
     bool is_user_connected(const std::string& username) const;
 
     // Inicia el hilo del ciclo de juego.

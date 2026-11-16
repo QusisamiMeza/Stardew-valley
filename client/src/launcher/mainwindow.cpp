@@ -142,7 +142,7 @@ void MainWindow::refreshSavedGames() {
         const GameList list = network.list_games();
         for (const GameInfo& game: list.games) {
             loadGameScreen->addSavedGame(QString::fromStdString(game.game_name),
-                                         QString::fromStdString(game.owner_name), "",
+                                         QString::fromStdString(game.player_name), "",
                                          game.multiplayer);
         }
     } catch (const std::exception&) {

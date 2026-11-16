@@ -20,6 +20,7 @@
 #include "farm/animal_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
+#include "housing/bed_manager.h"
 #include "persistence/game_save.h"
 #include "town/town.h"
 #include "utils/position.h"
@@ -97,6 +98,10 @@ public:
     void add_player_gold(uint32_t id, uint32_t amount);
     void remove_player_gold(uint32_t id, uint32_t amount);
     void water_all_farm();
+    void feed_all_animals();
+    void advance_player_dungeon_level(uint32_t client_id, int32_t levels);
+    uint32_t donate_item(uint32_t player_id, BundleType bundle, ItemType item, uint32_t quantity);
+    uint32_t donate_gold(uint32_t player_id, uint32_t amount);
     const Farm& get_farm() const;
     Farm& get_farm();
     const Dungeon& get_dungeon() const;
@@ -179,6 +184,7 @@ private:
     PortalManager portal_manager;
     FarmingSystem farming_system;
     AnimalSystem animal_system;
+    BedManager bed_manager;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
@@ -208,6 +214,7 @@ private:
     void handle_give_gift_action(Player& actor, const Action& action);
 
     void interact_in_farm(Player& actor, const Zone& zone, const Action& action);
+    void interact_in_barn(Player& actor, const Zone& zone, const Action& action);
     void interact_in_dungeon(Player& actor, const Zone& zone, const Action& action);
 
     bool is_only_player_in_zone(uint32_t player_id, uint16_t zone_id) const;

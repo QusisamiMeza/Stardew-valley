@@ -26,6 +26,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     player.energy_max = 120;
     player.gold = 500;
     player.equipped_slot = 2;
+    player.bed_slot = 2;
     player.inventory.push_back(InventorySlot{ItemType::GOLD, 7, 3});
     save.players.push_back(player);
 
@@ -44,6 +45,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     animal.days_since_product = 1;
     animal.pos_x = 10.5f;
     animal.pos_y = 6.25f;
+    animal.zone_id = 2;
     save.animals.push_back(animal);
 
     SaveSerializer serializer;
@@ -69,6 +71,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored_player.energy_current, player.energy_current);
     EXPECT_EQ(restored_player.gold, player.gold);
     EXPECT_EQ(restored_player.equipped_slot, player.equipped_slot);
+    EXPECT_EQ(restored_player.bed_slot, player.bed_slot);
 
     ASSERT_EQ(restored_player.inventory.size(), 1u);
     EXPECT_EQ(restored_player.inventory[0].type, player.inventory[0].type);
@@ -89,6 +92,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.animals[0].days_since_product, animal.days_since_product);
     EXPECT_FLOAT_EQ(restored.animals[0].pos_x, animal.pos_x);
     EXPECT_FLOAT_EQ(restored.animals[0].pos_y, animal.pos_y);
+    EXPECT_EQ(restored.animals[0].zone_id, animal.zone_id);
     EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
 }
 

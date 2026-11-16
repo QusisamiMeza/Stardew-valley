@@ -327,6 +327,7 @@ void ServerProtocol::send_game_info(const GameInfo& info) {
     send_player_appearance(info.owner_appearance);
     uint8_t mp_raw = info.multiplayer ? 1 : 0;
     socket.sendall(&mp_raw, sizeof(mp_raw));
+    send_string(info.player_name);
 }
 
 void ServerProtocol::send_game_list(const GameList& dto) {

@@ -33,6 +33,8 @@ private:
     std::string message;
     SDL2pp::Rect button;
     SDL2pp::Rect gear;
+
+    void draw_panel(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int scale) const;
     SDL2pp::Texture& minus_icon;
     SDL2pp::Texture& plus_icon;
     SDL2pp::Texture& slot_frame;

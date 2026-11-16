@@ -405,7 +405,9 @@ GameInfo ClientProtocol::receive_game_info() {
     PlayerAppearance appearance = receive_player_appearance();
     uint8_t multiplayer_raw = 0;
     socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
-    return GameInfo{std::move(game_name), std::move(owner_name), appearance, multiplayer_raw != 0};
+    std::string player_name = receive_string();
+    return GameInfo{std::move(game_name), std::move(owner_name), appearance, multiplayer_raw != 0,
+                    std::move(player_name)};
 }
 
 GameList ClientProtocol::receive_game_list() {

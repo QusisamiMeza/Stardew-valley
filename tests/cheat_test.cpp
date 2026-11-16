@@ -110,3 +110,15 @@ TEST_F(CheatTest, UnknownPlayerOrStubCheatsDoNotCrash) {
     EXPECT_NO_THROW(cheat_manager.handle(1, Cheat{CheatType::COMPLETE_ALL_BUNDLES, 0}));
     EXPECT_NO_THROW(cheat_manager.handle(1, Cheat{CheatType::ADVANCE_DUNGEON_LEVEL, 1}));
 }
+
+TEST_F(CheatTest, FeedAllAnimalsMakesAnimalsReady) {
+    World world = make_world();
+    CheatManager cheat_manager(world);
+
+    world.get_farm().add_animal(AnimalType::COW);
+    ASSERT_FALSE(world.get_farm().get_animals().empty());
+    EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
+
+    cheat_manager.handle(1, Cheat{CheatType::FEED_ALL_ANIMALS, 0});
+    EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}

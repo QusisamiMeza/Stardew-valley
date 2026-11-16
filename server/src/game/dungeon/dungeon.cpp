@@ -1,5 +1,6 @@
 #include "dungeon.h"
 
+#include <algorithm>
 #include <utility>
 
 Dungeon::Dungeon(): mineral_catalog(), rooms() {}
@@ -78,10 +79,49 @@ void Dungeon::reset_room(Zone& zone) {
     room->reset(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM);
 }
 
+bool Dungeon::change_level(Player& player, const Map& world_map, int32_t levels_delta) {
+    const Zone* current_zone = world_map.find_zone(player.zone_id());
+    if (current_zone == nullptr || current_zone->type() != ZoneType::DUNGEON) {
+        return false;
+    }
+
+    const int32_t current_level = static_cast<int32_t>(current_zone->dungeon_level());
+    int64_t target_level = static_cast<int64_t>(current_level) + levels_delta;
+    target_level = std::max(target_level, static_cast<int64_t>(DUNGEON_ENTRANCE_LEVEL));
+    target_level = std::min(target_level, static_cast<int64_t>(DUNGEON_LAST_LEVEL));
+
+    if (target_level == current_level) {
+        return false;
+    }
+
+    const uint8_t target_level_u8 = static_cast<uint8_t>(target_level);
+    const Zone* destination_zone = nullptr;
+    for (const Zone& zone: world_map.zones()) {
+        if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == target_level_u8) {
+            destination_zone = &zone;
+            break;
+        }
+    }
+
+    if (destination_zone == nullptr) {
+        return false;
+    }
+
+    Position destination_pos(1.5f, 2.5f);
+    if (target_level_u8 == DUNGEON_ENTRANCE_LEVEL) {
+        destination_pos = Position(2.5f, 1.5f);
+    }
+
+    player.set_zone_id(destination_zone->id());
+    player.set_position(destination_pos);
+    player.set_move_input(MoveInput{0, 0});
+    player.set_portal_latched(true);
+    return true;
+}
+
 const std::vector<Room>& Dungeon::get_rooms() const { return rooms; }
 
 const MineralCatalog& Dungeon::get_catalog() const { return mineral_catalog; }
-
 
 void Dungeon::collect_bodies(std::vector<const Body*>& out) const {
     for (const auto& room: rooms) {

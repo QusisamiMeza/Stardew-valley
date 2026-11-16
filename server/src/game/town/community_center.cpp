@@ -2,7 +2,7 @@
 
 #include <utility>
 
-CommunityCenter::CommunityCenter() : rooms(), bundles_by_type(), rooms_by_type() {
+CommunityCenter::CommunityCenter(): rooms(), bundles_by_type(), rooms_by_type() {
     initialize_rooms();
 }
 
@@ -29,7 +29,7 @@ void CommunityCenter::initialize_rooms() {
     for (std::size_t index = 0; index < rooms.size(); ++index) {
         CommunityRoom& room = rooms[index];
         rooms_by_type[room.get_type()] = &room;
-        for (const std::unique_ptr<Bundle>& bundle : room.get_bundles()) {
+        for (const std::unique_ptr<Bundle>& bundle: room.get_bundles()) {
             if (bundle != nullptr) {
                 bundles_by_type[bundle->get_type()] = bundle.get();
             }
@@ -41,7 +41,7 @@ bool CommunityCenter::is_completed() const {
     if (rooms.empty()) {
         return false;
     }
-    for (const CommunityRoom& room : rooms) {
+    for (const CommunityRoom& room: rooms) {
         if (!room.is_completed()) {
             return false;
         }
@@ -81,8 +81,25 @@ const CommunityRoom* CommunityCenter::find_room(CommunityRoomType type) const {
     return iterator->second;
 }
 
-const std::vector<CommunityRoom>& CommunityCenter::get_rooms() const {
-    return rooms;
+const std::vector<CommunityRoom>& CommunityCenter::get_rooms() const { return rooms; }
+
+uint32_t CommunityCenter::remaining_item_quantity(BundleType bundle_type, ItemType item_type,
+                                                  Quality quality) const {
+    const Bundle* bundle = find_bundle(bundle_type);
+    const auto* item_bundle = dynamic_cast<const ItemBundle*>(bundle);
+    if (item_bundle == nullptr) {
+        return 0;
+    }
+    return item_bundle->remaining_quantity(item_type, quality);
+}
+
+uint32_t CommunityCenter::remaining_gold() const {
+    const Bundle* bundle = find_bundle(BundleType::MONEY);
+    const auto* money_bundle = dynamic_cast<const MoneyBundle*>(bundle);
+    if (money_bundle == nullptr) {
+        return 0;
+    }
+    return money_bundle->remaining_gold();
 }
 
 bool CommunityCenter::donate_item(BundleType bundle_type, ItemType item_type, uint32_t quantity,
@@ -146,7 +163,7 @@ void CommunityCenter::complete_bundle(BundleType bundle_type, CommunityRewardCon
 }
 
 void CommunityCenter::complete_all_bundles(CommunityRewardContext& context) {
-    for (auto& pair : bundles_by_type) {
+    for (auto& pair: bundles_by_type) {
         Bundle* bundle = pair.second;
         if (bundle == nullptr) {
             continue;
@@ -155,4 +172,3 @@ void CommunityCenter::complete_all_bundles(CommunityRewardContext& context) {
         bundle->apply_reward(context);
     }
 }
-

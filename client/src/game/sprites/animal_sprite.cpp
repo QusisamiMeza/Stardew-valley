@@ -13,10 +13,12 @@ Drawable AnimalSprite::make_drawable(const Camera& camera, const AnimalSnapshot&
 
     const int width = layer.src.w * SPRITE_SCALE;
     const int height = layer.src.h * SPRITE_SCALE;
-    const SDL2pp::Point feet = camera.world_to_screen(animal.pos_x, animal.pos_y);
+    const float feet_x = animal.pos_x + 0.5f;
+    const float feet_y = animal.pos_y + 1.0f;
+    const SDL2pp::Point feet = camera.world_to_screen(feet_x, feet_y);
 
     Drawable d;
-    d.sort_y = animal.pos_y;
+    d.sort_y = feet_y;
     d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
     d.layers.push_back(layer);
     return d;

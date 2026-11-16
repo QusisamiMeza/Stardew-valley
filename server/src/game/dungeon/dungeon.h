@@ -37,6 +37,8 @@ public:
     // Regeneración diaria de minerales y respawn de enemigos
     void advance_day(Map& world_map);
 
+    // Cambia de nivel en la mazmorra teletransportando al jugador (cheat).
+    bool change_level(Player& player, const Map& world_map, int32_t levels_delta);
     void reset_room(Zone& zone);
 
     const std::vector<Room>& get_rooms() const;

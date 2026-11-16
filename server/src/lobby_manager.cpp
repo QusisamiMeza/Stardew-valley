@@ -187,7 +187,13 @@ std::optional<JoinStatus> LobbyManager::resolve_saved_join(uint32_t client_id,
         loaded_save->invite_code = generate_invite_code();
     }
 
-    return join_loaded_save(client_id, payload, std::move(*loaded_save));
+    JoinGame resolved = payload;
+    const std::string saved_name = player_name_in_save(*loaded_save, payload.username);
+    if (!saved_name.empty()) {
+        resolved.player_name = saved_name;
+    }
+
+    return join_loaded_save(client_id, resolved, std::move(*loaded_save));
 }
 
 JoinStatus LobbyManager::join_loaded_save(uint32_t client_id, const JoinGame& payload,
@@ -215,6 +221,24 @@ bool LobbyManager::save_has_user(const GameSave& save, const std::string& userna
         }
     }
     return false;
+}
+
+std::string LobbyManager::player_name_in_save(const GameSave& save,
+                                              const std::string& username) const {
+    if (username.empty()) {
+        return "";
+    }
+
+    for (const auto& player: save.players) {
+        if (player.username == username) {
+            return player.name;
+        }
+    }
+
+    if (!save.owner_username.empty() && save.owner_username == username) {
+        return save.owner_name;
+    }
+    return "";
 }
 
 std::string LobbyManager::generate_invite_code() {

@@ -59,6 +59,7 @@ public:
     ItemBundle(BundleType type, std::string name);
 
     bool donate_item(ItemType item_type, uint32_t quantity, Quality quality);
+    uint32_t remaining_quantity(ItemType item_type, Quality quality) const;
     bool is_completed() const override;
 
     const std::unordered_map<ItemType, ItemRequirement>& get_requirements() const;
@@ -99,6 +100,7 @@ public:
     MoneyBundle();
 
     bool donate_gold(uint32_t amount);
+    uint32_t remaining_gold() const;
     uint32_t get_donated_gold() const;
     uint32_t get_required_gold() const;
     bool is_completed() const override;

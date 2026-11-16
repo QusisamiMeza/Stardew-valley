@@ -83,6 +83,9 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+    }
+
+    if (zone != nullptr && zone->type() == ZoneType::BARN) {
         animal_renderer.collect(snapshot.animals, camera, drawables);
     }
 
@@ -126,6 +129,6 @@ bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint&
         return false;
     }
     const Zone* zone = map.find_zone(player->zone_id);
-    return zone != nullptr && zone->type() == ZoneType::FARM &&
+    return zone != nullptr && zone->type() == ZoneType::BARN &&
            animal_renderer.is_animal_at(snapshot.animals, point);
 }

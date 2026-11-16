@@ -216,7 +216,8 @@ JoinStatus GameLoop::validate_player_admission(const std::string& username,
         return JoinStatus::PLAYER_NAME_TAKEN;
     }
     auto it = pending_players.find(player_name);
-    if (it != pending_players.end() && !username.empty() && it->second.username != username) {
+    if (it != pending_players.end() && !it->second.username.empty() &&
+        it->second.username != username) {
         return JoinStatus::NOT_AUTHORIZED;
     }
     return JoinStatus::SUCCESS;
