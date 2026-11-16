@@ -15,6 +15,7 @@ void Dungeon::initialize(Map& world_map) {
 
         Room room(zone.id(), zone.dungeon_level());
         room.load_editor_hints(zone);
+        room.spawn_traps(zone);
         room.spawn_minerals(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM);
         room.spawn_enemies(zone);
 
