@@ -563,11 +563,17 @@ std::vector<FlameSetup> Room::collect_flamethrower_walls(const Zone& zone) const
 
             if (y + 1 < zone.height() && !zone.is_solid_at(x, y + 1)) {
                 candidates.push_back({TilePos{x, static_cast<uint16_t>(y + 1)}, Direction::DOWN});
-            } else if (y > 0 && !zone.is_solid_at(x, y - 1)) {
+            }
+            
+            if (y > 0 && !zone.is_solid_at(x, y - 1)) {
                 candidates.push_back({TilePos{x, static_cast<uint16_t>(y - 1)}, Direction::UP});
-            } else if (x + 1 < zone.width() && !zone.is_solid_at(x + 1, y)) {
+            }
+            
+            if (x + 1 < zone.width() && !zone.is_solid_at(x + 1, y)) {
                 candidates.push_back({TilePos{static_cast<uint16_t>(x + 1), y}, Direction::RIGHT});
-            } else if (x > 0 && !zone.is_solid_at(x - 1, y)) {
+            }
+            
+            if (x > 0 && !zone.is_solid_at(x - 1, y)) {
                 candidates.push_back({TilePos{static_cast<uint16_t>(x - 1), y}, Direction::LEFT});
             }
         }

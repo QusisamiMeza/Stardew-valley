@@ -125,7 +125,7 @@ private:
     void spawn_spikes(const Zone& zone);
 
     void spawn_flamethrowers(const Zone& zone);
-    
+
     void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id);
 
     // La pareja de vampiros: uno de cada sexo, enlazados entre si.
