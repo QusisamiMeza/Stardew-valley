@@ -37,6 +37,7 @@ signals:
 protected:
     void closeEvent(QCloseEvent* event) override;
 
+    // cppcheck-suppress unknownMacro
 private slots:
     void on_asset_selected(const QString& id, const QPixmap& pixmap, const AssetInfo& info);
     void on_resize_clicked();
@@ -47,15 +48,15 @@ private:
 
     MapScene* map_scene;
     QGraphicsView* view;
-    AssetsSet* assetsSet;
+    AssetsSet* assets_set;
     QSpinBox* width_spin;
     QSpinBox* height_spin;
     EditorDialogs dialogs;
 
     MapEditor editor;
     PortalCreator portal_creator;
+    EntityPlacer entity_placer;
     std::unique_ptr<ZoneView> zone_view;
-    std::unique_ptr<EntityPlacer> entity_placer;
     std::unique_ptr<MapPainter> map_painter;
     ToolSelector tool_selector;
 
@@ -68,11 +69,12 @@ private:
     QWidget* create_mode_toolbar();
     void switch_tool_for_asset(const AssetInfo& info, QToolButton* brush, QToolButton* eraser,
                                QButtonGroup* group);
-    QToolButton* add_tool(QHBoxLayout* layout, QButtonGroup* group, const QString& name,
-                          ToolId id, std::unique_ptr<PaintTool> tool);
+    QToolButton* add_tool(QHBoxLayout* layout, QButtonGroup* group, const QString& name, ToolId id,
+                          std::unique_ptr<PaintTool> tool);
     void select_tool(QButtonGroup* group, int id);
     void connect_scene_to_tools();
     void connect_portal_creator();
+    void connect_editor();
 };
 
 #endif  // MAP_EDITOR_WINDOW_H

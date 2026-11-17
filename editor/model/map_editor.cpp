@@ -9,22 +9,23 @@
 #include "map/map_validator.h"
 #include "map/map_writer.h"
 
+const uint16_t DEFAULT_GROUND_INDEX = 0;
+
 MapEditor::MapEditor(): edited_map("Nuevo mapa"), dungeon(edited_map) {}
 
-void MapEditor::load(const QString& path) { edited_map = MapParser().load(path.toStdString()); }
+void MapEditor::load(const QString& path) {
+    edited_map = MapParser().load(path.toStdString());
+    emit zone_changed();
+}
 
 void MapEditor::save(const QString& path) {
     edited_map.set_name(map_name_from_file(path).toStdString());
     MapWriter().write(edited_map, path.toStdString());
 }
 
-Map& MapEditor::map() { return edited_map; }
-
 const Map& MapEditor::map() const { return edited_map; }
 
-DungeonEditor& MapEditor::dungeon_editor() { return dungeon; }
-
-Zone& MapEditor::current_zone() { return *edited_map.find_zone(zone_id); }
+Zone& MapEditor::edited_zone() { return *edited_map.find_zone(zone_id); }
 
 const Zone& MapEditor::current_zone() const { return *edited_map.find_zone(zone_id); }
 
@@ -35,6 +36,8 @@ void MapEditor::select_zone(uint16_t new_zone_id) {
     if (asset && !belongs_to_zone(asset->id, current_zone().type())) {
         asset.reset();
     }
+
+    emit zone_changed();
 }
 
 void MapEditor::select_asset(const QString& id, const QPixmap& pixmap, const AssetInfo& info) {
@@ -49,17 +52,10 @@ void MapEditor::create_zones() {
     edited_map.add_zone(Zone(id++, ZoneType::HOUSE, 0, NEW_ZONE_WIDTH, NEW_ZONE_HEIGHT));
     edited_map.add_zone(Zone(id++, ZoneType::BARN, 0, NEW_ZONE_WIDTH, NEW_ZONE_HEIGHT));
     edited_map.add_zone(Zone(id++, ZoneType::TOWN, 0, NEW_ZONE_WIDTH, NEW_ZONE_HEIGHT));
-    edited_map.add_zone(
-            Zone(id++, ZoneType::COMMUNITY_CENTER, 0, NEW_ZONE_WIDTH, NEW_ZONE_HEIGHT));
+    edited_map.add_zone(Zone(id++, ZoneType::COMMUNITY_CENTER, 0, NEW_ZONE_WIDTH, NEW_ZONE_HEIGHT));
     dungeon.create_dungeon(id, NEW_ZONE_WIDTH, NEW_ZONE_HEIGHT);
 
-    // TODO: BORRAR (punto de spawn harcodeado)
-    EntitySpawn spawn;
-    spawn.kind = EntityKind::SPAWN_POINT;
-    spawn.x = 4.5f;
-    spawn.y = 4.5f;
-    spawn.label = PLAYER_SPAWN_LABEL;
-    edited_map.zones().front().add_entity(spawn);
+    emit zone_changed();
 }
 
 void MapEditor::complete_dungeon_portals() { dungeon.set_destination_cells(); }
@@ -104,6 +100,73 @@ void MapEditor::resize_current_zone(uint16_t width, uint16_t height) {
     std::vector<Zone>& zones = edited_map.zones();
     zones.erase(zones.begin() + (&old_zone - zones.data()));
     edited_map.add_zone(new_zone);
+
+    emit zone_changed();
+}
+
+void MapEditor::place_tile(int row, int col, const Tile& tile) {
+    const uint16_t index = edited_map.add_tile(tile);
+    edited_zone().set_tile(uint16_t(col), uint16_t(row), tile.layer, index);
+    emit tile_changed(row, col, tile.layer);
+}
+
+void MapEditor::erase_object(int anchor_row, int anchor_col) {
+    edited_zone().clear_tile(uint16_t(anchor_col), uint16_t(anchor_row), TileLayer::FOREGROUND);
+    emit tile_changed(anchor_row, anchor_col, TileLayer::FOREGROUND);
+}
+
+void MapEditor::erase_ground(int row, int col) {
+    Zone& zone = edited_zone();
+    const uint16_t x = uint16_t(col);
+    const uint16_t y = uint16_t(row);
+    if (zone.tile_index_at(x, y, TileLayer::BACKGROUND) == DEFAULT_GROUND_INDEX) {
+        return;
+    }
+
+    zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
+    emit tile_changed(row, col, TileLayer::BACKGROUND);
+}
+
+void MapEditor::add_entity(const EntitySpawn& entity) {
+    edited_zone().add_entity(entity);
+    emit entity_changed(int(std::floor(entity.y)), int(std::floor(entity.x)));
+}
+
+void MapEditor::remove_entity(int row, int col) {
+    const EntitySpawn* entity = entity_at(row, col);
+    if (!entity) {
+        return;
+    }
+
+    edited_zone().remove_entity_at(entity->kind, uint16_t(col), uint16_t(row));
+    emit entity_changed(row, col);
+}
+
+void MapEditor::remove_portal(int row, int col) {
+    if (edited_zone().remove_entity_at(EntityKind::PORTAL, uint16_t(col), uint16_t(row))) {
+        emit portal_changed(row, col);
+    }
+}
+
+void MapEditor::add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col) {
+    EntitySpawn portal;
+    portal.kind = EntityKind::PORTAL;
+    portal.x = origin_col + 0.5f;
+    portal.y = origin_row + 0.5f;
+    portal.target_zone = zone_id;
+    portal.target_x = col + 0.5f;
+    portal.target_y = row + 0.5f;
+    edited_map.find_zone(origin_zone)->add_entity(portal);
+
+    if (origin_zone == zone_id) {
+        emit portal_changed(origin_row, origin_col);
+    }
+}
+
+void MapEditor::place_dungeon_portal(int row, int col, const std::string& label,
+                                     const std::string& asset_path) {
+    dungeon.place_portal(edited_zone(), row, col, label, asset_path);
+    emit portal_changed(row, col);
 }
 
 bool MapEditor::is_walkable(int row, int col) const {
@@ -137,9 +200,11 @@ const EntitySpawn* MapEditor::entity_at(int row, int col) const {
             return &entity;
         }
     }
-    
+
     return nullptr;
 }
+
+bool MapEditor::can_create_portals() const { return dungeon.can_create_portals_in(current_zone()); }
 
 QString MapEditor::map_name_from_file(const QString& path) const {
     QStringList words = QFileInfo(path).completeBaseName().split(QRegularExpression("[_-]"),

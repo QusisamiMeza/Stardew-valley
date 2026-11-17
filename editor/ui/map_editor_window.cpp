@@ -17,6 +17,8 @@
 #include <QToolBar>
 #include <QToolButton>
 #include <QVBoxLayout>
+#include <string>
+#include <utility>
 
 #include "map/map_parser.h"
 #include "map/map_writer.h"
@@ -35,7 +37,8 @@ const uint8_t ZONE_IMAGE_TILE_SIZE = 16;
 MapEditorWindow::MapEditorWindow(const QString& map_path, QWidget* parent):
         QMainWindow(parent),
         dialogs(*this),
-        portal_creator(editor, dialogs) {
+        portal_creator(editor, dialogs),
+        entity_placer(editor, dialogs) {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
 
@@ -43,10 +46,9 @@ MapEditorWindow::MapEditorWindow(const QString& map_path, QWidget* parent):
 
     const Zone& zone = editor.current_zone();
     map_scene = new MapScene(MAP_TILE_SIZE, zone.height(), zone.width(), this);
-    assetsSet = new AssetsSet(ASSETS_DIR, MAP_TILE_SIZE, this);
-    zone_view = std::make_unique<ZoneView>(*map_scene, *assetsSet, editor);
-    entity_placer = std::make_unique<EntityPlacer>(editor, *map_scene, *zone_view, dialogs);
-    map_painter = std::make_unique<MapPainter>(editor, *map_scene, *entity_placer);
+    assets_set = new AssetsSet(ASSETS_DIR, MAP_TILE_SIZE, this);
+    zone_view = std::make_unique<ZoneView>(*map_scene, *assets_set, editor);
+    map_painter = std::make_unique<MapPainter>(editor, *map_scene, entity_placer);
 
     auto* central = new QWidget(this);
     auto* layout = new QVBoxLayout(central);
@@ -61,10 +63,11 @@ MapEditorWindow::MapEditorWindow(const QString& map_path, QWidget* parent):
     create_assets_set();
     connect_scene_to_tools();
     connect_portal_creator();
+    connect_editor();
 
-    connect(assetsSet, &AssetsSet::asset_selected, this, &MapEditorWindow::on_asset_selected);
+    connect(assets_set, &AssetsSet::asset_selected, this, &MapEditorWindow::on_asset_selected);
 
-    zone_view->show();
+    zone_view->show_current_zone();
 }
 
 void MapEditorWindow::load_map(const QString& map_path) {
@@ -76,10 +79,9 @@ void MapEditorWindow::load_map(const QString& map_path) {
     try {
         editor.load(map_path);
     } catch (const MapParseError& error) {
-        dialogs.show_error(
-                "Editar mapa",
-                QString("No se pudo cargar el mapa:\n%1\n\nSe va a crear un mapa nuevo.")
-                        .arg(error.what()));
+        dialogs.show_error("Editar mapa",
+                           QString("No se pudo cargar el mapa:\n%1\n\nSe va a crear un mapa nuevo.")
+                                   .arg(error.what()));
         editor.create_zones();
     }
 }
@@ -95,6 +97,16 @@ void MapEditorWindow::connect_scene_to_tools() {
             });
     connect(map_scene, &MapScene::mouse_released, this,
             [this](Qt::MouseButton button) { tool_selector.release(button); });
+}
+
+void MapEditorWindow::connect_editor() {
+    connect(&editor, &MapEditor::zone_changed, this, [this]() { zone_view->show_current_zone(); });
+    connect(&editor, &MapEditor::tile_changed, this,
+            [this](int row, int col, TileLayer layer) { zone_view->update_tile(row, col, layer); });
+    connect(&editor, &MapEditor::entity_changed, this,
+            [this](int row, int col) { zone_view->update_entity(row, col); });
+    connect(&editor, &MapEditor::portal_changed, this,
+            [this](int row, int col) { zone_view->update_portal(row, col); });
 }
 
 void MapEditorWindow::connect_portal_creator() {
@@ -136,9 +148,8 @@ QWidget* MapEditorWindow::create_top_toolbar() {
 
     auto* portal_button = new QPushButton("Crear Portal", toolbar);
     portal_button->setObjectName("portal_button");
-    portal_button->setEnabled(editor.dungeon_editor().can_create_portals_in(editor.current_zone()));
-    connect(portal_button, &QPushButton::clicked, this,
-            [this]() { tool_selector.select(PORTAL); });
+    portal_button->setEnabled(editor.can_create_portals());
+    connect(portal_button, &QPushButton::clicked, this, [this]() { tool_selector.select(PORTAL); });
 
     // Ocupa el espacio libre para dejar el botón de guardar en la otra punta
     auto* spacer = new QWidget(toolbar);
@@ -167,16 +178,16 @@ QWidget* MapEditorWindow::create_mode_toolbar() {
 
     auto* group = new QButtonGroup(toolbar);
 
-    QToolButton* brush = add_tool(layout, group, "Pincel", BRUSH,
-                                  std::make_unique<BrushTool>(*map_painter));
+    QToolButton* brush =
+            add_tool(layout, group, "Pincel", BRUSH, std::make_unique<BrushTool>(*map_painter));
     add_tool(layout, group, "Balde", BUCKET,
              std::make_unique<BucketTool>(*map_scene, *map_painter));
     QToolButton* eraser = add_tool(layout, group, "Goma", ERASER,
                                    std::make_unique<EraserTool>(*map_scene, *map_painter));
 
-    tool_selector.add(ENTITY, std::make_unique<EntityTool>(*entity_placer));
+    tool_selector.add(ENTITY, std::make_unique<EntityTool>(entity_placer));
 
-    connect(assetsSet, &AssetsSet::asset_selected, this,
+    connect(assets_set, &AssetsSet::asset_selected, this,
             [this, brush, eraser, group](const QString&, const QPixmap&, const AssetInfo& info) {
                 switch_tool_for_asset(info, brush, eraser, group);
             });
@@ -195,7 +206,7 @@ void MapEditorWindow::switch_tool_for_asset(const AssetInfo& info, QToolButton* 
     if (tool_selector.active_id() == ENTITY) {
         group->checkedButton()->click();
     }
-    
+
     if (eraser->isChecked()) {
         brush->click();
     }
@@ -226,14 +237,14 @@ void MapEditorWindow::select_tool(QButtonGroup* group, int id) {
 }
 
 void MapEditorWindow::create_assets_set() {
-    assetsSet->show_zone_assets(editor.current_zone().type());
+    assets_set->show_zone_assets(editor.current_zone().type());
 
     auto* panel = new QWidget(this);
     auto* layout = new QVBoxLayout(panel);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(create_mode_toolbar());
     layout->addWidget(new QLabel("Assets", panel));
-    layout->addWidget(assetsSet);
+    layout->addWidget(assets_set);
 
     auto* dock = new QDockWidget(this);
     dock->setFeatures(QDockWidget::NoDockWidgetFeatures);
@@ -255,17 +266,13 @@ void MapEditorWindow::select_zone(uint16_t zone_id) {
     width_spin->setValue(zone.width());
     height_spin->setValue(zone.height());
 
-    findChild<QPushButton*>("portal_button")
-            ->setEnabled(editor.dungeon_editor().can_create_portals_in(zone));
+    findChild<QPushButton*>("portal_button")->setEnabled(editor.can_create_portals());
 
-    assetsSet->show_zone_assets(zone.type());
-
-    zone_view->show();
+    assets_set->show_zone_assets(zone.type());
 }
 
 void MapEditorWindow::on_resize_clicked() {
     editor.resize_current_zone(uint16_t(width_spin->value()), uint16_t(height_spin->value()));
-    zone_view->show();
 }
 
 void MapEditorWindow::on_save_clicked() {
@@ -298,7 +305,7 @@ void MapEditorWindow::save_zone_images(const QString& map_path) const {
 
     for (const Zone& zone: editor.map().zones()) {
         MapScene scene(ZONE_IMAGE_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
-        ZoneView(scene, *assetsSet, editor).draw_tiles(zone);
+        ZoneView(scene, *assets_set, editor).draw_tiles(zone);
 
         QImage image(scene.sceneRect().size().toSize(), QImage::Format_ARGB32);
         image.fill(Qt::transparent);

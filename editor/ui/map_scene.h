@@ -19,7 +19,7 @@ class MapScene: public QGraphicsScene {
 public:
     // Sin grilla (with_grid = false) no se dibujan las líneas, el fondo blanco ni el fondo gris:
     // sirve para exportar el mapa como imagen
-    MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject* parent = nullptr,
+    MapScene(uint8_t tile_size, uint16_t rows, uint16_t cols, QObject* parent = nullptr,
              bool with_grid = true);
 
     // (row, col) es el ancla: la esquina superior izquierda de la huella del objeto
@@ -41,7 +41,8 @@ public:
 
     void resize(uint16_t rows, uint16_t cols);
 
-    void show_area_preview(int row1, int col1, int row2, int col2, const QColor& color);
+    void show_area_preview(int start_row, int start_col, int end_row, int end_col,
+                           const QColor& color);
     void hide_area_preview();
 
 signals:
@@ -55,7 +56,7 @@ protected:
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
 
 private:
-    uint8_t map_tileSize;
+    uint8_t map_tile_size;
     uint16_t map_rows;
     uint16_t map_cols;
     bool with_grid;

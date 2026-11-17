@@ -19,8 +19,8 @@ void DungeonEditor::place_portal(Zone& zone, int row, int col, const std::string
     check_portal_placement(zone, label);
     const Zone& target = find_level(destination_level(zone, label));
 
-    zone.add_entity(EntitySpawn{EntityKind::PORTAL, col + 0.5f, row + 0.5f, target.id(), 0.0f,
-                                0.0f, label, asset_path});
+    zone.add_entity(EntitySpawn{EntityKind::PORTAL, col + 0.5f, row + 0.5f, target.id(), 0.0f, 0.0f,
+                                label, asset_path});
 }
 
 void DungeonEditor::check_portal_placement(const Zone& zone, const std::string& label) const {
@@ -60,6 +60,7 @@ const Zone& DungeonEditor::find_level(uint8_t level) const {
 std::optional<EntitySpawn> DungeonEditor::find_portal_by_label(const Zone& zone,
                                                                const std::string& label) const {
     for (const EntitySpawn& entity: zone.entities()) {
+        // cppcheck-suppress useStlAlgorithm
         if (entity.kind == EntityKind::PORTAL && entity.label == label) {
             return entity;
         }
@@ -98,9 +99,9 @@ std::vector<EntitySpawn> DungeonEditor::dungeon_portals(const Zone& zone) const 
 void DungeonEditor::set_destination_cell(Zone& zone, EntitySpawn portal) {
     const Zone* target = map.find_zone(portal.target_zone);
     const auto arrival = target ? arrival_cell(*target) : std::nullopt;
-    
+
     if (!arrival) {
-        return; 
+        return;
     }
 
     zone.remove_entity_at(EntityKind::PORTAL, uint16_t(std::floor(portal.x)),
@@ -125,27 +126,27 @@ std::optional<std::pair<float, float>> DungeonEditor::arrival_cell(const Zone& z
     if (!exit) {
         return std::nullopt;
     }
-    
+
     return std::make_pair(exit->x, exit->y + 1.0f);  // la celda de abajo
 }
 
 std::optional<std::pair<float, float>> DungeonEditor::free_cell_next_to(
         const Zone& zone, const EntitySpawn& portal) const {
-    const std::vector<std::pair<int, int>> offsets = {{0, 1},  {0, -1}, {-1, 0}, {1, 0},
+    const std::vector<std::pair<int, int>> offsets = {{0, 1},  {0, -1}, {-1, 0},  {1, 0},
                                                       {-1, 1}, {1, 1},  {-1, -1}, {1, -1}};
-    const int px = int(std::floor(portal.x));
-    const int py = int(std::floor(portal.y));
-    
+    const int portal_x = int(std::floor(portal.x));
+    const int portal_y = int(std::floor(portal.y));
+
     for (const auto& [dx, dy]: offsets) {
-        const int x = px + dx;
-        const int y = py + dy;
+        const int x = portal_x + dx;
+        const int y = portal_y + dy;
         const bool neighbours_free = !is_blocked(zone, x + 1, y) && !is_blocked(zone, x - 1, y) &&
                                      !is_blocked(zone, x, y + 1) && !is_blocked(zone, x, y - 1);
         if (is_free_cell(zone, x, y) && neighbours_free) {
             return std::make_pair(x + 0.5f, y + 0.5f);
         }
     }
-    
+
     return std::nullopt;
 }
 
@@ -158,11 +159,12 @@ bool DungeonEditor::is_free_cell(const Zone& zone, int x, int y) const {
         return false;
     }
 
+    // cppcheck-suppress useStlAlgorithm
     for (const EntitySpawn& entity: zone.entities()) {
         if (int(std::floor(entity.x)) == x && int(std::floor(entity.y)) == y) {
             return false;
         }
     }
-    
+
     return true;
 }

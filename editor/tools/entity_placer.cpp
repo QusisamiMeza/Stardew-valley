@@ -2,12 +2,9 @@
 
 #include "model/map_editor.h"
 #include "ui/editor_dialogs.h"
-#include "ui/map_scene.h"
-#include "ui/zone_view.h"
 
-EntityPlacer::EntityPlacer(MapEditor& editor, MapScene& scene, ZoneView& view,
-                           const EditorDialogs& dialogs):
-        editor(editor), scene(scene), view(view), dialogs(dialogs) {}
+EntityPlacer::EntityPlacer(MapEditor& editor, const EditorDialogs& dialogs):
+        editor(editor), dialogs(dialogs) {}
 
 void EntityPlacer::place_entity(int row, int col) {
     if (!editor.selected_asset() || !editor.selected_asset()->info.entity) {
@@ -27,28 +24,20 @@ void EntityPlacer::place_entity(int row, int col) {
     entity.asset_path = asset.id.toStdString();
     entity.label = asset.info.entity->label.toStdString();
 
-    editor.current_zone().add_entity(entity);
-    scene.set_entity(row, col, asset.pixmap, asset.info.entity->label);
+    editor.add_entity(entity);
 }
 
 void EntityPlacer::remove_entity(int row, int col) {
     if (editor.has_portal(row, col)) {
-        remove_portal(row, col);
-        return;
+        editor.remove_portal(row, col);
+    } else {
+        editor.remove_entity(row, col);
     }
-
-    const EntitySpawn* entity = editor.entity_at(row, col);
-    if (!entity) {
-        return;
-    }
-
-    editor.current_zone().remove_entity_at(entity->kind, uint16_t(col), uint16_t(row));
-    scene.clear_entity(row, col);
 }
 
 void EntityPlacer::clear_cell(int row, int col) {
-    remove_portal(row, col);
-    remove_entity(row, col);
+    editor.remove_portal(row, col);
+    editor.remove_entity(row, col);
 }
 
 void EntityPlacer::place_dungeon_portal(int row, int col) {
@@ -61,20 +50,9 @@ void EntityPlacer::place_dungeon_portal(int row, int col) {
 
     const MapEditor::SelectedAsset& asset = *editor.selected_asset();
     try {
-        editor.dungeon_editor().place_portal(editor.current_zone(), row, col,
-                                             asset.info.entity->label.toStdString(),
-                                             asset.id.toStdString());
+        editor.place_dungeon_portal(row, col, asset.info.entity->label.toStdString(),
+                                    asset.id.toStdString());
     } catch (const DungeonEditError& error) {
         dialogs.show_warning("Portal", error.what());
-        return;
-    }
-
-    view.show();
-}
-
-void EntityPlacer::remove_portal(int row, int col) {
-    if (editor.current_zone().remove_entity_at(EntityKind::PORTAL, uint16_t(col),
-                                               uint16_t(row))) {
-        scene.clear_portal(row, col);
     }
 }

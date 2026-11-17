@@ -5,10 +5,9 @@
 #include "model/map_editor.h"
 #include "tools/entity_placer.h"
 
-const uint16_t DEFAULT_GROUND_INDEX = 0;
 const uint8_t MAX_FULL_COLLISION_HEIGHT = 5;
 
-MapPainter::MapPainter(MapEditor& editor, MapScene& scene, EntityPlacer& entities):
+MapPainter::MapPainter(MapEditor& editor, const MapScene& scene, EntityPlacer& entities):
         editor(editor), scene(scene), entities(entities) {}
 
 void MapPainter::paint_cell(int row, int col) {
@@ -18,31 +17,29 @@ void MapPainter::paint_cell(int row, int col) {
 
     const MapEditor::SelectedAsset& asset = *editor.selected_asset();
     const AssetInfo& info = asset.info;
-    Tile def;
-    def.id = asset.id.toStdString();
-    def.layer = info.layer;
-    def.is_solid = info.collision != Collision::NONE;
-    def.asset_path = def.id;
+    Tile tile;
+    tile.id = asset.id.toStdString();
+    tile.layer = info.layer;
+    tile.is_solid = info.collision != Collision::NONE;
+    tile.asset_path = tile.id;
 
-    if (def.layer == TileLayer::FOREGROUND) {
-        const bool cell = info.collision == Collision::CELL;
-        def.footprint_w = cell ? 1 : footprint_cells(asset.pixmap.width());
-        def.footprint_h = info.collision == Collision::FULL ?
-                                  std::min(footprint_cells(asset.pixmap.height()),
-                                           MAX_FULL_COLLISION_HEIGHT) :
-                                  1;
+    if (tile.layer == TileLayer::FOREGROUND) {
+        const bool cell_collision = info.collision == Collision::CELL;
+        tile.footprint_w = cell_collision ? 1 : footprint_cells(asset.pixmap.width());
+        tile.footprint_h = info.collision == Collision::FULL ?
+                                   std::min(footprint_cells(asset.pixmap.height()),
+                                            MAX_FULL_COLLISION_HEIGHT) :
+                                   1;
 
-        row -= def.footprint_h - 1;
-        col -= (def.footprint_w - 1) / 2;
+        row -= tile.footprint_h - 1;
+        col -= (tile.footprint_w - 1) / 2;
 
-        if (!is_object_in_bounds(row, col, def.footprint_w, def.footprint_h)) {
+        if (!is_object_in_bounds(row, col, tile.footprint_w, tile.footprint_h)) {
             return;
         }
     }
 
-    const uint16_t index = editor.map().add_tile(def);
-    editor.current_zone().set_tile(uint16_t(col), uint16_t(row), def.layer, index);
-    scene.set_tile(row, col, info.layer, asset.pixmap, def.footprint_w, def.footprint_h);
+    editor.place_tile(row, col, tile);
 }
 
 void MapPainter::erase_cell(int row, int col) {
@@ -51,33 +48,20 @@ void MapPainter::erase_cell(int row, int col) {
         return;
     }
 
-    Zone& zone = editor.current_zone();
-    const uint16_t x = uint16_t(col);
-    const uint16_t y = uint16_t(row);
-
     if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
-        zone.clear_tile(uint16_t(anchor->col), uint16_t(anchor->row), TileLayer::FOREGROUND);
-        scene.clear_tile(anchor->row, anchor->col, TileLayer::FOREGROUND);
-
-    } else if (zone.tile_index_at(x, y, TileLayer::BACKGROUND) != DEFAULT_GROUND_INDEX) {
-        zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
-        scene.clear_tile(row, col, TileLayer::BACKGROUND);
+        editor.erase_object(anchor->row, anchor->col);
+    } else {
+        editor.erase_ground(row, col);
     }
 }
 
 void MapPainter::clear_cell(int row, int col) {
     entities.clear_cell(row, col);
 
-    Zone& zone = editor.current_zone();
-    const uint16_t x = uint16_t(col);
-    const uint16_t y = uint16_t(row);
-
     if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
-        zone.clear_tile(uint16_t(anchor->col), uint16_t(anchor->row), TileLayer::FOREGROUND);
-        scene.clear_tile(anchor->row, anchor->col, TileLayer::FOREGROUND);
+        editor.erase_object(anchor->row, anchor->col);
     }
-    zone.set_tile(x, y, TileLayer::BACKGROUND, DEFAULT_GROUND_INDEX);
-    scene.clear_tile(row, col, TileLayer::BACKGROUND);
+    editor.erase_ground(row, col);
 }
 
 bool MapPainter::is_object_in_bounds(int row, int col, uint8_t footprint_w,

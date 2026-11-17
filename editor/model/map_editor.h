@@ -1,6 +1,7 @@
 #ifndef MAP_EDITOR_H
 #define MAP_EDITOR_H
 
+#include <QObject>
 #include <QPixmap>
 #include <QString>
 #include <cstdint>
@@ -15,7 +16,9 @@
 const uint16_t NEW_ZONE_WIDTH = 16;
 const uint16_t NEW_ZONE_HEIGHT = 16;
 
-class MapEditor {
+class MapEditor: public QObject {
+    Q_OBJECT
+
 public:
     struct SelectedAsset {
         QString id;
@@ -25,11 +28,8 @@ public:
 
     MapEditor();
 
-    Map& map();
     const Map& map() const;
-    DungeonEditor& dungeon_editor();
 
-    Zone& current_zone();
     const Zone& current_zone() const;
     uint16_t current_zone_id() const;
 
@@ -46,15 +46,37 @@ public:
     void complete_dungeon_portals();
     void resize_current_zone(uint16_t width, uint16_t height);
 
+
+    void place_tile(int row, int col, const Tile& tile);
+    void erase_object(int anchor_row, int anchor_col);
+    void erase_ground(int row, int col);
+
+    void add_entity(const EntitySpawn& entity);
+    void remove_entity(int row, int col);
+    void remove_portal(int row, int col);
+    void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col);
+    void place_dungeon_portal(int row, int col, const std::string& label,
+                              const std::string& asset_path);
+
     // Devuelve los errores del mapa por los que el juego no podría cargar el mismo.
     std::vector<std::string> validation_errors() const;
 
-    
+
     bool is_walkable(int row, int col) const;
     bool is_object_base(int row, int col) const;
     bool has_portal(int row, int col) const;
-    // Devuelve la Entidad de la celda, sin contar portales ni el spawn del jugador. Si no hay, devuelve nullptr.
+    // Devuelve la Entidad de la celda, sin contar portales ni el spawn del jugador. Si no hay,
+    // devuelve nullptr.
     const EntitySpawn* entity_at(int row, int col) const;
+    // En los niveles 1 a 10 los portales solo se crean con los assets next y exit
+    bool can_create_portals() const;
+
+signals:
+    // Señal que avisa a la escena que la zona actual cambió y debe actualizarse.
+    void zone_changed();
+    void tile_changed(int row, int col, TileLayer layer);
+    void entity_changed(int row, int col);
+    void portal_changed(int row, int col);
 
 private:
     Map edited_map;
@@ -62,6 +84,8 @@ private:
     uint16_t zone_id = 0;
     std::optional<SelectedAsset> asset;
 
+    // Zona actual para modificarla desde los comandos
+    Zone& edited_zone();
     QString map_name_from_file(const QString& path) const;
 };
 

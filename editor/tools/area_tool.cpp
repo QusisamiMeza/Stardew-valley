@@ -1,6 +1,7 @@
 #include "tools/area_tool.h"
 
 #include <algorithm>
+#include <utility>
 
 #include "ui/map_scene.h"
 
@@ -35,14 +36,14 @@ void AreaTool::release(Qt::MouseButton button) {
         return;
     }
 
-    const int row1 = std::min(start_row, end_row);
-    const int col1 = std::min(start_col, end_col);
-    const int row2 = std::max(start_row, end_row);
-    const int col2 = std::max(start_col, end_col);
+    const int top = std::min(start_row, end_row);
+    const int left = std::min(start_col, end_col);
+    const int bottom = std::max(start_row, end_row);
+    const int right = std::max(start_col, end_col);
     cancel();
 
-    for (int row = row1; row <= row2; ++row) {
-        for (int col = col1; col <= col2; ++col) {
+    for (int row = top; row <= bottom; ++row) {
+        for (int col = left; col <= right; ++col) {
             apply(row, col);
         }
     }

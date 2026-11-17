@@ -32,15 +32,8 @@ bool PortalCreator::is_object_base(int row, int col) const {
 bool PortalCreator::has_portal(int row, int col) const { return editor.has_portal(row, col); }
 
 void PortalCreator::add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row,
-                              int col) {
-    EntitySpawn portal;
-    portal.kind = EntityKind::PORTAL;
-    portal.x = origin_col + 0.5f;
-    portal.y = origin_row + 0.5f;
-    portal.target_zone = editor.current_zone_id();
-    portal.target_x = col + 0.5f;
-    portal.target_y = row + 0.5f;
-    editor.map().find_zone(origin_zone)->add_entity(portal);
+                               int col) {
+    editor.add_portal(origin_zone, origin_row, origin_col, row, col);
 }
 
 void PortalCreator::end_portal_creation() { emit creation_ended(); }
@@ -59,6 +52,6 @@ bool PortalCreator::is_selectable_portal_destination(const Zone& zone) const {
     const Zone& origin = editor.current_zone();
     const bool inside_dungeon =
             origin.type() == ZoneType::DUNGEON && zone.type() == ZoneType::DUNGEON;
-            
+
     return zone.id() != editor.current_zone_id() && origin.can_connect_to(zone) && !inside_dungeon;
 }

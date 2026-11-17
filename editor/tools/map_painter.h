@@ -11,7 +11,7 @@ class MapEditor;
 
 class MapPainter {
 public:
-    MapPainter(MapEditor& editor, MapScene& scene, EntityPlacer& entities);
+    MapPainter(MapEditor& editor, const MapScene& scene, EntityPlacer& entities);
 
     void paint_cell(int row, int col);
     void erase_cell(int row, int col);
@@ -19,7 +19,8 @@ public:
 
 private:
     MapEditor& editor;
-    MapScene& scene;
+    // Solo para saber qué objeto se ve en una celda (borrar desde la copa)
+    const MapScene& scene;
     EntityPlacer& entities;
 
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h) const;

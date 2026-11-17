@@ -3,13 +3,10 @@
 
 class EditorDialogs;
 class MapEditor;
-class MapScene;
-class ZoneView;
 
 class EntityPlacer {
 public:
-    EntityPlacer(MapEditor& editor, MapScene& scene, ZoneView& view,
-                 const EditorDialogs& dialogs);
+    EntityPlacer(MapEditor& editor, const EditorDialogs& dialogs);
 
     void place_entity(int row, int col);
     void remove_entity(int row, int col);
@@ -17,12 +14,9 @@ public:
 
 private:
     MapEditor& editor;
-    MapScene& scene;
-    ZoneView& view;
     const EditorDialogs& dialogs;
 
     void place_dungeon_portal(int row, int col);
-    void remove_portal(int row, int col);
 };
 
 #endif  // ENTITY_PLACER_H

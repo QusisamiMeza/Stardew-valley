@@ -46,7 +46,7 @@ bool EditorDialogs::confirm_invalid_save(const std::vector<std::string>& errors)
                     QMessageBox::Yes | QMessageBox::No, &parent);
     box.setDetailedText(details.join("\n"));
     box.setDefaultButton(QMessageBox::No);
-    
+
     return box.exec() == QMessageBox::Yes;
 }
 
@@ -56,10 +56,10 @@ std::optional<uint16_t> EditorDialogs::choose_zone(const std::vector<const Zone*
         names << zone_name(*zone);
     }
 
-    bool confirm = false;
+    bool accepted = false;
     const QString chosen = QInputDialog::getItem(
-            &parent, "Zona destino", "Selecciona la zona de destino", names, 0, false, &confirm);
-    if (!confirm) {
+            &parent, "Zona destino", "Selecciona la zona de destino", names, 0, false, &accepted);
+    if (!accepted) {
         return std::nullopt;
     }
 
