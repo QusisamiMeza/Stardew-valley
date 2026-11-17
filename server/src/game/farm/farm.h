@@ -15,6 +15,7 @@
 #include "persistence/game_save.h"
 
 #include "animal.h"
+#include "chest.h"
 #include "soil_tile.h"
 
 struct AnimalDayReport {
@@ -54,6 +55,7 @@ public:
 
     const std::vector<Animal>& get_animals() const;
 
+    // Los cuerpos de los animales y de los cofres colocados
     void collect_bodies(std::vector<const Body*>& out) const;
 
     AnimalDayReport advance_animals_day();
@@ -112,6 +114,17 @@ public:
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;
 
+    // Pone un cofre vacio en esa celda. False si ya habia uno. La zona es la
+    // de la casa y solo hace falta para su cuerpo: dos cuerpos chocan solo si
+    // estan en la misma zona.
+    bool place_chest(TilePos tile, uint16_t zone_id);
+
+    // El cofre de esa celda, o nullptr si no hay ninguno.
+    Chest* chest_at(TilePos tile);
+    const Chest* chest_at(TilePos tile) const;
+
+    const std::vector<Chest>& chests() const;
+
 private:
     Animal* animal_at(TilePos tile);
     const Animal* animal_at(TilePos tile) const;
@@ -123,6 +136,7 @@ private:
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;
+    std::vector<Chest> placed_chests;
     uint16_t barn_zone_id = 0;
     TilePos cow_spawn_base{2, 2};
     TilePos hen_spawn_base{2, 3};

@@ -295,6 +295,10 @@ void Farm::collect_bodies(std::vector<const Body*>& out) const {
     for (const Animal& animal: animals) {
         out.push_back(&animal.get_body());
     }
+    
+    for (const Chest& chest: placed_chests) {
+        out.push_back(&chest.get_body());
+    }
 }
 
 AnimalDayReport Farm::advance_animals_day() {
@@ -483,6 +487,22 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
         });
     }
 
+    // Los cofres colocados, para que el cliente los dibuje y sepa donde
+    // clickear para abrirlos. Como los animales, la posicion es la celda y el
+    // id sale del indice: un cofre colocado no se saca, asi que no cambia.
+    out.objects.reserve(out.objects.size() + placed_chests.size());
+    for (std::size_t i = 0; i < placed_chests.size(); ++i) {
+        const Chest& chest = placed_chests[i];
+        const TilePos tile = chest.get_tile();
+        out.objects.push_back(WorldObjectSnapshot{
+                .object_id = static_cast<uint32_t>(i + 1),
+                .zone_id = chest.get_zone_id(),
+                .type = ObjectType::CHEST,
+                .pos_x = static_cast<float>(tile.x),
+                .pos_y = static_cast<float>(tile.y),
+        });
+    }
+
     out.modified_tiles.reserve(tilled_soil.size());
     for (const auto& [tile, plot]: tilled_soil) {
         const CropData* data = crop_data(plot.crop);
@@ -499,3 +519,25 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
 }
 
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }
+
+bool Farm::place_chest(TilePos tile, uint16_t zone_id) {
+    if (chest_at(tile) != nullptr) {
+        return false;
+    }
+    placed_chests.emplace_back(tile, zone_id);
+    return true;
+}
+
+Chest* Farm::chest_at(TilePos tile) {
+    const auto it = std::find_if(placed_chests.begin(), placed_chests.end(),
+                                 [tile](const Chest& chest) { return chest.get_tile() == tile; });
+    return it == placed_chests.end() ? nullptr : &*it;
+}
+
+const Chest* Farm::chest_at(TilePos tile) const {
+    const auto it = std::find_if(placed_chests.begin(), placed_chests.end(),
+                                 [tile](const Chest& chest) { return chest.get_tile() == tile; });
+    return it == placed_chests.end() ? nullptr : &*it;
+}
+
+const std::vector<Chest>& Farm::chests() const { return placed_chests; }
