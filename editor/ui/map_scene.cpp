@@ -25,14 +25,15 @@ MapScene::MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject* pare
         map_rows(rows),
         map_cols(cols),
         with_grid(with_grid),
-        ground_items(std::size_t(rows) * cols, nullptr),
-        object_items(std::size_t(rows) * cols, nullptr),
-        portal_items(std::size_t(rows) * cols, nullptr),
-        entity_items(std::size_t(rows) * cols, nullptr) {
+        ground(rows, cols),
+        objects(rows, cols),
+        portals(rows, cols),
+        entities(rows, cols) {
     setSceneRect(0, 0, cols * tileSize, rows * tileSize);
     if (with_grid) {
         setBackgroundBrush(QColor(40, 40, 40));
     }
+
     create_grid_map();
 }
 
@@ -68,41 +69,16 @@ void MapScene::clear_grid_map() {
     for (QGraphicsItem* item: grid_items) {
         delete item;
     }
+    
     grid_items.clear();
 }
 
 void MapScene::resize(uint16_t rows, uint16_t cols) {
     hide_area_preview();
 
-    std::vector<QGraphicsPixmapItem*> new_ground(std::size_t(rows) * cols, nullptr);
-    std::vector<QGraphicsPixmapItem*> new_object(std::size_t(rows) * cols, nullptr);
-    std::vector<QGraphicsItem*> new_portal(std::size_t(rows) * cols, nullptr);
-    std::vector<QGraphicsPixmapItem*> new_entity(std::size_t(rows) * cols, nullptr);
-
-    for (int row = 0; row < map_rows; ++row) {
-        for (int col = 0; col < map_cols; ++col) {
-            QGraphicsPixmapItem* ground = item_at(row, col, TileLayer::BACKGROUND);
-            QGraphicsPixmapItem* object = item_at(row, col, TileLayer::FOREGROUND);
-            QGraphicsItem* portal = portal_items[row * map_cols + col];
-            QGraphicsPixmapItem* entity = entity_items[row * map_cols + col];
-            if (row < rows && col < cols) {
-                new_ground[row * cols + col] = ground;
-                new_object[row * cols + col] = object;
-                new_portal[row * cols + col] = portal;
-                new_entity[row * cols + col] = entity;
-            } else {
-                delete ground;
-                delete object;
-                delete portal;
-                delete entity;
-            }
-        }
+    for (CellItems* cells: {&ground, &objects, &portals, &entities}) {
+        cells->resize(rows, cols);
     }
-
-    ground_items = std::move(new_ground);
-    object_items = std::move(new_object);
-    portal_items = std::move(new_portal);
-    entity_items = std::move(new_entity);
 
     map_rows = rows;
     map_cols = cols;
@@ -112,18 +88,34 @@ void MapScene::resize(uint16_t rows, uint16_t cols) {
     setSceneRect(0, 0, cols * map_tileSize, rows * map_tileSize);
 }
 
-QGraphicsPixmapItem*& MapScene::item_at(int row, int col, TileLayer layer) {
-    auto& items = (layer == TileLayer::BACKGROUND) ? ground_items : object_items;
-    return items[row * map_cols + col];
+CellItems& MapScene::layer_items(TileLayer layer) {
+    return layer == TileLayer::BACKGROUND ? ground : objects;
+}
+
+void MapScene::place(CellItems& cells, int row, int col, QGraphicsItem* item, qreal z,
+                     const QString& tooltip) {
+    item->setZValue(z);
+    item->setToolTip(tooltip);
+    cells.set(row, col, item);
 }
 
 void MapScene::set_tile(int row, int col, TileLayer layer, const QPixmap& pixmap,
                         uint8_t footprint_w, uint8_t footprint_h) {
-    clear_tile(row, col, layer);
+    place(layer_items(layer), row, col,
+          add_asset_item(row, col, pixmap, footprint_w, footprint_h),
+          layer == TileLayer::BACKGROUND ? BACKGROUND_Z : FOREGROUND_Z);
+}
 
-    QGraphicsPixmapItem* item = add_asset_item(row, col, pixmap, footprint_w, footprint_h);
-    item->setZValue(layer == TileLayer::BACKGROUND ? BACKGROUND_Z : FOREGROUND_Z);
-    item_at(row, col, layer) = item;
+std::optional<GridCell> MapScene::object_anchor_at(int row, int col) const {
+    const QRectF cell(col * map_tileSize, row * map_tileSize, map_tileSize, map_tileSize);
+
+    for (const QGraphicsItem* item: items(cell, Qt::IntersectsItemShape, Qt::DescendingOrder)) {
+        if (const std::optional<GridCell> anchor = objects.cell_of(item)) {
+            return anchor;
+        }
+    }
+    
+    return std::nullopt;
 }
 
 QGraphicsPixmapItem* MapScene::add_asset_item(int row, int col, const QPixmap& pixmap,
@@ -141,74 +133,34 @@ QGraphicsPixmapItem* MapScene::add_asset_item(int row, int col, const QPixmap& p
     return item;
 }
 
-void MapScene::clear_tile(int row, int col, TileLayer layer) {
-    QGraphicsPixmapItem*& item = item_at(row, col, layer);
-    delete item;
-    item = nullptr;
-}
+void MapScene::clear_tile(int row, int col, TileLayer layer) { layer_items(layer).clear(row, col); }
 
 void MapScene::clear_tiles() {
-    for (auto* items: {&ground_items, &object_items}) {
-        for (QGraphicsPixmapItem*& item: *items) {
-            delete item;
-            item = nullptr;
-        }
-    }
+    ground.clear_all();
+    objects.clear_all();
 }
 
 void MapScene::set_portal(int row, int col, const QString& tooltip) {
-    clear_portal(row, col);
-
     QGraphicsRectItem* item = addRect(col * map_tileSize, row * map_tileSize, map_tileSize,
                                       map_tileSize, QPen(PORTAL_COLOR.darker(), 0), PORTAL_COLOR);
-    item->setZValue(PORTAL_Z);
-    item->setToolTip(tooltip);
-    portal_items[row * map_cols + col] = item;
+    place(portals, row, col, item, PORTAL_Z, tooltip);
 }
 
 void MapScene::set_portal(int row, int col, const QPixmap& pixmap, const QString& tooltip) {
-    clear_portal(row, col);
-
-    QGraphicsPixmapItem* item = add_asset_item(row, col, pixmap, 1, 1);
-    item->setZValue(PORTAL_Z);
-    item->setToolTip(tooltip);
-    portal_items[row * map_cols + col] = item;
+    place(portals, row, col, add_asset_item(row, col, pixmap, 1, 1), PORTAL_Z, tooltip);
 }
 
-void MapScene::clear_portal(int row, int col) {
-    QGraphicsItem*& item = portal_items[row * map_cols + col];
-    delete item;
-    item = nullptr;
-}
+void MapScene::clear_portal(int row, int col) { portals.clear(row, col); }
 
-void MapScene::clear_portals() {
-    for (QGraphicsItem*& item: portal_items) {
-        delete item;
-        item = nullptr;
-    }
-}
+void MapScene::clear_portals() { portals.clear_all(); }
 
 void MapScene::set_entity(int row, int col, const QPixmap& pixmap, const QString& tooltip) {
-    clear_entity(row, col);
-
-    QGraphicsPixmapItem* item = add_asset_item(row, col, pixmap, 1, 1);
-    item->setZValue(FOREGROUND_Z);
-    item->setToolTip(tooltip);
-    entity_items[row * map_cols + col] = item;
+    place(entities, row, col, add_asset_item(row, col, pixmap, 1, 1), FOREGROUND_Z, tooltip);
 }
 
-void MapScene::clear_entity(int row, int col) {
-    QGraphicsPixmapItem*& item = entity_items[row * map_cols + col];
-    delete item;
-    item = nullptr;
-}
+void MapScene::clear_entity(int row, int col) { entities.clear(row, col); }
 
-void MapScene::clear_entities() {
-    for (QGraphicsPixmapItem*& item: entity_items) {
-        delete item;
-        item = nullptr;
-    }
-}
+void MapScene::clear_entities() { entities.clear_all(); }
 
 
 void MapScene::mousePressEvent(QGraphicsSceneMouseEvent* event) {

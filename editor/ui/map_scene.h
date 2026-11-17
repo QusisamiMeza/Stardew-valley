@@ -3,9 +3,11 @@
 
 #include <QGraphicsScene>
 #include <cstdint>
+#include <optional>
 #include <vector>
 
 #include "model/assets_info.h"
+#include "utils/cell_items.h"
 
 class QGraphicsItem;
 class QGraphicsPixmapItem;
@@ -25,6 +27,8 @@ public:
                   uint8_t footprint_h = 1);
     void clear_tile(int row, int col, TileLayer layer);
     void clear_tiles();
+
+    std::optional<GridCell> object_anchor_at(int row, int col) const;
 
     void set_portal(int row, int col, const QString& tooltip);
     void set_portal(int row, int col, const QPixmap& pixmap, const QString& tooltip);
@@ -58,16 +62,17 @@ private:
 
     QGraphicsRectItem* area_preview = nullptr;
 
-    // TODO? Template Class??
-    std::vector<QGraphicsPixmapItem*> ground_items;
-    std::vector<QGraphicsPixmapItem*> object_items;
-    std::vector<QGraphicsItem*> portal_items;
-    std::vector<QGraphicsPixmapItem*> entity_items;
+    CellItems ground;
+    CellItems objects;
+    CellItems portals;
+    CellItems entities;
     std::vector<QGraphicsItem*> grid_items;
 
     void create_grid_map();
     void clear_grid_map();
-    QGraphicsPixmapItem*& item_at(int row, int col, TileLayer layer);
+    CellItems& layer_items(TileLayer layer);
+    void place(CellItems& cells, int row, int col, QGraphicsItem* item, qreal z,
+               const QString& tooltip = QString());
     QGraphicsPixmapItem* add_asset_item(int row, int col, const QPixmap& pixmap,
                                         uint8_t footprint_w, uint8_t footprint_h);
     bool cell_at(const QPointF& pos, int& row, int& col) const;

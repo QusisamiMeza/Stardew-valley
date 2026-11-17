@@ -32,14 +32,6 @@ const std::size_t MAX_CHESTS_PER_LEVEL = 3;
 const char* zone_type_name(ZoneType type);
 bool zone_type_from_name(const std::string& name, ZoneType& type);
 
-// Zona = escena independiente con una grilla de celdas por capa.
-// Cada celda de la grilla guarda el indice de su tipo de celda dentro de la
-// paleta compartida del mapa: la solidez y el asset son del tipo de celda, no
-// de la celda.
-// El fondo siempre tiene tile. En la capa de objetos solo se guarda el ancla
-// (celda superior izquierda) de cada objeto; las celdas vacias o cubiertas por
-// su huella valen NO_TILE. Una grilla paralela guarda, en cada celda cubierta,
-// el desplazamiento hasta el ancla de su objeto.
 class Zone {
 public:
     Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height);

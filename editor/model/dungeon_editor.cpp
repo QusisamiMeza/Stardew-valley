@@ -135,6 +135,7 @@ std::optional<std::pair<float, float>> DungeonEditor::free_cell_next_to(
                                                       {-1, 1}, {1, 1},  {-1, -1}, {1, -1}};
     const int px = int(std::floor(portal.x));
     const int py = int(std::floor(portal.y));
+    
     for (const auto& [dx, dy]: offsets) {
         const int x = px + dx;
         const int y = py + dy;

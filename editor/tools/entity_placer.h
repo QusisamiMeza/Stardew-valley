@@ -1,15 +1,28 @@
 #ifndef ENTITY_PLACER_H
 #define ENTITY_PLACER_H
 
-// Operaciones que EntityTool necesita del editor
+class EditorDialogs;
+class MapEditor;
+class MapScene;
+class ZoneView;
+
 class EntityPlacer {
 public:
-    // Coloca en la celda la entidad del asset seleccionado (NPC, cama)
-    virtual void place_entity(int row, int col) = 0;
-    // Borra la entidad de la celda, si hay una (los portales no cuentan)
-    virtual void remove_entity(int row, int col) = 0;
+    EntityPlacer(MapEditor& editor, MapScene& scene, ZoneView& view,
+                 const EditorDialogs& dialogs);
 
-    virtual ~EntityPlacer() = default;
+    void place_entity(int row, int col);
+    void remove_entity(int row, int col);
+    void clear_cell(int row, int col);
+
+private:
+    MapEditor& editor;
+    MapScene& scene;
+    ZoneView& view;
+    const EditorDialogs& dialogs;
+
+    void place_dungeon_portal(int row, int col);
+    void remove_portal(int row, int col);
 };
 
 #endif  // ENTITY_PLACER_H
