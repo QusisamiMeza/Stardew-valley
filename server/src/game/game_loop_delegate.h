@@ -5,8 +5,8 @@
 #include <string>
 
 #include "../../../common/protocol/messages/chat_message.h"
-#include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/chest_contents.h"
+#include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
 

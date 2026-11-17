@@ -397,8 +397,7 @@ WorldSnapshot ClientProtocol::receive_world_snapshot() {
             [this]() { return receive_world_object_snapshot(); });
     dto.projectiles =
             receive_vector<ProjectileSnapshot>([this]() { return receive_projectile_snapshot(); });
-    dto.minerals =
-            receive_vector<MineralSnapshot>([this]() { return receive_mineral_snapshot(); });
+    dto.minerals = receive_vector<MineralSnapshot>([this]() { return receive_mineral_snapshot(); });
 
     return dto;
 }

@@ -14,8 +14,8 @@
 #include "../../../common/game_types.h"
 #include "../../../common/map/map.h"
 #include "../../../common/protocol/messages/action.h"
-#include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/messages/chest_contents.h"
+#include "../../../common/protocol/messages/world_snapshot.h"
 #include "../game_config.h"
 #include "dungeon/dungeon.h"
 #include "farm/animal_system.h"
@@ -235,7 +235,8 @@ private:
 
     // La celda del cofre sobre el que quiere operar el jugador, validada: que
     // este consciente, sin una accion en curso y con la celda al alcance.
-    std::optional<TilePos> chest_action_tile(const Player& actor, float target_x, float target_y) const;
+    std::optional<TilePos> chest_action_tile(const Player& actor, float target_x,
+                                             float target_y) const;
 
     void interact_in_farm(Player& actor, const Zone& zone, const Action& action);
     void interact_in_barn(Player& actor, const Zone& zone, const Action& action);

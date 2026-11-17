@@ -4,9 +4,9 @@
 #include <variant>
 
 #include "../../../common/protocol/messages/chat_message.h"
+#include "../../../common/protocol/messages/chest_contents.h"
 #include "../../../common/protocol/messages/game_info.h"
 #include "../../../common/protocol/messages/inventory.h"
-#include "../../../common/protocol/messages/chest_contents.h"
 #include "../../../common/protocol/messages/join_response.h"
 #include "../../../common/protocol/messages/multiplayer_status.h"
 #include "../../../common/protocol/messages/world_info.h"
@@ -15,8 +15,7 @@
 // Todo lo que el game loop le manda a un cliente puntual por su queue de
 // salida. Es un variant: agregar un evento nuevo (mapa, chat, inventario) es
 // sumarle una alternativa, sin tocar el Sender.
-using ServerMessage =
-        std::variant<JoinResponse, WorldSnapshot, ChatMessage, Inventory, ChestContents, WorldList, GameList,
-                     MultiplayerStatus>;
+using ServerMessage = std::variant<JoinResponse, WorldSnapshot, ChatMessage, Inventory,
+                                   ChestContents, WorldList, GameList, MultiplayerStatus>;
 
 #endif  // SERVER_MESSAGE_H

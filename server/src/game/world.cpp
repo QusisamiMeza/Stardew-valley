@@ -500,7 +500,8 @@ std::optional<ChestContents> World::chest_contents_for(uint32_t player_id, float
     };
 }
 
-std::optional<TilePos> World::chest_action_tile(const Player& actor, float target_x, float target_y) const {
+std::optional<TilePos> World::chest_action_tile(const Player& actor, float target_x,
+                                                float target_y) const {
     if (actor.is_unconscious() || actor.is_action_in_progress()) {
         return std::nullopt;
     }
