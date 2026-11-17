@@ -29,7 +29,8 @@ public:
     // Procesa el picado de una roca en la zona dada
     bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost = 2);
 
-    HitEnemyResult handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost = 2);
+    HitEnemyResult handle_sword(Player& player, const Zone& zone, TilePos tile,
+                                uint16_t energy_cost = 2);
 
     bool is_skull_room(uint16_t zone_id) const;
     bool player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) const;
@@ -66,7 +67,7 @@ private:
 
     const uint8_t DEFAULT_MINERALS_PER_ROOM = 5;
 
-    std::set<TilePos> reserved_mineral_tiles(const Zone& zone, const Map& world_map) const;
+    std::set<TilePos> reserved_spawn_tiles(const Zone& zone, const Map& world_map) const;
     void reserve_portal_targets(const Zone& zone, const Map& world_map,
                                 std::set<TilePos>& reserved) const;
     void reserve_next_portal_access(const Zone& zone, std::set<TilePos>& reserved) const;

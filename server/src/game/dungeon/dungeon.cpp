@@ -15,7 +15,8 @@ void Dungeon::initialize(Map& world_map) {
 
         Room room(zone.id(), zone.dungeon_level());
         room.load_editor_hints(zone);
-        const std::set<TilePos> reserved = reserved_mineral_tiles(zone, world_map);
+        const std::set<TilePos> reserved = reserved_spawn_tiles(zone, world_map);
+        room.spawn_traps(zone, reserved);
         room.spawn_minerals(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
         room.spawn_enemies(zone);
 
@@ -42,7 +43,8 @@ bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t 
     return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
 }
 
-HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
+HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile,
+                                     uint16_t energy_cost) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
         return HitEnemyResult{false, std::nullopt};
@@ -102,11 +104,11 @@ void Dungeon::reset_room(Zone& zone, const Map& world_map) {
         return;
     }
 
-    const std::set<TilePos> reserved = reserved_mineral_tiles(zone, world_map);
+    const std::set<TilePos> reserved = reserved_spawn_tiles(zone, world_map);
     room->reset(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
 }
 
-std::set<TilePos> Dungeon::reserved_mineral_tiles(const Zone& zone, const Map& world_map) const {
+std::set<TilePos> Dungeon::reserved_spawn_tiles(const Zone& zone, const Map& world_map) const {
     std::set<TilePos> reserved;
     reserve_portal_targets(zone, world_map, reserved);
     reserve_next_portal_access(zone, reserved);

@@ -17,7 +17,7 @@ SoundCatalog::SoundCatalog(SoundManager& sounds):
                 {ZoneType::HOUSE, "audio/music/cabin.mp3"},
                 {ZoneType::TOWN, "audio/music/town.mp3"},
                 {ZoneType::DUNGEON, "audio/music/dungeon.mp3"},
-                //{ZoneType::COMMUNITY_CENTER, "audio/music/cc.mp3"},
+                {ZoneType::COMMUNITY_CENTER, "audio/music/cc.mp3"},
         },
         tool_effects{
                 {ItemType::WATERING_CAN, "water"},

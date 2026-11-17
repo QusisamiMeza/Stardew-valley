@@ -13,12 +13,14 @@
 #include "../movement_system.h"
 #include "../player.h"
 #include "../player_registry.h"
+#include "../utils/interaction.h"
 #include "../utils/tile_pos.h"
 #include "enemy/enemy.h"
 #include "map/zone.h"
 
 #include "mineral_catalog.h"
 #include "mineral_rock.h"
+#include "trap.h"
 
 struct DungeonChest {
     TilePos position;
@@ -36,7 +38,7 @@ struct HitEnemyResult {
 // Administra un piso o nivel específico de la mazmorra.
 class Room {
 public:
-    Room(uint16_t zone_id, uint8_t room_level, CombatConfig config = CombatConfig());
+    Room(uint16_t zone_id, uint8_t room_level, const CombatConfig& config = CombatConfig());
 
     ~Room() = default;
 
@@ -66,7 +68,10 @@ public:
     // Spawnea enemigos alrededor de los hints del editor.
     // Si ya habia enemigos, los limpia y spawnea//
     // Si no hay hints del editor, usa todas las celdas
-    void spawn_enemies(Zone& zone);
+    void spawn_enemies(const Zone& zone);
+
+    // Pone pinches y lanzallamas al azar, sin tocar las celdas reservadas.
+    void spawn_traps(const Zone& zone, const std::set<TilePos>& reserved);
 
     // Pone un enemigo del tipo dado en el centro de la celda, sin validarla.
     // Un vampiro queda sin pareja. Devuelve el enemigo creado.
@@ -106,15 +111,19 @@ private:
     uint32_t next_enemy_id = 1;
     uint32_t next_spawn_group_id = 1;
     uint32_t next_projectile_id = 1;
+    uint32_t next_trap_id = 1;
     uint32_t next_rock_id;
     std::vector<MineralRock> rocks;
     std::vector<TilePos> enemy_spawn_hints;
     std::vector<DungeonChest> chests;
     std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<Projectile> projectiles;
-    std::unordered_set<uint32_t> damaged_players;
+    std::vector<Trap> traps;
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
+    std::vector<FlameSetup> collect_flamethrower_walls(const Zone& zone,
+                                                       const std::set<TilePos>& reserved) const;
+    std::unordered_set<uint32_t> damaged_players;
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;
     std::vector<TilePos> collect_walkable_tiles(const Zone& zone,
                                                 const std::set<TilePos>& reserved) const;
@@ -128,6 +137,12 @@ private:
     void update_projectiles(float delta_time, const Zone& zone, PlayerRegistry& players,
                             const MovementSystem& movement);
 
+    void update_traps(float delta_time, PlayerRegistry& players);
+
+    void spawn_spikes(const Zone& zone, const std::set<TilePos>& reserved);
+
+    void spawn_flamethrowers(const Zone& zone, const std::set<TilePos>& reserved);
+
     void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id);
 
     // La pareja de vampiros: uno de cada sexo, enlazados entre si.
@@ -136,6 +151,12 @@ private:
     void add_enemy(const Zone& zone, std::unique_ptr<Enemy> enemy);
 
     void check_blood_spilled(const Player& player);
+
+    float random_initial_delay();
+
+    bool is_near_portal(const Zone& zone, TilePos tile) const;
+
+    bool has_trap_at(TilePos tile) const;
 
     std::vector<TilePos> find_free_cluster(const Zone& zone, TilePos center,
                                            std::size_t needed) const;
