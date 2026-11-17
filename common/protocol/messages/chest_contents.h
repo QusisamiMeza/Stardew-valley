@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "../protocol_enums.h"
+
 #include "inventory.h"
 
 struct ChestContents {

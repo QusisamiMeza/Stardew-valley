@@ -20,6 +20,10 @@ const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 // plantacion. Esto sale cuando exista la compra.
 constexpr uint8_t STARTING_SEEDS_PER_CROP = 5;
 
+// TEMPORAL: sin Robin no hay forma de conseguir un cofre, asi que todos
+// arrancan con uno para poder probar colocarlo, guardar y sacar.
+const uint8_t STARTING_CHESTS = 1;
+
 World::World(Map world_map, GameConfig game_config):
         world_map(std::move(world_map)),
         config(std::move(game_config)),
@@ -162,11 +166,15 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
         new_player.add_item(tool, 1);
     }
     // Sale de la tabla para que no haya una segunda lista de semillas que se
-    // desincronice. Deja el inventario en 8 de 9 slots: otra razon por la que
-    // es temporal.
+    // desincronice.
     for (const CropData& crop: all_crops()) {
         new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
+    // Va despues de herramientas y semillas, asi ocupa el ultimo slot libre.
+    // Con esto el inventario arranca lleno (9 de 9): otra razon por la que
+    // las semillas y el cofre iniciales son temporales.
+    // DESCOMENTAR ESTA LINEA PARA PROBAR
+    // new_player.add_item(ItemType::CHEST, STARTING_CHESTS);
 
     new_player.add_gold(rng.roll(101));
     players.add(std::move(new_player));
@@ -409,6 +417,8 @@ void World::register_action_handlers() {
     action_handlers[ActionType::USE_TOOL] = &World::handle_use_tool_action;
     action_handlers[ActionType::INTERACT] = &World::handle_interact_action;
     action_handlers[ActionType::GIVE_GIFT] = &World::handle_give_gift_action;
+    action_handlers[ActionType::DEPOSIT_ITEM] = &World::handle_deposit_item;
+    action_handlers[ActionType::WITHDRAW_ITEM] = &World::handle_withdraw_item;
 
     interaction_handlers[ZoneType::FARM] = &World::interact_in_farm;
     interaction_handlers[ZoneType::BARN] = &World::interact_in_barn;
@@ -464,6 +474,61 @@ void World::handle_interact_action(Player& actor, const Action& action) {
 
 void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/) {
     // TODO: necesita el guard (consciente, no ocupado, al alcance). Por ahora se descarta.
+}
+
+std::optional<ChestContents> World::chest_contents_for(uint32_t player_id, float target_x,
+                                                       float target_y) const {
+    const Player* actor = players.find(player_id);
+    if (actor == nullptr) {
+        return std::nullopt;
+    }
+
+    const std::optional<TilePos> tile = chest_action_tile(*actor, target_x, target_y);
+    if (!tile.has_value()) {
+        return std::nullopt;
+    }
+
+    const Chest* chest = farm.chest_at(*tile);
+    if (chest == nullptr) {
+        return std::nullopt;
+    }
+
+    return ChestContents{
+            .tile_x = tile->x,
+            .tile_y = tile->y,
+            .slots = chest->get_items().all(),
+    };
+}
+
+std::optional<TilePos> World::chest_action_tile(const Player& actor, float target_x, float target_y) const {
+    if (actor.is_unconscious() || actor.is_action_in_progress()) {
+        return std::nullopt;
+    }
+
+    const Zone* zone = zone_of(actor);
+    if (zone == nullptr || zone->type() != ZoneType::HOUSE) {
+        return std::nullopt;
+    }
+
+    return interaction::requested_tile(*zone, actor, target_x, target_y, INTERACTION_REACH);
+}
+
+void World::handle_deposit_item(Player& actor, const Action& action) {
+    const std::optional<TilePos> tile = chest_action_tile(actor, action.target_x, action.target_y);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    chest_system.deposit(farm, actor, *zone_of(actor), *tile, action.item_slot);
+}
+
+void World::handle_withdraw_item(Player& actor, const Action& action) {
+    const std::optional<TilePos> tile = chest_action_tile(actor, action.target_x, action.target_y);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    chest_system.withdraw(farm, actor, *zone_of(actor), *tile, action.item_slot);
 }
 
 void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
@@ -665,7 +730,7 @@ std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
     // datos de solo lectura y no se reconstruya en cada llamada. No es
     // estado mutable del objeto: es equivalente a una constante global con
     // alcance de función.
-    static constexpr std::array<ToolOption, 8> TABLE = {{
+    static constexpr std::array<ToolOption, 9> TABLE = {{
             {ItemType::HOE, PlayerAction::USE_TOOL, &World::till_tile, false},
             {ItemType::WATERING_CAN, PlayerAction::USE_TOOL, &World::water_tile, false},
             // Picar mineral lo anade al inventario
@@ -676,6 +741,8 @@ std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
             {ItemType::POTATO_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
             {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
             {ItemType::PUMPKIN_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
+            // Colocar el cofre lo saca del inventario
+            {ItemType::CHEST, PlayerAction::USE_TOOL, &World::place_chest, true},
     }};
 
     const auto it = std::find_if(TABLE.begin(), TABLE.end(),
@@ -751,6 +818,10 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
             dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
         }
     }
+}
+
+void World::place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    chest_system.place(farm, player_ref, players, zone, tile, config.player.tool_energy_cost);
 }
 
 void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {

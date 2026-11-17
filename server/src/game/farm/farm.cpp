@@ -295,7 +295,7 @@ void Farm::collect_bodies(std::vector<const Body*>& out) const {
     for (const Animal& animal: animals) {
         out.push_back(&animal.get_body());
     }
-    
+
     for (const Chest& chest: placed_chests) {
         out.push_back(&chest.get_body());
     }

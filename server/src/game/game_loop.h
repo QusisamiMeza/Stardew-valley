@@ -87,6 +87,8 @@ private:
     // tick: es estado privado que cambia pocas veces por partida.
     void send_inventory_to(uint32_t client_id);
 
+    void send_chest_contents_to(uint32_t client_id, float target_x, float target_y);
+
     Queue<GameCommand>& input_queue;
     std::string match_code;
     GameLoopDelegate& delegate;
