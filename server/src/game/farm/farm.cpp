@@ -291,6 +291,12 @@ std::size_t Farm::animal_capacity(AnimalType type) const {
 
 const std::vector<Animal>& Farm::get_animals() const { return animals; }
 
+void Farm::collect_bodies(std::vector<const Body*>& out) const {
+    for (const Animal& animal: animals) {
+        out.push_back(&animal.get_body());
+    }
+}
+
 AnimalDayReport Farm::advance_animals_day() {
     AnimalDayReport report;
     for (Animal& animal: animals) {

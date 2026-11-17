@@ -6,6 +6,7 @@
 #include <memory>
 #include <random>
 #include <set>
+#include <unordered_set>
 #include <vector>
 
 #include "../../config/combat_config.h"
@@ -25,6 +26,13 @@ struct DungeonChest {
     bool opened = false;
 };
 
+struct HitEnemyResult {
+    bool hit_occurred = false;
+    std::optional<DeathEvent> death_event = std::nullopt;
+
+    operator bool() const { return hit_occurred; }
+};
+
 // Administra un piso o nivel específico de la mazmorra.
 class Room {
 public:
@@ -39,16 +47,21 @@ public:
     void load_editor_hints(const Zone& zone);
 
     // Spawnea rocas minerales en celdas transitables de la zona
-    void spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count);
+    void spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count,
+                        const std::set<TilePos>& reserved = {});
 
     // Aplica el golpe del pico a una roca en la posición tile.
     // Si la roca es destruida, libera el tile en la zona para que vuelva a ser transitable.
     bool hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
                   uint16_t energy_cost = 2);
 
-    bool hit_enemy(Player& player, TilePos tile, uint16_t energy_cost = 2);
+    HitEnemyResult hit_enemy(Player& player, TilePos tile, uint16_t energy_cost = 2);
     // Abre un cofre abandonado en la posición tile y otorga su recompensa de oro al jugador.
     bool open_chest(Player& player, TilePos tile);
+
+    bool has_skull() const;
+    bool player_took_damage(uint32_t player_id) const;
+    void clear_player_damage_status(uint32_t player_id);
 
     // Spawnea enemigos alrededor de los hints del editor.
     // Si ya habia enemigos, los limpia y spawnea//
@@ -68,7 +81,8 @@ public:
     void update(float delta_time, const Zone& zone, PlayerRegistry& players,
                 const std::vector<const Body*>& obstacles, const MovementSystem& movement);
 
-    void reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count);
+    void reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count,
+               const std::set<TilePos>& reserved = {});
     void fill_snapshot(WorldSnapshot& out) const;
     const std::vector<MineralRock>& get_rocks() const;
     const std::vector<TilePos>& get_enemy_spawn_hints() const;
@@ -98,10 +112,12 @@ private:
     std::vector<DungeonChest> chests;
     std::vector<std::unique_ptr<Enemy>> enemies;
     std::vector<Projectile> projectiles;
+    std::unordered_set<uint32_t> damaged_players;
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;
-    std::vector<TilePos> collect_walkable_tiles(const Zone& zone) const;
+    std::vector<TilePos> collect_walkable_tiles(const Zone& zone,
+                                                const std::set<TilePos>& reserved) const;
 
     // Celdas donde puede pararse un enemigo: las transitables sin roca ni
     // ninguna entidad (portal, cofre) encima.

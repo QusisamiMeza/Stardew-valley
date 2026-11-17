@@ -1504,3 +1504,18 @@ TEST(FarmTest, SnapshotIncludesAnimals) {
     EXPECT_EQ(snapshot.animals[1].pos_x, 5u);
     EXPECT_EQ(snapshot.animals[1].pos_y, 15u);
 }
+
+TEST(FarmTest, CollectBodiesIncludesAllAnimals) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos(10, 20)));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN, TilePos(5, 15)));
+
+    std::vector<const Body*> bodies;
+    farm.collect_bodies(bodies);
+
+    ASSERT_EQ(bodies.size(), 2u);
+    EXPECT_FLOAT_EQ(bodies[0]->pos.x, 10.5f);
+    EXPECT_FLOAT_EQ(bodies[0]->pos.y, 21.0f);
+    EXPECT_FLOAT_EQ(bodies[1]->pos.x, 5.5f);
+    EXPECT_FLOAT_EQ(bodies[1]->pos.y, 16.0f);
+}

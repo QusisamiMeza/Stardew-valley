@@ -15,7 +15,8 @@ void Dungeon::initialize(Map& world_map) {
 
         Room room(zone.id(), zone.dungeon_level());
         room.load_editor_hints(zone);
-        room.spawn_minerals(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM);
+        const std::set<TilePos> reserved = reserved_mineral_tiles(zone, world_map);
+        room.spawn_minerals(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
         room.spawn_enemies(zone);
 
         rooms.push_back(std::move(room));
@@ -41,13 +42,38 @@ bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t 
     return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
 }
 
-bool Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
+HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
-        return false;
+        return HitEnemyResult{false, std::nullopt};
     }
 
     return room->hit_enemy(player, tile, energy_cost);
+}
+
+bool Dungeon::is_skull_room(uint16_t zone_id) const {
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        if (rooms[index].get_zone_id() == zone_id) {
+            return rooms[index].has_skull();
+        }
+    }
+    return false;
+}
+
+bool Dungeon::player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) const {
+    for (std::size_t index = 0; index < rooms.size(); ++index) {
+        if (rooms[index].get_zone_id() == zone_id) {
+            return rooms[index].player_took_damage(player_id);
+        }
+    }
+    return false;
+}
+
+void Dungeon::clear_player_damage_in_room(uint16_t zone_id, uint32_t player_id) {
+    Room* room = find_room(zone_id);
+    if (room != nullptr) {
+        room->clear_player_damage_status(player_id);
+    }
 }
 
 bool Dungeon::handle_interaction(Player& player, const Zone& zone, TilePos tile) {
@@ -66,17 +92,75 @@ void Dungeon::advance_day(Map& world_map) {
             continue;
         }
 
-        reset_room(*zone);
+        reset_room(*zone, world_map);
     }
 }
 
-void Dungeon::reset_room(Zone& zone) {
+void Dungeon::reset_room(Zone& zone, const Map& world_map) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
         return;
     }
 
-    room->reset(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM);
+    const std::set<TilePos> reserved = reserved_mineral_tiles(zone, world_map);
+    room->reset(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
+}
+
+std::set<TilePos> Dungeon::reserved_mineral_tiles(const Zone& zone, const Map& world_map) const {
+    std::set<TilePos> reserved;
+    reserve_portal_targets(zone, world_map, reserved);
+    reserve_next_portal_access(zone, reserved);
+    return reserved;
+}
+
+void Dungeon::reserve_portal_targets(const Zone& zone, const Map& world_map,
+                                     std::set<TilePos>& reserved) const {
+    for (const Zone& source_zone: world_map.zones()) {
+        for (const EntitySpawn& entity: source_zone.entities()) {
+            if (entity.kind != EntityKind::PORTAL || entity.target_zone != zone.id()) {
+                continue;
+            }
+
+            const uint16_t tile_x = tile_coord(entity.target_x);
+            const uint16_t tile_y = tile_coord(entity.target_y);
+            if (zone.in_bounds(tile_x, tile_y)) {
+                reserved.insert(TilePos(tile_x, tile_y));
+            }
+        }
+    }
+}
+
+void Dungeon::reserve_next_portal_access(const Zone& zone, std::set<TilePos>& reserved) const {
+    for (const EntitySpawn& entity: zone.entities()) {
+        if (entity.kind != EntityKind::PORTAL || entity.label != PORTAL_NEXT_LABEL) {
+            continue;
+        }
+
+        const TilePos portal_tile(tile_coord(entity.x), tile_coord(entity.y));
+        reserved.insert(portal_tile);
+        reserve_walkable_neighbors(zone, portal_tile, reserved);
+    }
+}
+
+void Dungeon::reserve_walkable_neighbors(const Zone& zone, TilePos center,
+                                         std::set<TilePos>& reserved) const {
+    const int offset_x[4] = {0, 0, -1, 1};
+    const int offset_y[4] = {-1, 1, 0, 0};
+
+    for (int index = 0; index < 4; ++index) {
+        const int x = static_cast<int>(center.x) + offset_x[index];
+        const int y = static_cast<int>(center.y) + offset_y[index];
+        if (x < 0 || y < 0 || x >= static_cast<int>(zone.width()) ||
+            y >= static_cast<int>(zone.height())) {
+            continue;
+        }
+
+        const uint16_t tile_x = static_cast<uint16_t>(x);
+        const uint16_t tile_y = static_cast<uint16_t>(y);
+        if (!zone.is_solid_at(tile_x, tile_y)) {
+            reserved.insert(TilePos(tile_x, tile_y));
+        }
+    }
 }
 
 bool Dungeon::change_level(Player& player, const Map& world_map, int32_t levels_delta) {

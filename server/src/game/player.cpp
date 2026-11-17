@@ -123,9 +123,9 @@ void Player::restore_half() { vitals.restore_half(); }
 
 void Player::restore_full() { vitals.restore_full(); }
 
-int16_t Player::get_bed_slot() const { return bed_slot; }
+std::optional<uint16_t> Player::get_bed_slot() const { return bed_slot; }
 
-void Player::set_bed_slot(int16_t slot) { bed_slot = slot; }
+void Player::set_bed_slot(std::optional<uint16_t> slot) { bed_slot = slot; }
 
 void Player::add_gold(uint32_t amount) { gold += amount; }
 

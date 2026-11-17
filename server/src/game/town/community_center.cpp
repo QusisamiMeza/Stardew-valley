@@ -2,8 +2,25 @@
 
 #include <utility>
 
-CommunityCenter::CommunityCenter(): rooms(), bundles_by_type(), rooms_by_type() {
+CommunityCenter::CommunityCenter():
+        rooms(), bundles_by_type(), rooms_by_type(), kill_handlers() {
     initialize_rooms();
+    initialize_kill_handlers();
+}
+
+void CommunityCenter::initialize_kill_handlers() {
+    kill_handlers[EnemyType::SKELETON] = [](CombatBundle& bundle, const DeathEvent& event) {
+        bundle.register_skeleton_kill(event.player_id, static_cast<uint8_t>(event.room_level));
+    };
+    kill_handlers[EnemyType::ORC] = [](CombatBundle& bundle, const DeathEvent& event) {
+        bundle.register_orc_kill(event.player_id, event.spawn_group_id);
+    };
+    kill_handlers[EnemyType::MALE_VAMPIRE] = [](CombatBundle& bundle, const DeathEvent& event) {
+        bundle.register_vampire_kill(event.player_id, event.spawn_group_id);
+    };
+    kill_handlers[EnemyType::FEMALE_VAMPIRE] = [](CombatBundle& bundle, const DeathEvent& event) {
+        bundle.register_vampire_kill(event.player_id, event.spawn_group_id);
+    };
 }
 
 void CommunityCenter::initialize_rooms() {
@@ -145,6 +162,39 @@ bool CommunityCenter::donate_gold(uint32_t amount, CommunityRewardContext& conte
         money_bundle->apply_reward(context);
     }
     return true;
+}
+
+void CommunityCenter::register_enemy_kill(const DeathEvent& death,
+                                          CommunityRewardContext& context) {
+    Bundle* bundle = find_bundle(BundleType::COMBAT);
+    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(bundle);
+    if (combat_bundle == nullptr || combat_bundle->is_completed()) {
+        return;
+    }
+
+    const auto handler_it = kill_handlers.find(death.type);
+    if (handler_it == kill_handlers.end()) {
+        return;
+    }
+
+    handler_it->second(*combat_bundle, death);
+    if (combat_bundle->is_completed()) {
+        combat_bundle->apply_reward(context);
+    }
+}
+
+void CommunityCenter::register_skull_survived(uint32_t player_id,
+                                              CommunityRewardContext& context) {
+    Bundle* bundle = find_bundle(BundleType::COMBAT);
+    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(bundle);
+    if (combat_bundle == nullptr || combat_bundle->is_completed()) {
+        return;
+    }
+
+    combat_bundle->register_skull_survived(player_id);
+    if (combat_bundle->is_completed()) {
+        combat_bundle->apply_reward(context);
+    }
 }
 
 void CommunityCenter::complete_bundle(BundleType bundle_type, CommunityRewardContext& context) {

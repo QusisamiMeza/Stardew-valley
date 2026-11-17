@@ -68,6 +68,9 @@ public:
     // Indice de la celda con ese id, o -1 si la zona no lo tiene.
     int tile_index_of(const std::string& id) const;
 
+    // Indice de la celda con ese asset_path, o -1 si la zona no lo tiene.
+    int tile_index_of_asset_path(const std::string& asset_path) const;
+
     // En BACKGROUND escribe la celda. En FOREGROUND coloca el objeto con ancla en
     // (x, y): marca su huella y borra los objetos que pise. Lanza
     // std::invalid_argument si la huella sale de la zona.

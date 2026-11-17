@@ -107,6 +107,9 @@ public:
     const Dungeon& get_dungeon() const;
     Dungeon& get_dungeon();
 
+    const Map& get_map() const;
+    Map& get_map();
+
     Town& get_town();
     const Town& get_town() const;
 
@@ -193,12 +196,21 @@ private:
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
 
+    // Retorna la casa del mapa, o nullptr si no existe.
+    const Zone* find_house_zone() const;
+
+    // Despierta al jugador junto a su cama, dentro de la casa.
+    void wake_player_in_house(Player& player_ref, const Zone& house_zone,
+                              std::optional<uint16_t> bed_slot);
+
     // Retorna el punto de aparición configurado para una zona.
     Position spawn_point_in(const Zone& zone) const;
 
     // Retorna el NPC más cercano en la zona dentro del radio reach, o nullptr si no hay ninguno.
     const EntitySpawn* find_closest_npc_in_reach(const Player& player, const Zone& zone,
                                                  float reach) const;
+
+    void check_skull_survival(const Player& player, uint16_t previous_zone_id);
 
     using ActionHandler = void (World::*)(Player&, const Action&);
     using InteractionHandler = void (World::*)(Player&, const Zone&, const Action&);
