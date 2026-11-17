@@ -778,7 +778,7 @@ TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
     });
     world.player(1)->set_zone_id(default_map::ZONE_BARN);
     world.player(1)->set_position(Position(2.5f, 2.5f));
-    ASSERT_NE(world.get_farm().animal_at(SECOND_COW_TILE), nullptr)
+    ASSERT_NE(world.get_farm().animal_at(default_map::ZONE_BARN, SECOND_COW_TILE), nullptr)
             << "las dos vacas tienen que caer en celdas distintas";
 
     world.apply_action(1, interact_action(FIRST_COW_TILE));
@@ -1273,4 +1273,139 @@ TEST_F(WorldTest, InteractDuringAnotherActionIsIgnored) {
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, PlayerMovementIsBlockedByAnimalObstacle) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 0, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    const Position initial_pos(2.5f, 1.5f);
+    world.player(1)->set_position(initial_pos);
+
+    world.apply_move_input(1, MoveInput{0, 1});
+    world.update(0.5f);
+
+    const Position new_pos = world.player(1)->position();
+    EXPECT_LT(new_pos.y, 2.5f);
+}
+
+TEST_F(WorldTest, LoadingUnconsciousPlayerWakesInHouseWithHalfVitals) {
+    World world(load_default_map());
+
+    PlayerSave save;
+    save.name = "pelusito";
+    save.username = "bruno";
+    save.zone_id = default_map::ZONE_DUNGEON_LEVEL_1;
+    save.pos_x = 2.5f;
+    save.pos_y = 2.5f;
+    save.health_current = 0;
+    save.health_max = 100;
+    save.energy_current = 0;
+    save.energy_max = 100;
+    save.bed_slot = 0;
+    save.inventory.push_back(InventorySlot{ItemType::PICKAXE, 1});
+
+    ASSERT_TRUE(world.add_player_from_save(1, save));
+
+    const Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    EXPECT_FALSE(player->is_unconscious());
+    EXPECT_EQ(player->zone_id(), default_map::ZONE_HOUSE);
+    EXPECT_EQ(player->to_snapshot().health_percent, 50u);
+    EXPECT_EQ(player->to_snapshot().energy_percent, 50u);
+    EXPECT_EQ(count_inventory_item(*player, ItemType::PICKAXE), 1u);
+}
+
+TEST_F(WorldTest, PickaxeDestroysSpawnedDungeonMineral) {
+    World world = make_world();
+    Zone* zone = world.get_map().find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
+    ASSERT_NE(zone, nullptr);
+
+    Room* room = world.get_dungeon().find_room(zone->id());
+    ASSERT_NE(room, nullptr);
+    ASSERT_FALSE(room->get_rocks().empty());
+
+    TilePos rock_tile(0, 0);
+    std::optional<TilePos> player_tile;
+    const int offset_x[4] = {0, 0, -1, 1};
+    const int offset_y[4] = {-1, 1, 0, 0};
+
+    for (const MineralRock& rock: room->get_rocks()) {
+        if (rock.is_destroyed()) {
+            continue;
+        }
+
+        const TilePos candidate_rock = rock.get_position();
+        for (int index = 0; index < 4; ++index) {
+            const int x = static_cast<int>(candidate_rock.x) + offset_x[index];
+            const int y = static_cast<int>(candidate_rock.y) + offset_y[index];
+            if (x < 0 || y < 0 || x >= static_cast<int>(zone->width()) ||
+                y >= static_cast<int>(zone->height())) {
+                continue;
+            }
+
+            const TilePos candidate_player(static_cast<uint16_t>(x), static_cast<uint16_t>(y));
+            if (zone->is_solid_at(candidate_player.x, candidate_player.y) ||
+                zone->is_occupied_at(candidate_player.x, candidate_player.y) ||
+                zone->find_entity_at(EntityKind::PORTAL, candidate_player.x, candidate_player.y) !=
+                        nullptr) {
+                continue;
+            }
+
+            rock_tile = candidate_rock;
+            player_tile = candidate_player;
+            break;
+        }
+
+        if (player_tile.has_value()) {
+            break;
+        }
+    }
+
+    ASSERT_TRUE(player_tile.has_value());
+
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(zone->id());
+    player->set_position(Position(static_cast<float>(player_tile->x) + 0.5f,
+                                  static_cast<float>(player_tile->y) + 0.5f));
+
+    for (int hit = 0; hit < 5; ++hit) {
+        use_tool(world, 1, rock_tile);
+    }
+
+    bool destroyed = false;
+    for (const MineralRock& rock: room->get_rocks()) {
+        if (rock.get_position() == rock_tile) {
+            destroyed = rock.is_destroyed();
+            break;
+        }
+    }
+
+    EXPECT_TRUE(destroyed);
+    EXPECT_FALSE(zone->is_solid_at(rock_tile.x, rock_tile.y));
+}
+
+TEST_F(WorldTest, UnconsciousPlayerCannotMine) {
+    World world = make_world();
+    Zone* zone = world.get_map().find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
+    ASSERT_NE(zone, nullptr);
+
+    Room* room = world.get_dungeon().find_room(zone->id());
+    ASSERT_NE(room, nullptr);
+    ASSERT_FALSE(room->get_rocks().empty());
+
+    const TilePos rock_tile = room->get_rocks()[0].get_position();
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(zone->id());
+    player->set_position(Position(static_cast<float>(rock_tile.x) + 0.5f,
+                                  static_cast<float>(rock_tile.y) + 0.5f));
+    player->set_health(0);
+    ASSERT_TRUE(player->is_unconscious());
+
+    use_tool(world, 1, rock_tile);
+
+    EXPECT_FALSE(room->get_rocks()[0].is_destroyed());
+    EXPECT_TRUE(zone->is_solid_at(rock_tile.x, rock_tile.y));
 }

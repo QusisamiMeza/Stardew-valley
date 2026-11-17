@@ -13,25 +13,31 @@ TEST(BedManagerTest, InitializesWithFourBeds) {
 TEST(BedManagerTest, AssignsConsecutiveSlotsToNewPlayers) {
     BedManager bed_manager;
 
-    const int16_t slot_0 = bed_manager.assign_bed("Player1");
-    const int16_t slot_1 = bed_manager.assign_bed("Player2");
-    const int16_t slot_2 = bed_manager.assign_bed("Player3");
-    const int16_t slot_3 = bed_manager.assign_bed("Player4");
+    const auto slot_0 = bed_manager.assign_bed("Player1");
+    const auto slot_1 = bed_manager.assign_bed("Player2");
+    const auto slot_2 = bed_manager.assign_bed("Player3");
+    const auto slot_3 = bed_manager.assign_bed("Player4");
 
-    EXPECT_EQ(slot_0, 0);
-    EXPECT_EQ(slot_1, 1);
-    EXPECT_EQ(slot_2, 2);
-    EXPECT_EQ(slot_3, 3);
+    ASSERT_TRUE(slot_0.has_value());
+    EXPECT_EQ(*slot_0, 0);
+    ASSERT_TRUE(slot_1.has_value());
+    EXPECT_EQ(*slot_1, 1);
+    ASSERT_TRUE(slot_2.has_value());
+    EXPECT_EQ(*slot_2, 2);
+    ASSERT_TRUE(slot_3.has_value());
+    EXPECT_EQ(*slot_3, 3);
 }
 
 TEST(BedManagerTest, ReassigningSamePlayerReturnsSameSlot) {
     BedManager bed_manager;
 
-    const int16_t first_assignment = bed_manager.assign_bed("Farmer");
-    const int16_t second_assignment = bed_manager.assign_bed("Farmer");
+    const auto first_assignment = bed_manager.assign_bed("Farmer");
+    const auto second_assignment = bed_manager.assign_bed("Farmer");
 
-    EXPECT_EQ(first_assignment, 0);
-    EXPECT_EQ(second_assignment, 0);
+    ASSERT_TRUE(first_assignment.has_value());
+    ASSERT_TRUE(second_assignment.has_value());
+    EXPECT_EQ(*first_assignment, 0);
+    EXPECT_EQ(*second_assignment, 0);
 }
 
 TEST(BedManagerTest, ExceedingBedCapacityReturnsInvalidSlot) {
@@ -42,8 +48,8 @@ TEST(BedManagerTest, ExceedingBedCapacityReturnsInvalidSlot) {
     bed_manager.assign_bed("P3");
     bed_manager.assign_bed("P4");
 
-    const int16_t slot_overflow = bed_manager.assign_bed("P5");
-    EXPECT_EQ(slot_overflow, -1);
+    const auto slot_overflow = bed_manager.assign_bed("P5");
+    EXPECT_FALSE(slot_overflow.has_value());
 }
 
 TEST(BedManagerTest, WakePositionAndBedTileMatchDesign) {
@@ -70,11 +76,14 @@ TEST(BedManagerTest, RegisterBedAssignmentRestoresSavedSlot) {
     BedManager bed_manager;
 
     bed_manager.register_bed_assignment(2, "VeteranPlayer");
-    EXPECT_EQ(bed_manager.find_bed_by_player("VeteranPlayer"), 2);
+    const auto veteran_slot = bed_manager.find_bed_by_player("VeteranPlayer");
+    ASSERT_TRUE(veteran_slot.has_value());
+    EXPECT_EQ(*veteran_slot, 2);
 
     // Un nuevo jugador toma el primer slot libre (0, no 2)
-    const int16_t new_player_slot = bed_manager.assign_bed("Newbie");
-    EXPECT_EQ(new_player_slot, 0);
+    const auto new_player_slot = bed_manager.assign_bed("Newbie");
+    ASSERT_TRUE(new_player_slot.has_value());
+    EXPECT_EQ(*new_player_slot, 0);
 }
 
 TEST(BedManagerTest, InitializesFromZoneWithBedEntity) {

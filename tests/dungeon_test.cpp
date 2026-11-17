@@ -1,6 +1,7 @@
 #include "game/dungeon/dungeon.h"
 
 #include <cstddef>
+#include <set>
 
 #include <gtest/gtest.h>
 
@@ -20,6 +21,11 @@ namespace {
 Map load_test_map() {
     MapParser parser;
     return parser.load(std::string(TEST_MAPS_DIR) + "/prueba_editor.toml");
+}
+
+Map load_default_test_map() {
+    MapParser parser;
+    return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml");
 }
 
 Player make_test_player() {
@@ -474,4 +480,97 @@ TEST(DungeonWorldTest, WorldSnapshotOnlyIncludesOccupiedRooms) {
     for (const EnemySnapshot& enemy: from_room.enemies) {
         EXPECT_EQ(enemy.zone_id, default_map::ZONE_DUNGEON_LEVEL_1);
     }
+}
+
+TEST(DungeonTest, MineralsAreSolidInDefaultMap) {
+    Map map = load_default_test_map();
+    Zone* dungeon_zone = map.find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    MineralCatalog catalog;
+    room.spawn_minerals(*dungeon_zone, catalog, 5);
+
+    ASSERT_FALSE(room.get_rocks().empty());
+    for (const MineralRock& rock: room.get_rocks()) {
+        const TilePos position = rock.get_position();
+        EXPECT_TRUE(dungeon_zone->is_solid_at(position.x, position.y));
+    }
+}
+
+TEST(DungeonTest, MineralsAvoidReservedArrivalAndNextPortalFront) {
+    Map map = load_test_map();
+    Zone* dungeon_zone = map.find_zone(8);
+    ASSERT_NE(dungeon_zone, nullptr);
+
+    Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
+    MineralCatalog catalog;
+    const std::set<TilePos> reserved{TilePos(8, 4), TilePos(8, 13)};
+
+    room.spawn_minerals(*dungeon_zone, catalog, 255, reserved);
+
+    ASSERT_FALSE(room.get_rocks().empty());
+    for (const MineralRock& rock: room.get_rocks()) {
+        EXPECT_FALSE(reserved.contains(rock.get_position()));
+    }
+}
+
+TEST(DungeonTest, ReservesArrivalAndNextPortalFrontForEveryRoom) {
+    Map map("reserved_map");
+
+    Tile wall;
+    wall.id = "wall";
+    wall.layer = TileLayer::BACKGROUND;
+    wall.is_solid = true;
+    wall.glyph = "##";
+    const uint16_t wall_index = map.add_tile(wall);
+    const uint16_t ground_index = static_cast<uint16_t>(map.tile_index_of("ground"));
+
+    Zone target_zone(8, ZoneType::DUNGEON, 1, 4, 4);
+    map.add_zone(target_zone);
+    Zone source_zone(5, ZoneType::DUNGEON, 0, 4, 4);
+    map.add_zone(source_zone);
+
+    Zone* target = map.find_zone(target_zone.id());
+    Zone* source = map.find_zone(source_zone.id());
+    ASSERT_NE(target, nullptr);
+    ASSERT_NE(source, nullptr);
+
+    for (uint16_t y = 0; y < target->height(); ++y) {
+        for (uint16_t x = 0; x < target->width(); ++x) {
+            target->set_tile(x, y, TileLayer::BACKGROUND, wall_index);
+        }
+    }
+    target->set_tile(2, 2, TileLayer::BACKGROUND, ground_index);
+    target->set_tile(1, 2, TileLayer::BACKGROUND, ground_index);
+
+    EntitySpawn arrival_portal;
+    arrival_portal.kind = EntityKind::PORTAL;
+    arrival_portal.label = PORTAL_NEXT_LABEL;
+    arrival_portal.x = 0.5f;
+    arrival_portal.y = 0.5f;
+    arrival_portal.target_zone = target_zone.id();
+    arrival_portal.target_x = 2.5f;
+    arrival_portal.target_y = 2.5f;
+    source->add_entity(arrival_portal);
+
+    EntitySpawn next_portal;
+    next_portal.kind = EntityKind::PORTAL;
+    next_portal.label = PORTAL_NEXT_LABEL;
+    next_portal.x = 1.5f;
+    next_portal.y = 3.5f;
+    next_portal.target_zone = source_zone.id();
+    next_portal.target_x = 0.5f;
+    next_portal.target_y = 0.5f;
+    target->add_entity(next_portal);
+
+    Dungeon dungeon;
+    dungeon.initialize(map);
+
+    Room* room = dungeon.find_room(target_zone.id());
+    ASSERT_NE(room, nullptr);
+    EXPECT_TRUE(room->get_rocks().empty());
+
+    dungeon.reset_room(*target, map);
+    EXPECT_TRUE(room->get_rocks().empty());
 }

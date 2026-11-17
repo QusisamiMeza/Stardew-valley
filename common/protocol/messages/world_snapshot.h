@@ -7,6 +7,7 @@
 #include "animal_snapshot.h"
 #include "dropped_item_snapshot.h"
 #include "enemy_snapshot.h"
+#include "mineral_snapshot.h"
 #include "player_snapshot.h"
 #include "projectile_snapshot.h"
 #include "tile_crop_snapshot.h"
@@ -25,6 +26,7 @@ struct WorldSnapshot {
     std::vector<DroppedItemSnapshot> dropped_items;
     std::vector<WorldObjectSnapshot> objects;
     std::vector<ProjectileSnapshot> projectiles;
+    std::vector<MineralSnapshot> minerals;
 };
 
 #endif  // WORLD_SNAPSHOT_H

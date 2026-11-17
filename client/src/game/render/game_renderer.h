@@ -20,6 +20,7 @@
 #include "drawable.h"
 #include "inventory_bar.h"
 #include "map_renderer.h"
+#include "mineral_renderer.h"
 #include "text_renderer.h"
 
 class GameRenderer {
@@ -39,6 +40,7 @@ private:
     SpriteCatalog sprites;
     AnimalRenderer animal_renderer;
     CropRenderer crop_renderer;
+    MineralRenderer mineral_renderer;
     TextRenderer text;
     ChatBox chat_box;
     InventoryBar inventory_bar;

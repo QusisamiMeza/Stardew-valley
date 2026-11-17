@@ -14,6 +14,7 @@
 #include "messages/inventory.h"
 #include "messages/join_game.h"
 #include "messages/join_response.h"
+#include "messages/mineral_snapshot.h"
 #include "messages/move_input.h"
 #include "messages/multiplayer_status.h"
 #include "messages/player_snapshot.h"

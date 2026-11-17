@@ -70,8 +70,8 @@ public:
     // Restablece vida y energia al maximo (despertar en su propia cama).
     void restore_full();
 
-    int16_t get_bed_slot() const;
-    void set_bed_slot(int16_t slot);
+    std::optional<uint16_t> get_bed_slot() const;
+    void set_bed_slot(std::optional<uint16_t> slot);
 
     void add_gold(uint32_t amount);
     void remove_gold(uint32_t amount);
@@ -209,7 +209,7 @@ private:
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;
-    int16_t bed_slot = -1;
+    std::optional<uint16_t> bed_slot = std::nullopt;
 
     PlayerAction current_action = PlayerAction::NONE;
     float action_time_left = 0.0f;

@@ -141,6 +141,21 @@ void ServerProtocol::send_projectile_snapshot(const ProjectileSnapshot& proj) {
     socket.sendall(&proj.pos_y, sizeof(proj.pos_y));
 }
 
+void ServerProtocol::send_mineral_snapshot(const MineralSnapshot& mineral) {
+    uint32_t rock_id_net = htonl(mineral.rock_id);
+    socket.sendall(&rock_id_net, sizeof(rock_id_net));
+
+    uint16_t zone_net = htons(mineral.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
+    uint8_t type = static_cast<uint8_t>(mineral.mineral_type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&mineral.pos_x, sizeof(mineral.pos_x));
+    socket.sendall(&mineral.pos_y, sizeof(mineral.pos_y));
+    socket.sendall(&mineral.hits_remaining, sizeof(mineral.hits_remaining));
+}
+
 void ServerProtocol::send_inventory_slot(const InventorySlot& slot) {
     uint8_t type = static_cast<uint8_t>(slot.type);
     socket.sendall(&type, sizeof(type));
@@ -284,6 +299,8 @@ void ServerProtocol::send_world_snapshot(const WorldSnapshot& dto) {
     send_vector(dto.projectiles, [this](const ProjectileSnapshot& projectile) {
         send_projectile_snapshot(projectile);
     });
+    send_vector(dto.minerals,
+                [this](const MineralSnapshot& mineral) { send_mineral_snapshot(mineral); });
 }
 
 void ServerProtocol::send_chat_message(const ChatMessage& dto) {

@@ -6,6 +6,7 @@
 #include <cstdint>
 
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../utils/body.h"
 #include "../utils/tile_pos.h"
 
 struct AnimalData {
@@ -57,12 +58,14 @@ public:
     uint16_t get_zone_id() const;
     void set_zone_id(uint16_t new_zone_id);
     const AnimalData& get_animal_data() const;
+    const Body& get_body() const;
 
 private:
     AnimalType type;
     TilePos pos;
     uint8_t days_since_product;
     uint16_t zone_id;
+    Body body;
 };
 
 #endif  // ANIMAL_H
