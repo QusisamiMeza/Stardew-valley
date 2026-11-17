@@ -560,7 +560,8 @@ float Room::random_initial_delay() {
     return dist(gen);
 }
 
-std::vector<FlameSetup> Room::collect_flamethrower_walls(const Zone& zone, const std::set<TilePos>& reserved) const {
+std::vector<FlameSetup> Room::collect_flamethrower_walls(const Zone& zone,
+                                                         const std::set<TilePos>& reserved) const {
     std::vector<FlameSetup> candidates;
 
     // Recorremos paredes (sólidas) para soportar las 4 direcciones
@@ -739,9 +740,7 @@ bool Room::player_took_damage(uint32_t player_id) const {
     return damaged_players.contains(player_id);
 }
 
-void Room::clear_player_damage_status(uint32_t player_id) {
-    damaged_players.erase(player_id);
-}
+void Room::clear_player_damage_status(uint32_t player_id) { damaged_players.erase(player_id); }
 
 const std::vector<MineralRock>& Room::get_rocks() const { return rocks; }
 

@@ -43,7 +43,8 @@ bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t 
     return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
 }
 
-HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile, uint16_t energy_cost) {
+HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile,
+                                     uint16_t energy_cost) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
         return HitEnemyResult{false, std::nullopt};
