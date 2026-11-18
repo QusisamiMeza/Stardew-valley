@@ -25,7 +25,7 @@ std::string strip_at(std::string name) {
 }  // namespace
 
 ChatManager::ChatManager(World& world, GameLoopDelegate& delegate):
-        world(world), delegate(delegate), handlers() {
+        world(world), delegate(delegate), community_center_command(world), handlers() {
     register_handlers();
 }
 
@@ -70,6 +70,13 @@ void ChatManager::handle(uint32_t sender_id, const ChatMessage& message) {
 }
 
 void ChatManager::handle_public(const Player& sender, const ChatMessage& message) {
+    if (message.message.rfind("/donar", 0) == 0) {
+        const auto [command_name, arguments] = split_command(message.message);
+        const std::string result = community_center_command.execute(sender.get_id(), arguments);
+        send_system_info(sender.get_id(), result);
+        return;
+    }
+
     ChatMessage out{ChatMessageType::PUBLIC, sender.name(), "", message.message};
     delegate.broadcast_chat(out);
 }
@@ -130,6 +137,8 @@ Merchant* ChatManager::resolve_merchant(uint32_t sender_id, const std::string& t
 
 void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
                                      const ChatMessage& message) {
+    const auto [command_name, arguments] = split_command(message.message);
+
     const std::string target_name = strip_at(message.target_name);
     Merchant* merchant = resolve_merchant(sender_id, target_name);
     if (merchant == nullptr) {
@@ -141,7 +150,6 @@ void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
         return;
     }
 
-    const auto [command_name, arguments] = split_command(message.message);
     const std::string response = merchant->handle_command(*player, command_name, arguments);
 
     ChatMessage reply{ChatMessageType::NPC_COMMAND, merchant->get_name(), sender.name(), response};

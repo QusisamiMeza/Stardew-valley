@@ -39,22 +39,22 @@ public:
 
     // Une al cliente a una partida actualmente activa en memoria
     // Devuelve nullopt si el cliente ya no está en el lobby.
-    std::optional<JoinStatus> join_active_match(uint32_t client_id, const JoinGame& payload,
-                                                const std::string& token_hash);
+    std::optional<JoinStatus> join_active_match(uint32_t client_id, const JoinGame& payload);
 
-    // Retoma una partida activa por nombre solo si el token ya pertenece a ella.
+    // Retoma una partida activa por nombre solo si el usuario ya pertenece a ella.
     std::optional<JoinStatus> resume_active_match_by_name(uint32_t client_id,
-                                                          const JoinGame& payload,
-                                                          const std::string& token_hash);
+                                                          const JoinGame& payload);
 
     // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente
     JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
-                                 const Map& map, const std::string& token_hash);
+                                 const Map& map);
 
     // Combina partidas activas en memoria con las guardadas en disco que le fueron pasadas,
-    // filtrando según pertenencia al token_hash.
-    std::vector<GameInfo> list(const std::string& token_hash,
+    // filtrando según pertenencia al username.
+    std::vector<GameInfo> list(const std::string& username,
                                const std::vector<GameSave>& saved) const;
+
+    bool is_user_online(const std::string& username) const;
 
     // Retorna true si hay una partida activa en memoria con dicho código.
     bool has_match(const std::string& code) const;
@@ -81,9 +81,12 @@ private:
 
     Match* find_match_by_invite_code_locked(const std::string& invite_code) const;
 
+    bool save_has_user(const GameSave& save, const std::string& username) const;
+    std::string save_player_name(const GameSave& save, const std::string& username) const;
+    GameInfo build_game_info(const GameSave& save, const std::string& username) const;
+
     JoinStatus transfer_client_to_match_locked(uint32_t client_id, Match& match,
-                                               const JoinGame& payload,
-                                               const std::string& token_hash);
+                                               const JoinGame& payload);
 };
 
 #endif  // MATCHES_MONITOR_H

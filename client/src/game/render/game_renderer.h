@@ -8,6 +8,7 @@
 
 #include "../chat/chat_box.h"
 #include "../hud/hud.h"
+#include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
 #include "map/map.h"
@@ -19,7 +20,7 @@
 #include "drawable.h"
 #include "inventory_bar.h"
 #include "map_renderer.h"
-#include "rock_renderer.h"
+#include "mineral_renderer.h"
 #include "text_renderer.h"
 
 class GameRenderer {
@@ -29,6 +30,7 @@ public:
     void render(const WorldSnapshot& snapshot, const Inventory& inventory);
     const Camera& get_camera() const;
     ChatBox& chat();
+    SettingsMenu& settings();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
@@ -38,7 +40,7 @@ private:
     SpriteCatalog sprites;
     AnimalRenderer animal_renderer;
     CropRenderer crop_renderer;
-    RockRenderer rock_renderer;
+    MineralRenderer mineral_renderer;
     TextRenderer text;
     ChatBox chat_box;
     InventoryBar inventory_bar;
@@ -48,6 +50,7 @@ private:
     uint32_t local_player_id;
     Camera camera;
     const Map& map;
+    SettingsMenu settings_menu;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

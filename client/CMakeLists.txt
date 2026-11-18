@@ -24,7 +24,6 @@ set(CMAKE_AUTORCC ON)
 add_executable(client
       src/main.cpp
       src/client_app.cpp
-      src/network/client_identity.cpp
       src/network/client_network.cpp
       src/network/receiver.cpp
       src/network/sender.cpp
@@ -40,6 +39,7 @@ add_executable(client
       assets/launcher/resources.qrc
       src/game/render/map_renderer.cpp
       src/game/render/crop_renderer.cpp
+      src/game/render/mineral_renderer.cpp
       src/game/render/camera.cpp
       src/game/sprites/texture_manager.cpp
       src/game/sprites/sprite_catalog.cpp
@@ -63,8 +63,13 @@ add_executable(client
       src/game/input/animal_input.cpp
       src/game/hud/clock_hud.cpp
       src/game/hud/money_hud.cpp
+      src/game/settings/settings_menu.cpp
+      src/game/input/settings_input.cpp
       src/game/chat/cheat_parser.cpp
-      src/game/render/rock_renderer.cpp
+      src/game/audio/music_player.cpp
+      src/game/audio/audio_manager.cpp
+      src/game/audio/sound_manager.cpp
+      src/game/audio/sound_catalog.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

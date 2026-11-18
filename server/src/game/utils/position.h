@@ -20,4 +20,10 @@ inline Position normalized(Position vector) {
     return Position(vector.x / length, vector.y / length);
 }
 
+inline float distance_sq(Position a, Position b) {
+    const float dx = a.x - b.x;
+    const float dy = a.y - b.y;
+    return (dx * dx) + (dy * dy);
+}
+
 #endif

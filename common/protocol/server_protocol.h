@@ -19,6 +19,7 @@ private:
     void send_dropped_item_snapshot(const DroppedItemSnapshot& item);
     void send_world_object_snapshot(const WorldObjectSnapshot& obj);
     void send_projectile_snapshot(const ProjectileSnapshot& proj);
+    void send_mineral_snapshot(const MineralSnapshot& mineral);
     void send_inventory_slot(const InventorySlot& slot);
     void send_world_info(const WorldInfo& info);
     void send_game_info(const GameInfo& info);

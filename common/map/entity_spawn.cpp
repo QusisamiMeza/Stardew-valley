@@ -9,6 +9,7 @@ const std::map<EntityKind, const char*> ENTITY_KIND_NAMES = {
         {EntityKind::PORTAL, "portal"},
         {EntityKind::NPC, "npc"},
         {EntityKind::CHEST, "chest"},
+        {EntityKind::BUNDLE, "bundle"},
 };
 
 const std::map<std::string, EntityKind> ENTITY_KIND_BY_NAME = {
@@ -17,6 +18,7 @@ const std::map<std::string, EntityKind> ENTITY_KIND_BY_NAME = {
         {"portal", EntityKind::PORTAL},
         {"npc", EntityKind::NPC},
         {"chest", EntityKind::CHEST},
+        {"bundle", EntityKind::BUNDLE},
 };
 
 const char* entity_kind_name(EntityKind kind) {
@@ -36,4 +38,8 @@ bool entity_kind_from_name(const std::string& name, EntityKind& kind) {
     }
 
     return false;
+}
+
+bool is_solid_entity(EntityKind kind) {
+    return kind == EntityKind::NPC || kind == EntityKind::CHEST;
 }

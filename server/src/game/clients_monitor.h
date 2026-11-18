@@ -22,15 +22,15 @@
 class ClientsMonitor {
 public:
     ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
-                   std::string owner_token_hash, GameConfig game_config = {});
+                   std::string owner_username, GameConfig game_config = {});
 
     // Valida e incorpora un cliente a la partida reservando su nombre y lugar.
-    JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler,
-                              const std::string& player_name, const std::string& token_hash);
+    JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler, const std::string& username,
+                              const std::string& player_name);
 
     // Confirma o libera la reserva de join y responde al cliente.
     void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
-                      const std::string& token_hash, const ServerMessage& response);
+                      const std::string& username, const ServerMessage& response);
 
     bool send(uint32_t client_id, const ServerMessage& message);
 
@@ -50,7 +50,11 @@ public:
 
     bool has_player_name(const std::string& name) const;
 
-    bool has_player_token(const std::string& token_hash) const;
+    bool has_user(const std::string& username) const;
+
+    std::string player_name_for_user(const std::string& username) const;
+
+    bool is_user_connected(const std::string& username) const;
 
     bool is_multiplayer() const;
 
@@ -60,19 +64,19 @@ public:
 
     std::string owner_name() const;
 
-    std::string owner_token_hash() const;
+    std::string owner_username() const;
 
     ClientsMonitor(const ClientsMonitor&) = delete;
     ClientsMonitor& operator=(const ClientsMonitor&) = delete;
 
 private:
     struct PendingJoin {
+        std::string username;
         std::string player_name;
-        std::string token_hash;
     };
 
-    void confirm_join_locked(uint32_t client_id, const std::string& player_name,
-                             const std::string& token_hash);
+    void confirm_join_locked(uint32_t client_id, const std::string& username,
+                             const std::string& player_name);
 
     Queue<GameCommand>& input_queue;
 
@@ -80,14 +84,15 @@ private:
     std::map<uint32_t, std::unique_ptr<ClientHandler>> clients;
     std::set<uint32_t> playing_clients;
     std::set<std::string> joined_names;
+    std::set<std::string> joined_users;
     std::map<uint32_t, std::string> name_by_client;
-    std::set<std::string> known_token_hashes;
-    std::map<std::string, std::string> known_player_tokens;
+    std::map<uint32_t, std::string> user_by_client;
+    std::map<std::string, std::string> saved_player_users;
     std::map<uint32_t, PendingJoin> pending_joins;
 
     std::size_t max_players;
     std::string owner_name_val;
-    std::string owner_hash;
+    std::string owner_user_val;
     bool multiplayer_mode;
 };
 

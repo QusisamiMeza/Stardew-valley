@@ -2,6 +2,7 @@
 #define GAME_SAVE_H
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -10,8 +11,8 @@
 #include "../../../common/protocol/protocol_enums.h"
 
 struct PlayerSave {
+    std::string username;
     std::string name;
-    std::string token_hash;
     PlayerAppearance appearance;
     float pos_x = 0.0f;
     float pos_y = 0.0f;
@@ -23,6 +24,7 @@ struct PlayerSave {
     uint16_t energy_max = 0;
     uint32_t gold = 0;
     uint8_t equipped_slot = 0;
+    std::optional<uint16_t> bed_slot = std::nullopt;
     std::vector<InventorySlot> inventory;
 };
 
@@ -41,6 +43,7 @@ struct AnimalSave {
     uint8_t days_since_product = 0;
     float pos_x = 0.0f;
     float pos_y = 0.0f;
+    uint16_t zone_id = 0;
 };
 
 struct GameSave {
@@ -48,6 +51,7 @@ struct GameSave {
     std::string game_name;
     std::string invite_code;
     std::string map_id;
+    std::string owner_username;
     std::string owner_name;
     PlayerAppearance owner_appearance;
     bool multiplayer = false;

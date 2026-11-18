@@ -54,6 +54,9 @@ void ServerProtocol::send_enemy_snapshot(const EnemySnapshot& enemy) {
     uint32_t enemy_id_net = htonl(enemy.enemy_id);
     socket.sendall(&enemy_id_net, sizeof(enemy_id_net));
 
+    uint16_t zone_net = htons(enemy.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
     uint8_t type = static_cast<uint8_t>(enemy.type);
     socket.sendall(&type, sizeof(type));
 
@@ -129,9 +132,28 @@ void ServerProtocol::send_projectile_snapshot(const ProjectileSnapshot& proj) {
     uint32_t projectile_id_net = htonl(proj.projectile_id);
     socket.sendall(&projectile_id_net, sizeof(projectile_id_net));
 
-    socket.sendall(&proj.type, sizeof(proj.type));
+    uint16_t zone_net = htons(proj.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
+    uint8_t type = static_cast<uint8_t>(proj.type);
+    socket.sendall(&type, sizeof(type));
     socket.sendall(&proj.pos_x, sizeof(proj.pos_x));
     socket.sendall(&proj.pos_y, sizeof(proj.pos_y));
+}
+
+void ServerProtocol::send_mineral_snapshot(const MineralSnapshot& mineral) {
+    uint32_t rock_id_net = htonl(mineral.rock_id);
+    socket.sendall(&rock_id_net, sizeof(rock_id_net));
+
+    uint16_t zone_net = htons(mineral.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
+    uint8_t type = static_cast<uint8_t>(mineral.mineral_type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&mineral.pos_x, sizeof(mineral.pos_x));
+    socket.sendall(&mineral.pos_y, sizeof(mineral.pos_y));
+    socket.sendall(&mineral.hits_remaining, sizeof(mineral.hits_remaining));
 }
 
 void ServerProtocol::send_inventory_slot(const InventorySlot& slot) {
@@ -155,6 +177,7 @@ bool ServerProtocol::is_connection_closed() const {
 
 CreateGame ServerProtocol::receive_create_game() {
     CreateGame dto;
+    dto.username = receive_string();
     dto.player_name = receive_string();
     dto.appearance = receive_player_appearance();
     dto.game_name = receive_string();
@@ -162,22 +185,21 @@ CreateGame ServerProtocol::receive_create_game() {
     uint8_t multiplayer_raw = 0;
     socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
     dto.multiplayer = multiplayer_raw != 0;
-    dto.token = receive_string();
     return dto;
 }
 
 JoinGame ServerProtocol::receive_join_game() {
     JoinGame dto;
+    dto.username = receive_string();
     dto.player_name = receive_string();
     dto.appearance = receive_player_appearance();
     dto.game_code = receive_string();
-    dto.token = receive_string();
     return dto;
 }
 
 ListGames ServerProtocol::receive_list_games() {
     ListGames dto;
-    dto.token = receive_string();
+    dto.username = receive_string();
     return dto;
 }
 
@@ -277,6 +299,8 @@ void ServerProtocol::send_world_snapshot(const WorldSnapshot& dto) {
     send_vector(dto.projectiles, [this](const ProjectileSnapshot& projectile) {
         send_projectile_snapshot(projectile);
     });
+    send_vector(dto.minerals,
+                [this](const MineralSnapshot& mineral) { send_mineral_snapshot(mineral); });
 }
 
 void ServerProtocol::send_chat_message(const ChatMessage& dto) {
@@ -320,6 +344,7 @@ void ServerProtocol::send_game_info(const GameInfo& info) {
     send_player_appearance(info.owner_appearance);
     uint8_t mp_raw = info.multiplayer ? 1 : 0;
     socket.sendall(&mp_raw, sizeof(mp_raw));
+    send_string(info.player_name);
 }
 
 void ServerProtocol::send_game_list(const GameList& dto) {

@@ -5,9 +5,11 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
+#include "../utils/body.h"
 #include "../utils/position.h"
 #include "../utils/tile_pos.h"
 #include "persistence/game_save.h"
@@ -19,6 +21,8 @@ struct AnimalDayReport {
     uint32_t ready_cows = 0;
     uint32_t ready_hens = 0;
 };
+
+class Zone;
 
 // El estado de la granja de una partida.
 //
@@ -50,14 +54,20 @@ public:
 
     const std::vector<Animal>& get_animals() const;
 
-    // Busca los animales dentro del radio de alcance del jugador (igual que con los NPCs)
-    std::vector<Animal*> find_animals_in_reach(Position player_pos, float reach);
-    std::vector<const Animal*> find_animals_in_reach(Position player_pos, float reach) const;
+    void collect_bodies(std::vector<const Body*>& out) const;
 
     AnimalDayReport advance_animals_day();
 
-    Animal* animal_at(TilePos tile);
-    const Animal* animal_at(TilePos tile) const;
+    void configure_barn_zone(const Zone& barn_zone);
+
+    // Determina si hay un animal en la celda y zona indicadas (para colisiones).
+    bool has_animal_at(uint16_t zone_id, TilePos tile) const;
+
+    Animal* animal_at(uint16_t zone_id, TilePos tile);
+    const Animal* animal_at(uint16_t zone_id, TilePos tile) const;
+
+    // Deja a todos los animales listos para producir (cheat).
+    void feed_all_animals();
 
     // Determina si la celda ya fue tratada.
     bool is_tilled(TilePos tile) const;
@@ -103,11 +113,21 @@ public:
     const std::map<TilePos, SoilTile>& soil() const;
 
 private:
+    Animal* animal_at(TilePos tile);
+    const Animal* animal_at(TilePos tile) const;
+
     TilePos default_spawn_position(AnimalType type, std::size_t index) const;
+    std::optional<TilePos> next_free_spawn_position(AnimalType type) const;
+    bool is_barn_walkable_tile(TilePos tile) const;
 
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;
+    uint16_t barn_zone_id = 0;
+    TilePos cow_spawn_base{2, 2};
+    TilePos hen_spawn_base{2, 3};
+    std::vector<TilePos> barn_walkable_tiles;
+    std::vector<TilePos> barn_spawn_candidates;
 };
 
 #endif  // FARM_H

@@ -25,14 +25,16 @@ public:
     // Inicializa la partida con el mapa base, nombre, código de invitación e ID del mapa.
     Match(Map initial_map, std::string game_name, std::string invite_code, std::string map_id,
           std::shared_ptr<SaveRepository> saves = nullptr, GameSave initial_save = {},
-          std::string owner_token_hash = "", GameConfig game_config = {});
+          std::string owner_username = "", GameConfig game_config = {});
 
     GameInfo get_game_info() const;
     const std::string& get_invite_code() const;
     bool is_multiplayer() const;
     std::string owner_name() const;
-    std::string owner_token_hash() const;
-    bool has_player_token(const std::string& token_hash) const;
+    std::string owner_username() const;
+    bool has_user(const std::string& username) const;
+    std::string player_name_for_user(const std::string& username) const;
+    bool is_user_connected(const std::string& username) const;
 
     // Inicia el hilo del ciclo de juego.
     void start();
@@ -44,8 +46,8 @@ public:
     void join();
 
     // Agrega un cliente a la partida.
-    JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler,
-                              const std::string& player_name, const std::string& token_hash);
+    JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler, const std::string& username,
+                              const std::string& player_name);
 
     // Enqueue un comando entrante. Lanza ClosedQueue si la partida se está cerrando.
     void enqueue(const GameCommand& command);
@@ -86,7 +88,7 @@ private:
 
     // Responde el resultado de un intento de unión al cliente.
     void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
-                      const std::string& token_hash = "") override;
+                      const std::string& username = "") override;
 
     // Envía el inventario a un cliente puntual.
     void send_inventory(uint32_t client_id, const Inventory& inventory) override;

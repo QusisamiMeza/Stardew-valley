@@ -13,7 +13,7 @@ protected:
     std::unique_ptr<ServerProtocol> server_proto;
 
     void SetUp() override {
-        const char* test_port = "8080";
+        const char* test_port = "48999";
 
         Socket listener(test_port);
 
@@ -50,6 +50,7 @@ protected:
                              float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
                              Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
         return EnemySnapshot{.enemy_id = id,
+                             .zone_id = 4,
                              .type = type,
                              .pos_x = x,
                              .pos_y = y,
@@ -108,23 +109,23 @@ TEST_F(ProtocolTest, CreateGame_AllFieldsRoundTrip) {
             .shirt = 5,
             .pants = 8,
     };
-    CreateGame sent{.player_name = "FarmerJohn",
+    CreateGame sent{.username = "user123",
+                    .player_name = "FarmerJohn",
                     .appearance = appearance,
                     .game_name = "PelicanFarm",
                     .map_name = "Standard",
-                    .multiplayer = true,
-                    .token = "tok123"};
+                    .multiplayer = true};
 
     client_proto->send_create_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::CREATE_GAME);
 
     CreateGame received = server_proto->receive_create_game();
+    EXPECT_EQ(received.username, sent.username);
     EXPECT_EQ(received.player_name, sent.player_name);
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_name, sent.game_name);
     EXPECT_EQ(received.map_name, sent.map_name);
     EXPECT_EQ(received.multiplayer, sent.multiplayer);
-    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, CreateGame_EmptyStringsRoundTrip) {
@@ -160,19 +161,19 @@ TEST_F(ProtocolTest, JoinGame_AllFieldsRoundTrip) {
             .shirt = 2,
             .pants = 14,
     };
-    JoinGame sent{.player_name = "Pandamos",
+    JoinGame sent{.username = "user_join",
+                  .player_name = "Pandamos",
                   .appearance = appearance,
-                  .game_code = "ABC123",
-                  .token = "tok_join"};
+                  .game_code = "ABC123"};
 
     client_proto->send_join_game(sent);
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::JOIN_GAME);
 
     JoinGame received = server_proto->receive_join_game();
+    EXPECT_EQ(received.username, sent.username);
     EXPECT_EQ(received.player_name, sent.player_name);
     expect_appearance_eq(received.appearance, sent.appearance);
     EXPECT_EQ(received.game_code, sent.game_code);
-    EXPECT_EQ(received.token, sent.token);
 }
 
 TEST_F(ProtocolTest, JoinGame_EmptyCodeRoundTrip) {
@@ -368,14 +369,14 @@ TEST_F(ProtocolTest, ListWorlds_RoundTrip) {
 }
 
 TEST_F(ProtocolTest, ListGames_RoundTrip) {
-    client_proto->send_list_games("my_token");
+    client_proto->send_list_games("my_username");
     EXPECT_EQ(server_proto->receive_command_type(), CommandType::LIST_GAMES);
     ListGames lg = server_proto->receive_list_games();
-    EXPECT_EQ(lg.token, "my_token");
+    EXPECT_EQ(lg.username, "my_username");
 
     PlayerAppearance appearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
     GameList sent;
-    sent.games.push_back(GameInfo{"Farm", "Owner", appearance, true});
+    sent.games.push_back(GameInfo{"Farm", "Owner", appearance, true, "Farmer"});
 
     server_proto->send_game_list(sent);
     EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::GAME_LIST);
@@ -386,6 +387,7 @@ TEST_F(ProtocolTest, ListGames_RoundTrip) {
     EXPECT_EQ(received.games[0].owner_name, sent.games[0].owner_name);
     expect_appearance_eq(received.games[0].owner_appearance, sent.games[0].owner_appearance);
     EXPECT_EQ(received.games[0].multiplayer, sent.games[0].multiplayer);
+    EXPECT_EQ(received.games[0].player_name, sent.games[0].player_name);
 }
 
 // ============================================================
@@ -697,11 +699,33 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.enemies.size(), 1u);
     EXPECT_EQ(received.enemies[0].enemy_id, 99u);
+    EXPECT_EQ(received.enemies[0].zone_id, 4u);
     EXPECT_EQ(received.enemies[0].type, EnemyType::MALE_VAMPIRE);
     EXPECT_FLOAT_EQ(received.enemies[0].pos_x, 50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
     EXPECT_EQ(received.enemies[0].direction, Direction::LEFT);
     EXPECT_EQ(received.enemies[0].state, EnemyState::RAGE);
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_ProjectileRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    sent.projectiles.push_back(ProjectileSnapshot{.projectile_id = 7,
+                                                  .zone_id = 5,
+                                                  .type = ProjectileType::GREEN_FLAME,
+                                                  .pos_x = 12.5f,
+                                                  .pos_y = 3.25f});
+
+    server_proto->send_world_snapshot(sent);
+    client_proto->receive_event_type();
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.projectiles.size(), 1u);
+    EXPECT_EQ(received.projectiles[0].projectile_id, 7u);
+    EXPECT_EQ(received.projectiles[0].zone_id, 5u);
+    EXPECT_EQ(received.projectiles[0].type, ProjectileType::GREEN_FLAME);
+    EXPECT_FLOAT_EQ(received.projectiles[0].pos_x, 12.5f);
+    EXPECT_FLOAT_EQ(received.projectiles[0].pos_y, 3.25f);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_TileCropRoundTrip) {
@@ -752,6 +776,49 @@ TEST_F(ProtocolTest, WorldSnapshot_EmptyVectorsRoundTrip) {
     EXPECT_EQ(received.dropped_items.size(), 0u);
     EXPECT_EQ(received.objects.size(), 0u);
     EXPECT_EQ(received.projectiles.size(), 0u);
+    EXPECT_EQ(received.minerals.size(), 0u);
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_MineralRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+
+    sent.minerals.push_back(MineralSnapshot{
+            .rock_id = 101,
+            .zone_id = 7,
+            .mineral_type = ItemType::SILVER,
+            .pos_x = 12.0f,
+            .pos_y = 18.0f,
+            .hits_remaining = 3,
+    });
+    sent.minerals.push_back(MineralSnapshot{
+            .rock_id = 102,
+            .zone_id = 7,
+            .mineral_type = ItemType::GOLD,
+            .pos_x = 15.0f,
+            .pos_y = 20.0f,
+            .hits_remaining = 4,
+    });
+
+    server_proto->send_world_snapshot(sent);
+    client_proto->receive_event_type();
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.minerals.size(), 2u);
+
+    EXPECT_EQ(received.minerals[0].rock_id, 101u);
+    EXPECT_EQ(received.minerals[0].zone_id, 7u);
+    EXPECT_EQ(received.minerals[0].mineral_type, ItemType::SILVER);
+    EXPECT_FLOAT_EQ(received.minerals[0].pos_x, 12.0f);
+    EXPECT_FLOAT_EQ(received.minerals[0].pos_y, 18.0f);
+    EXPECT_EQ(received.minerals[0].hits_remaining, 3u);
+
+    EXPECT_EQ(received.minerals[1].rock_id, 102u);
+    EXPECT_EQ(received.minerals[1].zone_id, 7u);
+    EXPECT_EQ(received.minerals[1].mineral_type, ItemType::GOLD);
+    EXPECT_FLOAT_EQ(received.minerals[1].pos_x, 15.0f);
+    EXPECT_FLOAT_EQ(received.minerals[1].pos_y, 20.0f);
+    EXPECT_EQ(received.minerals[1].hits_remaining, 4u);
 }
 
 // ============================================================

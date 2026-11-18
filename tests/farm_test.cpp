@@ -9,6 +9,40 @@
 
 #include "game/farm/crop.h"
 #include "game/farm/quality.h"
+#include "map/entity_spawn.h"
+#include "map/tile.h"
+#include "map/zone.h"
+
+namespace {
+
+Zone make_test_barn() {
+    Zone barn(2, ZoneType::BARN, 0, 8, 8);
+
+    std::vector<Tile> palette = barn.palette();
+    Tile wall = palette.front();
+    wall.id = "wall";
+    wall.is_solid = true;
+    palette.push_back(wall);
+    barn.set_palette(palette);
+
+    for (uint16_t x = 0; x < barn.width(); ++x) {
+        barn.set_tile(x, 0, TileLayer::BACKGROUND, 1);
+        barn.set_tile(x, barn.height() - 1, TileLayer::BACKGROUND, 1);
+    }
+    for (uint16_t y = 0; y < barn.height(); ++y) {
+        barn.set_tile(0, y, TileLayer::BACKGROUND, 1);
+        barn.set_tile(barn.width() - 1, y, TileLayer::BACKGROUND, 1);
+    }
+
+    EntitySpawn portal;
+    portal.kind = EntityKind::PORTAL;
+    portal.x = 1.5f;
+    portal.y = 1.5f;
+    barn.add_entity(portal);
+    return barn;
+}
+
+}  // namespace
 
 // Una celda que nadie toco no esta en la Farm, y por lo tanto no esta arada.
 TEST(FarmTest, VirginTileIsNotTilled) {
@@ -578,20 +612,63 @@ TEST(FarmAnimalsTest, AddAnimalWithCustomPosition) {
     EXPECT_EQ(farm.get_animals()[0].get_position().y, custom_pos.y);
 }
 
-TEST(FarmAnimalsTest, FindAnimalsInReachFiltersByRadius) {
+TEST(FarmAnimalsTest, ConfiguredBarnSpawnsAnimalsOnFreeWalkableNonPortalTiles) {
+    Zone barn = make_test_barn();
     Farm farm;
-    // La distancia se mide al CENTRO de la celda del animal, asi que la celda
-    // (10, 9) esta a (10.5, 9.5) del jugador: 0.71, adentro del radio 2.
-    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos{10, 9}));
-    // La celda (10, 15) queda a 5.52: afuera.
-    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos{10, 15}));
+    farm.configure_barn_zone(barn);
 
-    const Position player_pos{10.0f, 10.0f};
-    const std::vector<Animal*> in_reach = farm.find_animals_in_reach(player_pos, 2.0f);
+    for (int cow = 0; cow < 5; ++cow) {
+        ASSERT_TRUE(farm.add_animal(AnimalType::COW)) << "vaca " << cow;
+    }
+    for (int hen = 0; hen < 10; ++hen) {
+        ASSERT_TRUE(farm.add_animal(AnimalType::HEN)) << "gallina " << hen;
+    }
+    EXPECT_FALSE(farm.add_animal(AnimalType::HEN));
 
-    ASSERT_EQ(in_reach.size(), 1u);
-    ASSERT_NE(in_reach[0], nullptr);
-    EXPECT_EQ(in_reach[0]->get_position().y, 9u);
+    std::vector<TilePos> seen;
+    for (const Animal& animal: farm.get_animals()) {
+        const TilePos pos = animal.get_position();
+        EXPECT_EQ(animal.get_zone_id(), barn.id());
+        EXPECT_FALSE(barn.is_solid_at(pos.x, pos.y));
+        EXPECT_FALSE(barn.is_occupied_at(pos.x, pos.y));
+        EXPECT_EQ(barn.find_entity_at(EntityKind::PORTAL, pos.x, pos.y), nullptr);
+
+        for (const TilePos& previous: seen) {
+            EXPECT_NE(pos, previous) << "dos animales en la misma celda";
+        }
+        seen.push_back(pos);
+    }
+    EXPECT_EQ(seen.size(), 15u);
+}
+
+TEST(FarmAnimalsTest, ConfiguredBarnRejectsInvalidExplicitPositions) {
+    Zone barn = make_test_barn();
+    Farm farm;
+    farm.configure_barn_zone(barn);
+
+    EXPECT_FALSE(farm.add_animal(AnimalType::COW, TilePos{0, 0}));
+    EXPECT_FALSE(farm.add_animal(AnimalType::COW, TilePos{1, 1}));
+    EXPECT_FALSE(farm.add_animal(AnimalType::COW, TilePos{99, 99}));
+
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos{2, 2}));
+    EXPECT_FALSE(farm.add_animal(AnimalType::COW, TilePos{2, 2}));
+}
+
+TEST(FarmAnimalsTest, RestoreSkipsInvalidAndDuplicateAnimalsInConfiguredBarn) {
+    Zone barn = make_test_barn();
+    Farm farm;
+    farm.configure_barn_zone(barn);
+
+    farm.restore_animals({
+            AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, barn.id()},
+            AnimalSave{AnimalType::COW, 2, 8.0f, 7.0f, 0},
+            AnimalSave{AnimalType::COW, 2, 0.0f, 0.0f, barn.id()},
+            AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, barn.id()},
+    });
+
+    ASSERT_EQ(farm.get_animals().size(), 1u);
+    EXPECT_EQ(farm.get_animals()[0].get_position(), (TilePos{2, 2}));
+    EXPECT_EQ(farm.get_animals()[0].get_zone_id(), barn.id());
 }
 
 // Pide agua hasta que recibe el riego de la ventana en la que esta.
@@ -1426,4 +1503,19 @@ TEST(FarmTest, SnapshotIncludesAnimals) {
     EXPECT_EQ(snapshot.animals[1].type, AnimalType::HEN);
     EXPECT_EQ(snapshot.animals[1].pos_x, 5u);
     EXPECT_EQ(snapshot.animals[1].pos_y, 15u);
+}
+
+TEST(FarmTest, CollectBodiesIncludesAllAnimals) {
+    Farm farm;
+    ASSERT_TRUE(farm.add_animal(AnimalType::COW, TilePos(10, 20)));
+    ASSERT_TRUE(farm.add_animal(AnimalType::HEN, TilePos(5, 15)));
+
+    std::vector<const Body*> bodies;
+    farm.collect_bodies(bodies);
+
+    ASSERT_EQ(bodies.size(), 2u);
+    EXPECT_FLOAT_EQ(bodies[0]->pos.x, 10.5f);
+    EXPECT_FLOAT_EQ(bodies[0]->pos.y, 21.0f);
+    EXPECT_FLOAT_EQ(bodies[1]->pos.x, 5.5f);
+    EXPECT_FLOAT_EQ(bodies[1]->pos.y, 16.0f);
 }

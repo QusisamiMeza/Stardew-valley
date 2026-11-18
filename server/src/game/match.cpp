@@ -10,7 +10,7 @@
 
 Match::Match(Map initial_map, std::string game_name, std::string invite_code, std::string map_id,
              std::shared_ptr<SaveRepository> saves, GameSave initial_save,
-             std::string owner_token_hash, GameConfig game_config):
+             std::string owner_username, GameConfig game_config):
         game_name(std::move(game_name)),
         invite_code(std::move(invite_code)),
         map_id(std::move(map_id)),
@@ -18,7 +18,7 @@ Match::Match(Map initial_map, std::string game_name, std::string invite_code, st
                   initial_save.multiplayer},
         config(std::move(game_config)),
         input_queue(),
-        clients(input_queue, initial_save, std::move(owner_token_hash), config),
+        clients(input_queue, initial_save, std::move(owner_username), config),
         game_loop(input_queue, std::move(initial_map), this->game_name, *this, std::move(saves),
                   std::move(initial_save), config) {
     game_info.game_name = this->game_name;
@@ -37,10 +37,16 @@ bool Match::is_multiplayer() const { return clients.is_multiplayer(); }
 
 std::string Match::owner_name() const { return clients.owner_name(); }
 
-std::string Match::owner_token_hash() const { return clients.owner_token_hash(); }
+std::string Match::owner_username() const { return clients.owner_username(); }
 
-bool Match::has_player_token(const std::string& token_hash) const {
-    return clients.has_player_token(token_hash);
+bool Match::has_user(const std::string& username) const { return clients.has_user(username); }
+
+std::string Match::player_name_for_user(const std::string& username) const {
+    return clients.player_name_for_user(username);
+}
+
+bool Match::is_user_connected(const std::string& username) const {
+    return clients.is_user_connected(username);
 }
 
 void Match::start() { game_loop.start(); }
@@ -62,8 +68,8 @@ void Match::join() {
 }
 
 JoinStatus Match::reserve_client(std::unique_ptr<ClientHandler>& handler,
-                                 const std::string& player_name, const std::string& token_hash) {
-    return clients.reserve_client(handler, player_name, token_hash);
+                                 const std::string& username, const std::string& player_name) {
+    return clients.reserve_client(handler, username, player_name);
 }
 
 void Match::enqueue(const GameCommand& command) { input_queue.push(command); }
@@ -98,8 +104,8 @@ void Match::send_inventory(uint32_t client_id, const Inventory& inventory) {
 }
 
 void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
-                         const std::string& token_hash) {
-    clients.respond_join(client_id, status, player_name, token_hash,
+                         const std::string& username) {
+    clients.respond_join(client_id, status, player_name, username,
                          ServerMessage(JoinResponse{status, client_id, invite_code, map_id}));
 }
 

@@ -29,7 +29,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         sprites(textures),
         animal_renderer(sprites),
         crop_renderer(sprites),
-        rock_renderer(sprites),
+        mineral_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
         inventory_bar(sprites, text),
@@ -37,7 +37,11 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
-        map(map) {}
+        map(map),
+        settings_menu(textures.load("sprites/menu/menu_panel.png"),
+                      textures.load("sprites/hud/gear_cream.png"),
+                      textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
+                      textures.load("sprites/menu/menu_slot.png"), text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
@@ -76,15 +80,18 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);
-    map_renderer.collect_npcs(zone_id, camera, drawables, overlays);
+    map_renderer.collect_entities(zone_id, camera, drawables, overlays);
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+    }
+
+    if (zone != nullptr && zone->type() == ZoneType::BARN) {
         animal_renderer.collect(snapshot.animals, camera, drawables);
     }
 
     if (zone != nullptr && zone->type() == ZoneType::DUNGEON) {
-        rock_renderer.collect(snapshot.objects, camera, drawables);
+        mineral_renderer.collect(snapshot.minerals, zone_id, camera, drawables);
     }
 
     std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
@@ -106,12 +113,15 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
     chat_box.draw(renderer);
+    settings_menu.draw(renderer);
     renderer.Present();
 }
 
 const Camera& GameRenderer::get_camera() const { return camera; }
 
 ChatBox& GameRenderer::chat() { return chat_box; }
+
+SettingsMenu& GameRenderer::settings() { return settings_menu; }
 
 bool GameRenderer::is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
     const std::optional<PlayerSnapshot> player = local_player(snapshot);
@@ -124,6 +134,6 @@ bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint&
         return false;
     }
     const Zone* zone = map.find_zone(player->zone_id);
-    return zone != nullptr && zone->type() == ZoneType::FARM &&
+    return zone != nullptr && zone->type() == ZoneType::BARN &&
            animal_renderer.is_animal_at(snapshot.animals, point);
 }

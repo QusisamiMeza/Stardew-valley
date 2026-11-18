@@ -27,9 +27,8 @@ public:
     void place_portal(Zone& zone, int row, int col, const std::string& label,
                       const std::string& asset_path);
 
-    // Completa la celda de llegada de los portales next y exit de la mazmorra:
+    // Completa la celda de llegada de los portales next y exit de la mazmorra
     // a un nivel, la celda de abajo de su exit; a la entrada, una celda libre junto a su next.
-    // Si la zona destino no tiene ese portal, el destino queda como está (lo reporta el validador).
     void set_destination_cells();
 
     // En los niveles 1 a 10 los portales solo se crean con los assets next y exit; en el resto

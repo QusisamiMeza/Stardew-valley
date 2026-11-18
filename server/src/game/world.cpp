@@ -29,7 +29,17 @@ World::World(Map world_map, GameConfig game_config):
         clock(config.time.day_speed),
         players(),
         action_handlers(),
-        interaction_handlers() {
+        interaction_handlers(),
+        bed_manager() {
+    const Zone* house_zone = nullptr;
+    for (const Zone& zone: this->world_map.zones()) {
+        if (zone.type() == ZoneType::BARN) {
+            farm.configure_barn_zone(zone);
+        } else if (zone.type() == ZoneType::HOUSE) {
+            house_zone = &zone;
+        }
+    }
+    bed_manager.initialize(house_zone);
     dungeon.initialize(this->world_map);
     register_action_handlers();
 }
@@ -37,6 +47,13 @@ World::World(Map world_map, GameConfig game_config):
 bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
     if (players.contains(id) || players.has_name(save.name)) {
         return false;
+    }
+
+    std::optional<uint16_t> bed_slot = save.bed_slot;
+    if (bed_slot.has_value()) {
+        bed_manager.register_bed_assignment(*bed_slot, save.name);
+    } else {
+        bed_slot = bed_manager.assign_bed(save.name);
     }
 
     const Zone* target_zone = world_map.find_zone(save.zone_id);
@@ -50,12 +67,43 @@ bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
         target_pos = spawn_point_in(*target_zone);
     }
 
+    bool pos_invalid = !target_zone->contains(target_pos.x, target_pos.y);
+    if (!pos_invalid) {
+        const auto tile_x = static_cast<uint16_t>(std::floor(target_pos.x));
+        const auto tile_y = static_cast<uint16_t>(std::floor(target_pos.y));
+        pos_invalid = target_zone->is_solid_at(tile_x, tile_y);
+    }
+
+    if (pos_invalid) {
+        if (target_zone->type() == ZoneType::HOUSE) {
+            if (bed_slot.has_value()) {
+                target_pos = bed_manager.get_wake_position(*bed_slot);
+            }
+        } else {
+            const Zone* farm_zone = world_map.farm_zone();
+            if (farm_zone != nullptr) {
+                target_zone = farm_zone;
+                target_pos = spawn_point_in(*farm_zone);
+            }
+        }
+    }
+
     Player player(id, save.name, save.appearance, target_zone->id(), target_pos, config.player);
     player.restore_from_save(save);
+    player.set_bed_slot(bed_slot);
 
-    if (save.zone_id != target_zone->id()) {
+    const bool was_unconscious = player.is_unconscious();
+    if (was_unconscious) {
+        player.restore_half();
+    }
+
+    const Zone* house_zone = was_unconscious ? find_house_zone() : nullptr;
+    if (house_zone != nullptr) {
+        wake_player_in_house(player, *house_zone, bed_slot);
+    } else {
         player.set_position(target_pos);
         player.set_zone_id(target_zone->id());
+        player.set_portal_latched(true);
     }
 
     players.add(std::move(player));
@@ -80,25 +128,35 @@ bool World::set_map(const Map& new_map) {
     }
 
     world_map = new_map;
+    const Zone* house_zone = nullptr;
+    for (const Zone& zone: world_map.zones()) {
+        if (zone.type() == ZoneType::BARN) {
+            farm.configure_barn_zone(zone);
+        } else if (zone.type() == ZoneType::HOUSE) {
+            house_zone = &zone;
+        }
+    }
+    bed_manager.initialize(house_zone);
     return true;
 }
 
 bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance,
-                       std::string token_hash) {
+                       std::string username) {
     if (players.contains(id)) {
         return false;
     }
 
     const Zone* spawn_zone = world_map.farm_zone();
-
     if (spawn_zone == nullptr) {
         return false;
     }
 
-    const uint16_t spawn_zone_id = spawn_zone->id();
     const Position spawn = spawn_point_in(*spawn_zone);
+    const std::optional<uint16_t> bed_slot = bed_manager.assign_bed(name);
+    const uint16_t spawn_zone_id = spawn_zone->id();
     Player new_player = Player(id, name, appearance, spawn_zone_id, spawn, config.player);
-    new_player.set_token_hash(std::move(token_hash));
+    new_player.set_bed_slot(bed_slot);
+    new_player.set_username(std::move(username));
     // añadir sus herramientas por default;
     for (ItemType tool: STARTING_TOOLS) {
         new_player.add_item(tool, 1);
@@ -308,6 +366,10 @@ const Dungeon& World::get_dungeon() const { return dungeon; }
 
 Dungeon& World::get_dungeon() { return dungeon; }
 
+const Map& World::get_map() const { return world_map; }
+
+Map& World::get_map() { return world_map; }
+
 Town& World::get_town() { return town; }
 
 const Town& World::get_town() const { return town; }
@@ -349,6 +411,7 @@ void World::register_action_handlers() {
     action_handlers[ActionType::GIVE_GIFT] = &World::handle_give_gift_action;
 
     interaction_handlers[ZoneType::FARM] = &World::interact_in_farm;
+    interaction_handlers[ZoneType::BARN] = &World::interact_in_barn;
     interaction_handlers[ZoneType::DUNGEON] = &World::interact_in_dungeon;
 }
 
@@ -404,14 +467,9 @@ void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/)
 }
 
 void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
-    const auto tile = interaction::requested_tile(
-            zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
+    const auto tile = interaction::requested_tile(zone, actor, action.target_x, action.target_y,
+                                                  INTERACTION_REACH);
     if (!tile.has_value()) {
-        return;
-    }
-
-    if (farm.animal_at(*tile) != nullptr) {
-        animal_system.collect_one(farm, actor, zone, *tile, config.player.animal_energy_cost);
         return;
     }
 
@@ -426,6 +484,19 @@ void World::interact_in_farm(Player& actor, const Zone& zone, const Action& acti
     }
 }
 
+void World::interact_in_barn(Player& actor, const Zone& zone, const Action& action) {
+    const auto tile = interaction::requested_tile(zone, actor, action.target_x, action.target_y,
+                                                  INTERACTION_REACH);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    if (farm.animal_at(zone.id(), *tile) != nullptr) {
+        animal_system.collect_one(farm, actor, zone, *tile, config.player.animal_energy_cost);
+        return;
+    }
+}
+
 void World::interact_in_dungeon(Player& actor, const Zone& zone, const Action& action) {
     const std::optional<TilePos> tile = interaction::requested_tile(
             zone, actor, action.target_x, action.target_y, INTERACTION_REACH);
@@ -433,10 +504,15 @@ void World::interact_in_dungeon(Player& actor, const Zone& zone, const Action& a
         return;
     }
 
-    Zone* mutable_zone = world_map.find_zone(zone.id());
-    if (mutable_zone != nullptr) {
-        dungeon.handle_interaction(actor, *mutable_zone, *tile);
-    }
+    dungeon.handle_interaction(actor, zone, *tile);
+}
+
+std::vector<const Body*> World::collect_obstacles() const {
+    std::vector<const Body*> obstacles;
+    players.collect_bodies(obstacles);
+    dungeon.collect_bodies(obstacles);
+    farm.collect_bodies(obstacles);
+    return obstacles;
 }
 
 WorldUpdateResult World::update(float delta_seconds) {
@@ -453,15 +529,45 @@ WorldUpdateResult World::update(float delta_seconds) {
                 result.inventory_changed_players.push_back(id);
             }
         }
+    }
 
+    // Obstaculos del tick: los cuerpos de todos los jugadores y enemigos
+    std::vector<const Body*> obstacles = collect_obstacles();
+    std::vector<Zone*> zones_to_reset;
+
+    for (auto& [id, current_player]: players.all()) {
         const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
             continue;
         }
-        movement_system.move_player(*zone, current_player,
-                                    current_player.next_position(delta_seconds), players);
+        current_player.refresh_facing();
+        movement_system.move(*zone, current_player.get_body(),
+                             current_player.next_position(delta_seconds), obstacles);
+        const uint16_t current_zone = current_player.zone_id();
         portal_manager.check_portal(current_player, world_map);
+        const uint16_t new_zone_id = current_player.zone_id();
+
+        if (current_zone != new_zone_id) {
+            check_skull_survival(current_player, current_zone);
+            if (is_only_player_in_zone(current_player.get_id(), new_zone_id)) {
+                Zone* dest_zone = world_map.find_zone(new_zone_id);
+                if (dest_zone != nullptr && dest_zone->type() == ZoneType::DUNGEON) {
+                    zones_to_reset.push_back(dest_zone);
+                }
+            }
+        }
     }
+
+    if (!zones_to_reset.empty()) {
+        for (Zone* dest_zone: zones_to_reset) {
+            dungeon.reset_room(*dest_zone, world_map);
+        }
+
+        obstacles = collect_obstacles();
+    }
+
+    dungeon.update(delta_seconds, world_map, players, obstacles, movement_system,
+                   players.occupied_zones());
 
     return result;
 }
@@ -475,20 +581,34 @@ bool World::is_day_ending() const { return clock.is_day_over(); }
 WorldDayReport World::advance_day() {
     clock.start_new_day();
 
-    // El enunciado distingue dos despertares: a tope el que llego a su cama
-    // antes de las 2:00, a la mitad el que no llego o cayo inconsciente.
-    // Todavia no hay cabaña ni cama, asi que por ahora todos caen en el
-    // segundo caso.
+    const Zone* house_zone = find_house_zone();
+
     for (auto& [id, player]: players.all()) {
-        player.restore_half();
+        const std::optional<uint16_t> bed_slot = player.get_bed_slot();
+        TilePos bed_tile(5, 2);
+        if (bed_slot.has_value()) {
+            bed_tile = bed_manager.get_bed_tile(*bed_slot);
+        }
+        const Position player_pos = player.position();
+        const TilePos player_tile(tile_coord(player_pos.x), tile_coord(player_pos.y));
+
+        const bool is_in_house = (house_zone != nullptr && player.zone_id() == house_zone->id());
+        const bool is_on_bed = (is_in_house && bed_slot.has_value() && player_tile == bed_tile);
+
+        if (!player.is_unconscious() && is_on_bed) {
+            player.restore_full();
+        } else {
+            player.restore_half();
+        }
+
+        if (house_zone != nullptr) {
+            wake_player_in_house(player, *house_zone, bed_slot);
+        }
     }
 
     WorldDayReport report;
     report.animals = farm.advance_animals_day();
 
-    // TODO: aca van a colgar el restore_full de los que si durmieron en su cama.
-    // Los cultivos que tomaron el agua que pedian crecen un dia, y la tierra
-    // arada se seca: los riegos se cuentan por dia.
     farm.advance_day();
     dungeon.advance_day(world_map);
     town.advance_day();
@@ -500,12 +620,44 @@ const Zone* World::zone_of(const Player& player_ref) const {
     return world_map.find_zone(player_ref.zone_id());
 }
 
+const Zone* World::find_house_zone() const {
+    for (const Zone& zone: world_map.zones()) {
+        if (zone.type() == ZoneType::HOUSE) {
+            return &zone;
+        }
+    }
+    return nullptr;
+}
+
+void World::wake_player_in_house(Player& player_ref, const Zone& house_zone,
+                                 std::optional<uint16_t> bed_slot) {
+    Position wake_position(5.5f, 3.5f);
+    if (bed_slot.has_value()) {
+        wake_position = bed_manager.get_wake_position(*bed_slot);
+    }
+
+    player_ref.set_zone_id(house_zone.id());
+    player_ref.set_position(wake_position);
+    player_ref.set_move_input(MoveInput{0, 0});
+    player_ref.set_portal_latched(true);
+}
+
 Position World::spawn_point_in(const Zone& zone) const {
     const EntitySpawn* spawn = zone.find_entity(EntityKind::SPAWN_POINT);
     if (spawn == nullptr) {
         return DEFAULT_SPAWN_POSITION;
     }
     return Position(spawn->x, spawn->y);
+}
+
+// Asume que el player con ese id esta en zone
+bool World::is_only_player_in_zone(uint32_t player_id, uint16_t zone_id) const {
+    for (const auto& [id, player]: players.all()) {
+        if (id != player_id && player.zone_id() == zone_id) {
+            return false;
+        }
+    }
+    return true;
 }
 
 std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
@@ -516,8 +668,10 @@ std::optional<World::ToolOption> World::tool_option_for(ItemType type) const {
     static constexpr std::array<ToolOption, 8> TABLE = {{
             {ItemType::HOE, PlayerAction::USE_TOOL, &World::till_tile, false},
             {ItemType::WATERING_CAN, PlayerAction::USE_TOOL, &World::water_tile, false},
-            {ItemType::PICKAXE, PlayerAction::USE_TOOL, &World::swing_pickaxe, false},
-            {ItemType::SWORD, PlayerAction::USE_TOOL, &World::swing_sword, false},
+            // Picar mineral lo anade al inventario
+            {ItemType::PICKAXE, PlayerAction::USE_TOOL, &World::swing_pickaxe, true},
+            // Puede anadir plata de los enemigos al inventario
+            {ItemType::SWORD, PlayerAction::USE_TOOL, &World::swing_sword, true},
             {ItemType::STRAWBERRY_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
             {ItemType::POTATO_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
             {ItemType::GREEN_ONION_SEED, PlayerAction::USE_TOOL, &World::plant_seed, true},
@@ -599,7 +753,29 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
     }
 }
 
-void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType) {
+void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {
+    if (player.is_unconscious()) {
+        return;
+    }
+    if (!dungeon.is_skull_room(previous_zone_id)) {
+        return;
+    }
+    if (dungeon.player_took_damage_in_room(previous_zone_id, player.get_id())) {
+        return;
+    }
+    CommunityRewardContext reward_context = create_reward_context();
+    town.get_community_center().register_skull_survived(player.get_id(), reward_context);
+}
+
+void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    if (zone.type() == ZoneType::DUNGEON) {
+        const HitEnemyResult result =
+                dungeon.handle_sword(player_ref, zone, tile, config.player.tool_energy_cost);
+        if (result.death_event.has_value()) {
+            CommunityRewardContext reward_context = create_reward_context();
+            town.get_community_center().register_enemy_kill(*result.death_event, reward_context);
+        }
+    }
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
               << tile.y << ")\n";
 }
@@ -607,4 +783,84 @@ void World::swing_sword(Player& player_ref, const Zone&, TilePos tile, ItemType)
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());
+    dungeon.fill_snapshot(out, players.occupied_zones());
+}
+
+void World::feed_all_animals() { farm.feed_all_animals(); }
+
+void World::advance_player_dungeon_level(uint32_t client_id, int32_t levels) {
+    Player* target_player = players.find(client_id);
+    if (target_player == nullptr) {
+        return;
+    }
+    dungeon.change_level(*target_player, world_map, levels);
+}
+
+uint32_t World::donate_item(uint32_t player_id, BundleType bundle, ItemType item,
+                            uint32_t quantity) {
+    Player* current_player = players.find(player_id);
+    if (current_player == nullptr) {
+        return 0;
+    }
+
+    const Zone* current_zone = zone_of(*current_player);
+    if (current_zone == nullptr || current_zone->type() != ZoneType::COMMUNITY_CENTER) {
+        return 0;
+    }
+
+    if (quantity == 0) {
+        return 0;
+    }
+
+    Quality min_quality = Quality::BASE;
+    if (bundle == BundleType::CROPS) {
+        min_quality = Quality::AMAZING;
+    }
+
+    CommunityCenter& center = town.get_community_center();
+    const uint32_t accepted =
+            std::min(quantity, center.remaining_item_quantity(bundle, item, min_quality));
+    if (accepted == 0 || current_player->count_item(item, min_quality) < accepted) {
+        return 0;
+    }
+
+    CommunityRewardContext reward_context = create_reward_context();
+    const bool success = center.donate_item(bundle, item, accepted, min_quality, reward_context);
+    if (!success) {
+        return 0;
+    }
+
+    current_player->remove_item(item, accepted, min_quality);
+    return accepted;
+}
+
+uint32_t World::donate_gold(uint32_t player_id, uint32_t amount) {
+    Player* current_player = players.find(player_id);
+    if (current_player == nullptr) {
+        return 0;
+    }
+
+    const Zone* current_zone = zone_of(*current_player);
+    if (current_zone == nullptr || current_zone->type() != ZoneType::COMMUNITY_CENTER) {
+        return 0;
+    }
+
+    if (amount == 0) {
+        return 0;
+    }
+
+    CommunityCenter& center = town.get_community_center();
+    const uint32_t accepted = std::min(amount, center.remaining_gold());
+    if (accepted == 0 || current_player->get_gold() < accepted) {
+        return 0;
+    }
+
+    CommunityRewardContext reward_context = create_reward_context();
+    const bool success = center.donate_gold(accepted, reward_context);
+    if (!success) {
+        return 0;
+    }
+
+    current_player->remove_gold(accepted);
+    return accepted;
 }

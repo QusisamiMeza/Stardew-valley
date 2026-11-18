@@ -28,12 +28,13 @@ GameSave make_save(const std::string& game_name) {
     GameSave save;
     save.game_name = game_name;
     save.map_id = "default";
+    save.owner_username = "alice";
     save.owner_name = "alice";
     save.multiplayer = false;
 
     PlayerSave player;
+    player.username = "alice";
     player.name = "alice";
-    player.token_hash = "0123456789abcdef0123456789abcdef";
     player.gold = 123;
     save.players.push_back(player);
 

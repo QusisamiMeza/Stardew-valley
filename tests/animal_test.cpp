@@ -71,6 +71,14 @@ TEST(AnimalTest, HenProductionCycle) {
     EXPECT_EQ(hen.get_days_since_product(), 0);
 }
 
+TEST(AnimalTest, MakeReadyForcesProduction) {
+    Animal cow(AnimalType::COW);
+    EXPECT_FALSE(cow.is_ready());
+    cow.make_ready();
+    EXPECT_TRUE(cow.is_ready());
+    EXPECT_EQ(cow.collect(), ItemType::MILK);
+}
+
 TEST(AnimalTest, UnknownAnimal) {
     EXPECT_EQ(animal_data(AnimalType::NONE), nullptr);
     EXPECT_STREQ(animal_name(AnimalType::NONE), "desconocido");

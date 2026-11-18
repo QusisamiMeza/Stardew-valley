@@ -7,13 +7,14 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     save.game_name = "PelicanFarm";
     save.invite_code = "K8X2P9";
     save.map_id = "default";
+    save.owner_username = "FarmerJohn";
     save.owner_name = "FarmerJohn";
     save.owner_appearance = PlayerAppearance{.hat = 1, .hair = 2, .shirt = 3, .pants = 4};
     save.multiplayer = true;
 
     PlayerSave player;
+    player.username = "FarmerJohn";
     player.name = "FarmerJohn";
-    player.token_hash = "abcdef0123456789";
     player.appearance = PlayerAppearance{.hat = 5, .hair = 6, .shirt = 7, .pants = 8};
     player.pos_x = 10.5f;
     player.pos_y = 20.25f;
@@ -25,6 +26,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     player.energy_max = 120;
     player.gold = 500;
     player.equipped_slot = 2;
+    player.bed_slot = 2;
     player.inventory.push_back(InventorySlot{ItemType::GOLD, 7, 3});
     save.players.push_back(player);
 
@@ -43,6 +45,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     animal.days_since_product = 1;
     animal.pos_x = 10.5f;
     animal.pos_y = 6.25f;
+    animal.zone_id = 2;
     save.animals.push_back(animal);
 
     SaveSerializer serializer;
@@ -51,14 +54,15 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.game_name, save.game_name);
     EXPECT_EQ(restored.invite_code, save.invite_code);
     EXPECT_EQ(restored.map_id, save.map_id);
+    EXPECT_EQ(restored.owner_username, save.owner_username);
     EXPECT_EQ(restored.owner_name, save.owner_name);
     EXPECT_EQ(restored.owner_appearance.hat, save.owner_appearance.hat);
     EXPECT_EQ(restored.multiplayer, save.multiplayer);
 
     ASSERT_EQ(restored.players.size(), 1u);
     const PlayerSave& restored_player = restored.players[0];
+    EXPECT_EQ(restored_player.username, player.username);
     EXPECT_EQ(restored_player.name, player.name);
-    EXPECT_EQ(restored_player.token_hash, player.token_hash);
     EXPECT_FLOAT_EQ(restored_player.pos_x, player.pos_x);
     EXPECT_FLOAT_EQ(restored_player.pos_y, player.pos_y);
     EXPECT_EQ(restored_player.zone_id, player.zone_id);
@@ -67,6 +71,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored_player.energy_current, player.energy_current);
     EXPECT_EQ(restored_player.gold, player.gold);
     EXPECT_EQ(restored_player.equipped_slot, player.equipped_slot);
+    EXPECT_EQ(restored_player.bed_slot, player.bed_slot);
 
     ASSERT_EQ(restored_player.inventory.size(), 1u);
     EXPECT_EQ(restored_player.inventory[0].type, player.inventory[0].type);
@@ -87,6 +92,7 @@ TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     EXPECT_EQ(restored.animals[0].days_since_product, animal.days_since_product);
     EXPECT_FLOAT_EQ(restored.animals[0].pos_x, animal.pos_x);
     EXPECT_FLOAT_EQ(restored.animals[0].pos_y, animal.pos_y);
+    EXPECT_EQ(restored.animals[0].zone_id, animal.zone_id);
     EXPECT_EQ(restored.farm_tiles[0].days_growing, tile.days_growing);
 }
 

@@ -15,9 +15,12 @@
 #include "game/social/chat_manager.h"
 #include "game/utils/position.h"
 #include "game/utils/tile_pos.h"
-#include "default_map_zones.h"
+#include "map/entity_spawn.h"
 #include "map/map.h"
 #include "map/map_parser.h"
+#include "map/zone.h"
+
+#include "default_map_zones.h"
 
 #ifndef TEST_MAPS_DIR
 #define TEST_MAPS_DIR "tests/maps"
@@ -47,11 +50,10 @@ Action interact_action(TilePos tile) {
                   .item_slot = 0};
 }
 
-// Las celdas donde restore_animals deja a los animales sin posicion guardada:
-// una por animal, en el orden en que entran.
-const TilePos FIRST_COW_TILE{8, 7};
-const TilePos SECOND_COW_TILE{9, 7};
-const TilePos FIRST_HEN_TILE{7, 8};
+// Celdas estándar de prueba para los animales en el granero.
+const TilePos FIRST_COW_TILE{2, 2};
+const TilePos SECOND_COW_TILE{3, 2};
+const TilePos FIRST_HEN_TILE{2, 3};
 
 // Las semillas entran despues de las herramientas: slot 4 es la frutilla, que
 // es la primera de all_crops().
@@ -171,6 +173,15 @@ protected:
             world.advance_day();
         }
         ASSERT_TRUE(world.get_farm().is_ready_to_harvest(tile));
+
+        // advance_day despierta al jugador en su cama adentro de la cabaña.
+        // Lo devolvemos a la granja junto al cultivo para probar la interaccion de cosecha.
+        Player* player = world.player(id);
+        if (player != nullptr) {
+            player->set_zone_id(default_map::ZONE_FARM);
+            player->set_position(
+                    Position(static_cast<float>(tile.x) + 0.5f, static_cast<float>(tile.y) - 0.5f));
+        }
     }
 
     std::vector<TileCropSnapshot> tiles_of(const World& world) {
@@ -687,8 +698,7 @@ TEST_F(WorldTest, AdvanceDayStartsTheNextDay) {
     EXPECT_TRUE(world.update(DAY_LENGTH_MINUTES * 60.0f).day_ended);
 }
 
-// Sin cabaña ni cama, todos despiertan como el que no durmio en la suya: con la
-// mitad de la vida y de la energia.
+// El que no se acosto en su cama despierta con la mitad de la vida y la energia.
 TEST_F(WorldTest, AdvanceDayWakesPlayersUpAtHalf) {
     World world = make_world();
     world.set_player_health(1, 0);
@@ -703,9 +713,27 @@ TEST_F(WorldTest, AdvanceDayWakesPlayersUpAtHalf) {
     EXPECT_FALSE(world.player(1)->is_unconscious());
 }
 
+TEST_F(WorldTest, AdvanceDayWakesPlayerAtFullIfSleepingInBed) {
+    World world = make_world();
+    world.set_player_health(1, 50);
+    world.set_player_energy(1, 50);
+
+    // Mover al jugador a su cama en la casa (slot 0 tiene cama en (5, 2))
+    world.player(1)->set_zone_id(default_map::ZONE_HOUSE);
+    world.player(1)->set_position(Position(5.5f, 2.5f));
+
+    world.advance_day();
+
+    EXPECT_EQ(world.player(1)->to_snapshot().health_percent, 100u);
+    EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+    EXPECT_EQ(world.player(1)->zone_id(), default_map::ZONE_HOUSE);
+    EXPECT_FLOAT_EQ(world.player(1)->position().x, 5.5f);
+    EXPECT_FLOAT_EQ(world.player(1)->position().y, 3.5f);
+}
+
 TEST_F(WorldTest, AdvanceDayAdvancesFarmAnimals) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 0}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 0, 2.0f, 2.0f, default_map::ZONE_BARN}});
 
     world.advance_day();
 
@@ -717,7 +745,10 @@ TEST_F(WorldTest, AdvanceDayAdvancesFarmAnimals) {
 
 TEST_F(WorldTest, AdvanceDayReportsReadyAnimals) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 1}, AnimalSave{AnimalType::HEN, 0}});
+    world.restore_animals({
+            AnimalSave{AnimalType::COW, 1, 2.0f, 2.0f, default_map::ZONE_BARN},
+            AnimalSave{AnimalType::HEN, 0, 2.0f, 3.0f, default_map::ZONE_BARN},
+    });
 
     const WorldDayReport report = world.advance_day();
 
@@ -730,7 +761,7 @@ TEST_F(WorldTest, AdvanceDayReportsReadyAnimals) {
 TEST_F(WorldTest, AdvanceDayRenotifiesIfAnimalStillReady) {
     World world = make_world();
     // Vaca ya lista (days_since_product >= production_interval).
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
 
     const WorldDayReport report = world.advance_day();
 
@@ -741,8 +772,13 @@ TEST_F(WorldTest, AdvanceDayRenotifiesIfAnimalStillReady) {
 // queda lista aunque este al alcance, porque el click eligio una sola celda.
 TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
-    ASSERT_NE(world.get_farm().animal_at(SECOND_COW_TILE), nullptr)
+    world.restore_animals({
+            AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN},
+            AnimalSave{AnimalType::COW, 2, 3.0f, 2.0f, default_map::ZONE_BARN},
+    });
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
+    ASSERT_NE(world.get_farm().animal_at(default_map::ZONE_BARN, SECOND_COW_TILE), nullptr)
             << "las dos vacas tienen que caer en celdas distintas";
 
     world.apply_action(1, interact_action(FIRST_COW_TILE));
@@ -756,7 +792,9 @@ TEST_F(WorldTest, InteractCollectsReadyCowMilkAndChargesEnergyOnce) {
 
 TEST_F(WorldTest, InteractCollectsReadyHenEggs) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::HEN, 1}});
+    world.restore_animals({AnimalSave{AnimalType::HEN, 1, 2.0f, 3.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 3.5f));
 
     world.apply_action(1, interact_action(FIRST_HEN_TILE));
 
@@ -767,7 +805,9 @@ TEST_F(WorldTest, InteractCollectsReadyHenEggs) {
 
 TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
     ASSERT_EQ(world.player(1)->add_item(ItemType::GOLD, 1), 0u);
 
     world.apply_action(1, interact_action(FIRST_COW_TILE));
@@ -778,16 +818,14 @@ TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
 }
 
-TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
+TEST_F(WorldTest, InteractOutsideBarnDoesNotCollect) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}, AnimalSave{AnimalType::COW, 2}});
+    world.restore_animals({
+            AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN},
+            AnimalSave{AnimalType::COW, 2, 3.0f, 2.0f, default_map::ZONE_BARN},
+    });
     world.player(1)->set_zone_id(default_map::ZONE_TOWN);
 
-    // Clickea la celda de la segunda vaca estando en el pueblo. Importa porque
-    // la clave de la Farm es solo (x, y): sin el guard de zona, esa celda del
-    // pueblo encontraria la vaca que la granja tiene en esa coordenada.
-    // Va la segunda y no la primera porque en la celda de la primera vive
-    // Clint, y el NPC se resuelve antes: taparia el guard que se quiere probar.
     const Map town_map = load_default_map();
     const Zone* town = town_map.find_zone(default_map::ZONE_TOWN);
     ASSERT_NE(town, nullptr);
@@ -803,10 +841,11 @@ TEST_F(WorldTest, InteractOutsideTheFarmDoesNotCollect) {
 
 TEST_F(WorldTest, InteractWithAnimalTooFarDoesNotCollectAndDoesNotSpendEnergy) {
     World world = make_world();
-    // Vaca lista lejos del jugador (jugador está en (8.5, 8.5), vaca en (1.0, 1.0))
-    world.restore_animals({AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 6.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(6.5f, 6.5f));
 
-    world.apply_action(1, interact_action(TilePos{1, 1}));
+    world.apply_action(1, interact_action(TilePos{6, 2}));
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
@@ -814,22 +853,38 @@ TEST_F(WorldTest, InteractWithAnimalTooFarDoesNotCollectAndDoesNotSpendEnergy) {
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
 }
 
-TEST_F(WorldTest, InteractCollectsOnlyFromNearbyAnimalsNotFromAllFarm) {
+TEST_F(WorldTest, InteractCollectsOnlyFromTargetedCell) {
     World world = make_world();
-    // Dos vacas listas: una cerca de (8.5, 8.5) y otra lejos en (1.0, 1.0)
     world.restore_animals({
-            AnimalSave{AnimalType::COW, 2, 8.5f, 7.5f},
-            AnimalSave{AnimalType::COW, 2, 1.0f, 1.0f},
+            AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN},
+            AnimalSave{AnimalType::COW, 2, 3.0f, 2.0f, default_map::ZONE_BARN},
     });
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
 
     world.apply_action(1, interact_action(FIRST_COW_TILE));
 
-    // Solo se ordeño la vaca cercana
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 1u);
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 98u);
     ASSERT_EQ(world.get_farm().get_animals().size(), 2u);
     EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
     EXPECT_TRUE(world.get_farm().get_animals()[1].is_ready());
+}
+
+TEST_F(WorldTest, RestoreAnimalsIgnoresNonBarnOrInvalidPositions) {
+    World world = make_world();
+    world.restore_animals({
+            AnimalSave{AnimalType::COW, 2, 8.0f, 8.0f, default_map::ZONE_FARM},
+            AnimalSave{AnimalType::HEN, 2, 2.0f, 3.0f, default_map::ZONE_BARN},
+            AnimalSave{AnimalType::COW, 2, 0.0f, 0.0f, default_map::ZONE_BARN},
+            AnimalSave{AnimalType::HEN, 2, 2.0f, 3.0f, default_map::ZONE_BARN},
+    });
+
+    const auto& animals = world.get_farm().get_animals();
+    ASSERT_EQ(animals.size(), 1u);
+    EXPECT_EQ(animals[0].get_type(), AnimalType::HEN);
+    EXPECT_EQ(animals[0].get_position(), (TilePos{2, 3}));
+    EXPECT_EQ(animals[0].get_zone_id(), default_map::ZONE_BARN);
 }
 
 
@@ -1175,7 +1230,9 @@ TEST_F(WorldTest, InteractOnAnEmptyCellDoesNothing) {
 // escondido adentro de AnimalSystem::collect.
 TEST_F(WorldTest, InteractWhileUnconsciousCollectsNothing) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
     world.player(1)->set_energy(0);
     ASSERT_TRUE(world.player(1)->is_unconscious());
 
@@ -1205,13 +1262,150 @@ TEST_F(WorldTest, InteractWhileUnconsciousDoesNotHarvest) {
 // se puede ordeñar en medio del golpe de la herramienta.
 TEST_F(WorldTest, InteractDuringAnotherActionIsIgnored) {
     World world = make_world();
-    world.restore_animals({AnimalSave{AnimalType::COW, 2}});
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
     equip(world, 1, HOE_SLOT);
-    start_use_tool(world, 1, TilePos{8, 9});
+    start_use_tool(world, 1, TilePos{2, 3});
     ASSERT_TRUE(world.player(1)->is_action_in_progress());
 
     world.apply_action(1, interact_action(FIRST_COW_TILE));
 
     EXPECT_EQ(count_inventory_item(*world.player(1), ItemType::MILK), 0u);
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
+}
+
+TEST_F(WorldTest, PlayerMovementIsBlockedByAnimalObstacle) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 0, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    const Position initial_pos(2.5f, 1.5f);
+    world.player(1)->set_position(initial_pos);
+
+    world.apply_move_input(1, MoveInput{0, 1});
+    world.update(0.5f);
+
+    const Position new_pos = world.player(1)->position();
+    EXPECT_LT(new_pos.y, 2.5f);
+}
+
+TEST_F(WorldTest, LoadingUnconsciousPlayerWakesInHouseWithHalfVitals) {
+    World world(load_default_map());
+
+    PlayerSave save;
+    save.name = "pelusito";
+    save.username = "bruno";
+    save.zone_id = default_map::ZONE_DUNGEON_LEVEL_1;
+    save.pos_x = 2.5f;
+    save.pos_y = 2.5f;
+    save.health_current = 0;
+    save.health_max = 100;
+    save.energy_current = 0;
+    save.energy_max = 100;
+    save.bed_slot = 0;
+    save.inventory.push_back(InventorySlot{ItemType::PICKAXE, 1});
+
+    ASSERT_TRUE(world.add_player_from_save(1, save));
+
+    const Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    EXPECT_FALSE(player->is_unconscious());
+    EXPECT_EQ(player->zone_id(), default_map::ZONE_HOUSE);
+    EXPECT_EQ(player->to_snapshot().health_percent, 50u);
+    EXPECT_EQ(player->to_snapshot().energy_percent, 50u);
+    EXPECT_EQ(count_inventory_item(*player, ItemType::PICKAXE), 1u);
+}
+
+TEST_F(WorldTest, PickaxeDestroysSpawnedDungeonMineral) {
+    World world = make_world();
+    Zone* zone = world.get_map().find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
+    ASSERT_NE(zone, nullptr);
+
+    Room* room = world.get_dungeon().find_room(zone->id());
+    ASSERT_NE(room, nullptr);
+    ASSERT_FALSE(room->get_rocks().empty());
+
+    TilePos rock_tile(0, 0);
+    std::optional<TilePos> player_tile;
+    const int offset_x[4] = {0, 0, -1, 1};
+    const int offset_y[4] = {-1, 1, 0, 0};
+
+    for (const MineralRock& rock: room->get_rocks()) {
+        if (rock.is_destroyed()) {
+            continue;
+        }
+
+        const TilePos candidate_rock = rock.get_position();
+        for (int index = 0; index < 4; ++index) {
+            const int x = static_cast<int>(candidate_rock.x) + offset_x[index];
+            const int y = static_cast<int>(candidate_rock.y) + offset_y[index];
+            if (x < 0 || y < 0 || x >= static_cast<int>(zone->width()) ||
+                y >= static_cast<int>(zone->height())) {
+                continue;
+            }
+
+            const TilePos candidate_player(static_cast<uint16_t>(x), static_cast<uint16_t>(y));
+            if (zone->is_solid_at(candidate_player.x, candidate_player.y) ||
+                zone->is_occupied_at(candidate_player.x, candidate_player.y) ||
+                zone->find_entity_at(EntityKind::PORTAL, candidate_player.x, candidate_player.y) !=
+                        nullptr) {
+                continue;
+            }
+
+            rock_tile = candidate_rock;
+            player_tile = candidate_player;
+            break;
+        }
+
+        if (player_tile.has_value()) {
+            break;
+        }
+    }
+
+    ASSERT_TRUE(player_tile.has_value());
+
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(zone->id());
+    player->set_position(Position(static_cast<float>(player_tile->x) + 0.5f,
+                                  static_cast<float>(player_tile->y) + 0.5f));
+
+    for (int hit = 0; hit < 5; ++hit) {
+        use_tool(world, 1, rock_tile);
+    }
+
+    bool destroyed = false;
+    for (const MineralRock& rock: room->get_rocks()) {
+        if (rock.get_position() == rock_tile) {
+            destroyed = rock.is_destroyed();
+            break;
+        }
+    }
+
+    EXPECT_TRUE(destroyed);
+    EXPECT_FALSE(zone->is_solid_at(rock_tile.x, rock_tile.y));
+}
+
+TEST_F(WorldTest, UnconsciousPlayerCannotMine) {
+    World world = make_world();
+    Zone* zone = world.get_map().find_zone(default_map::ZONE_DUNGEON_LEVEL_1);
+    ASSERT_NE(zone, nullptr);
+
+    Room* room = world.get_dungeon().find_room(zone->id());
+    ASSERT_NE(room, nullptr);
+    ASSERT_FALSE(room->get_rocks().empty());
+
+    const TilePos rock_tile = room->get_rocks()[0].get_position();
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(zone->id());
+    player->set_position(Position(static_cast<float>(rock_tile.x) + 0.5f,
+                                  static_cast<float>(rock_tile.y) + 0.5f));
+    player->set_health(0);
+    ASSERT_TRUE(player->is_unconscious());
+
+    use_tool(world, 1, rock_tile);
+
+    EXPECT_FALSE(room->get_rocks()[0].is_destroyed());
+    EXPECT_TRUE(zone->is_solid_at(rock_tile.x, rock_tile.y));
 }

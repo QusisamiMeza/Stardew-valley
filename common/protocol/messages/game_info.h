@@ -8,7 +8,7 @@
 #include "../../game_types.h"
 
 struct ListGames {
-    std::string token;
+    std::string username;
 };
 
 struct GameInfo {
@@ -16,6 +16,7 @@ struct GameInfo {
     std::string owner_name;
     PlayerAppearance owner_appearance{};
     bool multiplayer = false;
+    std::string player_name;
 };
 
 struct GameList {

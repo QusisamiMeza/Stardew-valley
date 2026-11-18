@@ -58,7 +58,7 @@ void CheatManager::handle_add_gold(uint32_t client_id, int32_t value) {
 
 void CheatManager::handle_water_all_crops(uint32_t, int32_t) { world.water_all_farm(); }
 
-void CheatManager::handle_feed_all_animals(uint32_t, int32_t) {}
+void CheatManager::handle_feed_all_animals(uint32_t, int32_t) { world.feed_all_animals(); }
 
 void CheatManager::handle_complete_bundle(uint32_t, int32_t value) {
     if (value > 0) {
@@ -66,8 +66,8 @@ void CheatManager::handle_complete_bundle(uint32_t, int32_t value) {
     }
 }
 
-void CheatManager::handle_complete_all_bundles(uint32_t, int32_t) {
-    world.complete_all_bundles();
-}
+void CheatManager::handle_complete_all_bundles(uint32_t, int32_t) { world.complete_all_bundles(); }
 
-void CheatManager::handle_advance_dungeon_level(uint32_t, int32_t) {}
+void CheatManager::handle_advance_dungeon_level(uint32_t client_id, int32_t value) {
+    world.advance_player_dungeon_level(client_id, value);
+}

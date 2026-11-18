@@ -21,6 +21,7 @@ private:
     DroppedItemSnapshot receive_dropped_item_snapshot();
     WorldObjectSnapshot receive_world_object_snapshot();
     ProjectileSnapshot receive_projectile_snapshot();
+    MineralSnapshot receive_mineral_snapshot();
     InventorySlot receive_inventory_slot();
     WorldInfo receive_world_info();
     GameInfo receive_game_info();
@@ -38,7 +39,7 @@ public:
     void send_cheat(const Cheat& dto);
     void send_end_day_ok();
     void send_list_worlds();
-    void send_list_games(const std::string& token = "");
+    void send_list_games(const std::string& username = "");
     void send_enable_multiplayer();
 
     // Recepciones (s->c)

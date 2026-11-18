@@ -1,8 +1,10 @@
 #ifndef COMBAT_CONFIG_H
 #define COMBAT_CONFIG_H
 
+#include <algorithm>
 #include <cstdint>
 #include <unordered_map>
+#include <vector>
 
 #include "../../../common/protocol/protocol_enums.h"
 
@@ -11,6 +13,16 @@
 struct CombatConfig {
     uint16_t weapon_damage = 1;
     std::unordered_map<EnemyType, EnemyConfig> enemies;
+
+    // Cantidad de cada trampa por sala: se sortea entre min y max (ambos incluidos).
+    uint8_t min_spikes_per_room = 2;
+    uint8_t max_spikes_per_room = 5;
+    uint8_t min_flamethrowers_per_room = 2;
+    uint8_t max_flamethrowers_per_room = 5;
+    uint16_t trap_damage = 5;
+    float trap_active_duration = 1.5f;
+    float trap_inactive_duration = 5.0f;
+    float trap_damage_interval = 0.5f;
 
     CombatConfig() {
         EnemyConfig skeleton;
@@ -66,6 +78,17 @@ struct CombatConfig {
     EnemyConfig for_type(EnemyType type) const {
         const auto it = enemies.find(type);
         return it != enemies.end() ? it->second : EnemyConfig();
+    }
+
+    std::vector<EnemyType> for_level(uint16_t room_level) const {
+        std::vector<EnemyType> availables;
+
+        for (const auto& [type, stats]: enemies) {
+            if (room_level >= stats.min_room_level) {
+                availables.push_back(type);
+            }
+        }
+        return availables;
     }
 };
 

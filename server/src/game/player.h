@@ -41,15 +41,17 @@ public:
     PlayerSave to_save() const;
     void restore_from_save(const PlayerSave& save);
     void set_facing(Direction dir);
-    const std::string& get_token_hash() const { return token_hash; }
-    void set_token_hash(std::string hash) { token_hash = std::move(hash); }
+    const std::string& get_username() const { return username; }
+    void set_username(std::string name) { username = std::move(name); }
 
     uint32_t get_id() const;
     const std::string& name() const;
     const PlayerAppearance& get_appearance() const;
     uint16_t zone_id() const;
     Position position() const;
+    Body& get_body();
     const Body& get_body() const;
+    uint16_t get_damage() const;
 
     void set_health(uint16_t amount);
     uint16_t get_health() const;
@@ -64,6 +66,12 @@ public:
     // Deja vida y energia en la mitad del maximo. Es como despierta el
     // que no durmio en su cama (enunciado).
     void restore_half();
+
+    // Restablece vida y energia al maximo (despertar en su propia cama).
+    void restore_full();
+
+    std::optional<uint16_t> get_bed_slot() const;
+    void set_bed_slot(std::optional<uint16_t> slot);
 
     void add_gold(uint32_t amount);
     void remove_gold(uint32_t amount);
@@ -110,10 +118,16 @@ public:
     // sumando todos los slots donde aparezca.
     uint32_t count_item(ItemType type) const;
 
+    // Cuenta la cantidad de items de ese tipo con calidad igual o superior a la requerida.
+    uint32_t count_item(ItemType type, Quality minimum_quality) const;
+
     // Remueve una cantidad de items de ese tipo del inventario.
     // Retorna false si no tiene suficiente cantidad (sin modificar nada),
     // o true si se removieron con exito.
     bool remove_item(ItemType type, uint32_t quantity);
+
+    // Remueve items con calidad minima requerida.
+    bool remove_item(ItemType type, uint32_t quantity, Quality minimum_quality);
 
     // Cambia el slot equipado. Se ignora si hay una accion en curso, para que
     // el slot equipado no cambie entre el inicio y el consumo de la semilla.
@@ -147,9 +161,15 @@ public:
     // Gasta energia. El enunciado: toda accion cansa al jugador.
     void spend_energy(uint16_t amount);
 
+    // Distinto al set
+    void take_damage(uint16_t amount);
+
     // True si se quedo sin vida o sin energia. Un jugador inconsciente no
     // puede actuar: su dia termino.
     bool is_unconscious() const;
+
+    // Vida en porcentaje (0 a 100), la misma que va al snapshot.
+    uint8_t get_health_percent() const;
 
     PlayerSnapshot to_snapshot() const;
 
@@ -169,7 +189,7 @@ public:
 private:
     uint32_t id;
     std::string player_name;
-    std::string token_hash;
+    std::string username;
     PlayerAppearance appearance;
     Body body;
 
@@ -184,9 +204,12 @@ private:
     Position move_dir = Position(0.0f, 0.0f);
     // Tiles por segundo. Sale del GameConfig.
     float speed;
+
+    uint16_t sword_damage;
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;
+    std::optional<uint16_t> bed_slot = std::nullopt;
 
     PlayerAction current_action = PlayerAction::NONE;
     float action_time_left = 0.0f;

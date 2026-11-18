@@ -117,6 +117,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     tbl.insert_or_assign("game_name", save.game_name);
     tbl.insert_or_assign("invite_code", save.invite_code);
     tbl.insert_or_assign("map_id", save.map_id);
+    tbl.insert_or_assign("owner_username", save.owner_username);
     tbl.insert_or_assign("owner_name", save.owner_name);
     tbl.insert_or_assign("multiplayer", save.multiplayer);
 
@@ -130,8 +131,8 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     toml::array players_arr;
     for (const auto& player: save.players) {
         toml::table p_tbl;
+        p_tbl.insert_or_assign("username", player.username);
         p_tbl.insert_or_assign("name", player.name);
-        p_tbl.insert_or_assign("token_hash", player.token_hash);
         p_tbl.insert_or_assign("pos_x", static_cast<double>(player.pos_x));
         p_tbl.insert_or_assign("pos_y", static_cast<double>(player.pos_y));
         p_tbl.insert_or_assign("zone_id", static_cast<int64_t>(player.zone_id));
@@ -142,6 +143,11 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         p_tbl.insert_or_assign("energy_max", static_cast<int64_t>(player.energy_max));
         p_tbl.insert_or_assign("gold", static_cast<int64_t>(player.gold));
         p_tbl.insert_or_assign("equipped_slot", static_cast<int64_t>(player.equipped_slot));
+        if (player.bed_slot.has_value()) {
+            p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(*player.bed_slot));
+        } else {
+            p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(-1));
+        }
 
         toml::table app;
         app.insert_or_assign("hat", player.appearance.hat);
@@ -186,6 +192,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
                                static_cast<int64_t>(animal.days_since_product));
         a_tbl.insert_or_assign("pos_x", static_cast<double>(animal.pos_x));
         a_tbl.insert_or_assign("pos_y", static_cast<double>(animal.pos_y));
+        a_tbl.insert_or_assign("zone_id", static_cast<int64_t>(animal.zone_id));
         animals_arr.push_back(std::move(a_tbl));
     }
     tbl.insert_or_assign("animals", std::move(animals_arr));
@@ -208,6 +215,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
     save.game_name = tbl["game_name"].value_or("");
     save.invite_code = tbl["invite_code"].value_or("");
     save.map_id = tbl["map_id"].value_or("");
+    save.owner_username = tbl["owner_username"].value_or("");
     save.owner_name = tbl["owner_name"].value_or("");
     save.multiplayer = tbl["multiplayer"].value_or(false);
 
@@ -224,8 +232,8 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             if (!p_tbl)
                 continue;
             PlayerSave p;
+            p.username = (*p_tbl)["username"].value_or("");
             p.name = (*p_tbl)["name"].value_or("");
-            p.token_hash = (*p_tbl)["token_hash"].value_or("");
             p.pos_x = static_cast<float>((*p_tbl)["pos_x"].value_or<double>(0.0));
             p.pos_y = static_cast<float>((*p_tbl)["pos_y"].value_or<double>(0.0));
             p.zone_id = parse_uint16((*p_tbl)["zone_id"].value_or<int64_t>(0));
@@ -244,6 +252,12 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                                  p.energy_max));
             p.gold = parse_gold((*p_tbl)["gold"].value_or<int64_t>(0));
             p.equipped_slot = parse_uint8((*p_tbl)["equipped_slot"].value_or<int64_t>(0));
+            const int64_t raw_bed_slot = (*p_tbl)["bed_slot"].value_or<int64_t>(-1);
+            if (raw_bed_slot >= 0) {
+                p.bed_slot = static_cast<uint16_t>(raw_bed_slot);
+            } else {
+                p.bed_slot = std::nullopt;
+            }
 
             if (const auto* app = (*p_tbl)["appearance"].as_table()) {
                 p.appearance.hat = parse_uint8((*app)["hat"].value_or<int64_t>(0));
@@ -301,6 +315,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                     parse_uint8((*a_tbl)["days_since_product"].value_or<int64_t>(0));
             animal.pos_x = static_cast<float>((*a_tbl)["pos_x"].value_or<double>(0.0));
             animal.pos_y = static_cast<float>((*a_tbl)["pos_y"].value_or<double>(0.0));
+            animal.zone_id = parse_uint16((*a_tbl)["zone_id"].value_or<int64_t>(0));
             if (animal.type == AnimalType::NONE) {
                 continue;
             }

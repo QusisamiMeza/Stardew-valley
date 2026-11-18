@@ -6,10 +6,11 @@
 #include "../farm/farm.h"
 #include "../player.h"
 #include "../player_registry.h"
+
 #include "town.h"
 
-Bundle::Bundle(BundleType type, std::string name)
-    : type(type), name(std::move(name)), completed(false), reward_applied(false) {}
+Bundle::Bundle(BundleType type, std::string name):
+        type(type), name(std::move(name)), completed(false), reward_applied(false) {}
 
 BundleType Bundle::get_type() const { return type; }
 
@@ -30,8 +31,8 @@ bool Bundle::apply_reward(CommunityRewardContext& context) {
     return true;
 }
 
-ItemBundle::ItemBundle(BundleType type, std::string name)
-    : Bundle(type, std::move(name)), requirements() {}
+ItemBundle::ItemBundle(BundleType type, std::string name):
+        Bundle(type, std::move(name)), requirements() {}
 
 void ItemBundle::add_requirement(ItemType item_type, uint32_t quantity, Quality minimum_quality) {
     ItemRequirement requirement{item_type, quantity, 0, minimum_quality};
@@ -67,11 +68,29 @@ bool ItemBundle::donate_item(ItemType item_type, uint32_t quantity, Quality qual
     return true;
 }
 
+uint32_t ItemBundle::remaining_quantity(ItemType item_type, Quality quality) const {
+    auto iterator = requirements.find(item_type);
+    if (iterator == requirements.end()) {
+        return 0;
+    }
+
+    const ItemRequirement& requirement = iterator->second;
+    if (static_cast<uint8_t>(quality) < static_cast<uint8_t>(requirement.minimum_quality)) {
+        return 0;
+    }
+
+    if (requirement.donated_quantity >= requirement.required_quantity) {
+        return 0;
+    }
+
+    return requirement.required_quantity - requirement.donated_quantity;
+}
+
 bool ItemBundle::is_completed() const {
     if (Bundle::is_completed()) {
         return true;
     }
-    for (const auto& pair : requirements) {
+    for (const auto& pair: requirements) {
         const ItemRequirement& requirement = pair.second;
         if (requirement.donated_quantity < requirement.required_quantity) {
             return false;
@@ -84,7 +103,7 @@ const std::unordered_map<ItemType, ItemRequirement>& ItemBundle::get_requirement
     return requirements;
 }
 
-CropsBundle::CropsBundle() : ItemBundle(BundleType::CROPS, "Set de cultivos") {
+CropsBundle::CropsBundle(): ItemBundle(BundleType::CROPS, "Set de cultivos") {
     add_requirement(ItemType::STRAWBERRY, 3, Quality::AMAZING);
     add_requirement(ItemType::GREEN_ONION, 3, Quality::AMAZING);
     add_requirement(ItemType::POTATO, 3, Quality::AMAZING);
@@ -93,7 +112,7 @@ CropsBundle::CropsBundle() : ItemBundle(BundleType::CROPS, "Set de cultivos") {
 
 void CropsBundle::execute_reward(CommunityRewardContext& context) {
     const uint32_t reward_quantity = 5;
-    for (auto& pair : context.players.all()) {
+    for (auto& pair: context.players.all()) {
         Player& player = pair.second;
         player.add_item(ItemType::STRAWBERRY_SEED, reward_quantity);
         player.add_item(ItemType::GREEN_ONION_SEED, reward_quantity);
@@ -102,7 +121,7 @@ void CropsBundle::execute_reward(CommunityRewardContext& context) {
     }
 }
 
-MetalsBundle::MetalsBundle() : ItemBundle(BundleType::METALS, "Set de metales") {
+MetalsBundle::MetalsBundle(): ItemBundle(BundleType::METALS, "Set de metales") {
     add_requirement(ItemType::COAL, 10, Quality::BASE);
     add_requirement(ItemType::LAPIS, 7, Quality::BASE);
     add_requirement(ItemType::SILVER, 5, Quality::BASE);
@@ -111,13 +130,13 @@ MetalsBundle::MetalsBundle() : ItemBundle(BundleType::METALS, "Set de metales") 
 
 void MetalsBundle::execute_reward(CommunityRewardContext& context) {
     const uint32_t reward_gold = 500;
-    for (auto& pair : context.players.all()) {
+    for (auto& pair: context.players.all()) {
         pair.second.add_gold(reward_gold);
     }
 }
 
-AnimalProductsBundle::AnimalProductsBundle()
-    : ItemBundle(BundleType::ANIMAL_PRODUCTS, "Set de productos animales") {
+AnimalProductsBundle::AnimalProductsBundle():
+        ItemBundle(BundleType::ANIMAL_PRODUCTS, "Set de productos animales") {
     add_requirement(ItemType::MILK, 5, Quality::BASE);
     add_requirement(ItemType::EGG, 10, Quality::BASE);
 }
@@ -129,7 +148,7 @@ void AnimalProductsBundle::execute_reward(CommunityRewardContext& context) {
     if (context.farm.animal_capacity(AnimalType::COW) >= 1) {
         context.farm.add_animal(AnimalType::COW);
     } else if (cow_data != nullptr) {
-        for (auto& pair : context.players.all()) {
+        for (auto& pair: context.players.all()) {
             pair.second.add_gold(cow_data->purchase_price);
         }
     }
@@ -138,14 +157,14 @@ void AnimalProductsBundle::execute_reward(CommunityRewardContext& context) {
         if (context.farm.animal_capacity(AnimalType::HEN) >= 1) {
             context.farm.add_animal(AnimalType::HEN);
         } else if (hen_data != nullptr) {
-            for (auto& pair : context.players.all()) {
+            for (auto& pair: context.players.all()) {
                 pair.second.add_gold(hen_data->purchase_price);
             }
         }
     }
 }
 
-MoneyBundle::MoneyBundle() : Bundle(BundleType::MONEY, "Set de dinero") {}
+MoneyBundle::MoneyBundle(): Bundle(BundleType::MONEY, "Set de dinero") {}
 
 bool MoneyBundle::donate_gold(uint32_t amount) {
     if (amount == 0 || is_completed()) {
@@ -156,6 +175,13 @@ bool MoneyBundle::donate_gold(uint32_t amount) {
         set_completed(true);
     }
     return true;
+}
+
+uint32_t MoneyBundle::remaining_gold() const {
+    if (is_completed()) {
+        return 0;
+    }
+    return required_gold - donated_gold;
 }
 
 uint32_t MoneyBundle::get_donated_gold() const { return donated_gold; }
@@ -173,7 +199,7 @@ void MoneyBundle::execute_reward(CommunityRewardContext& context) {
     context.town.trigger_next_day_market_bonus();
 }
 
-CombatBundle::CombatBundle() : Bundle(BundleType::COMBAT, "Set de pelea") {}
+CombatBundle::CombatBundle(): Bundle(BundleType::COMBAT, "Set de pelea") {}
 
 void CombatBundle::register_skeleton_kill(uint32_t player_id, uint8_t room_level) {
     if (skeletons_completed) {
@@ -277,8 +303,7 @@ bool CombatBundle::is_completed() const {
 
 void CombatBundle::execute_reward(CommunityRewardContext& context) {
     const uint16_t percentage = 25;
-    for (auto& pair : context.players.all()) {
+    for (auto& pair: context.players.all()) {
         pair.second.boost_vitality(percentage);
     }
 }
-

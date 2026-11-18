@@ -3,45 +3,41 @@
 #include <utility>
 
 ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& initial_save,
-                               std::string owner_token_hash, GameConfig game_config):
+                               std::string owner_username, GameConfig game_config):
         input_queue(input_queue),
         max_players(game_config.session.max_players),
         owner_name_val(initial_save.owner_name),
-        owner_hash(std::move(owner_token_hash)),
+        owner_user_val(std::move(owner_username)),
         multiplayer_mode(initial_save.multiplayer) {
-    if (!owner_hash.empty()) {
-        known_token_hashes.insert(owner_hash);
-        if (!owner_name_val.empty()) {
-            known_player_tokens[owner_name_val] = owner_hash;
-        }
+    if (owner_user_val.empty() && !initial_save.owner_username.empty()) {
+        owner_user_val = initial_save.owner_username;
     }
 
     for (const auto& player: initial_save.players) {
-        if (player.token_hash.empty()) {
-            continue;
+        if (!player.name.empty() && !player.username.empty()) {
+            saved_player_users[player.name] = player.username;
         }
+    }
 
-        known_token_hashes.insert(player.token_hash);
-        if (!player.name.empty()) {
-            known_player_tokens[player.name] = player.token_hash;
-        }
-        if (player.name == owner_name_val && owner_hash.empty()) {
-            owner_hash = player.token_hash;
-        }
+    if (!owner_name_val.empty() && !owner_user_val.empty()) {
+        saved_player_users.emplace(owner_name_val, owner_user_val);
     }
 }
 
 JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handler,
-                                          const std::string& player_name,
-                                          const std::string& token_hash) {
+                                          const std::string& username,
+                                          const std::string& player_name) {
     std::lock_guard<std::mutex> lock(mtx);
 
-    if (!multiplayer_mode && !owner_name_val.empty() &&
-        (player_name != owner_name_val || token_hash != owner_hash)) {
+    if (!multiplayer_mode && !owner_user_val.empty() && username != owner_user_val) {
         return JoinStatus::NOT_AUTHORIZED;
     }
 
     if (joined_names.count(player_name) != 0) {
+        return JoinStatus::PLAYER_NAME_TAKEN;
+    }
+
+    if (!username.empty() && joined_users.count(username) != 0) {
         return JoinStatus::PLAYER_NAME_TAKEN;
     }
 
@@ -50,10 +46,13 @@ JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handle
         if (pending.player_name == player_name) {
             return JoinStatus::PLAYER_NAME_TAKEN;
         }
+        if (!username.empty() && pending.username == username) {
+            return JoinStatus::PLAYER_NAME_TAKEN;
+        }
     }
 
-    auto saved = known_player_tokens.find(player_name);
-    if (saved != known_player_tokens.end() && saved->second != token_hash) {
+    auto saved = saved_player_users.find(player_name);
+    if (saved != saved_player_users.end() && !saved->second.empty() && saved->second != username) {
         return JoinStatus::NOT_AUTHORIZED;
     }
 
@@ -64,12 +63,12 @@ JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handle
     const uint32_t client_id = handler->id();
     handler->enter_game(input_queue);
     clients.emplace(client_id, std::move(handler));
-    pending_joins.emplace(client_id, PendingJoin{player_name, token_hash});
+    pending_joins.emplace(client_id, PendingJoin{username, player_name});
     return JoinStatus::SUCCESS;
 }
 
 void ClientsMonitor::respond_join(uint32_t client_id, JoinStatus status,
-                                  const std::string& player_name, const std::string& token_hash,
+                                  const std::string& player_name, const std::string& username,
                                   const ServerMessage& response) {
     std::lock_guard<std::mutex> lock(mtx);
 
@@ -81,30 +80,27 @@ void ClientsMonitor::respond_join(uint32_t client_id, JoinStatus status,
     }
 
     if (status == JoinStatus::SUCCESS) {
-        confirm_join_locked(client_id, player_name, token_hash);
+        confirm_join_locked(client_id, username, player_name);
     }
 
     it->second->push_event(response);
 }
 
-void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& player_name,
-                                         const std::string& token_hash) {
+void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& username,
+                                         const std::string& player_name) {
     playing_clients.insert(client_id);
     joined_names.insert(player_name);
     name_by_client[client_id] = player_name;
 
-    if (token_hash.empty()) {
-        return;
+    if (!username.empty()) {
+        joined_users.insert(username);
+        user_by_client[client_id] = username;
+        saved_player_users[player_name] = username;
     }
 
-    known_token_hashes.insert(token_hash);
-    known_player_tokens[player_name] = token_hash;
-
-    if (!owner_hash.empty() || player_name != owner_name_val) {
-        return;
+    if (owner_user_val.empty() && player_name == owner_name_val && !username.empty()) {
+        owner_user_val = username;
     }
-
-    owner_hash = token_hash;
 }
 
 bool ClientsMonitor::send(uint32_t client_id, const ServerMessage& message) {
@@ -162,6 +158,12 @@ std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
             name_by_client.erase(name_it);
         }
 
+        auto user_it = user_by_client.find(client_id);
+        if (user_it != user_by_client.end()) {
+            joined_users.erase(user_it->second);
+            user_by_client.erase(user_it);
+        }
+
         dead.push_back(std::move(it->second));
         it = clients.erase(it);
     }
@@ -214,9 +216,38 @@ bool ClientsMonitor::has_player_name(const std::string& name) const {
     return false;
 }
 
-bool ClientsMonitor::has_player_token(const std::string& token_hash) const {
+bool ClientsMonitor::has_user(const std::string& username) const {
     std::lock_guard<std::mutex> lock(mtx);
-    return known_token_hashes.count(token_hash) != 0;
+    if (!owner_user_val.empty() && owner_user_val == username) {
+        return true;
+    }
+    for (const auto& [player_name, user]: saved_player_users) {
+        if (user == username) {
+            return true;
+        }
+    }
+    return false;
+}
+
+std::string ClientsMonitor::player_name_for_user(const std::string& username) const {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    for (const auto& [player_name, user]: saved_player_users) {
+        if (user == username) {
+            return player_name;
+        }
+    }
+
+    if (!owner_user_val.empty() && owner_user_val == username) {
+        return owner_name_val;
+    }
+
+    return "";
+}
+
+bool ClientsMonitor::is_user_connected(const std::string& username) const {
+    std::lock_guard<std::mutex> lock(mtx);
+    return joined_users.count(username) != 0;
 }
 
 bool ClientsMonitor::is_multiplayer() const {
@@ -226,11 +257,15 @@ bool ClientsMonitor::is_multiplayer() const {
 
 bool ClientsMonitor::is_owner(uint32_t client_id) const {
     std::lock_guard<std::mutex> lock(mtx);
-    auto it = name_by_client.find(client_id);
-    if (it == name_by_client.end()) {
-        return false;
+    auto it = user_by_client.find(client_id);
+    if (it != user_by_client.end() && !owner_user_val.empty()) {
+        return it->second == owner_user_val;
     }
-    return it->second == owner_name_val;
+    auto name_it = name_by_client.find(client_id);
+    if (name_it != name_by_client.end()) {
+        return name_it->second == owner_name_val;
+    }
+    return false;
 }
 
 void ClientsMonitor::enable_multiplayer() {
@@ -243,7 +278,7 @@ std::string ClientsMonitor::owner_name() const {
     return owner_name_val;
 }
 
-std::string ClientsMonitor::owner_token_hash() const {
+std::string ClientsMonitor::owner_username() const {
     std::lock_guard<std::mutex> lock(mtx);
-    return owner_hash;
+    return owner_user_val;
 }

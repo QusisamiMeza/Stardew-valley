@@ -9,17 +9,6 @@
 
 #include "protocol_enums.h"
 
-namespace {
-
-bool is_valid_token(const std::string& token) {
-    if (token.size() != 32)
-        return false;
-    return std::all_of(token.begin(), token.end(),
-                       [](unsigned char ch) { return std::isxdigit(ch); });
-}
-
-}  // namespace
-
 Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<LobbyCommand>& lobby_queue):
         client_id(client_id), protocol(protocol), router(lobby_queue) {
     register_handlers();
@@ -104,14 +93,6 @@ void Receiver::handle_create_game() {
         return;
     }
 
-    if (!is_valid_token(payload.token)) {
-        std::cerr << "Receiver(client " << client_id
-                  << "): token invalido en CreateGame, cerrando conexion\n";
-        protocol.close();
-        stop();
-        return;
-    }
-
     router.route_lobby(LobbyCommand{
             client_id,
             payload,
@@ -122,14 +103,6 @@ void Receiver::handle_join_game() {
     JoinGame payload = protocol.receive_join_game();
 
     if (protocol.is_connection_closed()) {
-        return;
-    }
-
-    if (!is_valid_token(payload.token)) {
-        std::cerr << "Receiver(client " << client_id
-                  << "): token invalido en JoinGame, cerrando conexion\n";
-        protocol.close();
-        stop();
         return;
     }
 
@@ -175,13 +148,6 @@ void Receiver::handle_list_games() {
     auto payload = protocol.receive_list_games();
     if (protocol.is_connection_closed())
         return;
-    if (!is_valid_token(payload.token)) {
-        std::cerr << "Receiver(client " << client_id
-                  << "): token invalido en ListGames, cerrando conexion\n";
-        protocol.close();
-        stop();
-        return;
-    }
     router.route_lobby(LobbyCommand{client_id, std::move(payload)});
 }
 

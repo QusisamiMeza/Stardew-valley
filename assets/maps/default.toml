@@ -297,7 +297,7 @@ target_y = 13.5
 kind = "portal"
 x = 6.5
 y = 10.5
-target_zone = 4
+target_zone = 5
 target_x = 2.5
 target_y = 1.5
 
@@ -329,11 +329,93 @@ x = 8.5
 y = 9.5
 asset_path = "town/NPCs/NPC_Robin.png"
 
+# Entrada al centro comunitario (base del edificio)
+[[zones.entities]]
+kind = "portal"
+x = 4.5
+y = 4.5
+target_zone = 4
+target_x = 3.5
+target_y = 5.5
+
+# ---------------------------------------------------------------------------
+# Centro comunitario: los 5 sets del juego. Solo se conecta con el pueblo.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 4
+type = "community_center"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+# Salida al pueblo
+[[zones.entities]]
+kind = "portal"
+x = 3.5
+y = 6.5
+target_zone = 3
+target_x = 4.5
+target_y = 5.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "crops"
+asset_path = "community_center/bundles/crops.png"
+x = 1.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "metals"
+asset_path = "community_center/bundles/metals.png"
+x = 2.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "animal_products"
+asset_path = "community_center/bundles/animal_products.png"
+x = 3.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "combat"
+asset_path = "community_center/bundles/combat.png"
+x = 4.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "money"
+asset_path = "community_center/bundles/money.png"
+x = 5.5
+y = 2.5
+
 # ---------------------------------------------------------------------------
 # Entrada a la mazmorra (nivel 0): sin enemigos. Sale al pueblo y lleva al nivel 1.
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 4
+id = 5
 type = "dungeon"
 level = 0
 width = 8
@@ -373,7 +455,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 5
+target_zone = 6
 target_x = 1.5
 target_y = 2.5
 
@@ -383,7 +465,7 @@ target_y = 2.5
 # Nivel 1
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 5
+id = 6
 type = "dungeon"
 level = 1
 width = 8
@@ -414,7 +496,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -423,7 +505,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 6
+target_zone = 7
 target_x = 1.5
 target_y = 2.5
 
@@ -438,7 +520,7 @@ y = 2.5
 # Nivel 2
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 6
+id = 7
 type = "dungeon"
 level = 2
 width = 8
@@ -469,7 +551,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -478,7 +560,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 7
+target_zone = 8
 target_x = 1.5
 target_y = 2.5
 
@@ -493,7 +575,7 @@ y = 2.5
 # Nivel 3
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 7
+id = 8
 type = "dungeon"
 level = 3
 width = 8
@@ -524,7 +606,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -533,7 +615,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 8
+target_zone = 9
 target_x = 1.5
 target_y = 2.5
 
@@ -548,7 +630,7 @@ y = 2.5
 # Nivel 4
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 8
+id = 9
 type = "dungeon"
 level = 4
 width = 8
@@ -579,7 +661,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -588,7 +670,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 9
+target_zone = 10
 target_x = 1.5
 target_y = 2.5
 
@@ -603,7 +685,7 @@ y = 2.5
 # Nivel 5
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 9
+id = 10
 type = "dungeon"
 level = 5
 width = 8
@@ -634,7 +716,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -643,7 +725,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 10
+target_zone = 11
 target_x = 1.5
 target_y = 2.5
 
@@ -658,7 +740,7 @@ y = 2.5
 # Nivel 6
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 10
+id = 11
 type = "dungeon"
 level = 6
 width = 8
@@ -689,7 +771,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -698,7 +780,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 11
+target_zone = 12
 target_x = 1.5
 target_y = 2.5
 
@@ -713,7 +795,7 @@ y = 2.5
 # Nivel 7
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 11
+id = 12
 type = "dungeon"
 level = 7
 width = 8
@@ -744,7 +826,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -753,7 +835,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 12
+target_zone = 13
 target_x = 1.5
 target_y = 2.5
 
@@ -768,7 +850,7 @@ y = 2.5
 # Nivel 8
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 12
+id = 13
 type = "dungeon"
 level = 8
 width = 8
@@ -799,7 +881,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -808,7 +890,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 13
+target_zone = 14
 target_x = 1.5
 target_y = 2.5
 
@@ -823,7 +905,7 @@ y = 2.5
 # Nivel 9
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 13
+id = 14
 type = "dungeon"
 level = 9
 width = 8
@@ -854,7 +936,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -863,7 +945,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 14
+target_zone = 15
 target_x = 1.5
 target_y = 2.5
 
@@ -878,7 +960,7 @@ y = 2.5
 # Nivel 10: el next vuelve a la entrada.
 # ---------------------------------------------------------------------------
 [[zones]]
-id = 14
+id = 15
 type = "dungeon"
 level = 10
 width = 8
@@ -909,7 +991,7 @@ kind = "portal"
 label = "exit"
 x = 1.5
 y = 1.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 
@@ -918,7 +1000,7 @@ kind = "portal"
 label = "next"
 x = 6.5
 y = 6.5
-target_zone = 4
+target_zone = 5
 target_x = 5.5
 target_y = 6.5
 

@@ -16,7 +16,8 @@ Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint1
         appearance(appearance),
         body(start, Hitbox(HALFWIDTH, DEPTH), zone_id),
         vitals(config.life, config.life, config.energy, config.energy),
-        speed(config.speed) {}
+        speed(config.speed),
+        sword_damage(config.sword_damage) {}
 
 float Player::sign_of_axis(float axis_value) const {
     if (axis_value > 0.0f) {
@@ -49,8 +50,8 @@ void Player::set_facing(Direction dir) { body.facing = dir; }
 
 PlayerSave Player::to_save() const {
     PlayerSave save;
+    save.username = username;
     save.name = player_name;
-    save.token_hash = token_hash;
     save.appearance = appearance;
     save.pos_x = body.pos.x;
     save.pos_y = body.pos.y;
@@ -62,16 +63,18 @@ PlayerSave Player::to_save() const {
     save.energy_max = vitals.get_max_energy();
     save.gold = gold;
     save.equipped_slot = equipped_slot;
+    save.bed_slot = bed_slot;
     save.inventory.assign(slots.begin(), slots.end());
     return save;
 }
 
 void Player::restore_from_save(const PlayerSave& save) {
-    token_hash = save.token_hash;
+    username = save.username;
     vitals.restore_state(save.health_current, save.health_max, save.energy_current,
                          save.energy_max);
     gold = save.gold;
     equipped_slot = save.equipped_slot < INVENTORY_SIZE ? save.equipped_slot : 0;
+    bed_slot = save.bed_slot;
     body.pos = Position(save.pos_x, save.pos_y);
     body.player_zone_id = save.zone_id;
     body.facing = save.facing;
@@ -95,7 +98,16 @@ uint16_t Player::zone_id() const { return body.player_zone_id; }
 
 Position Player::position() const { return body.pos; }
 
+Body& Player::get_body() { return body; }
+
 const Body& Player::get_body() const { return body; }
+
+uint16_t Player::get_damage() const {
+    if (vitals.is_badly_hurt() || vitals.is_exhausted()) {
+        return std::max(1, sword_damage / 2);
+    }
+    return sword_damage;
+}
 
 void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
 uint16_t Player::get_health() const { return vitals.get_health(); }
@@ -108,6 +120,12 @@ uint16_t Player::get_max_energy() const { return vitals.get_max_energy(); }
 void Player::boost_vitality(uint16_t percentage) { vitals.boost_max_stats(percentage); }
 
 void Player::restore_half() { vitals.restore_half(); }
+
+void Player::restore_full() { vitals.restore_full(); }
+
+std::optional<uint16_t> Player::get_bed_slot() const { return bed_slot; }
+
+void Player::set_bed_slot(std::optional<uint16_t> slot) { bed_slot = slot; }
 
 void Player::add_gold(uint32_t amount) { gold += amount; }
 
@@ -135,7 +153,8 @@ void Player::set_move_input(const MoveInput& input) {
 
 void Player::refresh_facing() {
     // Si esta quieto, facing no se toca y sigue mirando hacia donde miraba.
-    if (is_moving()) {
+    // Durante una accion tampoco: el sprite no gira a mitad del golpe.
+    if (is_moving() && !is_action_in_progress()) {
         body.facing = direction_from_vector(move_dir);
     }
 }
@@ -248,6 +267,18 @@ uint32_t Player::count_item(ItemType type) const {
     return total;
 }
 
+uint32_t Player::count_item(ItemType type, Quality minimum_quality) const {
+    uint32_t total = 0;
+    const uint8_t min_qual = static_cast<uint8_t>(minimum_quality);
+    for (const InventorySlot& slot: slots) {
+        if (slot.type == type && slot.quality >= min_qual) {
+            // cppcheck-suppress useStlAlgorithm
+            total += static_cast<uint32_t>(slot.quantity);
+        }
+    }
+    return total;
+}
+
 bool Player::remove_item(ItemType type, uint32_t quantity) {
     if (quantity == 0) {
         return true;
@@ -264,6 +295,38 @@ bool Player::remove_item(ItemType type, uint32_t quantity) {
         }
 
         if (slot.type != type) {
+            continue;
+        }
+
+        if (slot.quantity <= remaining_to_remove) {
+            remaining_to_remove -= slot.quantity;
+            slot = InventorySlot{};
+        } else {
+            slot.quantity = static_cast<uint8_t>(slot.quantity - remaining_to_remove);
+            remaining_to_remove = 0;
+        }
+    }
+
+    return true;
+}
+
+bool Player::remove_item(ItemType type, uint32_t quantity, Quality minimum_quality) {
+    if (quantity == 0) {
+        return true;
+    }
+
+    if (count_item(type, minimum_quality) < quantity) {
+        return false;
+    }
+
+    const uint8_t min_qual = static_cast<uint8_t>(minimum_quality);
+    uint32_t remaining_to_remove = quantity;
+    for (InventorySlot& slot: slots) {
+        if (remaining_to_remove == 0) {
+            break;
+        }
+
+        if (slot.type != type || slot.quality < min_qual) {
             continue;
         }
 
@@ -331,7 +394,11 @@ bool Player::is_action_in_progress() const { return current_action != PlayerActi
 
 void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
 
+void Player::take_damage(uint16_t amount) { vitals.take_damage(amount); }
+
 bool Player::is_unconscious() const { return vitals.is_unconscious(); }
+
+uint8_t Player::get_health_percent() const { return vitals.health_percent(); }
 
 void Player::select_slot(uint8_t slot) {
     if (is_action_in_progress()) {
