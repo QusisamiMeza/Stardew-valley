@@ -30,10 +30,20 @@ SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
 
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
-            const Tile& tile = zone.tile_at(x, y, TileLayer::BACKGROUND);
-            const Layer layer = sprites.frame(tile.id);
-            const SDL2pp::Rect dst(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
-            renderer.Copy(*layer.texture, layer.src, dst);
+            const Tile& ground = zone.tile_at(x, y, TileLayer::BACKGROUND);
+            const Layer ground_layer = sprites.frame(ground.id);
+            const SDL2pp::Rect ground_dst(x * TILE_SIZE, y * TILE_SIZE, TILE_SIZE, TILE_SIZE);
+            renderer.Copy(*ground_layer.texture, ground_layer.src, ground_dst);
+
+            if (!zone.has_tile_at(x, y, TileLayer::WALL)) {
+                continue;
+            }
+
+            const Tile& wall = zone.tile_at(x, y, TileLayer::WALL);
+            const Layer wall_layer = sprites.frame(wall.id);
+            const SDL2pp::Rect wall_dst(x * TILE_SIZE, (y + 1) * TILE_SIZE - wall_layer.src.h,
+                                        wall_layer.src.w, wall_layer.src.h);
+            renderer.Copy(*wall_layer.texture, wall_layer.src, wall_dst);
         }
     }
 
@@ -84,8 +94,8 @@ void MapRenderer::collect_objects(uint16_t zone_id, const Camera& camera,
     }
 }
 
-void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out,
-                               std::vector<Drawable>& overlays) {
+void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
+                                   std::vector<Drawable>& out, std::vector<Drawable>& overlays) {
     const Zone* zone = map.find_zone(zone_id);
     if (zone == nullptr) {
         return;
@@ -93,12 +103,12 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera, std::
 
     for (const EntitySpawn& entity: zone->entities()) {
         if (entity.asset_path.empty()) {
-        continue;  // spawn point, portales invisibles
+            continue;  // spawn point, portales invisibles
         }
-        
+
         const float feet_y = entity.y + 0.5f;
         out.push_back(sprites.make_static(entity.asset_path, entity.x, feet_y, camera));
-    
+
         if (entity.kind == EntityKind::NPC) {
             overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
         }
