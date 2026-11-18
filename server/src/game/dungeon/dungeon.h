@@ -5,6 +5,7 @@
 #include <set>
 #include <vector>
 
+#include "../../../../common/protocol/messages/world_snapshot.h"
 #include "../player.h"
 #include "../utils/tile_pos.h"
 #include "map/map.h"
@@ -49,11 +50,8 @@ public:
     const std::vector<Room>& get_rooms() const;
     const MineralCatalog& get_catalog() const;
 
-    void collect_bodies(std::vector<const Body*>& out) const;
-    void update(float delta_time, const Map& map, PlayerRegistry& players,
-                const std::vector<const Body*>& obstacles, const MovementSystem& movement,
-                const std::set<uint16_t>& occupied_zones);
-    void fill_snapshot(WorldSnapshot& out, const std::set<uint16_t>& occupied_zones) const;
+    // Vuelca todas las rocas vivas del dungeon en snapshot.objects.
+    void fill_snapshot(WorldSnapshot& out) const;
 
     Dungeon(const Dungeon&) = delete;
     Dungeon& operator=(const Dungeon&) = delete;
