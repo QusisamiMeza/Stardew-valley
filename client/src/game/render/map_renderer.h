@@ -23,7 +23,7 @@ public:
     void draw_background(uint16_t zone_id, const Camera& camera);
     void collect_objects(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out);
     void collect_entities(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out,
-                      std::vector<Drawable>& overlays);
+                          std::vector<Drawable>& overlays);
     bool is_npc_at(uint16_t zone_id, float x, float y) const;
 
     MapRenderer(const MapRenderer&) = delete;
@@ -37,6 +37,9 @@ private:
     std::unordered_map<uint16_t, SDL2pp::Texture> baked_zones;
 
     SDL2pp::Texture& bake_zone(const Zone& zone);
+    // Dibujan sobre el target actual: suelo y paredes, y después las decoraciones
+    void bake_background(const Zone& zone);
+    void bake_decoration(const Zone& zone);
 };
 
 #endif  // MAP_RENDERER_H

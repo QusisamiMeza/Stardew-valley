@@ -8,9 +8,9 @@
 const QString NPC_FILE_PREFIX = "NPC_";
 
 const QMap<ZoneType, QString> ZONE_ASSET_FOLDERS = {
-        {ZoneType::FARM, "farm"},   {ZoneType::HOUSE, "cabin"},     {ZoneType::BARN, "barn"},
-        {ZoneType::TOWN, "town"},   {ZoneType::DUNGEON, "dungeon"},
-        {ZoneType::COMMUNITY_CENTER, "community_center"},
+        {ZoneType::FARM, "farm"},       {ZoneType::HOUSE, "cabin"},
+        {ZoneType::BARN, "barn"},       {ZoneType::TOWN, "town"},
+        {ZoneType::DUNGEON, "dungeon"}, {ZoneType::COMMUNITY_CENTER, "community_center"},
 };
 
 const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
@@ -18,10 +18,10 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"farm/ground", {Collision::NONE, TileLayer::BACKGROUND}},
         {"farm/objects", {Collision::CELL, TileLayer::FOREGROUND}},
         {"farm/buildings", {Collision::FULL, TileLayer::FOREGROUND}},
-        {"barn/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"barn/wall", {Collision::CELL, TileLayer::WALL}},
         {"barn/floor", {Collision::NONE, TileLayer::BACKGROUND}},
         {"barn/objects", {Collision::CELL, TileLayer::FOREGROUND}},
-        {"cabin/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"cabin/wall", {Collision::CELL, TileLayer::WALL}},
         {"cabin/floor", {Collision::NONE, TileLayer::BACKGROUND}},
         {"cabin/bed", {Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
         {"town/ground", {Collision::NONE, TileLayer::BACKGROUND}},
@@ -29,14 +29,18 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"town/buildings", {Collision::FULL, TileLayer::FOREGROUND}},
         {"town/NPCs", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::NPC, ""}}},
         {"dungeon/ground", {Collision::NONE, TileLayer::BACKGROUND}},
-        {"dungeon/wall", {Collision::FULL, TileLayer::FOREGROUND}},
-        {"dungeon/portals", {Collision::NONE, TileLayer::FOREGROUND, EntityInfo{EntityKind::PORTAL, ""}}},
-        {"dungeon/chest", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::CHEST, QString::fromStdString(CHEST_LABEL)}}},
+        {"dungeon/wall", {Collision::CELL, TileLayer::WALL}},
+        {"dungeon/portals",
+         {Collision::NONE, TileLayer::FOREGROUND, EntityInfo{EntityKind::PORTAL, ""}}},
+        {"dungeon/chest",
+         {Collision::CELL, TileLayer::FOREGROUND,
+          EntityInfo{EntityKind::CHEST, QString::fromStdString(CHEST_LABEL)}}},
         {"community_center/ground", {Collision::NONE, TileLayer::BACKGROUND}},
-        {"community_center/wall", {Collision::FULL, TileLayer::FOREGROUND}},
+        {"community_center/wall", {Collision::CELL, TileLayer::WALL}},
         {"community_center/objects", {Collision::CELL, TileLayer::FOREGROUND}},
-        {"community_center/decoration", {Collision::NONE, TileLayer::FOREGROUND}},
-        {"community_center/bundles", {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BUNDLE, ""}}},
+        {"community_center/decoration", {Collision::NONE, TileLayer::DECORATION}},
+        {"community_center/bundles",
+         {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BUNDLE, ""}}},
 };
 
 AssetInfo get_asset_info(const QString& asset_type) {
@@ -74,7 +78,7 @@ bool belongs_to_zone(const QString& asset_path, ZoneType zone) {
     if (!is_zone_category(asset_path)) {
         return shows_general_assets(zone);
     }
-    
+
     return asset_path.section('/', 0, 0) == ZONE_ASSET_FOLDERS.value(zone);
 }
 

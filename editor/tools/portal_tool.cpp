@@ -2,7 +2,7 @@
 
 #include "tools/portal_creator.h"
 
-PortalTool::PortalTool(PortalCreator& painter): painter(painter) {}
+PortalTool::PortalTool(PortalCreator& creator): creator(creator) {}
 
 void PortalTool::press(int row, int col, Qt::MouseButton button) {
     if (button != Qt::LeftButton) {
@@ -22,14 +22,14 @@ void PortalTool::release(Qt::MouseButton) {}
 
 void PortalTool::activate() {
     reset();
-    painter.show_message("Crear Portal", "Seleccioná la celda de origen del portal.");
+    creator.show_message("Crear Portal", "Seleccioná la celda de origen del portal.");
 }
 
 bool PortalTool::deactivate() {
     if (state == State::WAITING_ORIGIN) {
         return true;
     }
-    if (!painter.confirm_cancel_portal()) {
+    if (!creator.confirm_cancel_portal()) {
         return false;
     }
 
@@ -38,42 +38,42 @@ bool PortalTool::deactivate() {
 }
 
 void PortalTool::select_origin(int row, int col) {
-    const bool valid_cell = painter.is_walkable(row, col) || painter.is_object_base(row, col);
-    if (!valid_cell || painter.has_portal(row, col)) {
-        painter.show_warning("Error",
+    const bool valid_cell = creator.is_walkable(row, col) || creator.is_object_base(row, col);
+    if (!valid_cell || creator.has_portal(row, col)) {
+        creator.show_warning("Error",
                              "El portal tiene que ir en una celda transitable o en la base de un "
                              "objeto.");
-        painter.end_portal_creation();
+        creator.end_portal_creation();
         return;
     }
 
-    const std::optional<uint16_t> destination = painter.ask_destination_zone();
+    const std::optional<uint16_t> destination = creator.ask_destination_zone();
     if (!destination) {
-        painter.end_portal_creation();
+        creator.end_portal_creation();
         return;
     }
 
-    origin_zone = painter.selected_zone_id();
+    origin_zone = creator.selected_zone_id();
     origin_row = row;
     origin_col = col;
     state = State::WAITING_DESTINATION;
 
-    painter.show_zone(*destination);
-    painter.show_message("Crear Portal", "Seleccioná la celda de destino del portal.");
+    creator.show_zone(*destination);
+    creator.show_message("Crear Portal", "Seleccioná la celda de destino del portal.");
 }
 
 void PortalTool::finish_portal_creation(int row, int col) {
-    if (!painter.is_walkable(row, col)) {
-        painter.show_warning("Error", "El destino del portal tiene que ser una celda transitable.");
+    if (!creator.is_walkable(row, col)) {
+        creator.show_warning("Error", "El destino del portal tiene que ser una celda transitable.");
         return;
     }
 
-    painter.add_portal(origin_zone, origin_row, origin_col, row, col);
-    painter.show_zone(origin_zone);
+    creator.add_portal(origin_zone, origin_row, origin_col, row, col);
+    creator.show_zone(origin_zone);
     reset();
 
-    painter.show_message("Portal creado", "Portal creado Exitosamente!");
-    painter.end_portal_creation();
+    creator.show_message("Portal creado", "Portal creado Exitosamente!");
+    creator.end_portal_creation();
 }
 
 void PortalTool::reset() {

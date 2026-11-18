@@ -2,6 +2,7 @@
 #define PORTAL_TOOL_H
 
 #include <cstdint>
+#include <utility>
 
 #include "tools/paint_tool.h"
 
@@ -9,7 +10,7 @@ class PortalCreator;
 
 class PortalTool: public PaintTool {
 public:
-    explicit PortalTool(PortalCreator& painter);
+    explicit PortalTool(PortalCreator& creator);
 
     void press(int row, int col, Qt::MouseButton button) override;
     void move(int row, int col, Qt::MouseButtons buttons) override;
@@ -21,7 +22,7 @@ public:
 private:
     enum class State { WAITING_ORIGIN, WAITING_DESTINATION };
 
-    PortalCreator& painter;
+    PortalCreator& creator;
     State state = State::WAITING_ORIGIN;
     uint16_t origin_zone = 0;
     int origin_row = 0;

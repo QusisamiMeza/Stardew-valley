@@ -3,9 +3,12 @@
 
 #include <QGraphicsScene>
 #include <cstdint>
+#include <map>
+#include <optional>
 #include <vector>
 
 #include "model/assets_info.h"
+#include "utils/cell_items.h"
 
 class QGraphicsItem;
 class QGraphicsPixmapItem;
@@ -17,7 +20,7 @@ class MapScene: public QGraphicsScene {
 public:
     // Sin grilla (with_grid = false) no se dibujan las líneas, el fondo blanco ni el fondo gris:
     // sirve para exportar el mapa como imagen
-    MapScene(uint8_t tileSize, uint16_t rows, uint16_t cols, QObject* parent = nullptr,
+    MapScene(uint8_t tile_size, uint16_t rows, uint16_t cols, QObject* parent = nullptr,
              bool with_grid = true);
 
     // (row, col) es el ancla: la esquina superior izquierda de la huella del objeto
@@ -25,6 +28,8 @@ public:
                   uint8_t footprint_h = 1);
     void clear_tile(int row, int col, TileLayer layer);
     void clear_tiles();
+
+    std::optional<GridCell> object_anchor_at(int row, int col) const;
 
     void set_portal(int row, int col, const QString& tooltip);
     void set_portal(int row, int col, const QPixmap& pixmap, const QString& tooltip);
@@ -37,7 +42,8 @@ public:
 
     void resize(uint16_t rows, uint16_t cols);
 
-    void show_area_preview(int row1, int col1, int row2, int col2, const QColor& color);
+    void show_area_preview(int start_row, int start_col, int end_row, int end_col,
+                           const QColor& color);
     void hide_area_preview();
 
 signals:
@@ -51,23 +57,22 @@ protected:
     void mouseReleaseEvent(QGraphicsSceneMouseEvent* event) override;
 
 private:
-    uint8_t map_tileSize;
+    uint8_t map_tile_size;
     uint16_t map_rows;
     uint16_t map_cols;
     bool with_grid;
 
     QGraphicsRectItem* area_preview = nullptr;
 
-    // TODO? Template Class??
-    std::vector<QGraphicsPixmapItem*> ground_items;
-    std::vector<QGraphicsPixmapItem*> object_items;
-    std::vector<QGraphicsItem*> portal_items;
-    std::vector<QGraphicsPixmapItem*> entity_items;
+    std::map<TileLayer, CellItems> tiles;
+    CellItems portals;
+    CellItems entities;
     std::vector<QGraphicsItem*> grid_items;
 
     void create_grid_map();
     void clear_grid_map();
-    QGraphicsPixmapItem*& item_at(int row, int col, TileLayer layer);
+    void place(CellItems& cells, int row, int col, QGraphicsItem* item, qreal z,
+               const QString& tooltip = QString());
     QGraphicsPixmapItem* add_asset_item(int row, int col, const QPixmap& pixmap,
                                         uint8_t footprint_w, uint8_t footprint_h);
     bool cell_at(const QPointF& pos, int& row, int& col) const;

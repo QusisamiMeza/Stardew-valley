@@ -11,21 +11,15 @@
 
 // Tablas de conversión a scope de archivo (sin `static`, sin `inline`).
 const std::map<ZoneType, const char*> ZONE_TYPE_NAMES = {
-        {ZoneType::FARM, "farm"},
-        {ZoneType::TOWN, "town"},
-        {ZoneType::DUNGEON, "dungeon"},
-        {ZoneType::BARN, "barn"},
-        {ZoneType::HOUSE, "house"},
-        {ZoneType::COMMUNITY_CENTER, "community_center"},
+        {ZoneType::FARM, "farm"},       {ZoneType::TOWN, "town"},
+        {ZoneType::DUNGEON, "dungeon"}, {ZoneType::BARN, "barn"},
+        {ZoneType::HOUSE, "house"},     {ZoneType::COMMUNITY_CENTER, "community_center"},
 };
 
 const std::map<std::string, ZoneType> ZONE_TYPE_BY_NAME = {
-        {"farm", ZoneType::FARM},
-        {"town", ZoneType::TOWN},
-        {"dungeon", ZoneType::DUNGEON},
-        {"barn", ZoneType::BARN},
-        {"house", ZoneType::HOUSE},
-        {"community_center", ZoneType::COMMUNITY_CENTER},
+        {"farm", ZoneType::FARM},       {"town", ZoneType::TOWN},
+        {"dungeon", ZoneType::DUNGEON}, {"barn", ZoneType::BARN},
+        {"house", ZoneType::HOUSE},     {"community_center", ZoneType::COMMUNITY_CENTER},
 };
 
 // Tipos de zona a los que puede llevar un portal desde cada tipo de zona.
@@ -54,9 +48,15 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         tile_palette_ref(),
         tile_palette_fallback(1, default_tile_def()),
         layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
+                      std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE),
+                      std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE),
                       std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
-        anchor_offsets(static_cast<std::size_t>(width) * height,
-                       AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
+        layers_anchors{{TileLayer::DECORATION,
+                        std::vector<AnchorOffset>(static_cast<std::size_t>(width) * height,
+                                                  AnchorOffset{NO_ANCHOR, NO_ANCHOR})},
+                       {TileLayer::FOREGROUND,
+                        std::vector<AnchorOffset>(static_cast<std::size_t>(width) * height,
+                                                  AnchorOffset{NO_ANCHOR, NO_ANCHOR})}},
         entity_spawns() {}
 
 Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height,
@@ -69,9 +69,15 @@ Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, ui
         tile_palette_ref(std::move(palette_ref)),
         tile_palette_fallback(),
         layers_tiles{{std::vector<uint16_t>(static_cast<std::size_t>(width) * height, 0),
+                      std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE),
+                      std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE),
                       std::vector<uint16_t>(static_cast<std::size_t>(width) * height, NO_TILE)}},
-        anchor_offsets(static_cast<std::size_t>(width) * height,
-                       AnchorOffset{NO_ANCHOR, NO_ANCHOR}),
+        layers_anchors{{TileLayer::DECORATION,
+                        std::vector<AnchorOffset>(static_cast<std::size_t>(width) * height,
+                                                  AnchorOffset{NO_ANCHOR, NO_ANCHOR})},
+                       {TileLayer::FOREGROUND,
+                        std::vector<AnchorOffset>(static_cast<std::size_t>(width) * height,
+                                                  AnchorOffset{NO_ANCHOR, NO_ANCHOR})}},
         entity_spawns() {}
 
 uint16_t Zone::id() const { return zone_id; }
@@ -114,7 +120,7 @@ int Zone::tile_index_of_asset_path(const std::string& asset_path) const {
 }
 
 void Zone::set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index) {
-    if (layer == TileLayer::BACKGROUND) {
+    if (!has_footprint(layer)) {
         layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = tile_index;
         return;
     }
@@ -131,19 +137,19 @@ void Zone::set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index
                                     ") sale de la zona");
     }
 
-    put_object(x, y, tile_index);
+    put_object(layer, x, y, tile_index);
 }
 
 void Zone::clear_tile(uint16_t x, uint16_t y, TileLayer layer) {
-    if (layer == TileLayer::BACKGROUND) {
+    if (!has_footprint(layer)) {
         layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = NO_TILE;
         return;
     }
 
     uint16_t anchor_x = 0;
     uint16_t anchor_y = 0;
-    if (object_covers(x, y, anchor_x, anchor_y)) {
-        remove_object(anchor_x, anchor_y);
+    if (object_covers(x, y, anchor_x, anchor_y, layer)) {
+        remove_object(layer, anchor_x, anchor_y);
     }
 }
 
@@ -163,12 +169,13 @@ std::size_t Zone::tile_count() const {
     return layers_tiles[static_cast<std::size_t>(TileLayer::BACKGROUND)].size();
 }
 
-bool Zone::object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y) const {
-    if (!in_bounds(x, y)) {
+bool Zone::object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y,
+                         TileLayer layer) const {
+    if (!in_bounds(x, y) || !has_footprint(layer)) {
         return false;
     }
 
-    const AnchorOffset offset = anchor_offsets[index_at(x, y)];
+    const AnchorOffset offset = layers_anchors.at(layer)[index_at(x, y)];
     if (offset.dx == NO_ANCHOR) {
         return false;
     }
@@ -198,6 +205,10 @@ bool Zone::is_solid_at(uint16_t x, uint16_t y) const {
         return true;
     }
 
+    if (has_tile_at(x, y, TileLayer::WALL) && tile_at(x, y, TileLayer::WALL).is_solid) {
+        return true;
+    }
+
     uint16_t anchor_x = 0;
     uint16_t anchor_y = 0;
     return object_covers(x, y, anchor_x, anchor_y) &&
@@ -214,11 +225,11 @@ bool Zone::can_connect_to(const Zone& target) const {
     if (it == CONNECTABLE_ZONES.end() || it->second.count(target.type()) == 0) {
         return false;
     }
-    
+
     if (zone_type == ZoneType::TOWN && target.type() == ZoneType::DUNGEON) {
         return target.dungeon_level() == DUNGEON_ENTRANCE_LEVEL;
     }
-    
+
     if (zone_type == ZoneType::DUNGEON) {
         return can_connect_inside_dungeon(target);
     }
@@ -232,7 +243,8 @@ bool Zone::can_connect_inside_dungeon(const Zone& target) const {
     }
 
     return target.type() == ZoneType::DUNGEON &&
-           (target.dungeon_level() == DUNGEON_ENTRANCE_LEVEL || target.dungeon_level() == level + 1);
+           (target.dungeon_level() == DUNGEON_ENTRANCE_LEVEL ||
+            target.dungeon_level() == level + 1);
 }
 
 void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entity); }
@@ -299,7 +311,7 @@ bool Zone::footprint_in_bounds(uint16_t x, uint16_t y, const Tile& object) const
     return x + object.footprint_w <= zone_width && y + object.footprint_h <= zone_height;
 }
 
-void Zone::put_object(uint16_t x, uint16_t y, uint16_t tile_index) {
+void Zone::put_object(TileLayer layer, uint16_t x, uint16_t y, uint16_t tile_index) {
     const Tile& object = tile_def_at(tile_index);
     const uint16_t width = object.footprint_w;
     const uint16_t height = object.footprint_h;
@@ -307,21 +319,22 @@ void Zone::put_object(uint16_t x, uint16_t y, uint16_t tile_index) {
     // Primero se borran los objetos que la huella pisa, incluido uno anclado en (x, y).
     for (uint16_t cell_y = y; cell_y < y + height; ++cell_y) {
         for (uint16_t cell_x = x; cell_x < x + width; ++cell_x) {
-            clear_tile(cell_x, cell_y, TileLayer::FOREGROUND);
+            clear_tile(cell_x, cell_y, layer);
         }
     }
 
-    layers_tiles[static_cast<std::size_t>(TileLayer::FOREGROUND)][index_at(x, y)] = tile_index;
+    layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = tile_index;
+    std::vector<AnchorOffset>& anchors = layers_anchors.at(layer);
     for (uint16_t cell_y = y; cell_y < y + height; ++cell_y) {
         for (uint16_t cell_x = x; cell_x < x + width; ++cell_x) {
-            anchor_offsets[index_at(cell_x, cell_y)] = AnchorOffset{
-                    static_cast<uint8_t>(cell_x - x), static_cast<uint8_t>(cell_y - y)};
+            anchors[index_at(cell_x, cell_y)] = AnchorOffset{static_cast<uint8_t>(cell_x - x),
+                                                             static_cast<uint8_t>(cell_y - y)};
         }
     }
 }
 
-void Zone::remove_object(uint16_t x, uint16_t y) {
-    std::vector<uint16_t>& objects = layers_tiles[static_cast<std::size_t>(TileLayer::FOREGROUND)];
+void Zone::remove_object(TileLayer layer, uint16_t x, uint16_t y) {
+    std::vector<uint16_t>& objects = layers_tiles[static_cast<std::size_t>(layer)];
     const uint16_t tile_index = objects[index_at(x, y)];
     if (tile_index == NO_TILE) {
         return;
@@ -332,15 +345,20 @@ void Zone::remove_object(uint16_t x, uint16_t y) {
     const uint16_t last_y = std::min<uint16_t>(y + object.footprint_h, zone_height);
 
     // Solo se desmarcan las celdas que apuntan a este ancla.
+    std::vector<AnchorOffset>& anchors = layers_anchors.at(layer);
     for (uint16_t cell_y = y; cell_y < last_y; ++cell_y) {
         for (uint16_t cell_x = x; cell_x < last_x; ++cell_x) {
-            AnchorOffset& offset = anchor_offsets[index_at(cell_x, cell_y)];
+            AnchorOffset& offset = anchors[index_at(cell_x, cell_y)];
             if (offset.dx == cell_x - x && offset.dy == cell_y - y) {
                 offset = AnchorOffset{NO_ANCHOR, NO_ANCHOR};
             }
         }
     }
     objects[index_at(x, y)] = NO_TILE;
+}
+
+bool Zone::has_footprint(TileLayer layer) {
+    return layer == TileLayer::DECORATION || layer == TileLayer::FOREGROUND;
 }
 
 const Tile& Zone::tile_def_at(uint16_t tile_index) const {

@@ -6,19 +6,30 @@ set(PROJECT_SOURCES
     ui/menu_window.cpp
     ui/menu_window.h
     ui/menu_window.ui
-    ui/map_editor.cpp
-    ui/map_editor.h
+    ui/map_editor_window.cpp
+    ui/map_editor_window.h
     ui/map_scene.cpp
     ui/map_scene.h
     ui/assets_set.cpp
     ui/assets_set.h
+    ui/editor_dialogs.cpp
+    ui/editor_dialogs.h
+    ui/zone_view.cpp
+    ui/zone_view.h
+    ui/zone_names.h
+
+    utils/cell_items.cpp
+    utils/cell_items.h
 
     model/assets_info.cpp
     model/assets_info.h
     model/dungeon_editor.cpp
     model/dungeon_editor.h
+    model/map_editor.cpp
+    model/map_editor.h
 
     tools/paint_tool.h
+    tools/map_painter.cpp
     tools/map_painter.h
     tools/brush_tool.cpp
     tools/brush_tool.h
@@ -28,12 +39,16 @@ set(PROJECT_SOURCES
     tools/bucket_tool.h
     tools/eraser_tool.cpp
     tools/eraser_tool.h
+    tools/entity_placer.cpp
     tools/entity_placer.h
     tools/entity_tool.cpp
     tools/entity_tool.h
+    tools/portal_creator.cpp
     tools/portal_creator.h
     tools/portal_tool.cpp
     tools/portal_tool.h
+    tools/tool_selector.cpp
+    tools/tool_selector.h
 
     resources/recursos.qrc
 )

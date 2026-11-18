@@ -12,12 +12,9 @@
 
 // Nombres de cada tipo de zona, para los mensajes de error.
 const std::map<ZoneType, std::string> ZONE_TYPE_LABELS = {
-        {ZoneType::FARM, "granja"},
-        {ZoneType::TOWN, "pueblo"},
-        {ZoneType::DUNGEON, "mazmorra"},
-        {ZoneType::BARN, "granero"},
-        {ZoneType::HOUSE, "casa"},
-        {ZoneType::COMMUNITY_CENTER, "centro comunitario"},
+        {ZoneType::FARM, "granja"},      {ZoneType::TOWN, "pueblo"},
+        {ZoneType::DUNGEON, "mazmorra"}, {ZoneType::BARN, "granero"},
+        {ZoneType::HOUSE, "casa"},       {ZoneType::COMMUNITY_CENTER, "centro comunitario"},
 };
 
 // Interiores que tiene que tener cada tipo de zona (un portal de la zona lleva a cada uno)
@@ -118,11 +115,18 @@ void MapValidator::check_layers(const Zone& zone, std::vector<std::string>& erro
                                      tile_layer_name(layer) + "'" + cell);
                 }
 
-                const bool multi_tile = tile.footprint_w > 1 || tile.footprint_h > 1;
-                if (multi_tile && tile.layer != TileLayer::FOREGROUND &&
-                    reported_footprints.insert(index).second) {
+                if (layer == TileLayer::WALL && !tile.is_solid) {
                     errors.push_back(zone_label(zone) + ": el tile '" + tile.id +
-                                     "' tiene huella mayor a 1x1 pero no es de capa 'object'");
+                                     "' es una pared y tiene que ser sólido" + cell);
+                }
+
+                const bool multi_tile = tile.footprint_w > 1 || tile.footprint_h > 1;
+                const bool has_footprint =
+                        tile.layer == TileLayer::DECORATION || tile.layer == TileLayer::FOREGROUND;
+                if (multi_tile && !has_footprint && reported_footprints.insert(index).second) {
+                    errors.push_back(zone_label(zone) + ": el tile '" + tile.id +
+                                     "' tiene huella mayor a 1x1 pero no es de capa 'decoration' "
+                                     "ni 'object'");
                 }
             }
         }
@@ -186,8 +190,8 @@ void MapValidator::check_dungeon(const Map& map, std::vector<std::string>& error
 void MapValidator::check_dungeon_chests(const Map& map, std::vector<std::string>& errors) const {
     for (const Zone& zone: map.zones()) {
         const std::size_t chests = count_entities(zone, EntityKind::CHEST);
-        const bool is_level = zone.type() == ZoneType::DUNGEON &&
-                              zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
+        const bool is_level =
+                zone.type() == ZoneType::DUNGEON && zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
         if (!is_level) {
             if (chests > 0) {
                 errors.push_back(zone_label(zone) +
@@ -318,8 +322,8 @@ void MapValidator::check_next_portal_target(const Zone& zone, const Zone& target
     }
 }
 
-void MapValidator::check_portal_count(const Zone& zone, const std::string& label,
-                                      std::size_t count, std::vector<std::string>& errors) const {
+void MapValidator::check_portal_count(const Zone& zone, const std::string& label, std::size_t count,
+                                      std::vector<std::string>& errors) const {
     if (count == 0) {
         errors.push_back(dungeon_label(zone) + ": falta el portal " + label);
     } else if (count > 1) {
@@ -378,8 +382,7 @@ void MapValidator::check_community_center_bundles(const Map& map,
     for (const Zone& zone: map.zones()) {
         if (zone.type() != ZoneType::COMMUNITY_CENTER) {
             if (count_entities(zone, EntityKind::BUNDLE) > 0) {
-                errors.push_back(zone_label(zone) +
-                                 ": los sets solo van en el centro comunitario");
+                errors.push_back(zone_label(zone) + ": los sets solo van en el centro comunitario");
             }
             continue;
         }
@@ -389,17 +392,16 @@ void MapValidator::check_community_center_bundles(const Map& map,
             if (count == 0) {
                 errors.push_back(zone_label(zone) + ": falta el set " + label);
             } else if (count > 1) {
-                errors.push_back(zone_label(zone) + ": tiene " + std::to_string(count) +
-                                 " sets " + label);
+                errors.push_back(zone_label(zone) + ": tiene " + std::to_string(count) + " sets " +
+                                 label);
             }
         }
-        
+
         for (const EntitySpawn& entity: zone.entities()) {
             const bool known = std::find(BUNDLE_LABELS.begin(), BUNDLE_LABELS.end(),
                                          entity.label) != BUNDLE_LABELS.end();
             if (entity.kind == EntityKind::BUNDLE && !known) {
-                errors.push_back(zone_label(zone) + ": el set '" + entity.label +
-                                 "' no existe");
+                errors.push_back(zone_label(zone) + ": el set '" + entity.label + "' no existe");
             }
         }
     }
