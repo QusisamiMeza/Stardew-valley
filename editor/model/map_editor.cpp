@@ -160,6 +160,20 @@ void MapEditor::remove_entity(int row, int col) {
     emit entity_changed(row, col);
 }
 
+void MapEditor::add_enemy_spawn(int row, int col) {
+    add_entity(EntitySpawn{EntityKind::SPAWN_POINT, col + 0.5f, row + 0.5f, 0, 0.0f, 0.0f,
+                           ENEMY_SPAWN_LABEL, ""});
+}
+
+void MapEditor::remove_enemy_spawn(int row, int col) {
+    if (!has_enemy_spawn(row, col)) {
+        return;
+    }
+
+    edited_zone().remove_entity_at(EntityKind::SPAWN_POINT, uint16_t(col), uint16_t(row));
+    emit entity_changed(row, col);
+}
+
 void MapEditor::remove_portal(int row, int col) {
     if (edited_zone().remove_entity_at(EntityKind::PORTAL, uint16_t(col), uint16_t(row))) {
         emit portal_changed(row, col);
@@ -208,6 +222,12 @@ bool MapEditor::has_portal(int row, int col) const {
            nullptr;
 }
 
+bool MapEditor::has_enemy_spawn(int row, int col) const {
+    const EntitySpawn* spawn =
+            current_zone().find_entity_at(EntityKind::SPAWN_POINT, uint16_t(col), uint16_t(row));
+    return spawn != nullptr && spawn->label == ENEMY_SPAWN_LABEL;
+}
+
 bool MapEditor::has_wall(int row, int col) const {
     return current_zone().has_tile_at(uint16_t(col), uint16_t(row), TileLayer::WALL);
 }
@@ -228,7 +248,20 @@ const EntitySpawn* MapEditor::entity_at(int row, int col) const {
 
 bool MapEditor::can_create_portals() const { return dungeon.can_create_portals_in(current_zone()); }
 
+bool MapEditor::can_place_enemy_spawns() const {
+    const Zone& zone = current_zone();
+    return zone.type() == ZoneType::DUNGEON && zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
+}
+
 void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
+    if (tile.is_solid) {
+        for (int y = row; y < row + tile.footprint_h; ++y) {
+            for (int x = col; x < col + tile.footprint_w; ++x) {
+                remove_enemy_spawn(y, x);
+            }
+        }
+    }
+
     if (tile.layer == TileLayer::WALL) {
         uint16_t anchor_x = 0;
         uint16_t anchor_y = 0;

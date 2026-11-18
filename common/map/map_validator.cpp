@@ -185,6 +185,7 @@ void MapValidator::check_dungeon(const Map& map, std::vector<std::string>& error
     check_dungeon_levels(map, errors);
     check_dungeon_portals(map, errors);
     check_dungeon_chests(map, errors);
+    check_dungeon_enemy_spawns(map, errors);
 }
 
 void MapValidator::check_dungeon_chests(const Map& map, std::vector<std::string>& errors) const {
@@ -206,6 +207,48 @@ void MapValidator::check_dungeon_chests(const Map& map, std::vector<std::string>
         } else if (chests > MAX_CHESTS_PER_LEVEL) {
             errors.push_back(dungeon_label(zone) + ": tiene " + std::to_string(chests) +
                              " cofres pero el maximo es " + std::to_string(MAX_CHESTS_PER_LEVEL));
+        }
+    }
+}
+
+void MapValidator::check_dungeon_enemy_spawns(const Map& map,
+                                              std::vector<std::string>& errors) const {
+    for (const Zone& zone: map.zones()) {
+        std::size_t spawns = 0;
+        for (const EntitySpawn& entity: zone.entities()) {
+            if (entity.kind != EntityKind::SPAWN_POINT || entity.label != ENEMY_SPAWN_LABEL) {
+                continue;
+            }
+            ++spawns;
+
+            const uint16_t x = static_cast<uint16_t>(std::floor(entity.x));
+            const uint16_t y = static_cast<uint16_t>(std::floor(entity.y));
+            if (zone.is_solid_at(x, y)) {
+                errors.push_back(zone_label(zone) + ": el spawn de enemigos en (" +
+                                 std::to_string(x) + ", " + std::to_string(y) +
+                                 ") está sobre una celda sólida");
+            }
+        }
+
+        const bool is_level =
+                zone.type() == ZoneType::DUNGEON && zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
+        if (!is_level) {
+            if (spawns > 0) {
+                errors.push_back(zone_label(zone) +
+                                 ": los spawns de enemigos solo van en los niveles 1 a 10 de la "
+                                 "mazmorra");
+            }
+            continue;
+        }
+
+        if (spawns < MIN_ENEMY_SPAWNS_PER_LEVEL) {
+            errors.push_back(dungeon_label(zone) + ": tiene " + std::to_string(spawns) +
+                             " spawns de enemigos pero el mínimo es " +
+                             std::to_string(MIN_ENEMY_SPAWNS_PER_LEVEL));
+        } else if (spawns > MAX_ENEMY_SPAWNS_PER_LEVEL) {
+            errors.push_back(dungeon_label(zone) + ": tiene " + std::to_string(spawns) +
+                             " spawns de enemigos pero el máximo es " +
+                             std::to_string(MAX_ENEMY_SPAWNS_PER_LEVEL));
         }
     }
 }

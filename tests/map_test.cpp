@@ -6,6 +6,7 @@
 #include <fstream>
 #include <set>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -115,6 +116,12 @@ protected:
                                            PORTAL_NEXT_LABEL, ""});
             dungeon.add_entity(
                     EntitySpawn{EntityKind::CHEST, 0.5f, 3.5f, 0, 0.0f, 0.0f, CHEST_LABEL, ""});
+            // MIN_ENEMY_SPAWNS_PER_LEVEL (4) spawns de enemigos en celdas libres
+            for (const auto& [x, y]: {std::pair{0.5f, 0.5f}, std::pair{3.5f, 0.5f},
+                                      std::pair{3.5f, 1.5f}, std::pair{2.5f, 3.5f}}) {
+                dungeon.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, x, y, 0, 0.0f, 0.0f,
+                                               ENEMY_SPAWN_LABEL, ""});
+            }
             map.add_zone(dungeon);
         }
         return map;
@@ -1313,4 +1320,39 @@ TEST_F(MapTest, DecorationAndObjectInTheSameCellDoNotOverlap) {
     barn.clear_tile(1, 0, TileLayer::FOREGROUND);
     EXPECT_TRUE(barn.has_tile_at(0, 0, TileLayer::DECORATION));
     EXPECT_FALSE(barn.has_tile_at(1, 0, TileLayer::FOREGROUND));
+}
+
+TEST_F(MapTest, DungeonLevelWithTooFewEnemySpawnsIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[level_id(1)].remove_entity_at(EntityKind::SPAWN_POINT, 0, 0);  // quedan 3
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 1: tiene 3 spawns de enemigos"));
+}
+
+TEST_F(MapTest, EnemySpawnInDungeonEntranceIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[ZONE_DUNGEON_ENTRANCE].add_entity(
+            EntitySpawn{EntityKind::SPAWN_POINT, 0.5f, 0.5f, 0, 0.0f, 0.0f, ENEMY_SPAWN_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "los spawns de enemigos solo van en los niveles"));
+}
+
+TEST_F(MapTest, EnemySpawnInTownIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[ZONE_TOWN].add_entity(
+            EntitySpawn{EntityKind::SPAWN_POINT, 3.5f, 3.5f, 0, 0.0f, 0.0f, ENEMY_SPAWN_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "pueblo 3: los spawns de enemigos solo van"));
+}
+
+TEST_F(MapTest, EnemySpawnOnSolidCellIsInvalid) {
+    Map map = make_minimal_valid_map();
+    const uint16_t wall = map.add_tile(Tile{"brick", TileLayer::WALL, true, "", "bb"});
+    map.zones()[level_id(1)].set_tile(3, 0, TileLayer::WALL, wall);  // celda de un spawn
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "spawn de enemigos en (3, 0) está sobre una celda"));
 }

@@ -40,6 +40,10 @@ public:
     void clear_entity(int row, int col);
     void clear_entities();
 
+    void set_enemy_spawn(int row, int col);
+    void clear_enemy_spawn(int row, int col);
+    void clear_enemy_spawns();
+
     void resize(uint16_t rows, uint16_t cols);
 
     void show_area_preview(int start_row, int start_col, int end_row, int end_col,
@@ -67,6 +71,7 @@ private:
     std::map<TileLayer, CellItems> tiles;
     CellItems portals;
     CellItems entities;
+    CellItems enemy_spawns;
     std::vector<QGraphicsItem*> grid_items;
 
     void create_grid_map();

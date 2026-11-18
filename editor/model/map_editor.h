@@ -56,6 +56,8 @@ public:
     void add_entity(const EntitySpawn& entity);
     void remove_entity(int row, int col);
     void remove_portal(int row, int col);
+    void add_enemy_spawn(int row, int col);
+    void remove_enemy_spawn(int row, int col);
     void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col);
     void place_dungeon_portal(int row, int col, const std::string& label,
                               const std::string& asset_path);
@@ -68,11 +70,14 @@ public:
     bool is_object_base(int row, int col) const;
     bool has_portal(int row, int col) const;
     bool has_wall(int row, int col) const;
+    bool has_enemy_spawn(int row, int col) const;
     // Devuelve la Entidad de la celda, sin contar portales ni el spawn del jugador. Si no hay,
     // devuelve nullptr.
     const EntitySpawn* entity_at(int row, int col) const;
     // En los niveles 1 a 10 los portales solo se crean con los assets next y exit
     bool can_create_portals() const;
+    // La zona actual es un nivel de la mazmorra (1 a 10): solo ahí van los spawns de enemigos
+    bool can_place_enemy_spawns() const;
 
 signals:
     // Señales que avisan a la escena que algo cambió y debe actualizarse.

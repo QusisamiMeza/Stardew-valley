@@ -15,6 +15,7 @@ void ZoneView::show_current_zone() {
     scene.clear_tiles();
     scene.clear_portals();
     scene.clear_entities();
+    scene.clear_enemy_spawns();
     scene.resize(zone.height(), zone.width());
 
     draw_tiles(zone);
@@ -39,6 +40,7 @@ void ZoneView::update_tile(int row, int col, TileLayer layer) {
 
 void ZoneView::update_entity(int row, int col) {
     scene.clear_entity(row, col);
+    scene.clear_enemy_spawn(row, col);
     for (const EntitySpawn& entity: editor.current_zone().entities()) {
         if (entity.kind != EntityKind::PORTAL && is_at(entity, row, col)) {
             draw_entity(entity);
@@ -108,11 +110,20 @@ void ZoneView::draw_entities(const Zone& zone) {
 }
 
 void ZoneView::draw_entity(const EntitySpawn& entity) {
+    if (is_enemy_spawn(entity)) {
+        scene.set_enemy_spawn(int(std::floor(entity.y)), int(std::floor(entity.x)));
+        return;
+    }
+
     const auto asset = assets.find_asset(QString::fromStdString(entity.asset_path));
     if (asset) {
         scene.set_entity(int(std::floor(entity.y)), int(std::floor(entity.x)), asset->pixmap,
                          QString::fromStdString(entity.label));
     }
+}
+
+bool ZoneView::is_enemy_spawn(const EntitySpawn& entity) const {
+    return entity.kind == EntityKind::SPAWN_POINT && entity.label == ENEMY_SPAWN_LABEL;
 }
 
 bool ZoneView::is_at(const EntitySpawn& entity, int row, int col) const {

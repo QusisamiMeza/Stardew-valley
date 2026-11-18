@@ -30,6 +30,7 @@ private:
     void draw_portal(const EntitySpawn& portal);
     void draw_entities(const Zone& zone);
     void draw_entity(const EntitySpawn& entity);
+    bool is_enemy_spawn(const EntitySpawn& entity) const;
     // La entidad (o portal) está en la celda
     bool is_at(const EntitySpawn& entity, int row, int col) const;
 };

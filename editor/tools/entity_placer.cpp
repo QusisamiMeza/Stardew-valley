@@ -24,6 +24,7 @@ void EntityPlacer::place_entity(int row, int col) {
     entity.asset_path = asset.id.toStdString();
     entity.label = asset.info.entity->label.toStdString();
 
+    editor.remove_enemy_spawn(row, col);
     editor.add_entity(entity);
 }
 
@@ -52,6 +53,7 @@ void EntityPlacer::place_dungeon_portal(int row, int col) {
     try {
         editor.place_dungeon_portal(row, col, asset.info.entity->label.toStdString(),
                                     asset.id.toStdString());
+        editor.remove_enemy_spawn(row, col);
     } catch (const DungeonEditError& error) {
         dialogs.show_warning("Portal", error.what());
     }

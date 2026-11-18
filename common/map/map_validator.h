@@ -62,8 +62,13 @@ private:
 
     // Verifica que cada nivel (1 a 10) tenga entre MIN_CHESTS_PER_LEVEL y MAX_CHESTS_PER_LEVEL
     // cofres, y que no haya cofres en otras zonas (incluida la entrada).
-    //TODO: Ver de agregar más reglas
+    // TODO: Ver de agregar más reglas
     void check_dungeon_chests(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que cada nivel (1 a 10) tenga entre MIN_ENEMY_SPAWNS_PER_LEVEL y
+    // MAX_ENEMY_SPAWNS_PER_LEVEL spawns de enemigos, que no haya en otras zonas (incluida la
+    // entrada) y que ninguno esté sobre una celda sólida.
+    void check_dungeon_enemy_spawns(const Map& map, std::vector<std::string>& errors) const;
 
     // Verifica que el portal next lleve al nivel siguiente (o a la entrada desde el último).
     void check_next_portal_target(const Zone& zone, const Zone& target,
@@ -73,7 +78,8 @@ private:
     void check_portal_count(const Zone& zone, const std::string& label, std::size_t count,
                             std::vector<std::string>& errors) const;
 
-    // Por cada zona de REQUIRED_INTERIORS, sus zonas interiores existen, son únicas y tienen un portal a cada uno.
+    // Por cada zona de REQUIRED_INTERIORS, sus zonas interiores existen, son únicas y tienen un
+    // portal a cada uno.
     void check_interiors(const Map& map, std::vector<std::string>& errors) const;
 
     // La zona tiene exactamente un zona interior de ese tipo en el mapa y un portal que lleva a él.
