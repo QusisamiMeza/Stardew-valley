@@ -21,6 +21,7 @@ private:
     DroppedItemSnapshot receive_dropped_item_snapshot();
     WorldObjectSnapshot receive_world_object_snapshot();
     ProjectileSnapshot receive_projectile_snapshot();
+    MineralSnapshot receive_mineral_snapshot();
     InventorySlot receive_inventory_slot();
     WorldInfo receive_world_info();
     GameInfo receive_game_info();

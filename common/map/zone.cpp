@@ -103,6 +103,16 @@ int Zone::tile_index_of(const std::string& tile_id) const {
     return it != tile_defs.end() ? static_cast<int>(std::distance(tile_defs.begin(), it)) : -1;
 }
 
+int Zone::tile_index_of_asset_path(const std::string& asset_path) const {
+    const std::vector<Tile>& tile_defs = palette_storage();
+    for (std::size_t index = 0; index < tile_defs.size(); ++index) {
+        if (tile_defs[index].asset_path == asset_path) {
+            return static_cast<int>(index);
+        }
+    }
+    return -1;
+}
+
 void Zone::set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index) {
     if (layer == TileLayer::BACKGROUND) {
         layers_tiles[static_cast<std::size_t>(layer)][index_at(x, y)] = tile_index;

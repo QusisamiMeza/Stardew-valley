@@ -631,7 +631,7 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
     ClientsMonitor monitor(match_queue, save, "");
 
     for (std::size_t i = 0; i < capacity; ++i) {
-        const std::string port = std::to_string(48110 + static_cast<int>(i));
+        const std::string port = std::to_string(49110 + static_cast<int>(i));
         auto [server_side, client_side] = make_socket_pair(port.c_str());
         auto handler = std::make_unique<ClientHandler>(std::move(server_side),
                                                        static_cast<uint32_t>(i + 1), handler_queue);
@@ -641,7 +641,7 @@ TEST_F(ServerFlowTest, ClientsMonitorPendingJoinsCountTowardsCapacity) {
         client_side.close();
     }
 
-    const std::string port = std::to_string(48110 + static_cast<int>(capacity));
+    const std::string port = std::to_string(49110 + static_cast<int>(capacity));
     auto [server_side, client_side] = make_socket_pair(port.c_str());
     auto overflow = std::make_unique<ClientHandler>(
             std::move(server_side), static_cast<uint32_t>(capacity + 1), handler_queue);
@@ -1308,7 +1308,7 @@ TEST_F(ServerFlowTest, UserBCannotJoinSingleplayerOfUserA) {
 // Un join no autorizado a una partida guardada no debe dejar un Match zombi
 // corriendo en memoria.
 TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
-    const char* port = "48040";
+    const char* port = "48240";
 
     MapRegistry maps(TEST_MAPS_DIR);
     const Map* initial_map = maps.find(DEFAULT_MAP_NAME);

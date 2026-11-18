@@ -143,7 +143,11 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         p_tbl.insert_or_assign("energy_max", static_cast<int64_t>(player.energy_max));
         p_tbl.insert_or_assign("gold", static_cast<int64_t>(player.gold));
         p_tbl.insert_or_assign("equipped_slot", static_cast<int64_t>(player.equipped_slot));
-        p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(player.bed_slot));
+        if (player.bed_slot.has_value()) {
+            p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(*player.bed_slot));
+        } else {
+            p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(-1));
+        }
 
         toml::table app;
         app.insert_or_assign("hat", player.appearance.hat);
@@ -248,7 +252,12 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                                  p.energy_max));
             p.gold = parse_gold((*p_tbl)["gold"].value_or<int64_t>(0));
             p.equipped_slot = parse_uint8((*p_tbl)["equipped_slot"].value_or<int64_t>(0));
-            p.bed_slot = static_cast<int16_t>((*p_tbl)["bed_slot"].value_or<int64_t>(-1));
+            const int64_t raw_bed_slot = (*p_tbl)["bed_slot"].value_or<int64_t>(-1);
+            if (raw_bed_slot >= 0) {
+                p.bed_slot = static_cast<uint16_t>(raw_bed_slot);
+            } else {
+                p.bed_slot = std::nullopt;
+            }
 
             if (const auto* app = (*p_tbl)["appearance"].as_table()) {
                 p.appearance.hat = parse_uint8((*app)["hat"].value_or<int64_t>(0));

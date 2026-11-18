@@ -513,3 +513,24 @@ TEST_F(RoomTest, ResetReplacesEnemiesAndClearsFlames) {
     }
     EXPECT_LE(in_pile, 1);
 }
+
+TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
+    Room room = make_room();
+    MineralCatalog catalog;
+    room.spawn_minerals(*zone, catalog, 3);
+
+    WorldSnapshot out;
+    room.fill_snapshot(out);
+    EXPECT_EQ(out.minerals.size(), 3u);
+    for (std::size_t index = 0; index < out.minerals.size(); ++index) {
+        EXPECT_EQ(out.minerals[index].zone_id, zone->id());
+    }
+
+    const TilePos rock_position = room.get_rocks()[0].get_position();
+    Player& hero = add_player(HERO_ID, start);
+    while (room.hit_rock(hero, *zone, rock_position, catalog, 0)) {}
+
+    WorldSnapshot out_after_destruction;
+    room.fill_snapshot(out_after_destruction);
+    EXPECT_EQ(out_after_destruction.minerals.size(), 2u);
+}

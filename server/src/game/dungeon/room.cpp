@@ -1,6 +1,7 @@
 #include "room.h"
 
 #include <algorithm>
+#include <iostream>
 #include <random>
 #include <utility>
 
@@ -46,7 +47,7 @@ TilePos tile_of(const Enemy& enemy) {
 }
 }  // namespace
 
-Room::Room(uint16_t zone_id, uint8_t room_level, CombatConfig config):
+Room::Room(uint16_t zone_id, uint8_t room_level, const CombatConfig& config):
         zone_id(zone_id),
         room_level(room_level),
         gen(std::random_device{}()),
@@ -64,6 +65,7 @@ uint32_t Room::take_enemy_id() { return next_enemy_id++; }
 
 uint32_t Room::take_group_id() { return next_spawn_group_id++; }
 void Room::load_editor_hints(const Zone& zone) {
+    // TODO: integrar con trap hints
     enemy_spawn_hints.clear();
     chests.clear();
     for (const auto& entity: zone.entities()) {
@@ -88,19 +90,23 @@ bool Room::is_tile_occupied(const Zone& zone, TilePos tile) const {
         return true;
     }
 
-    if (has_enemy_at(tile)) {
+    if (has_enemy_at(tile) || has_trap_at(tile)) {
         return true;
     }
 
     return false;
 }
 
-std::vector<TilePos> Room::collect_walkable_tiles(const Zone& zone) const {
+std::vector<TilePos> Room::collect_walkable_tiles(const Zone& zone,
+                                                  const std::set<TilePos>& reserved) const {
     std::vector<TilePos> candidates;
 
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
             const TilePos pos{x, y};
+            if (reserved.contains(pos)) {
+                continue;
+            }
             if (!zone.is_solid_at(x, y) && !is_tile_occupied(zone, pos)) {
                 candidates.push_back(pos);
             }
@@ -122,10 +128,11 @@ std::vector<TilePos> Room::collect_spawnable_tiles(const Zone& zone) const {
             return valid_hints;
         }
     }
-    return collect_walkable_tiles(zone);
+    return collect_walkable_tiles(zone, {});
 }
 
-void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count) {
+void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count,
+                          const std::set<TilePos>& reserved) {
     if (room_level == DUNGEON_ENTRANCE_LEVEL) {
         return;
     }
@@ -137,7 +144,7 @@ void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t cou
         return;
     }
 
-    std::vector<TilePos> candidates = collect_walkable_tiles(zone);
+    std::vector<TilePos> candidates = collect_walkable_tiles(zone, reserved);
     if (candidates.empty()) {
         return;
     }
@@ -145,8 +152,10 @@ void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t cou
     std::shuffle(candidates.begin(), candidates.end(), gen);
 
     const std::size_t spawn_total = std::min(static_cast<std::size_t>(count), candidates.size());
-    // TODO: cambiar el id
-    const int rock_tile_idx = zone.tile_index_of("farm/objects/rock.png");
+    int rock_tile_idx = zone.tile_index_of_asset_path("farm/objects/rock.png");
+    if (rock_tile_idx == -1) {
+        rock_tile_idx = zone.tile_index_of("rock");
+    }
 
     std::uniform_int_distribution<std::size_t> type_dist(0, available.size() - 1);
 
@@ -224,29 +233,30 @@ bool Room::has_enemy_at(TilePos tile) const {
     return false;
 }
 
-bool Room::hit_enemy(Player& player, TilePos tile, uint16_t energy_cost) {
+HitEnemyResult Room::hit_enemy(Player& player, TilePos tile, uint16_t energy_cost) {
     Enemy* hit_target = find_alive_enemy_at(tile);
 
     if (hit_target == nullptr) {
-        return false;
+        return HitEnemyResult{false, std::nullopt};
     }
 
     uint16_t damage = player.get_damage();
     hit_target->take_damage(damage, player.get_id(), gen);
     player.spend_energy(energy_cost);
 
-    if (const auto death = hit_target->pop_death_event(); death.has_value()) {
-        for (const ItemDropped& drop: death->drops) {
+    std::optional<DeathEvent> death_event = hit_target->pop_death_event();
+    if (death_event.has_value()) {
+        for (std::size_t index = 0; index < death_event->drops.size(); ++index) {
+            const ItemDropped& drop = death_event->drops[index];
             if (drop.item == ItemType::GOLD) {
                 player.add_gold(drop.quantity);
             } else if (drop.item != ItemType::NONE && drop.quantity > 0) {
                 player.add_item(drop.item, drop.quantity);
             }
         }
-        // TODO: registrar lo necesario para el bundle
     }
 
-    return true;
+    return HitEnemyResult{true, death_event};
 }
 
 bool Room::open_chest(Player& player, TilePos tile) {
@@ -355,7 +365,7 @@ void Room::spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_
     }
 }
 
-void Room::spawn_enemies(Zone& zone) {
+void Room::spawn_enemies(const Zone& zone) {
     enemies.clear();
     projectiles.clear();
     next_enemy_id = 1;
@@ -434,6 +444,7 @@ Player* Room::find_closest_prey(Position from, PlayerRegistry& players) const {
 
 void Room::damage_player(Player& victim, uint16_t damage) {
     victim.take_damage(damage);
+    damaged_players.insert(victim.get_id());
 
     // Solo cae sangre en el instante en que un golpe deja al jugador <= 20% (o muerto)
     // Si el jugador ya tenia menos de 20 antes de ser atacado,el golpe tambien lo hace sangrar.
@@ -473,6 +484,7 @@ void Room::update(float delta_time, const Zone& zone, PlayerRegistry& players,
     }
 
     update_projectiles(delta_time, zone, players, movement);
+    update_traps(delta_time, players);
 }
 
 void Room::check_blood_spilled(const Player& victim) {
@@ -521,26 +533,214 @@ void Room::update_projectiles(float delta_time, const Zone& zone, PlayerRegistry
     }
 }
 
-void Room::reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count) {
+bool Room::is_near_portal(const Zone& zone, TilePos tile) const {
+    for (const auto& entity: zone.entities()) {
+        if (entity.kind == EntityKind::PORTAL) {
+            const int dx = std::abs(static_cast<int>(tile.x) - static_cast<int>(entity.x));
+            const int dy = std::abs(static_cast<int>(tile.y) - static_cast<int>(entity.y));
+            if (dx + dy <= 1) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool Room::has_trap_at(TilePos tile) const {
+    for (const auto& trap: traps) {
+        if (trap.tile == tile) {
+            return true;
+        }
+    }
+    return false;
+}
+
+float Room::random_initial_delay() {
+    std::uniform_real_distribution<float> dist(0.0f, config.trap_inactive_duration);
+    return dist(gen);
+}
+
+std::vector<FlameSetup> Room::collect_flamethrower_walls(const Zone& zone,
+                                                         const std::set<TilePos>& reserved) const {
+    std::vector<FlameSetup> candidates;
+
+    // Recorremos paredes (sólidas) para soportar las 4 direcciones
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            if (!zone.is_solid_at(x, y)) {
+                continue;
+            }
+
+            if (y + 1 < zone.height() && !zone.is_solid_at(x, y + 1)) {
+                candidates.push_back({TilePos{x, static_cast<uint16_t>(y + 1)}, Direction::DOWN});
+            }
+
+            if (y > 0 && !zone.is_solid_at(x, y - 1)) {
+                candidates.push_back({TilePos{x, static_cast<uint16_t>(y - 1)}, Direction::UP});
+            }
+
+            if (x + 1 < zone.width() && !zone.is_solid_at(x + 1, y)) {
+                candidates.push_back({TilePos{static_cast<uint16_t>(x + 1), y}, Direction::RIGHT});
+            }
+
+            if (x > 0 && !zone.is_solid_at(x - 1, y)) {
+                candidates.push_back({TilePos{static_cast<uint16_t>(x - 1), y}, Direction::LEFT});
+            }
+        }
+    }
+
+    std::erase_if(candidates, [&](const FlameSetup& setup) {
+        return reserved.contains(setup.damage_tile) || is_near_portal(zone, setup.damage_tile) ||
+               has_trap_at(setup.damage_tile);
+    });
+
+    return candidates;
+}
+
+void Room::spawn_spikes(const Zone& zone, const std::set<TilePos>& reserved) {
+    // TODO integrar con hints
+    std::vector<TilePos> candidates = collect_walkable_tiles(zone, reserved);
+    std::erase_if(candidates, [&](TilePos pos) { return is_near_portal(zone, pos); });
+    std::shuffle(candidates.begin(), candidates.end(), gen);
+
+    std::uniform_int_distribution<std::size_t> count_dist(config.min_spikes_per_room,
+                                                          config.max_spikes_per_room);
+    const std::size_t count = std::min(count_dist(gen), candidates.size());
+
+    for (std::size_t i = 0; i < count; ++i) {
+        Trap trap(next_trap_id++, TrapType::SPIKES, candidates[i], Direction::NONE);
+        trap.time_left = random_initial_delay();
+        traps.push_back(trap);
+        std::cout << "Nivel " << static_cast<int>(room_level) << ": pinches en la celda ("
+                  << candidates[i].x << ", " << candidates[i].y << ")\n";
+    }
+}
+
+void Room::spawn_flamethrowers(const Zone& zone, const std::set<TilePos>& reserved) {
+    // TODO: integrar con hints
+    std::vector<FlameSetup> candidates = collect_flamethrower_walls(zone, reserved);
+
+    std::shuffle(candidates.begin(), candidates.end(), gen);
+    std::uniform_int_distribution<std::size_t> count_dist(config.min_flamethrowers_per_room,
+                                                          config.max_flamethrowers_per_room);
+    const std::size_t count = count_dist(gen);
+
+    std::size_t placed = 0;
+    for (std::size_t i = 0; i < candidates.size() && placed < count; ++i) {
+        if (has_trap_at(candidates[i].damage_tile)) {
+            continue;
+        }
+        ++placed;
+        Trap trap(next_trap_id++, TrapType::FLAMETHROWER, candidates[i].damage_tile,
+                  candidates[i].facing);
+        trap.time_left = random_initial_delay();
+        traps.push_back(trap);
+        std::cout << "Nivel " << static_cast<int>(room_level)
+                  << ": lanzallamas que pega en la celda (" << candidates[i].damage_tile.x << ", "
+                  << candidates[i].damage_tile.y << ")\n";
+    }
+}
+
+void Room::spawn_traps(const Zone& zone, const std::set<TilePos>& reserved) {
+    traps.clear();
+    next_trap_id = 1;
+
+    if (room_level == DUNGEON_ENTRANCE_LEVEL) {
+        return;
+    }
+
+    spawn_spikes(zone, reserved);
+    spawn_flamethrowers(zone, reserved);
+}
+
+void Room::update_traps(float delta_time, PlayerRegistry& players) {
+    for (auto& trap: traps) {
+        trap.time_left -= delta_time;
+
+        if (trap.time_left <= 0.0f) {
+            trap.active = !trap.active;
+            trap.time_left +=
+                    trap.active ? config.trap_active_duration : config.trap_inactive_duration;
+            if (!trap.active) {
+                trap.player_cooldowns.clear();
+            }
+        }
+
+        if (!trap.active) {
+            continue;
+        }
+
+        for (auto it = trap.player_cooldowns.begin(); it != trap.player_cooldowns.end();) {
+            it->second -= delta_time;
+            if (it->second <= 0.0f) {
+                it = trap.player_cooldowns.erase(it);
+            } else {
+                ++it;
+            }
+        }
+
+        for (auto& [player_id, player]: players.all()) {
+            if (player.zone_id() != zone_id || player.is_unconscious()) {
+                continue;
+            }
+            if (!interaction::touches_tile(player.get_body(), trap.tile)) {
+                continue;
+            }
+            if (!trap.player_cooldowns.contains(player_id)) {
+                damage_player(player, config.trap_damage);
+                trap.player_cooldowns[player_id] = config.trap_damage_interval;
+            }
+        }
+    }
+}
+
+void Room::reset(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count,
+                 const std::set<TilePos>& reserved) {
     // TODO: ver si es necesario que respawneen minerales tambien
     enemies.clear();
-    spawn_minerals(zone, catalog, mineral_count);
+    damaged_players.clear();
+    clear_minerals(zone);
+    spawn_traps(zone, reserved);
+    spawn_minerals(zone, catalog, mineral_count, reserved);
     spawn_enemies(zone);
 }
 
 
 void Room::fill_snapshot(WorldSnapshot& out) const {
-    for (const auto& enemy: enemies) {
-        if (enemy == nullptr) {
-            continue;
+    for (std::size_t index = 0; index < enemies.size(); ++index) {
+        const auto& enemy = enemies[index];
+        if (enemy != nullptr) {
+            out.enemies.push_back(enemy->to_snapshot());
         }
-        out.enemies.push_back(enemy->to_snapshot());
     }
 
-    for (const auto& proj: projectiles) {
-        out.projectiles.push_back(proj.to_snapshot());
+    for (std::size_t index = 0; index < projectiles.size(); ++index) {
+        out.projectiles.push_back(projectiles[index].to_snapshot());
+    }
+
+    for (std::size_t index = 0; index < rocks.size(); ++index) {
+        const MineralRock& rock = rocks[index];
+        if (!rock.is_destroyed()) {
+            out.minerals.push_back(rock.to_snapshot(zone_id));
+        }
     }
 }
+
+bool Room::has_skull() const {
+    for (std::size_t index = 0; index < enemies.size(); ++index) {
+        const auto& enemy = enemies[index];
+        if (enemy != nullptr && enemy->get_type() == EnemyType::SKULL) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Room::player_took_damage(uint32_t player_id) const {
+    return damaged_players.contains(player_id);
+}
+
+void Room::clear_player_damage_status(uint32_t player_id) { damaged_players.erase(player_id); }
 
 const std::vector<MineralRock>& Room::get_rocks() const { return rocks; }
 

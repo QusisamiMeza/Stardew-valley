@@ -138,11 +138,6 @@ Merchant* ChatManager::resolve_merchant(uint32_t sender_id, const std::string& t
 void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
                                      const ChatMessage& message) {
     const auto [command_name, arguments] = split_command(message.message);
-    if (command_name == "/donar" || command_name == "donar") {
-        const std::string result = community_center_command.execute(sender_id, arguments);
-        send_system_info(sender_id, result);
-        return;
-    }
 
     const std::string target_name = strip_at(message.target_name);
     Merchant* merchant = resolve_merchant(sender_id, target_name);

@@ -51,4 +51,12 @@ std::optional<TilePos> requested_tile(const Zone& zone, const Player& player_ref
     return tile;
 }
 
+bool touches_tile(const Body& body, TilePos tile) {
+    // Caja de la celda con el ancla en los pies (borde inferior), como cualquier Body.
+    const Body tile_box(
+            Position(static_cast<float>(tile.x) + 0.5f, static_cast<float>(tile.y) + 1.0f),
+            Hitbox(0.5f, 1.0f), body.player_zone_id);
+    return body.collides_with(tile_box);
+}
+
 }  // namespace interaction

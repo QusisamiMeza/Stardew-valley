@@ -198,6 +198,28 @@ ProjectileSnapshot ClientProtocol::receive_projectile_snapshot() {
     return proj;
 }
 
+MineralSnapshot ClientProtocol::receive_mineral_snapshot() {
+    MineralSnapshot mineral;
+
+    uint32_t rock_id_net;
+    socket.recvall(&rock_id_net, sizeof(rock_id_net));
+    mineral.rock_id = ntohl(rock_id_net);
+
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    mineral.zone_id = ntohs(zone_net);
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    mineral.mineral_type = static_cast<ItemType>(type_raw);
+
+    socket.recvall(&mineral.pos_x, sizeof(mineral.pos_x));
+    socket.recvall(&mineral.pos_y, sizeof(mineral.pos_y));
+    socket.recvall(&mineral.hits_remaining, sizeof(mineral.hits_remaining));
+
+    return mineral;
+}
+
 InventorySlot ClientProtocol::receive_inventory_slot() {
     InventorySlot slot;
 
@@ -371,6 +393,8 @@ WorldSnapshot ClientProtocol::receive_world_snapshot() {
             [this]() { return receive_world_object_snapshot(); });
     dto.projectiles =
             receive_vector<ProjectileSnapshot>([this]() { return receive_projectile_snapshot(); });
+    dto.minerals =
+            receive_vector<MineralSnapshot>([this]() { return receive_mineral_snapshot(); });
 
     return dto;
 }
