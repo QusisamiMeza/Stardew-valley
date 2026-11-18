@@ -121,10 +121,12 @@ void MapValidator::check_layers(const Zone& zone, std::vector<std::string>& erro
                 }
 
                 const bool multi_tile = tile.footprint_w > 1 || tile.footprint_h > 1;
-                if (multi_tile && tile.layer != TileLayer::FOREGROUND &&
-                    reported_footprints.insert(index).second) {
+                const bool has_footprint =
+                        tile.layer == TileLayer::DECORATION || tile.layer == TileLayer::FOREGROUND;
+                if (multi_tile && !has_footprint && reported_footprints.insert(index).second) {
                     errors.push_back(zone_label(zone) + ": el tile '" + tile.id +
-                                     "' tiene huella mayor a 1x1 pero no es de capa 'object'");
+                                     "' tiene huella mayor a 1x1 pero no es de capa 'decoration' "
+                                     "ni 'object'");
                 }
             }
         }

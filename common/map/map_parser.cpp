@@ -213,10 +213,12 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
         def.footprint_w = optional_footprint(*entry, "footprint_w", tile_context);
         def.footprint_h = optional_footprint(*entry, "footprint_h", tile_context);
 
-        if ((def.footprint_w > 1 || def.footprint_h > 1) && def.layer != TileLayer::FOREGROUND) {
-            throw MapParseError(
-                    tile_context +
-                    ": solo los tiles de capa 'object' pueden tener huella mayor a 1x1");
+        const bool has_footprint =
+                def.layer == TileLayer::DECORATION || def.layer == TileLayer::FOREGROUND;
+        if ((def.footprint_w > 1 || def.footprint_h > 1) && !has_footprint) {
+            throw MapParseError(tile_context +
+                                ": solo los tiles de capa 'decoration' u 'object' pueden tener "
+                                "huella mayor a 1x1");
         }
 
         index_by_glyph[glyph] = static_cast<uint16_t>(palette.size());
@@ -288,7 +290,7 @@ void MapParser::parse_layer(const toml::table& zone_node, const std::string& key
             }
 
             // set_tile reemplazaria en silencio lo que el objeto pise: en el .toml es un error.
-            if (layer == TileLayer::FOREGROUND) {
+            if (layer == TileLayer::DECORATION || layer == TileLayer::FOREGROUND) {
                 if (x + def.footprint_w > zone.width() || y + def.footprint_h > zone.height()) {
                     throw MapParseError(context + ": el objeto '" + def.id + "' " + position +
                                         " sale de la zona");
@@ -298,7 +300,7 @@ void MapParser::parse_layer(const toml::table& zone_node, const std::string& key
                     for (uint16_t cell_x = x; cell_x < x + def.footprint_w; ++cell_x) {
                         uint16_t anchor_x = 0;
                         uint16_t anchor_y = 0;
-                        if (zone.object_covers(cell_x, cell_y, anchor_x, anchor_y)) {
+                        if (zone.object_covers(cell_x, cell_y, anchor_x, anchor_y, layer)) {
                             throw MapParseError(context + ": el objeto '" + def.id + "' " +
                                                 position + " se pisa con el objeto en (" +
                                                 std::to_string(anchor_x) + ", " +
@@ -387,6 +389,7 @@ Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index,
     zone.set_palette(palette);
     parse_layer(zone_node, "ground", TileLayer::BACKGROUND, zone, index_by_glyph, context);
     parse_layer(zone_node, "walls", TileLayer::WALL, zone, index_by_glyph, context);
+    parse_layer(zone_node, "decorations", TileLayer::DECORATION, zone, index_by_glyph, context);
     parse_layer(zone_node, "objects", TileLayer::FOREGROUND, zone, index_by_glyph, context);
     parse_entities(zone_node, zone, context);
     return zone;

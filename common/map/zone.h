@@ -4,6 +4,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <map>
 #include <memory>
 #include <string>
 #include <vector>
@@ -63,16 +64,16 @@ public:
     // Indice de la celda con ese asset_path, o -1 si la zona no lo tiene.
     int tile_index_of_asset_path(const std::string& asset_path) const;
 
-    // En BACKGROUND y WALL escribe la celda. En FOREGROUND coloca el objeto con ancla en
-    // (x, y): marca su huella y borra los objetos que pise. Lanza
+    // En BACKGROUND y WALL escribe la celda. En DECORATION y FOREGROUND coloca el objeto con
+    // ancla en (x, y): marca su huella y borra los objetos de esa capa que pise. Lanza
     // std::invalid_argument si la huella sale de la zona.
     void set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index);
 
-    // En BACKGROUND y WALL deja la celda en NO_TILE. En FOREGROUND borra el objeto que
-    // cubre la celda, desde cualquier celda de su huella.
+    // En BACKGROUND y WALL deja la celda en NO_TILE. En DECORATION y FOREGROUND borra el objeto
+    // que cubre la celda, desde cualquier celda de su huella.
     void clear_tile(uint16_t x, uint16_t y, TileLayer layer);
 
-    // Indice del tipo de celda de la zona. En FOREGROUND, una celda cubierta
+    // Indice del tipo de celda de la zona. En DECORATION y FOREGROUND, una celda cubierta
     // por la huella de un objeto devuelve NO_TILE.
     uint16_t tile_index_at(uint16_t x, uint16_t y, TileLayer layer) const;
 
@@ -85,9 +86,10 @@ public:
     // Cantidad de celdas por capa.
     std::size_t tile_count() const;
 
-    // Determina si la huella de algun objeto cubre (x, y). Si es asi, devuelve true
-    // y las coordenadas de su ancla.
-    bool object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y) const;
+    // Determina si la huella de algun objeto de la capa (DECORATION o FOREGROUND) cubre (x, y).
+    // Si es asi, devuelve true y las coordenadas de su ancla.
+    bool object_covers(uint16_t x, uint16_t y, uint16_t& anchor_x, uint16_t& anchor_y,
+                       TileLayer layer = TileLayer::FOREGROUND) const;
 
     // Determina si una celda es "solida" en el sentido de si el jugador puede pasar
     // por encima o no.
@@ -134,7 +136,8 @@ private:
     std::vector<Tile> tile_palette_fallback;
     std::array<std::vector<uint16_t>, static_cast<std::size_t>(TileLayer::LAYER_COUNT)>
             layers_tiles;
-    std::vector<AnchorOffset> anchor_offsets;
+    // Desplazamiento hasta el ancla en cada celda cubierta, por capa con huella
+    std::map<TileLayer, std::vector<AnchorOffset>> layers_anchors;
     std::vector<EntitySpawn> entity_spawns;
     std::size_t index_at(uint16_t x, uint16_t y) const;
     // Una entidad esta en la celda (x, y) si su posicion, truncada con floor, coincide.
@@ -149,10 +152,13 @@ private:
 
     // Coloca el objeto con ancla en (x, y) y marca su huella, borrando los que pise.
     // Precondicion: footprint_in_bounds.
-    void put_object(uint16_t x, uint16_t y, uint16_t tile_index);
+    void put_object(TileLayer layer, uint16_t x, uint16_t y, uint16_t tile_index);
 
     // Borra el objeto con ancla en (x, y) y desmarca su huella.
-    void remove_object(uint16_t x, uint16_t y);
+    void remove_object(TileLayer layer, uint16_t x, uint16_t y);
+
+    // Las capas de decoraciones y objetos guardan anclas y pueden tener huella mayor a 1x1
+    static bool has_footprint(TileLayer layer);
 
     const Tile& tile_def_at(uint16_t tile_index) const;
     const std::vector<Tile>& palette_storage() const;

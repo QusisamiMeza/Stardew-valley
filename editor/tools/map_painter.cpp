@@ -23,7 +23,7 @@ void MapPainter::paint_cell(int row, int col) {
     tile.is_solid = info.collision != Collision::NONE;
     tile.asset_path = tile.id;
 
-    if (tile.layer == TileLayer::FOREGROUND) {
+    if (tile.layer == TileLayer::DECORATION || tile.layer == TileLayer::FOREGROUND) {
         const bool cell_collision = info.collision == Collision::CELL;
         tile.footprint_w = cell_collision ? 1 : footprint_cells(asset.pixmap.width());
         tile.footprint_h = info.collision == Collision::FULL ?
@@ -35,6 +35,11 @@ void MapPainter::paint_cell(int row, int col) {
         col -= (tile.footprint_w - 1) / 2;
 
         if (!is_object_in_bounds(row, col, tile.footprint_w, tile.footprint_h)) {
+            return;
+        }
+
+        if (tile.layer == TileLayer::FOREGROUND &&
+            overlaps_other_object(row, col, tile.footprint_w, tile.footprint_h)) {
             return;
         }
     }
@@ -50,6 +55,8 @@ void MapPainter::erase_cell(int row, int col) {
 
     if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
         editor.erase_object(anchor->row, anchor->col);
+    } else if (const std::optional<GridCell> decoration = find_decoration_at(row, col)) {
+        editor.erase_decoration(decoration->row, decoration->col);
     } else if (editor.has_wall(row, col)) {
         editor.erase_wall(row, col);
     } else {
@@ -63,6 +70,11 @@ void MapPainter::clear_cell(int row, int col) {
     if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
         editor.erase_object(anchor->row, anchor->col);
     }
+
+    if (const std::optional<GridCell> decoration = find_decoration_at(row, col)) {
+        editor.erase_decoration(decoration->row, decoration->col);
+    }
+
     editor.erase_wall(row, col);
     editor.erase_ground(row, col);
 }
@@ -70,23 +82,25 @@ void MapPainter::clear_cell(int row, int col) {
 bool MapPainter::is_object_in_bounds(int row, int col, uint8_t footprint_w,
                                      uint8_t footprint_h) const {
     const Zone& zone = editor.current_zone();
-    if (row < 0 || col < 0 || col + footprint_w > zone.width() ||
-        row + footprint_h > zone.height()) {
-        return false;
-    }
+    return row >= 0 && col >= 0 && col + footprint_w <= zone.width() &&
+           row + footprint_h <= zone.height();
+}
 
+bool MapPainter::overlaps_other_object(int row, int col, uint8_t footprint_w,
+                                       uint8_t footprint_h) const {
+    const Zone& zone = editor.current_zone();
     for (int y = row; y < row + footprint_h; ++y) {
         for (int x = col; x < col + footprint_w; ++x) {
             uint16_t anchor_x = 0;
             uint16_t anchor_y = 0;
             if (zone.object_covers(uint16_t(x), uint16_t(y), anchor_x, anchor_y) &&
                 (anchor_x != col || anchor_y != row)) {
-                return false;
+                return true;
             }
         }
     }
 
-    return true;
+    return false;
 }
 
 std::optional<GridCell> MapPainter::find_object_at(int row, int col) const {
@@ -95,5 +109,17 @@ std::optional<GridCell> MapPainter::find_object_at(int row, int col) const {
     if (editor.current_zone().object_covers(uint16_t(col), uint16_t(row), anchor_x, anchor_y)) {
         return GridCell{anchor_y, anchor_x};
     }
+
     return scene.object_anchor_at(row, col);
+}
+
+std::optional<GridCell> MapPainter::find_decoration_at(int row, int col) const {
+    uint16_t anchor_x = 0;
+    uint16_t anchor_y = 0;
+    if (editor.current_zone().object_covers(uint16_t(col), uint16_t(row), anchor_x, anchor_y,
+                                            TileLayer::DECORATION)) {
+        return GridCell{anchor_y, anchor_x};
+    }
+
+    return std::nullopt;
 }

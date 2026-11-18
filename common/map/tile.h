@@ -10,11 +10,12 @@
 enum class TileLayer : uint8_t {
     BACKGROUND = 0,
     WALL,
+    DECORATION,
     FOREGROUND,
     LAYER_COUNT,
 };
 
-// Índice reservado para una celda vacía. Solo es válido en WALL y FOREGROUND.
+// Índice reservado para una celda vacía. Solo es válido en WALL, DECORATION y FOREGROUND.
 constexpr uint16_t NO_TILE = 0xFFFF;
 
 // Cantidad de caracteres de cada glifo: cada celda ocupa GLYPH_WIDTH caracteres en las filas del
