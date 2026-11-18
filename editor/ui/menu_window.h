@@ -10,7 +10,7 @@ class EditorMenu;
 }
 QT_END_NAMESPACE
 
-class MapEditor;
+class MapEditorWindow;
 
 class EditorMenu: public QDialog {
     Q_OBJECT
@@ -27,7 +27,7 @@ private slots:
 
 private:
     Ui::EditorMenu* ui;
-    std::unique_ptr<MapEditor> windowEditor;
+    std::unique_ptr<MapEditorWindow> windowEditor;
 
     void start_map_editor(const QString& map_path);
 };

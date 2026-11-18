@@ -5,7 +5,7 @@
 #include <QPalette>
 #include <QPixmap>
 
-#include "ui/map_editor.h"
+#include "ui/map_editor_window.h"
 
 #include "ui_menu_window.h"
 
@@ -51,7 +51,7 @@ void EditorMenu::on_btnEditarMapa_clicked() {
 }
 
 void EditorMenu::start_map_editor(const QString& map_path) {
-    windowEditor = std::make_unique<MapEditor>(map_path);
+    windowEditor = std::make_unique<MapEditorWindow>(map_path);
 
     windowEditor->show();
     windowEditor->raise();
