@@ -12,6 +12,7 @@ enum class EntityKind : uint8_t {
     NPC,
     CHEST,
     BUNDLE,
+    TRAP,
 };
 
 
@@ -20,6 +21,8 @@ const char PORTAL_EXIT_LABEL[] = "exit";  // a la entrada
 const char CHEST_LABEL[] = "chest";
 const char PLAYER_SPAWN_LABEL[] = "player";
 const char ENEMY_SPAWN_LABEL[] = "enemy_spawn";  // punto donde el servidor respawnea enemigos
+const char TRAP_SPIKES_LABEL[] = "spikes";       // pinches, sobre el suelo
+const char TRAP_FLAMETHROWER_LABEL[] = "flamethrower";  // lanzallamas, sobre una pared
 const char BUNDLE_CROPS_LABEL[] = "crops";
 const char BUNDLE_METALS_LABEL[] = "metals";
 const char BUNDLE_ANIMAL_PRODUCTS_LABEL[] = "animal_products";

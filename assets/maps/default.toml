@@ -1,7 +1,7 @@
 # Mapa de ejemplo del juego. Formato:
 # - name: nombre del mapa.
 # - [[palette]]: los tipos de tile del mapa. Cada uno declara el char (2
-#   caracteres) con el que aparece en la grilla, su id, la capa (ground/object), si
+#   caracteres) con el que aparece en la grilla, su id, la capa (ground/wall/decoration/object), si
 #   bloquea el paso (solid) y que sprite lo dibuja (asset_path). Agregar un
 #   tile nuevo es agregar una entrada aca: no hay que recompilar el server.
 #   Si 'layer' se omite queda en 'ground'. Si 'solid' se omite queda en false.
@@ -10,7 +10,7 @@
 # - [[zones]]: una seccion por zona (escena). Cada zona declara id unico,
 #   tipo (farm/town/dungeon), dimensiones y dos grillas como filas de chars,
 #   2 por celda: 'ground' (fondo, obligatoria) y 'objects' (opcional, '  ' es
-#   celda vacia).
+#   celda vacia). Tambien pueden declarar 'walls' y 'decorations' (opcionales).
 #   En 'objects' solo se escribe el ancla (celda superior izquierda) de cada
 #   objeto; las demas celdas de su huella van vacias.
 # - [[zones.entities]]: cama (bed), aparicion (spawn), portal y NPC. Los
@@ -69,6 +69,13 @@ id = "wall"
 layer = "object"
 solid = true
 asset_path = "town/objects/shrub_1.png"
+
+[[palette]]
+char = 'WW'
+id = "dungeon_wall"
+layer = "wall"
+solid = true
+asset_path = "dungeon/wall/wall1.png"
 
 [[palette]]
 char = '**'
@@ -481,7 +488,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -489,6 +496,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -541,6 +558,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 2
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -560,7 +601,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -568,6 +609,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -620,6 +671,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 3
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -639,7 +714,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -647,6 +722,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -699,6 +784,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 4
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -718,7 +827,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -726,6 +835,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -778,6 +897,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 5
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -797,7 +940,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -805,6 +948,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -857,6 +1010,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 6
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -876,7 +1053,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -884,6 +1061,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -936,6 +1123,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 7
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -955,7 +1166,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -963,6 +1174,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -1015,6 +1236,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 8
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -1034,7 +1279,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -1042,6 +1287,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -1094,6 +1349,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 9
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -1113,7 +1392,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -1121,6 +1400,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -1173,6 +1462,30 @@ label = "enemy_spawn"
 x = 6.5
 y = 1.5
 
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5
+
 # Nivel 10: el next vuelve a la entrada.
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -1192,7 +1505,7 @@ ground = [
   "................",
 ]
 objects = [
-  "################",
+  "####  ####  ####",
   "##            ##",
   "##            ##",
   "##            ##",
@@ -1200,6 +1513,16 @@ objects = [
   "##            ##",
   "##            ##",
   "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
 ]
 
 [[zones.entities]]
@@ -1251,3 +1574,27 @@ kind = "spawn"
 label = "enemy_spawn"
 x = 6.5
 y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+x = 1.5
+y = 4.5

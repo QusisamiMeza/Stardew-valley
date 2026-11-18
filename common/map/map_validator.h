@@ -70,6 +70,15 @@ private:
     // entrada) y que ninguno esté sobre una celda sólida.
     void check_dungeon_enemy_spawns(const Map& map, std::vector<std::string>& errors) const;
 
+    // Verifica las trampas: solo en los niveles 1 a 10, con un label conocido, los pinches sobre
+    // una celda no sólida, los lanzallamas sobre una pared, y entre MIN_TRAPS_PER_TYPE_PER_LEVEL y
+    // MAX_TRAPS_PER_TYPE_PER_LEVEL de cada tipo por nivel.
+    void check_dungeon_traps(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica la cantidad de trampas de un tipo en un nivel
+    void check_trap_count(const Zone& zone, const std::string& label, std::size_t count,
+                          std::vector<std::string>& errors) const;
+
     // Verifica que el portal next lleve al nivel siguiente (o a la entrada desde el último).
     void check_next_portal_target(const Zone& zone, const Zone& target,
                                   std::vector<std::string>& errors) const;
