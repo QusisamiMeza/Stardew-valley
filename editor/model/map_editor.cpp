@@ -71,6 +71,7 @@ void MapEditor::resize_current_zone(uint16_t width, uint16_t height) {
     }
 
     Zone new_zone(old_zone.id(), old_zone.type(), old_zone.dungeon_level(), width, height);
+    new_zone.set_palette(old_zone.palette());
 
     for (uint16_t y = 0; y < height && y < old_zone.height(); ++y) {
         for (uint16_t x = 0; x < width && x < old_zone.width(); ++x) {
