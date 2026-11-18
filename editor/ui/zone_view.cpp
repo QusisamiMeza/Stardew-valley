@@ -25,7 +25,7 @@ void ZoneView::show_current_zone() {
 void ZoneView::draw_tiles(const Zone& zone) {
     for (int row = 0; row < zone.height(); ++row) {
         for (int col = 0; col < zone.width(); ++col) {
-            for (TileLayer layer: {TileLayer::BACKGROUND, TileLayer::FOREGROUND}) {
+            for (TileLayer layer: {TileLayer::BACKGROUND, TileLayer::WALL, TileLayer::FOREGROUND}) {
                 update_cell(zone, row, col, layer);
             }
         }

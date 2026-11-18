@@ -76,6 +76,7 @@ void MapEditor::resize_current_zone(uint16_t width, uint16_t height) {
         for (uint16_t x = 0; x < width && x < old_zone.width(); ++x) {
             new_zone.set_tile(x, y, TileLayer::BACKGROUND,
                               old_zone.tile_index_at(x, y, TileLayer::BACKGROUND));
+            new_zone.set_tile(x, y, TileLayer::WALL, old_zone.tile_index_at(x, y, TileLayer::WALL));
 
             if (!old_zone.has_tile_at(x, y, TileLayer::FOREGROUND)) {
                 continue;
@@ -105,6 +106,7 @@ void MapEditor::resize_current_zone(uint16_t width, uint16_t height) {
 }
 
 void MapEditor::place_tile(int row, int col, const Tile& tile) {
+    clear_overlapped(row, col, tile);
     const uint16_t index = edited_map.add_tile(tile);
     edited_zone().set_tile(uint16_t(col), uint16_t(row), tile.layer, index);
     emit tile_changed(row, col, tile.layer);
@@ -113,6 +115,15 @@ void MapEditor::place_tile(int row, int col, const Tile& tile) {
 void MapEditor::erase_object(int anchor_row, int anchor_col) {
     edited_zone().clear_tile(uint16_t(anchor_col), uint16_t(anchor_row), TileLayer::FOREGROUND);
     emit tile_changed(anchor_row, anchor_col, TileLayer::FOREGROUND);
+}
+
+void MapEditor::erase_wall(int row, int col) {
+    if (!has_wall(row, col)) {
+        return;
+    }
+
+    edited_zone().clear_tile(uint16_t(col), uint16_t(row), TileLayer::WALL);
+    emit tile_changed(row, col, TileLayer::WALL);
 }
 
 void MapEditor::erase_ground(int row, int col) {
@@ -190,6 +201,10 @@ bool MapEditor::has_portal(int row, int col) const {
            nullptr;
 }
 
+bool MapEditor::has_wall(int row, int col) const {
+    return current_zone().has_tile_at(uint16_t(col), uint16_t(row), TileLayer::WALL);
+}
+
 const EntitySpawn* MapEditor::entity_at(int row, int col) const {
     for (const EntitySpawn& entity: current_zone().entities()) {
         const bool player_spawn =
@@ -205,6 +220,22 @@ const EntitySpawn* MapEditor::entity_at(int row, int col) const {
 }
 
 bool MapEditor::can_create_portals() const { return dungeon.can_create_portals_in(current_zone()); }
+
+void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
+    if (tile.layer == TileLayer::WALL) {
+        uint16_t anchor_x = 0;
+        uint16_t anchor_y = 0;
+        if (current_zone().object_covers(uint16_t(col), uint16_t(row), anchor_x, anchor_y)) {
+            erase_object(anchor_y, anchor_x);
+        }
+    } else if (tile.layer == TileLayer::FOREGROUND) {
+        for (int y = row; y < row + tile.footprint_h; ++y) {
+            for (int x = col; x < col + tile.footprint_w; ++x) {
+                erase_wall(y, x);
+            }
+        }
+    }
+}
 
 QString MapEditor::map_name_from_file(const QString& path) const {
     QStringList words = QFileInfo(path).completeBaseName().split(QRegularExpression("[_-]"),

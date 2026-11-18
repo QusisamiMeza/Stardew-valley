@@ -50,6 +50,8 @@ void MapPainter::erase_cell(int row, int col) {
 
     if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
         editor.erase_object(anchor->row, anchor->col);
+    } else if (editor.has_wall(row, col)) {
+        editor.erase_wall(row, col);
     } else {
         editor.erase_ground(row, col);
     }
@@ -61,6 +63,7 @@ void MapPainter::clear_cell(int row, int col) {
     if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
         editor.erase_object(anchor->row, anchor->col);
     }
+    editor.erase_wall(row, col);
     editor.erase_ground(row, col);
 }
 

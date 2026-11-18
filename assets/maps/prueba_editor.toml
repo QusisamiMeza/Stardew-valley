@@ -408,126 +408,126 @@ solid = true
 asset_path = 'cabin/wall/tile_03.png'
 char = 'au'
 id = 'cabin/wall/tile_03.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_13.png'
 char = 'av'
 id = 'cabin/wall/tile_13.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_07.png'
 char = 'aw'
 id = 'cabin/wall/tile_07.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_24.png'
 char = 'ax'
 id = 'cabin/wall/tile_24.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_43.png'
 char = 'ay'
 id = 'cabin/wall/tile_43.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_01.png'
 char = 'az'
 id = 'cabin/wall/tile_01.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_05.png'
 char = 'aA'
 id = 'cabin/wall/tile_05.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_09.png'
 char = 'aB'
 id = 'cabin/wall/tile_09.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_02.png'
 char = 'aC'
 id = 'cabin/wall/tile_02.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_06.png'
 char = 'aD'
 id = 'cabin/wall/tile_06.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_10.png'
 char = 'aE'
 id = 'cabin/wall/tile_10.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_04.png'
 char = 'aF'
 id = 'cabin/wall/tile_04.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_08.png'
 char = 'aG'
 id = 'cabin/wall/tile_08.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_15.png'
 char = 'aH'
 id = 'cabin/wall/tile_15.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_38.png'
 char = 'aI'
 id = 'cabin/wall/tile_38.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_26.png'
 char = 'aJ'
 id = 'cabin/wall/tile_26.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_14.png'
 char = 'aK'
 id = 'cabin/wall/tile_14.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'cabin/wall/tile_30.png'
 char = 'aL'
 id = 'cabin/wall/tile_30.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
@@ -541,98 +541,98 @@ solid = false
 asset_path = 'barn/wall/wall2.png'
 char = 'a3'
 id = 'barn/wall/wall2.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall3.png'
 char = 'a4'
 id = 'barn/wall/wall3.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall1.png'
 char = 'a5'
 id = 'barn/wall/wall1.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall4.png'
 char = 'a6'
 id = 'barn/wall/wall4.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall5.png'
 char = 'a7'
 id = 'barn/wall/wall5.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/4.png'
 char = 'a8'
 id = 'barn/wall/4.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/2.png'
 char = 'a9'
 id = 'barn/wall/2.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall8.png'
 char = 'a_'
 id = 'barn/wall/wall8.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall7.png'
 char = 'a-'
 id = 'barn/wall/wall7.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall6.png'
 char = 'a~'
 id = 'barn/wall/wall6.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall9.png'
 char = 'a^'
 id = 'barn/wall/wall9.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall10.png'
 char = 'a*'
 id = 'barn/wall/wall10.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall11.png'
 char = 'a!'
 id = 'barn/wall/wall11.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'barn/wall/wall12.png'
 char = 'a:'
 id = 'barn/wall/wall12.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
@@ -913,56 +913,56 @@ solid = true
 asset_path = 'dungeon/wall/wall22.png'
 char = 'bW'
 id = 'dungeon/wall/wall22.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall39.png'
 char = 'bX'
 id = 'dungeon/wall/wall39.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall51.png'
 char = 'bY'
 id = 'dungeon/wall/wall51.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall29.png'
 char = 'bZ'
 id = 'dungeon/wall/wall29.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall28.png'
 char = 'b0'
 id = 'dungeon/wall/wall28.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall1.png'
 char = 'b1'
 id = 'dungeon/wall/wall1.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall59.png'
 char = 'b2'
 id = 'dungeon/wall/wall59.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall2.png'
 char = 'b3'
 id = 'dungeon/wall/wall2.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
@@ -976,238 +976,238 @@ solid = false
 asset_path = 'dungeon/wall/wall10.png'
 char = 'b5'
 id = 'dungeon/wall/wall10.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall19.png'
 char = 'b6'
 id = 'dungeon/wall/wall19.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall31.png'
 char = 'b7'
 id = 'dungeon/wall/wall31.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall11.png'
 char = 'b8'
 id = 'dungeon/wall/wall11.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall25.png'
 char = 'b9'
 id = 'dungeon/wall/wall25.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall18.png'
 char = 'b_'
 id = 'dungeon/wall/wall18.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall55.png'
 char = 'b-'
 id = 'dungeon/wall/wall55.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall44.png'
 char = 'b~'
 id = 'dungeon/wall/wall44.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall23.png'
 char = 'b^'
 id = 'dungeon/wall/wall23.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall34.png'
 char = 'b*'
 id = 'dungeon/wall/wall34.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall30.png'
 char = 'b!'
 id = 'dungeon/wall/wall30.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall1.png'
 char = 'b:'
 id = 'community_center/wall/wall1.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall22.png'
 char = 'b;'
 id = 'community_center/wall/wall22.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall23.png'
 char = 'b+'
 id = 'community_center/wall/wall23.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall25.png'
 char = 'b('
 id = 'community_center/wall/wall25.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall18.png'
 char = 'b)'
 id = 'community_center/wall/wall18.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall19.png'
 char = 'b@'
 id = 'community_center/wall/wall19.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall20.png'
 char = 'b%'
 id = 'community_center/wall/wall20.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall14.png'
 char = 'b&'
 id = 'community_center/wall/wall14.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall13.png'
 char = 'b?'
 id = 'community_center/wall/wall13.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall7.png'
 char = 'ca'
 id = 'community_center/wall/wall7.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall8.png'
 char = 'cb'
 id = 'community_center/wall/wall8.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall3.png'
 char = 'cc'
 id = 'community_center/wall/wall3.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall5.png'
 char = 'cd'
 id = 'community_center/wall/wall5.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall6.png'
 char = 'ce'
 id = 'community_center/wall/wall6.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall2.png'
 char = 'cf'
 id = 'community_center/wall/wall2.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall104.png'
 char = 'cg'
 id = 'community_center/wall/wall104.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall108.png'
 char = 'ch'
 id = 'community_center/wall/wall108.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall24.png'
 char = 'ci'
 id = 'community_center/wall/wall24.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall12.png'
 char = 'cj'
 id = 'community_center/wall/wall12.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall10.png'
 char = 'ck'
 id = 'community_center/wall/wall10.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall21.png'
 char = 'cl'
 id = 'community_center/wall/wall21.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall17.png'
 char = 'cm'
 id = 'community_center/wall/wall17.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'community_center/wall/wall26.png'
 char = 'cn'
 id = 'community_center/wall/wall26.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
@@ -1420,21 +1420,21 @@ solid = true
 asset_path = 'dungeon/wall/wall52.png'
 char = 'cP'
 id = 'dungeon/wall/wall52.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall50.png'
 char = 'cQ'
 id = 'dungeon/wall/wall50.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
 asset_path = 'dungeon/wall/wall40.png'
 char = 'cR'
 id = 'dungeon/wall/wall40.png'
-layer = 'object'
+layer = 'wall'
 solid = true
 
 [[palette]]
@@ -1559,6 +1559,40 @@ objects = [
     'arararararararararararararararararar  an            an  arararararararararararararararararararar'
 ]
 type = 'farm'
+walls = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
 width = 48
 
     [[zones.entities]]
@@ -1638,6 +1672,33 @@ height = 24
 id = 1
 objects = [
     '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                '
+]
+type = 'house'
+walls = [
+    '                                                ',
     '      awauauauauauauauauauauauauauauauaD        ',
     '    awavaHaHaHaHaHaHaHaHaHaHaHaHaHaHaHaC        ',
     '    azaxaHaHaHaKaHaHaHaHaHaHaHaKaHaHaHaC        ',
@@ -1662,7 +1723,6 @@ objects = [
     '                                                ',
     '                                                '
 ]
-type = 'house'
 width = 24
 
     [[zones.entities]]
@@ -1735,19 +1795,46 @@ ground = [
 height = 24
 id = 2
 objects = [
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '  bObPbPbPbPbPbPbPbPbPbPbPbPbPbQ  bw  by  by    ',
+    '  bR  bw                  bw  bR                ',
+    '  bR                          bR                ',
+    '  bR                          bR                ',
+    '  bR                          bR                ',
+    '  bR                          bR                ',
+    '  bR                          bR                ',
+    '  bR                          bR                ',
+    '  bR                          bR                ',
+    '  bTbPbPbPbQ          bObPbPbPbS                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                '
+]
+type = 'barn'
+walls = [
     'a5a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a3a4',
     'a6a^a^a^a!a^a^a^a^a^a^a:a^a^a^a^a^a^a^a!a^a^a^a7',
     'a6a*a*a*a*a*a*a*a*a*a^a^a*a*a*a*a*a*a*a*a*a*a*a7',
-    'a6bObPbPbPbPbPbPbPbPbPbPbPbPbPbQ  bw  by  by  a7',
-    'a6bR  bw                  bw  bR              a7',
-    'a6bR                          bR              a7',
-    'a6bR                          bR              a7',
-    'a6bR                          bR              a7',
-    'a6bR                          bR              a7',
-    'a6bR                          bR              a7',
-    'a6bR                          bR              a7',
-    'a6bR                          bR              a7',
-    'a6bTbPbPbPbQ          bObPbPbPbS              a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
+    'a6                                            a7',
     'a6                                            a7',
     'a6                                            a7',
     'a6                                            a7',
@@ -1760,7 +1847,6 @@ objects = [
     'a6                                            a7',
     'a~a-a-a-a-a-a-a-a-a-a-a-a-a-a-    a-a-a-a-a-a-a_'
 ]
-type = 'barn'
 width = 24
 
     [[zones.entities]]
@@ -1851,6 +1937,40 @@ objects = [
     '                          bVbV    bVbV                          '
 ]
 type = 'town'
+walls = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
 width = 32
 
     [[zones.entities]]
@@ -1952,6 +2072,25 @@ height = 16
 id = 5
 level = 0
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b5b5    b5b5b5b5b5cPb3b3b3b3b3b3',
     'b7                cPb3b3b3b3b3b3',
     'b7                cPb3b3b3b3b3b3',
@@ -1969,7 +2108,6 @@ objects = [
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2037,6 +2175,41 @@ height = 32
 id = 6
 level = 1
 objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+walls = [
     'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b3',
     'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b3',
     'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b3',
@@ -2070,7 +2243,6 @@ objects = [
     'b3b3b3b3b8b8b8b8b8b8b8b8b8b3b3b3b3b8b8b8b8b8b8b8b8b3b3b3b3b3b3b3',
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3'
 ]
-type = 'dungeon'
 width = 32
 
     [[zones.entities]]
@@ -2139,6 +2311,41 @@ height = 32
 id = 7
 level = 2
 objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+walls = [
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
@@ -2172,7 +2379,6 @@ objects = [
     'b*                  b*                                        b*',
     'b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*'
 ]
-type = 'dungeon'
 width = 32
 
     [[zones.entities]]
@@ -2225,6 +2431,25 @@ height = 16
 id = 8
 level = 3
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8  b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8  b8b8b8b8b8b8b8',
@@ -2242,7 +2467,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2295,6 +2519,25 @@ height = 16
 id = 9
 level = 4
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2312,7 +2555,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2365,6 +2607,25 @@ height = 16
 id = 10
 level = 5
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2382,7 +2643,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2435,6 +2695,25 @@ height = 16
 id = 11
 level = 6
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2452,7 +2731,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2505,6 +2783,25 @@ height = 16
 id = 12
 level = 7
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2522,7 +2819,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2575,6 +2871,25 @@ height = 16
 id = 13
 level = 8
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2592,7 +2907,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2645,6 +2959,25 @@ height = 16
 id = 14
 level = 9
 objects = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
+type = 'dungeon'
+walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
@@ -2662,7 +2995,6 @@ objects = [
     'b8                            b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8'
 ]
-type = 'dungeon'
 width = 16
 
     [[zones.entities]]
@@ -2731,6 +3063,41 @@ height = 32
 id = 15
 level = 10
 objects = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
+type = 'dungeon'
+walls = [
     'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b8b3b3b3',
@@ -2764,7 +3131,6 @@ objects = [
     'b3b3b*b*b*b*                                    b8b8b8b8b8b3b3b3',
     'b3b3b*b*b*b*b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b7b8b8b8b8b8b3b3b3'
 ]
-type = 'dungeon'
 width = 32
 
     [[zones.entities]]
@@ -2831,32 +3197,58 @@ ground = [
 height = 24
 id = 4
 objects = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                    cN            cN                                            ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '      cL              cE                      cF                    cT  cYcT                    ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '              cz                          cH    cH                                        cM    ',
+    '            cA      cC                                                                          ',
+    '            cA      cC                    cG    cG                        cy                    ',
+    '                cD                                                                        cV    ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '          cJ                                                                                    ',
+    '                                                                                                ',
+    '      cI                                    ct                                                  ',
+    '                                                                                          cM    ',
+    '                                                                                                ',
+    '                                                                                                '
+]
+type = 'community_center'
+walls = [
     '  cdcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfcfce  ',
     '  cacgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcb  ',
     '  cacgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcgcb  ',
     '  cachchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchchcb  ',
-    '  ca              cj              cjcN            cNcj                      cj              cb  ',
+    '  ca              cj              cj                cj                      cj              cb  ',
     '  ca              cj              cj                cj                      cj              cb  ',
     '  ca              cj              cj                cj                      cj              cb  ',
     '  ca              cj              cj                cj                      cj              cb  ',
     '  cacicicicn  cicicmcncncn    cicncmci    cib(b(b(b(cmb(b(b(b(    b(b(b(b(b(cmb(b(cn    cib(cb  ',
-    '  ca  cL              cE                      cF                    cT  cYcT                cb  ',
     '  ca                                                                                        cb  ',
     '  ca                                                                                        cb  ',
-    '  ca          cz                          cH    cH                                        cMcb  ',
-    '  ca        cA      cC                                                                      cb  ',
-    '  ca        cA      cC                    cG    cG                        cy                cb  ',
-    '  ca            cD                                                                        cVcb  ',
     '  ca                                                                                        cb  ',
     '  ca                                                                                        cb  ',
-    '  ca      cJ                                                                                cb  ',
     '  ca                                                                                        cb  ',
-    '  ca  cI                                    ct                                              cb  ',
-    '  ca                                                                                      cMcb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
+    '  ca                                                                                        cb  ',
     '  b?b&b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(ci    cib(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b(b)b@b%  ',
     '                                                                                                '
 ]
-type = 'community_center'
 width = 48
 
     [[zones.entities]]

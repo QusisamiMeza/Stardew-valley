@@ -113,6 +113,7 @@ std::string MapWriter::write_to_string(const Map& map) const {
         zone_table.insert("width", static_cast<int64_t>(zone.width()));
         zone_table.insert("height", static_cast<int64_t>(zone.height()));
         zone_table.insert("ground", layer_rows(zone, TileLayer::BACKGROUND));
+        zone_table.insert("walls", layer_rows(zone, TileLayer::WALL));
         zone_table.insert("objects", layer_rows(zone, TileLayer::FOREGROUND));
         zone_table.insert("entities", std::move(entities));
 

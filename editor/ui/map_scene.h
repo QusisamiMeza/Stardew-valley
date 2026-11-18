@@ -3,6 +3,7 @@
 
 #include <QGraphicsScene>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <vector>
 
@@ -63,15 +64,13 @@ private:
 
     QGraphicsRectItem* area_preview = nullptr;
 
-    CellItems ground;
-    CellItems objects;
+    std::map<TileLayer, CellItems> tiles;
     CellItems portals;
     CellItems entities;
     std::vector<QGraphicsItem*> grid_items;
 
     void create_grid_map();
     void clear_grid_map();
-    CellItems& layer_items(TileLayer layer);
     void place(CellItems& cells, int row, int col, QGraphicsItem* item, qreal z,
                const QString& tooltip = QString());
     QGraphicsPixmapItem* add_asset_item(int row, int col, const QPixmap& pixmap,

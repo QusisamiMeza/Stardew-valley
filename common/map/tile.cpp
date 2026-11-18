@@ -5,11 +5,13 @@
 
 const std::map<TileLayer, const char*> TILE_LAYER_NAMES = {
         {TileLayer::BACKGROUND, "ground"},
+        {TileLayer::WALL, "wall"},
         {TileLayer::FOREGROUND, "object"},
 };
 
 const std::map<std::string, TileLayer> TILE_LAYER_BY_NAME = {
         {"ground", TileLayer::BACKGROUND},
+        {"wall", TileLayer::WALL},
         {"object", TileLayer::FOREGROUND},
 };
 

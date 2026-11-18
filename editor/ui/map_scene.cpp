@@ -6,15 +6,23 @@
 #include <QPen>
 #include <algorithm>
 #include <cmath>
+#include <map>
 
 #include "ui/assets_set.h"
 
 const qreal GRID_LINES_Z = 10;
 const qreal EMPTY_MAP_Z = 0;
 const qreal BACKGROUND_Z = 1;
-const qreal FOREGROUND_Z = 2;
-const qreal PORTAL_Z = 3;
+const qreal WALL_Z = 2;
+const qreal FOREGROUND_Z = 3;
+const qreal PORTAL_Z = 4;
 const qreal AREA_PREVIEW_Z = 5;
+
+const std::map<TileLayer, qreal> LAYER_Z = {
+        {TileLayer::BACKGROUND, BACKGROUND_Z},
+        {TileLayer::WALL, WALL_Z},
+        {TileLayer::FOREGROUND, FOREGROUND_Z},
+};
 
 const QColor EMPTY_MAP_COLOR(210, 210, 210);
 const QColor PORTAL_COLOR(150, 60, 200, 110);
@@ -26,8 +34,9 @@ MapScene::MapScene(uint8_t tile_size, uint16_t rows, uint16_t cols, QObject* par
         map_rows(rows),
         map_cols(cols),
         with_grid(with_grid),
-        ground(rows, cols),
-        objects(rows, cols),
+        tiles{{TileLayer::BACKGROUND, CellItems(rows, cols)},
+              {TileLayer::WALL, CellItems(rows, cols)},
+              {TileLayer::FOREGROUND, CellItems(rows, cols)}},
         portals(rows, cols),
         entities(rows, cols) {
     setSceneRect(0, 0, cols * tile_size, rows * tile_size);
@@ -77,9 +86,12 @@ void MapScene::clear_grid_map() {
 void MapScene::resize(uint16_t rows, uint16_t cols) {
     hide_area_preview();
 
-    for (CellItems* cells: {&ground, &objects, &portals, &entities}) {
-        cells->resize(rows, cols);
+    for (auto& [layer, cells]: tiles) {
+        cells.resize(rows, cols);
     }
+
+    portals.resize(rows, cols);
+    entities.resize(rows, cols);
 
     map_rows = rows;
     map_cols = cols;
@@ -87,10 +99,6 @@ void MapScene::resize(uint16_t rows, uint16_t cols) {
     clear_grid_map();
     create_grid_map();
     setSceneRect(0, 0, cols * map_tile_size, rows * map_tile_size);
-}
-
-CellItems& MapScene::layer_items(TileLayer layer) {
-    return layer == TileLayer::BACKGROUND ? ground : objects;
 }
 
 void MapScene::place(CellItems& cells, int row, int col, QGraphicsItem* item, qreal z,
@@ -102,15 +110,15 @@ void MapScene::place(CellItems& cells, int row, int col, QGraphicsItem* item, qr
 
 void MapScene::set_tile(int row, int col, TileLayer layer, const QPixmap& pixmap,
                         uint8_t footprint_w, uint8_t footprint_h) {
-    place(layer_items(layer), row, col, add_asset_item(row, col, pixmap, footprint_w, footprint_h),
-          layer == TileLayer::BACKGROUND ? BACKGROUND_Z : FOREGROUND_Z);
+    place(tiles.at(layer), row, col, add_asset_item(row, col, pixmap, footprint_w, footprint_h),
+          LAYER_Z.at(layer));
 }
 
 std::optional<GridCell> MapScene::object_anchor_at(int row, int col) const {
     const QRectF cell(col * map_tile_size, row * map_tile_size, map_tile_size, map_tile_size);
 
     for (const QGraphicsItem* item: items(cell, Qt::IntersectsItemShape, Qt::DescendingOrder)) {
-        if (const std::optional<GridCell> anchor = objects.cell_of(item)) {
+        if (const std::optional<GridCell> anchor = tiles.at(TileLayer::FOREGROUND).cell_of(item)) {
             return anchor;
         }
     }
@@ -133,11 +141,12 @@ QGraphicsPixmapItem* MapScene::add_asset_item(int row, int col, const QPixmap& p
     return item;
 }
 
-void MapScene::clear_tile(int row, int col, TileLayer layer) { layer_items(layer).clear(row, col); }
+void MapScene::clear_tile(int row, int col, TileLayer layer) { tiles.at(layer).clear(row, col); }
 
 void MapScene::clear_tiles() {
-    ground.clear_all();
-    objects.clear_all();
+    for (auto& [layer, cells]: tiles) {
+        cells.clear_all();
+    }
 }
 
 void MapScene::set_portal(int row, int col, const QString& tooltip) {

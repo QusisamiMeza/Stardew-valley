@@ -63,12 +63,12 @@ public:
     // Indice de la celda con ese asset_path, o -1 si la zona no lo tiene.
     int tile_index_of_asset_path(const std::string& asset_path) const;
 
-    // En BACKGROUND escribe la celda. En FOREGROUND coloca el objeto con ancla en
+    // En BACKGROUND y WALL escribe la celda. En FOREGROUND coloca el objeto con ancla en
     // (x, y): marca su huella y borra los objetos que pise. Lanza
     // std::invalid_argument si la huella sale de la zona.
     void set_tile(uint16_t x, uint16_t y, TileLayer layer, uint16_t tile_index);
 
-    // En BACKGROUND deja la celda en NO_TILE. En FOREGROUND borra el objeto que
+    // En BACKGROUND y WALL deja la celda en NO_TILE. En FOREGROUND borra el objeto que
     // cubre la celda, desde cualquier celda de su huella.
     void clear_tile(uint16_t x, uint16_t y, TileLayer layer);
 

@@ -228,8 +228,7 @@ void MapParser::parse_palette(const toml::table& root, std::vector<Tile>& palett
 void MapParser::parse_layer(const toml::table& zone_node, const std::string& key, TileLayer layer,
                             Zone& zone, const std::map<std::string, uint16_t>& index_by_glyph,
                             const std::string& context) const {
-    // La capa de objetos es opcional: si falta, queda toda vacia.
-    if (layer == TileLayer::FOREGROUND && zone_node.get(key) == nullptr) {
+    if (layer != TileLayer::BACKGROUND && zone_node.get(key) == nullptr) {
         return;
     }
 
@@ -375,7 +374,7 @@ Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index,
     if (type == ZoneType::DUNGEON && level_node == nullptr) {
         throw MapParseError(context + ": las zonas dungeon requieren 'level'");
     }
-    
+
     if (type == ZoneType::DUNGEON) {
         auto raw_level = level_node->value<int64_t>();
         if (!raw_level || *raw_level < 0 || *raw_level > 255) {
@@ -387,6 +386,7 @@ Zone MapParser::parse_zone(const toml::table& zone_node, std::size_t zone_index,
     Zone zone(id, type, level, width, height);
     zone.set_palette(palette);
     parse_layer(zone_node, "ground", TileLayer::BACKGROUND, zone, index_by_glyph, context);
+    parse_layer(zone_node, "walls", TileLayer::WALL, zone, index_by_glyph, context);
     parse_layer(zone_node, "objects", TileLayer::FOREGROUND, zone, index_by_glyph, context);
     parse_entities(zone_node, zone, context);
     return zone;

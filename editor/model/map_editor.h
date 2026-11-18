@@ -49,6 +49,7 @@ public:
 
     void place_tile(int row, int col, const Tile& tile);
     void erase_object(int anchor_row, int anchor_col);
+    void erase_wall(int row, int col);
     void erase_ground(int row, int col);
 
     void add_entity(const EntitySpawn& entity);
@@ -65,6 +66,7 @@ public:
     bool is_walkable(int row, int col) const;
     bool is_object_base(int row, int col) const;
     bool has_portal(int row, int col) const;
+    bool has_wall(int row, int col) const;
     // Devuelve la Entidad de la celda, sin contar portales ni el spawn del jugador. Si no hay,
     // devuelve nullptr.
     const EntitySpawn* entity_at(int row, int col) const;
@@ -72,7 +74,7 @@ public:
     bool can_create_portals() const;
 
 signals:
-    // Señal que avisa a la escena que la zona actual cambió y debe actualizarse.
+    // Señales que avisan a la escena que algo cambió y debe actualizarse.
     void zone_changed();
     void tile_changed(int row, int col, TileLayer layer);
     void entity_changed(int row, int col);
@@ -86,6 +88,7 @@ private:
 
     // Zona actual para modificarla desde los comandos
     Zone& edited_zone();
+    void clear_overlapped(int row, int col, const Tile& tile);
     QString map_name_from_file(const QString& path) const;
 };
 
