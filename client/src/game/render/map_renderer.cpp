@@ -28,6 +28,16 @@ SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
     renderer.SetDrawColor(255, 0, 255, 255);
     renderer.Clear();
 
+    bake_background(zone);
+    bake_decoration(zone);
+
+    renderer.SetTarget();
+
+    auto inserted = baked_zones.emplace(zone.id(), std::move(baked));
+    return inserted.first->second;
+}
+
+void MapRenderer::bake_background(const Zone& zone) {
     for (uint16_t y = 0; y < zone.height(); ++y) {
         for (uint16_t x = 0; x < zone.width(); ++x) {
             const Tile& ground = zone.tile_at(x, y, TileLayer::BACKGROUND);
@@ -46,11 +56,25 @@ SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
             renderer.Copy(*wall_layer.texture, wall_layer.src, wall_dst);
         }
     }
+}
 
-    renderer.SetTarget();
+void MapRenderer::bake_decoration(const Zone& zone) {
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            if (!zone.has_tile_at(x, y, TileLayer::DECORATION)) {
+                continue;  // celda sin ancla de decoración
+            }
 
-    auto inserted = baked_zones.emplace(zone.id(), std::move(baked));
-    return inserted.first->second;
+            const Tile& decoration = zone.tile_at(x, y, TileLayer::DECORATION);
+            const Layer decoration_layer = sprites.frame(decoration.id);
+            const int base_y = (y + decoration.footprint_h) * TILE_SIZE;
+            const int center_x = x * TILE_SIZE + decoration.footprint_w * TILE_SIZE / 2;
+            const SDL2pp::Rect decoration_dst(center_x - decoration_layer.src.w / 2,
+                                              base_y - decoration_layer.src.h,
+                                              decoration_layer.src.w, decoration_layer.src.h);
+            renderer.Copy(*decoration_layer.texture, decoration_layer.src, decoration_dst);
+        }
+    }
 }
 
 void MapRenderer::draw_background(uint16_t zone_id, const Camera& camera) {
@@ -107,7 +131,9 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
         }
 
         const float feet_y = entity.y + 0.5f;
-        out.push_back(sprites.make_static(entity.asset_path, entity.x, feet_y, camera));
+        Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
+        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL;
+        out.push_back(drawable);
 
         if (entity.kind == EntityKind::NPC) {
             overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
