@@ -78,17 +78,18 @@ void MapEditor::resize_current_zone(uint16_t width, uint16_t height) {
                               old_zone.tile_index_at(x, y, TileLayer::BACKGROUND));
             new_zone.set_tile(x, y, TileLayer::WALL, old_zone.tile_index_at(x, y, TileLayer::WALL));
 
-            if (!old_zone.has_tile_at(x, y, TileLayer::FOREGROUND)) {
-                continue;
-            }
-            // Un objeto multi-tile cuya ancla sigue entrando pero el resto no, se descarta
-            const Tile& object = old_zone.tile_at(x, y, TileLayer::FOREGROUND);
-            if (x + object.footprint_w > width || y + object.footprint_h > height) {
-                continue;
-            }
+            for (TileLayer layer: {TileLayer::DECORATION, TileLayer::FOREGROUND}) {
+                if (!old_zone.has_tile_at(x, y, layer)) {
+                    continue;
+                }
 
-            new_zone.set_tile(x, y, TileLayer::FOREGROUND,
-                              old_zone.tile_index_at(x, y, TileLayer::FOREGROUND));
+                const Tile& object = old_zone.tile_at(x, y, layer);
+                if (x + object.footprint_w > width || y + object.footprint_h > height) {
+                    continue;
+                }
+
+                new_zone.set_tile(x, y, layer, old_zone.tile_index_at(x, y, layer));
+            }
         }
     }
 
@@ -115,6 +116,11 @@ void MapEditor::place_tile(int row, int col, const Tile& tile) {
 void MapEditor::erase_object(int anchor_row, int anchor_col) {
     edited_zone().clear_tile(uint16_t(anchor_col), uint16_t(anchor_row), TileLayer::FOREGROUND);
     emit tile_changed(anchor_row, anchor_col, TileLayer::FOREGROUND);
+}
+
+void MapEditor::erase_decoration(int anchor_row, int anchor_col) {
+    edited_zone().clear_tile(uint16_t(anchor_col), uint16_t(anchor_row), TileLayer::DECORATION);
+    emit tile_changed(anchor_row, anchor_col, TileLayer::DECORATION);
 }
 
 void MapEditor::erase_wall(int row, int col) {
@@ -232,6 +238,17 @@ void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
         for (int y = row; y < row + tile.footprint_h; ++y) {
             for (int x = col; x < col + tile.footprint_w; ++x) {
                 erase_wall(y, x);
+            }
+        }
+    } else if (tile.layer == TileLayer::DECORATION) {
+        for (int y = row; y < row + tile.footprint_h; ++y) {
+            for (int x = col; x < col + tile.footprint_w; ++x) {
+                uint16_t anchor_x = 0;
+                uint16_t anchor_y = 0;
+                if (current_zone().object_covers(uint16_t(x), uint16_t(y), anchor_x, anchor_y,
+                                                 TileLayer::DECORATION)) {
+                    erase_decoration(anchor_y, anchor_x);
+                }
             }
         }
     }

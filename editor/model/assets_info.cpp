@@ -38,7 +38,7 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"community_center/ground", {Collision::NONE, TileLayer::BACKGROUND}},
         {"community_center/wall", {Collision::CELL, TileLayer::WALL}},
         {"community_center/objects", {Collision::CELL, TileLayer::FOREGROUND}},
-        {"community_center/decoration", {Collision::NONE, TileLayer::FOREGROUND}},
+        {"community_center/decoration", {Collision::NONE, TileLayer::DECORATION}},
         {"community_center/bundles",
          {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BUNDLE, ""}}},
 };

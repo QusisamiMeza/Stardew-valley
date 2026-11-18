@@ -14,13 +14,15 @@ const qreal GRID_LINES_Z = 10;
 const qreal EMPTY_MAP_Z = 0;
 const qreal BACKGROUND_Z = 1;
 const qreal WALL_Z = 2;
-const qreal FOREGROUND_Z = 3;
-const qreal PORTAL_Z = 4;
-const qreal AREA_PREVIEW_Z = 5;
+const qreal DECORATION_Z = 3;
+const qreal FOREGROUND_Z = 4;
+const qreal PORTAL_Z = 5;
+const qreal AREA_PREVIEW_Z = 6;
 
 const std::map<TileLayer, qreal> LAYER_Z = {
         {TileLayer::BACKGROUND, BACKGROUND_Z},
         {TileLayer::WALL, WALL_Z},
+        {TileLayer::DECORATION, DECORATION_Z},
         {TileLayer::FOREGROUND, FOREGROUND_Z},
 };
 
@@ -36,6 +38,7 @@ MapScene::MapScene(uint8_t tile_size, uint16_t rows, uint16_t cols, QObject* par
         with_grid(with_grid),
         tiles{{TileLayer::BACKGROUND, CellItems(rows, cols)},
               {TileLayer::WALL, CellItems(rows, cols)},
+              {TileLayer::DECORATION, CellItems(rows, cols)},
               {TileLayer::FOREGROUND, CellItems(rows, cols)}},
         portals(rows, cols),
         entities(rows, cols) {

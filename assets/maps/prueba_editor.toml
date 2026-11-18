@@ -1236,7 +1236,7 @@ asset_path = 'community_center/decoration/deco_3.png'
 char = 'cr'
 footprint_w = 3
 id = 'community_center/decoration/deco_3.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1244,7 +1244,7 @@ asset_path = 'community_center/decoration/deco_6.png'
 char = 'cs'
 footprint_w = 3
 id = 'community_center/decoration/deco_6.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1252,7 +1252,7 @@ asset_path = 'community_center/decoration/deco_12.png'
 char = 'ct'
 footprint_w = 4
 id = 'community_center/decoration/deco_12.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1260,7 +1260,7 @@ asset_path = 'community_center/decoration/deco_8.png'
 char = 'cu'
 footprint_w = 4
 id = 'community_center/decoration/deco_8.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1268,14 +1268,14 @@ asset_path = 'community_center/decoration/deco_9.png'
 char = 'cv'
 footprint_w = 8
 id = 'community_center/decoration/deco_9.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
 asset_path = 'community_center/decoration/deco_28.png'
 char = 'cw'
 id = 'community_center/decoration/deco_28.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1384,7 +1384,7 @@ solid = true
 asset_path = 'community_center/decoration/deco_20.png'
 char = 'cK'
 id = 'community_center/decoration/deco_20.png'
-layer = 'object'
+layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1488,6 +1488,40 @@ layer = 'object'
 solid = true
 
 [[zones]]
+decorations = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
 ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(..................................',
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(bhbbbbbbbbbbbbbbbbbbbbbbbbbbbda(a(',
@@ -1642,6 +1676,32 @@ width = 48
     y = 6.5
 
 [[zones]]
+decorations = [
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                '
+]
 ground = [
     '................................................',
     '................................................',
@@ -1766,6 +1826,32 @@ width = 24
     y = 7.5
 
 [[zones]]
+decorations = [
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                ',
+    '                                                '
+]
 ground = [
     '................................................',
     '................................................',
@@ -1866,6 +1952,40 @@ width = 24
     y = 23.5
 
 [[zones]]
+decorations = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
 ground = [
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
@@ -2050,6 +2170,24 @@ width = 32
     y = 9.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4............',
     'b4b4b4b4b4b4b4b4b4b4............',
@@ -2137,6 +2275,40 @@ width = 16
     y = 8.5
 
 [[zones]]
+decorations = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
 ground = [
     '................................................................',
     '................................................................',
@@ -2273,6 +2445,40 @@ width = 32
     y = 28.5
 
 [[zones]]
+decorations = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
 ground = [
     '................................................................',
     '................................................................',
@@ -2409,6 +2615,24 @@ width = 32
     y = 21.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     '................................',
     '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
@@ -2497,6 +2721,24 @@ width = 16
     y = 3.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -2585,6 +2827,24 @@ width = 16
     y = 3.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     '................................',
     '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
@@ -2673,6 +2933,24 @@ width = 16
     y = 3.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     '................................',
     '................................',
@@ -2761,6 +3039,24 @@ width = 16
     y = 12.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -2849,6 +3145,24 @@ width = 16
     y = 14.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -2937,6 +3251,24 @@ width = 16
     y = 13.5
 
 [[zones]]
+decorations = [
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                ',
+    '                                '
+]
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -3025,6 +3357,40 @@ width = 16
     y = 13.5
 
 [[zones]]
+decorations = [
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                ',
+    '                                                                '
+]
 ground = [
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
@@ -3168,6 +3534,32 @@ width = 32
     y = 30.5
 
 [[zones]]
+decorations = [
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                            ct                                                  ',
+    '                                                                                                ',
+    '                                                                                                ',
+    '                                                                                                '
+]
 ground = [
     '................................................................................................',
     '................................................................................................',
@@ -3217,7 +3609,7 @@ objects = [
     '                                                                                                ',
     '          cJ                                                                                    ',
     '                                                                                                ',
-    '      cI                                    ct                                                  ',
+    '      cI                                                                                        ',
     '                                                                                          cM    ',
     '                                                                                                ',
     '                                                                                                '

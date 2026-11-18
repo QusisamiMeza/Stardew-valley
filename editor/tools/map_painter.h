@@ -24,8 +24,11 @@ private:
     EntityPlacer& entities;
 
     bool is_object_in_bounds(int row, int col, uint8_t footprint_w, uint8_t footprint_h) const;
+    bool overlaps_other_object(int row, int col, uint8_t footprint_w, uint8_t footprint_h) const;
     // Ancla del objeto que ocupa la celda con su huella o, si no hay, que la cubre con su sprite
     std::optional<GridCell> find_object_at(int row, int col) const;
+    // Ancla de la decoración que ocupa la celda con su huella
+    std::optional<GridCell> find_decoration_at(int row, int col) const;
 };
 
 #endif  // MAP_PAINTER_H

@@ -49,6 +49,7 @@ public:
 
     void place_tile(int row, int col, const Tile& tile);
     void erase_object(int anchor_row, int anchor_col);
+    void erase_decoration(int anchor_row, int anchor_col);
     void erase_wall(int row, int col);
     void erase_ground(int row, int col);
 
