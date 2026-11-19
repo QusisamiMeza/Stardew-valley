@@ -18,6 +18,7 @@
 #include "camera.h"
 #include "crop_renderer.h"
 #include "drawable.h"
+#include "enemy_renderer.h"
 #include "inventory_bar.h"
 #include "map_renderer.h"
 #include "mineral_renderer.h"
@@ -40,6 +41,7 @@ private:
     SpriteCatalog sprites;
     AnimalRenderer animal_renderer;
     CropRenderer crop_renderer;
+    EnemyRenderer enemy_renderer;
     MineralRenderer mineral_renderer;
     TextRenderer text;
     ChatBox chat_box;
