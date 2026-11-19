@@ -1,18 +1,19 @@
 #include <iostream>
 
+#include "connection/connection.h"
 #include "launcher/launcher.h"
 #include "network/client_network.h"
 
 #include "client_app.h"
 
 int main(int argc, char* argv[]) {
-    // Esto provisional, se tiene que sacar
-    const char* hostname = (argc >= 2) ? argv[1] : "127.0.0.1";
-    const char* servername = (argc >= 3) ? argv[2] : "8080";
-
     try {
+        const ConnectionResult connection = runConnectionWindow(argc, argv);
+        if (!connection.confirmed) {
+            return 0;
+        }
 
-        ClientNetwork network(hostname, servername);
+        ClientNetwork network(connection.host.c_str(), connection.port.c_str());
         const LauncherResult result = runLauncher(argc, argv, network);
         if (result.mode == LauncherMode::Cancelled || !result.joinResponse) {
             return 0;

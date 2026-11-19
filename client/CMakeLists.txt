@@ -29,8 +29,11 @@ add_executable(client
       src/network/sender.cpp
       src/game/render/game_renderer.cpp
       src/game/sprites/player_sprite.cpp
+      src/connection/connection.cpp
+      src/connection/connectionwindow.cpp
       src/launcher/launcher.cpp
       src/launcher/mainwindow.cpp
+      src/launcher/loginscreen.cpp
       src/launcher/startscreen.cpp
       src/launcher/creategamescreen.cpp
       src/launcher/joingamescreen.cpp
