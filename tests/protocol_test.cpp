@@ -48,7 +48,9 @@ protected:
 
     EnemySnapshot make_enemy(uint32_t id = 99, EnemyType type = EnemyType::SKELETON,
                              float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
-                             Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
+                             Direction dir = Direction::LEFT,
+                             EnemyAction action = EnemyAction::NONE,
+                             EnemyState state = EnemyState::NONE) {
         return EnemySnapshot{.enemy_id = id,
                              .zone_id = 4,
                              .type = type,
@@ -56,6 +58,7 @@ protected:
                              .pos_y = y,
                              .health_percent = hp,
                              .direction = dir,
+                             .action = action,
                              .state = state};
     }
 
@@ -691,7 +694,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshot sent{
             .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
     sent.enemies.push_back(make_enemy(99, EnemyType::MALE_VAMPIRE, 50.0f, 75.0f, 60,
-                                      Direction::LEFT, EnemyState::RAGE));
+                                      Direction::LEFT, EnemyAction::ATTACK, EnemyState::RAGE));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
@@ -704,6 +707,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     EXPECT_FLOAT_EQ(received.enemies[0].pos_x, 50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
     EXPECT_EQ(received.enemies[0].direction, Direction::LEFT);
+    EXPECT_EQ(received.enemies[0].action, EnemyAction::ATTACK);
     EXPECT_EQ(received.enemies[0].state, EnemyState::RAGE);
 }
 

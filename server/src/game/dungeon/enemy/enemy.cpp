@@ -31,6 +31,12 @@ void Enemy::update(float delta_time, std::mt19937& gen) {
     if (action_time_left > 0.0f) {
         action_time_left = std::max(0.0f, action_time_left - delta_time);
     }
+    if (attack_time_left > 0.0f) {
+        attack_time_left = std::max(0.0f, attack_time_left - delta_time);
+    }
+    if (hurt_time_left > 0.0f) {
+        hurt_time_left = std::max(0.0f, hurt_time_left - delta_time);
+    }
 
     if (!is_alive()) {
         update_dead(delta_time);
@@ -50,9 +56,13 @@ void Enemy::take_damage(uint16_t amount, uint32_t player_id, std::mt19937& gen) 
 
     vitals.take_damage(amount);
     if (is_alive()) {
+        hurt_time_left = 0.25f;
         return;
     }
 
+    hurt_time_left = 0.0f;
+    attack_time_left = 0.0f;
+    action_time_left = 0.0f;
     stop();
     std::vector<ItemDropped> drops;
     std::uniform_int_distribution<int> chance_dist(1, 100);
@@ -74,6 +84,7 @@ void Enemy::perform_attack(std::mt19937& /*gen*/) {
     // Deja el golpe listo: el dano lo aplica quien ve a los Player.
     pending_melee_hit = damage;
     action_time_left = attack_cooldown;
+    attack_time_left = std::min(attack_cooldown, 0.4f);
 }
 
 std::optional<Projectile> Enemy::pop_projectile() {
@@ -160,10 +171,27 @@ Direction Enemy::direction_from_vector(const Position& direction_vector) const {
     return direction_vector.y > 0.0f ? Direction::DOWN : Direction::UP;
 }
 
+EnemyAction Enemy::get_action() const {
+    if (!is_alive()) {
+        return EnemyAction::DEATH;
+    }
+    if (hurt_time_left > 0.0f) {
+        return EnemyAction::HURT;
+    }
+    if (attack_time_left > 0.0f) {
+        return EnemyAction::ATTACK;
+    }
+    if (is_moving()) {
+        return EnemyAction::MOVE;
+    }
+    return EnemyAction::NONE;
+}
+
 EnemySnapshot Enemy::to_snapshot() const {
     const Position pos = position();
     return EnemySnapshot{
             get_id(), get_zone_id(),    get_type(),  pos.x,
-            pos.y,    health_percent(), body.facing, get_state(),
+            pos.y,    health_percent(), body.facing, get_action(),
+            get_state(),
     };
 }

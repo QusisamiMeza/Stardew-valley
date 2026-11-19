@@ -67,6 +67,9 @@ void ServerProtocol::send_enemy_snapshot(const EnemySnapshot& enemy) {
     uint8_t dir = static_cast<uint8_t>(enemy.direction);
     socket.sendall(&dir, sizeof(dir));
 
+    uint8_t action = static_cast<uint8_t>(enemy.action);
+    socket.sendall(&action, sizeof(action));
+
     uint8_t state = static_cast<uint8_t>(enemy.state);
     socket.sendall(&state, sizeof(state));
 }

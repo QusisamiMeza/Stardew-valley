@@ -84,6 +84,7 @@ public:
     bool is_moving() const;
     bool is_alive() const;
 
+    EnemyAction get_action() const;
     virtual EnemyState get_state() const { return EnemyState::NONE; }
 
     void chase(const Body& prey_body);
@@ -146,6 +147,8 @@ protected:
     float aggro_range;
     float attack_cooldown;
     float action_time_left = 0.0f;
+    float attack_time_left = 0.0f;
+    float hurt_time_left = 0.0f;
     std::optional<Projectile> pending_projectile = std::nullopt;
 
 private:

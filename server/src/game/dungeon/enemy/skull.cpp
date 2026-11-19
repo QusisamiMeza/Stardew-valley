@@ -31,4 +31,5 @@ void Skull::perform_attack(std::mt19937& gen) {
 
     pending_projectile = flame;
     action_time_left = attack_cooldown;
+    attack_time_left = std::min(attack_cooldown, 0.4f);
 }
