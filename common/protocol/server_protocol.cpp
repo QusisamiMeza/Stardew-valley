@@ -121,6 +121,9 @@ void ServerProtocol::send_world_object_snapshot(const WorldObjectSnapshot& obj) 
     uint32_t object_id_net = htonl(obj.object_id);
     socket.sendall(&object_id_net, sizeof(object_id_net));
 
+    uint16_t zone_net = htons(obj.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
     uint8_t type = static_cast<uint8_t>(obj.type);
     socket.sendall(&type, sizeof(type));
 

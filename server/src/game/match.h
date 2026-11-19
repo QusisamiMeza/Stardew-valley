@@ -93,6 +93,9 @@ private:
     // Envía el inventario a un cliente puntual.
     void send_inventory(uint32_t client_id, const Inventory& inventory) override;
 
+    // Envía el contenido de un cofre a un cliente puntual
+    void send_chest_contents(uint32_t client_id, const ChestContents& contents) override;
+
     // Notifica la desconexión de un cliente.
     void notify_player_left(uint32_t client_id);
 

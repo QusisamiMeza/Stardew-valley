@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
@@ -15,6 +16,7 @@
 #include "persistence/game_save.h"
 
 #include "animal.h"
+#include "chest.h"
 #include "soil_tile.h"
 
 struct AnimalDayReport {
@@ -54,6 +56,7 @@ public:
 
     const std::vector<Animal>& get_animals() const;
 
+    // Los cuerpos de los animales y de los cofres colocados
     void collect_bodies(std::vector<const Body*>& out) const;
 
     AnimalDayReport advance_animals_day();
@@ -112,6 +115,23 @@ public:
     // Los surcos de la partida, para volcarlos al snapshot.
     const std::map<TilePos, SoilTile>& soil() const;
 
+    // Pone un cofre vacio en esa celda. False si ya habia uno. La zona es la
+    // de la casa y solo hace falta para su cuerpo: dos cuerpos chocan solo si
+    // estan en la misma zona.
+    bool place_chest(TilePos tile, uint16_t zone_id);
+
+    // El cofre de esa celda, o nullptr si no hay ninguno.
+    Chest* chest_at(uint16_t zone_id, TilePos tile);
+    const Chest* chest_at(uint16_t zone_id, TilePos tile) const;
+
+    const std::vector<Chest>& chests() const;
+
+    void configure_house_zone(const Zone& house_zone);
+
+    std::vector<ChestSave> chests_to_save() const;
+
+    void restore_chests(const std::vector<ChestSave>& saved_chests);
+
 private:
     Animal* animal_at(TilePos tile);
     const Animal* animal_at(TilePos tile) const;
@@ -123,6 +143,10 @@ private:
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;
+    std::vector<Chest> placed_chests;
+    // Vacio si el mapa no tiene casa. No se usa 0 como marca: es un id valido.
+    std::optional<uint16_t> house_zone_id;
+    std::set<TilePos> house_chest_tiles;
     uint16_t barn_zone_id = 0;
     TilePos cow_spawn_base{2, 2};
     TilePos hen_spawn_base{2, 3};

@@ -6,10 +6,11 @@
 #include "../protocol_enums.h"
 
 struct WorldObjectSnapshot {
-    uint32_t object_id;
-    ObjectType type;
-    float pos_x;
-    float pos_y;
+    uint32_t object_id = 0;
+    uint16_t zone_id = 0;
+    ObjectType type = ObjectType::CHEST;
+    float pos_x = 0.0f;
+    float pos_y = 0.0f;
 };
 
 #endif  // WORLD_OBJECT_SNAPSHOT_H

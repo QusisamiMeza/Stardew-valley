@@ -28,6 +28,7 @@ add_library(server_core STATIC
     src/game/farm/crop.cpp
     src/game/farm/quality.cpp
     src/game/farm/farming_system.cpp
+    src/game/farm/chest_system.cpp
     src/game/housing/bed_manager.cpp
     src/game/match.cpp
     src/game/movement_system.cpp
@@ -35,6 +36,7 @@ add_library(server_core STATIC
     src/game/player_registry.cpp
     src/game/portal_manager.cpp
     src/game/utils/interaction.cpp
+    src/game/utils/item_container.cpp
     src/game/utils/vitality.cpp
     src/game/world.cpp
     src/game/social/chat_manager.cpp

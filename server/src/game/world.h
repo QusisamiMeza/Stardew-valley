@@ -14,10 +14,12 @@
 #include "../../../common/game_types.h"
 #include "../../../common/map/map.h"
 #include "../../../common/protocol/messages/action.h"
+#include "../../../common/protocol/messages/chest_contents.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../game_config.h"
 #include "dungeon/dungeon.h"
 #include "farm/animal_system.h"
+#include "farm/chest_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
 #include "housing/bed_manager.h"
@@ -60,6 +62,8 @@ public:
     void restore_farm(const std::vector<FarmTileSave>& tiles);
     std::vector<AnimalSave> save_animals() const;
     void restore_animals(const std::vector<AnimalSave>& animals);
+    std::vector<ChestSave> save_chests() const;
+    void restore_chests(const std::vector<ChestSave>& chests);
 
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
@@ -79,6 +83,9 @@ public:
 
     // Retorna el id del jugador con ese nombre, o nullopt si no existe.
     std::optional<uint32_t> player_id_by_name(const std::string& name) const;
+
+    std::optional<ChestContents> chest_contents_for(uint32_t player_id, float target_x,
+                                                    float target_y) const;
 
     // Retorna la cantidad total de jugadores conectados.
     std::size_t player_count() const;
@@ -187,6 +194,7 @@ private:
     PortalManager portal_manager;
     FarmingSystem farming_system;
     AnimalSystem animal_system;
+    ChestSystem chest_system;
     BedManager bed_manager;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
@@ -224,6 +232,13 @@ private:
     void handle_use_tool_action(Player& actor, const Action& action);
     void handle_interact_action(Player& actor, const Action& action);
     void handle_give_gift_action(Player& actor, const Action& action);
+    void handle_deposit_item(Player& actor, const Action& action);
+    void handle_withdraw_item(Player& actor, const Action& action);
+
+    // La celda del cofre sobre el que quiere operar el jugador, validada: que
+    // este consciente, sin una accion en curso y con la celda al alcance.
+    std::optional<TilePos> chest_action_tile(const Player& actor, float target_x,
+                                             float target_y) const;
 
     void interact_in_farm(Player& actor, const Zone& zone, const Action& action);
     void interact_in_barn(Player& actor, const Zone& zone, const Action& action);
@@ -260,5 +275,6 @@ private:
     void plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H

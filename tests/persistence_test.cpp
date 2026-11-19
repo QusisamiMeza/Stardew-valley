@@ -207,3 +207,69 @@ days_growing = 2
     EXPECT_EQ(restored.farm_tiles[0].late_waterings, 0);
     EXPECT_EQ(restored.farm_tiles[0].days_ready, 0);
 }
+
+TEST(SaveSerializerTest, RoundTripPreservesChestsSlotBySlot) {
+    GameSave save;
+    save.game_name = "ConCofre";
+    save.map_id = "default";
+    save.owner_name = "Farmer";
+
+    ChestSave chest;
+    chest.zone_id = 1;
+    chest.tile_x = 4;
+    chest.tile_y = 2;
+    chest.slots.resize(30);
+    chest.slots[3] = InventorySlot{ItemType::EGG, 50, 0};
+    chest.slots[7] = InventorySlot{ItemType::GOLD, 12, 3};
+    save.chests.push_back(chest);
+
+    SaveSerializer serializer;
+    const GameSave restored = serializer.deserialize(serializer.serialize(save));
+
+    ASSERT_EQ(restored.chests.size(), 1u);
+    const ChestSave& back = restored.chests[0];
+    EXPECT_EQ(back.zone_id, 1);
+    EXPECT_EQ(back.tile_x, 4);
+    EXPECT_EQ(back.tile_y, 2);
+    ASSERT_EQ(back.slots.size(), 30u);
+    EXPECT_EQ(back.slots[3].type, ItemType::EGG);
+    EXPECT_EQ(back.slots[3].quantity, 50);
+    EXPECT_EQ(back.slots[7].type, ItemType::GOLD);
+    EXPECT_EQ(back.slots[7].quantity, 12);
+    EXPECT_EQ(back.slots[7].quality, 3);
+    // Los huecos del medio siguen siendo huecos: cada item vuelve a su slot.
+    EXPECT_EQ(back.slots[5].type, ItemType::NONE);
+}
+
+TEST(SaveSerializerTest, AChestInThePlayerInventorySurvivesTheSave) {
+    GameSave save;
+    save.game_name = "CofreSinColocar";
+    save.map_id = "default";
+    save.owner_name = "Farmer";
+
+    PlayerSave player;
+    player.name = "Farmer";
+    player.inventory.push_back(InventorySlot{ItemType::CHEST, 1, 0});
+    save.players.push_back(player);
+
+    SaveSerializer serializer;
+    const GameSave restored = serializer.deserialize(serializer.serialize(save));
+
+    ASSERT_EQ(restored.players.size(), 1u);
+    ASSERT_EQ(restored.players[0].inventory.size(), 1u);
+    EXPECT_EQ(restored.players[0].inventory[0].type, ItemType::CHEST);
+    EXPECT_EQ(restored.players[0].inventory[0].quantity, 1);
+}
+
+TEST(SaveSerializerTest, ASaveWithoutChestsReadsNone) {
+    const std::string old_toml = R"(
+version = 1
+game_name = "Vieja"
+map_id = "default"
+owner_name = "Farmer"
+multiplayer = false
+)";
+
+    SaveSerializer serializer;
+    EXPECT_TRUE(serializer.deserialize(old_toml).chests.empty());
+}
