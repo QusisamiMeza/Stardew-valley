@@ -19,6 +19,7 @@ World::World(Map world_map, GameConfig game_config):
         town(config.economy, farm),
         dungeon(),
         clock(config.time.day_speed),
+        unconscious_day_end_signaled(false),
         players(),
         action_handlers(),
         interaction_handlers(),
@@ -191,6 +192,10 @@ void World::apply_move_input(uint32_t id, const MoveInput& input) {
     if (target == nullptr) {
         return;
     }
+    if (target->is_unconscious()) {
+        target->set_move_input(MoveInput{0, 0});
+        return;
+    }
     target->set_move_input(input);
 }
 
@@ -306,11 +311,8 @@ std::vector<const Body*> World::collect_obstacles() const {
 }
 
 WorldUpdateResult World::update(float delta_seconds) {
-    // El reloj se detiene solo al llegar a las 2:00. Terminar el dia no es
-    // decision del World: el enunciado pide el Ok de todos los jugadores
-    // conectados, asi que esto solo avisa y el game loop resuelve.
     WorldUpdateResult result;
-    result.day_ended = clock.advance(delta_seconds);
+    const bool clock_ended = clock.advance(delta_seconds);
 
     for (auto& [id, current_player]: players.all()) {
         // Si el trigger de herramienta disparó, aplicar el efecto al mundo.
@@ -326,6 +328,10 @@ WorldUpdateResult World::update(float delta_seconds) {
     std::vector<Zone*> zones_to_reset;
 
     for (auto& [id, current_player]: players.all()) {
+        if (current_player.is_unconscious()) {
+            current_player.set_move_input(MoveInput{0, 0});
+            continue;
+        }
         const Zone* zone = zone_of(current_player);
         if (zone == nullptr) {
             continue;
@@ -359,6 +365,15 @@ WorldUpdateResult World::update(float delta_seconds) {
     dungeon.update(delta_seconds, world_map, players, obstacles, movement_system,
                    players.occupied_zones());
 
+    const bool all_unconscious = all_players_unconscious();
+    if (all_unconscious && !unconscious_day_end_signaled) {
+        unconscious_day_end_signaled = true;
+        result.day_ended = true;
+    }
+    if (clock_ended) {
+        result.day_ended = true;
+    }
+
     return result;
 }
 
@@ -370,6 +385,7 @@ bool World::is_day_ending() const { return clock.is_day_over(); }
 
 WorldDayReport World::advance_day() {
     clock.start_new_day();
+    unconscious_day_end_signaled = false;
 
     const Zone* house_zone = player_wake_service.find_house_zone(world_map);
 
@@ -389,6 +405,18 @@ WorldDayReport World::advance_day() {
 
 const Zone* World::zone_of(const Player& player_ref) const {
     return world_map.find_zone(player_ref.zone_id());
+}
+
+bool World::all_players_unconscious() const {
+    if (players.empty()) {
+        return false;
+    }
+    for (const auto& player_entry: players.all()) {
+        if (!player_entry.second.is_unconscious()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // Asume que el player con ese id esta en zone

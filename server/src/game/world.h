@@ -181,6 +181,7 @@ private:
     Town town;
     Dungeon dungeon;
     GameClock clock;
+    bool unconscious_day_end_signaled;
     PlayerRegistry players;
 
     // Sistemas sin estado propio: reciben todo lo que necesitan por parametro.
@@ -200,6 +201,8 @@ private:
 
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
+
+    bool all_players_unconscious() const;
 
     void check_skull_survival(const Player& player, uint16_t previous_zone_id);
 

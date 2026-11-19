@@ -104,19 +104,9 @@ bool PlayerSpawnService::add_player_from_save(PlayerRegistry& players, const Map
     player.restore_from_save(save);
     player.set_bed_slot(bed_slot);
 
-    const bool was_unconscious = player.is_unconscious();
-    if (was_unconscious) {
-        player.restore_half();
-    }
-
-    const Zone* house_zone = was_unconscious ? wake_service.find_house_zone(world_map) : nullptr;
-    if (house_zone != nullptr) {
-        wake_service.wake_in_house(player, *house_zone, bed_manager, bed_slot);
-    } else {
-        player.set_position(target_pos);
-        player.set_zone_id(target_zone->id());
-        player.set_portal_latched(true);
-    }
+    player.set_position(target_pos);
+    player.set_zone_id(target_zone->id());
+    player.set_portal_latched(true);
 
     players.add(std::move(player));
     return true;

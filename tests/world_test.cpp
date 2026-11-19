@@ -1275,6 +1275,86 @@ TEST_F(WorldTest, InteractDuringAnotherActionIsIgnored) {
     EXPECT_TRUE(world.get_farm().get_animals()[0].is_ready());
 }
 
+TEST_F(WorldTest, UnconsciousPlayerCannotMove) {
+    World world = make_world();
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    const Position initial_pos = player->position();
+    player->set_energy(0);
+    ASSERT_TRUE(player->is_unconscious());
+
+    world.apply_move_input(1, MoveInput{0, 1});
+    world.update(0.5f);
+
+    EXPECT_FLOAT_EQ(player->position().x, initial_pos.x);
+    EXPECT_FLOAT_EQ(player->position().y, initial_pos.y);
+}
+
+TEST_F(WorldTest, UnconsciousPlayerDiscardsPreviousMoveInput) {
+    World world = make_world();
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    const Position initial_pos = player->position();
+
+    world.apply_move_input(1, MoveInput{0, 1});
+    player->set_energy(0);
+    ASSERT_TRUE(player->is_unconscious());
+    world.update(0.5f);
+
+    player->set_energy(50);
+    ASSERT_FALSE(player->is_unconscious());
+    world.update(0.5f);
+
+    EXPECT_FLOAT_EQ(player->position().x, initial_pos.x);
+    EXPECT_FLOAT_EQ(player->position().y, initial_pos.y);
+}
+
+TEST_F(WorldTest, EmptyWorldDoesNotEndDayEarly) {
+    World world(load_default_map());
+
+    EXPECT_FALSE(world.update(0.5f).day_ended);
+}
+
+TEST_F(WorldTest, OneUnconsciousPlayerDoesNotEndDayEarly) {
+    World world = make_world();
+    ASSERT_TRUE(world.add_player(2, "beto"));
+    world.player(1)->set_energy(0);
+    ASSERT_TRUE(world.player(1)->is_unconscious());
+
+    Player* teammate = world.player(2);
+    ASSERT_NE(teammate, nullptr);
+    teammate->set_position(Position(10.5f, 10.5f));
+    const float initial_y = teammate->position().y;
+    world.apply_move_input(2, MoveInput{0, 1});
+
+    const WorldUpdateResult result = world.update(0.5f);
+
+    EXPECT_FALSE(result.day_ended);
+    EXPECT_GT(teammate->position().y, initial_y);
+}
+
+TEST_F(WorldTest, AllUnconsciousPlayersEndDayEarly) {
+    World world = make_world();
+    ASSERT_TRUE(world.add_player(2, "beto"));
+    world.player(1)->set_energy(0);
+    world.player(2)->set_energy(0);
+
+    EXPECT_TRUE(world.update(0.5f).day_ended);
+    EXPECT_EQ(world.current_day(), 1u);
+
+    world.advance_day();
+
+    EXPECT_EQ(world.current_day(), 2u);
+    for (uint32_t id: {1u, 2u}) {
+        const Player* player = world.player(id);
+        ASSERT_NE(player, nullptr);
+        EXPECT_FALSE(player->is_unconscious());
+        EXPECT_EQ(player->zone_id(), default_map::ZONE_HOUSE);
+        EXPECT_EQ(player->to_snapshot().health_percent, 50u);
+        EXPECT_EQ(player->to_snapshot().energy_percent, 50u);
+    }
+}
+
 TEST_F(WorldTest, PlayerMovementIsBlockedByAnimalObstacle) {
     World world = make_world();
     world.restore_animals({AnimalSave{AnimalType::COW, 0, 2.0f, 2.0f, default_map::ZONE_BARN}});
@@ -1289,7 +1369,7 @@ TEST_F(WorldTest, PlayerMovementIsBlockedByAnimalObstacle) {
     EXPECT_LT(new_pos.y, 2.5f);
 }
 
-TEST_F(WorldTest, LoadingUnconsciousPlayerWakesInHouseWithHalfVitals) {
+TEST_F(WorldTest, LoadingUnconsciousPlayerStaysUnconsciousUntilDayEnds) {
     World world(load_default_map());
 
     PlayerSave save;
@@ -1309,11 +1389,47 @@ TEST_F(WorldTest, LoadingUnconsciousPlayerWakesInHouseWithHalfVitals) {
 
     const Player* player = world.player(1);
     ASSERT_NE(player, nullptr);
+    EXPECT_TRUE(player->is_unconscious());
+    EXPECT_EQ(player->zone_id(), default_map::ZONE_DUNGEON_LEVEL_1);
+    EXPECT_FLOAT_EQ(player->position().x, 2.5f);
+    EXPECT_FLOAT_EQ(player->position().y, 2.5f);
+    EXPECT_EQ(player->to_snapshot().health_percent, 0u);
+    EXPECT_EQ(player->to_snapshot().energy_percent, 0u);
+    EXPECT_EQ(count_inventory_item(*player, ItemType::PICKAXE), 1u);
+
+    ASSERT_TRUE(world.update(0.5f).day_ended);
+    world.advance_day();
+
+    player = world.player(1);
+    ASSERT_NE(player, nullptr);
     EXPECT_FALSE(player->is_unconscious());
     EXPECT_EQ(player->zone_id(), default_map::ZONE_HOUSE);
     EXPECT_EQ(player->to_snapshot().health_percent, 50u);
     EXPECT_EQ(player->to_snapshot().energy_percent, 50u);
     EXPECT_EQ(count_inventory_item(*player, ItemType::PICKAXE), 1u);
+}
+
+TEST_F(WorldTest, LoadingUnconsciousPlayerWithConsciousTeammateDoesNotEndDayEarly) {
+    World world(load_default_map());
+
+    PlayerSave save;
+    save.name = "pelusito";
+    save.username = "bruno";
+    save.zone_id = default_map::ZONE_DUNGEON_LEVEL_1;
+    save.pos_x = 2.5f;
+    save.pos_y = 2.5f;
+    save.health_current = 0;
+    save.health_max = 100;
+    save.energy_current = 0;
+    save.energy_max = 100;
+    save.bed_slot = 0;
+
+    ASSERT_TRUE(world.add_player_from_save(1, save));
+    ASSERT_TRUE(world.add_player(2, "beto"));
+    EXPECT_FALSE(world.update(0.5f).day_ended);
+
+    world.player(2)->set_energy(0);
+    EXPECT_TRUE(world.update(0.5f).day_ended);
 }
 
 TEST_F(WorldTest, PickaxeDestroysSpawnedDungeonMineral) {
