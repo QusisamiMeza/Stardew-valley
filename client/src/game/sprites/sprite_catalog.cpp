@@ -110,6 +110,11 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                                           ".png"};
         }
     }
+
+    for (const std::string name: {"coal", "lapis", "silver", "gold"}) {
+        defs["mineral_" + name] = {"sprites/items/minerals/" + name + ".png"};
+        defs["ore_" + name] = {"sprites/items/minerals/ore_" + name + ".png"};
+    }
 }
 
 const SpriteDef& SpriteCatalog::find(const std::string& id) const {
