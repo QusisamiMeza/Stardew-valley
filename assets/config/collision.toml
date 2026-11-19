@@ -19,7 +19,6 @@ base_collision = [
     "town/objects/small_bench.png",
     "town/objects/statue.png",
     "town/objects/tickets_sign.png",
-    "town/objects/tree.png",
     "community_center/objects/object14.png",
     "community_center/objects/object15.png",
     "community_center/objects/object16.png",
