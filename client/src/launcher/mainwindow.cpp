@@ -7,6 +7,7 @@
 #include "creategamescreen.h"
 #include "joingamescreen.h"
 #include "loadgamescreen.h"
+#include "loginscreen.h"
 #include "startscreen.h"
 
 MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
@@ -23,19 +24,28 @@ MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
                 {JoinStatus::USER_ALREADY_CONNECTED, "User already connected"},
         }) {
     ui->setupUi(this);
+    loginScreen = new LoginScreen(this);
     startScreen = new StartScreen(this);
     createGameScreen = new CreateGameScreen(this);
     characterScreen = new CharacterScreen(this);
     loadGameScreen = new LoadGameScreen(this);
     joinGameScreen = new JoinGameScreen(this);
 
+    ui->stackedWidget->addWidget(loginScreen);
     ui->stackedWidget->addWidget(startScreen);
     ui->stackedWidget->addWidget(createGameScreen);
     ui->stackedWidget->addWidget(characterScreen);
     ui->stackedWidget->addWidget(loadGameScreen);
     ui->stackedWidget->addWidget(joinGameScreen);
 
-    showScreen(startScreen);
+    showScreen(loginScreen);
+
+    // login
+    connect(loginScreen, &LoginScreen::usernameSubmitted, this, [this](const QString& name) {
+        username = name.toStdString();
+        showScreen(startScreen);
+    });
+    connect(loginScreen, &LoginScreen::exitRequested, this, &MainWindow::close);
 
     // inicio
     connect(startScreen, &StartScreen::createRequested, this, [this]() {
@@ -98,12 +108,14 @@ void MainWindow::onCharacterConfigured(const QString& name, int hat, int hair, i
     try {
         JoinResponse response;
         if (isCreate) {
-            response = network.create_game(CreateGame{.player_name = name.toStdString(),
+            response = network.create_game(CreateGame{.username = username,
+                                                      .player_name = name.toStdString(),
                                                       .appearance = appearance,
                                                       .game_name = launcherResult.gameName,
                                                       .map_name = launcherResult.worldName});
         } else {
-            response = network.join_game(JoinGame{.player_name = name.toStdString(),
+            response = network.join_game(JoinGame{.username = username,
+                                                  .player_name = name.toStdString(),
                                                   .appearance = appearance,
                                                   .game_code = launcherResult.joinCode});
         }
@@ -139,7 +151,7 @@ void MainWindow::refreshWorlds() {
 void MainWindow::refreshSavedGames() {
     loadGameScreen->clearSavedGames();
     try {
-        const GameList list = network.list_games();
+        const GameList list = network.list_games(username);
         for (const GameInfo& game: list.games) {
             loadGameScreen->addSavedGame(QString::fromStdString(game.game_name),
                                          QString::fromStdString(game.player_name), "",
@@ -152,8 +164,10 @@ void MainWindow::refreshSavedGames() {
 
 void MainWindow::onGameSelected(const QString& gameName, const QString& characterName) {
     try {
-        const JoinResponse response = network.join_game(JoinGame{
-                .player_name = characterName.toStdString(), .game_code = gameName.toStdString()});
+        const JoinResponse response =
+                network.join_game(JoinGame{.username = username,
+                                           .player_name = characterName.toStdString(),
+                                           .game_code = gameName.toStdString()});
         if (response.status != JoinStatus::SUCCESS) {
             loadGameScreen->showError(statusMessages.value(response.status, "Unknown error"));
             return;
