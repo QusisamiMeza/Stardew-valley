@@ -132,7 +132,8 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
 
         const float feet_y = entity.y + 0.5f;
         Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
-        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL;
+        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL ||
+                             entity.kind == EntityKind::TRAP;
         out.push_back(drawable);
 
         if (entity.kind == EntityKind::NPC) {

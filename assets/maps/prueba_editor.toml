@@ -1487,6 +1487,20 @@ id = 'community_center/objects/object22.png'
 layer = 'object'
 solid = true
 
+[[palette]]
+asset_path = 'dungeon/wall/wall13.png'
+char = 'cZ'
+id = 'dungeon/wall/wall13.png'
+layer = 'wall'
+solid = true
+
+[[palette]]
+asset_path = 'dungeon/ground/ground11.png'
+char = 'c0'
+id = 'dungeon/ground/ground11.png'
+layer = 'ground'
+solid = false
+
 [[zones]]
 decorations = [
     '                                                                                                ',
@@ -2639,7 +2653,7 @@ walls = [
     'b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3b3',
     'b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b3b3',
     'b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b3b3',
-    'b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b3b3',
+    'b*b*b*cZcZcZcZcZcZcZcZcZcZcZcZcZcZcZb*b*b*b*b*b*b*b*b*b*b*b*b3b3',
     'b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b3b3',
     '                    b*                                    b*b3b3',
     '                    b*                                    b*b3b3',
@@ -2746,20 +2760,6 @@ width = 32
     label = 'spikes'
     x = 10.5
     y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
-    x = 16.5
-    y = 7.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
-    x = 3.5
-    y = 7.5
 
     [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
@@ -3175,7 +3175,7 @@ decorations = [
 ground = [
     '................................',
     '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
-    '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
+    '..b4b4b4b4b4b4..............b4..',
     '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
     '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
     '..b4b4b4b4b4b4b4b4b4b4b4b4b4b4..',
@@ -3295,36 +3295,29 @@ width = 16
     asset_path = 'dungeon/traps/flamethrower.png'
     kind = 'trap'
     label = 'flamethrower'
-    x = 7.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
-    x = 9.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
-    x = 11.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
-    x = 13.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
     x = 15.5
     y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 5.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 6.5
+    y = 15.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 11.5
 
     [[zones.entities]]
     asset_path = 'dungeon/portals/next.png'
@@ -3780,7 +3773,7 @@ type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8    b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
@@ -3860,13 +3853,6 @@ width = 16
     asset_path = 'dungeon/traps/flamethrower.png'
     kind = 'trap'
     label = 'flamethrower'
-    x = 9.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
     x = 0.5
     y = 7.5
 
@@ -3883,6 +3869,27 @@ width = 16
     label = 'flamethrower'
     x = 15.5
     y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 13.5
 
     [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
@@ -3926,7 +3933,7 @@ decorations = [
 ground = [
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
-    'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
+    'b4b4b4b4b4b4b4c0b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
     'b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4',
@@ -3966,7 +3973,7 @@ type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8  b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
@@ -4018,13 +4025,6 @@ width = 16
     asset_path = 'dungeon/traps/flamethrower.png'
     kind = 'trap'
     label = 'flamethrower'
-    x = 7.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
     x = 15.5
     y = 7.5
 
@@ -4069,6 +4069,13 @@ width = 16
     label = 'spikes'
     x = 10.5
     y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 7.5
+    y = 3.5
 
     [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
@@ -4140,9 +4147,9 @@ ground = [
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
+    '..........................b4b4b4b4c0............................',
     '..........................b4b4b4b4..............................',
-    '..........................b4b4b4b4..............................',
-    '..........................b4b4b4b4..............................',
+    '........................c0b4b4b4b4c0............................',
     '..........................b4b4b4b4..............................',
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
     '............b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4b4................',
@@ -4214,7 +4221,7 @@ walls = [
     'b3b3b8b8b8b8                                    b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8b8b8b8b8b8b8b8        b8b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8b8b8b8b8b8b8b8        b8b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
-    'b3b3b8b8b8b8b8b8b8b8b8b8b8        b8b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
+    'b3b3b8b8b8b8b8b8b8b8b8b8            b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8b8b8b8b8b8b8b8        b8b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
     'b3b3b*b*b*b*                                    b8b8b8b8b8b3b3b3',
     'b3b3b*b*b*b*                                    b8b8b8b8b8b3b3b3',
@@ -4331,20 +4338,6 @@ width = 32
     asset_path = 'dungeon/traps/flamethrower.png'
     kind = 'trap'
     label = 'flamethrower'
-    x = 12.5
-    y = 16.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
-    x = 17.5
-    y = 16.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/traps/flamethrower.png'
-    kind = 'trap'
-    label = 'flamethrower'
     x = 10.5
     y = 17.5
 
@@ -4368,6 +4361,118 @@ width = 32
     label = 'flamethrower'
     x = 22.5
     y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 17.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 18.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 19.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 11.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 12.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 9.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 10.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 5.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 14.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 12.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 11.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 13.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 12.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 14.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 15.5
+    y = 29.5
 
     [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'

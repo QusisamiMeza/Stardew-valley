@@ -45,7 +45,7 @@ public:
     uint16_t get_zone_id() const;
     uint8_t get_level() const;
 
-    // Carga los hints del editor (cofres y puntos de spawn de enemigos) desde la zona
+    // Carga los hints del editor (cofres, puntos de spawn de enemigos y trampas) desde la zona
     void load_editor_hints(const Zone& zone);
 
     // Spawnea rocas minerales en celdas transitables de la zona
@@ -70,9 +70,6 @@ public:
     // Si no hay hints del editor, usa todas las celdas
     void spawn_enemies(const Zone& zone);
 
-    // Pone pinches y lanzallamas al azar, sin tocar las celdas reservadas.
-    void spawn_traps(const Zone& zone, const std::set<TilePos>& reserved);
-
     // Pone un enemigo del tipo dado en el centro de la celda, sin validarla.
     // Un vampiro queda sin pareja. Devuelve el enemigo creado.
     // Pensado para los tests: evita el azar del spawn.
@@ -94,6 +91,7 @@ public:
     const std::vector<DungeonChest>& get_chests() const;
     const std::vector<std::unique_ptr<Enemy>>& get_enemies() const;
     const std::vector<Projectile>& get_projectiles() const;
+    const std::vector<Trap>& get_traps() const;
 
     Room(const Room&) = delete;
     Room& operator=(const Room&) = delete;
@@ -121,8 +119,7 @@ private:
     std::vector<Trap> traps;
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
-    std::vector<FlameSetup> collect_flamethrower_walls(const Zone& zone,
-                                                       const std::set<TilePos>& reserved) const;
+    std::optional<FlameSetup> resolve_flamethrower(const Zone& zone, TilePos wall_tile) const;
     std::unordered_set<uint32_t> damaged_players;
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;
     std::vector<TilePos> collect_walkable_tiles(const Zone& zone,
@@ -139,9 +136,7 @@ private:
 
     void update_traps(float delta_time, PlayerRegistry& players);
 
-    void spawn_spikes(const Zone& zone, const std::set<TilePos>& reserved);
-
-    void spawn_flamethrowers(const Zone& zone, const std::set<TilePos>& reserved);
+    void reset_traps();
 
     void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id);
 
@@ -153,8 +148,6 @@ private:
     void check_blood_spilled(const Player& player);
 
     float random_initial_delay();
-
-    bool is_near_portal(const Zone& zone, TilePos tile) const;
 
     bool has_trap_at(TilePos tile) const;
 

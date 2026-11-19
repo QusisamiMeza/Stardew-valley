@@ -534,3 +534,131 @@ TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
     room.fill_snapshot(out_after_destruction);
     EXPECT_EQ(out_after_destruction.minerals.size(), 2u);
 }
+
+// ============================================================
+// TRAMPAS DEL EDITOR
+// ============================================================
+
+TEST(RoomTrapTest, LoadEditorHintsLoadsSpikesAndFlamethrowers) {
+    Zone zone(10, ZoneType::DUNGEON, 1, 6, 6);
+    std::vector<Tile> palette = {
+            Tile{"floor", TileLayer::BACKGROUND, false, "", ".."},
+            Tile{"wall", TileLayer::WALL, true, "", "WW"},
+    };
+    zone.set_palette(palette);
+    // Pared norte en (2, 0) con piso debajo en (2, 1) -> dispara hacia DOWN.
+    zone.set_tile(2, 0, TileLayer::WALL, 1);
+    // Pared encerrada en (0, 0) sin vecinos transitables -> se descarta.
+    zone.set_tile(0, 0, TileLayer::WALL, 1);
+    zone.set_tile(1, 0, TileLayer::WALL, 1);
+    zone.set_tile(0, 1, TileLayer::WALL, 1);
+
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 4.5f, 3.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 0.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+
+    Room room(zone.id(), zone.dungeon_level());
+    room.load_editor_hints(zone);
+
+    ASSERT_EQ(room.get_traps().size(), 2u);
+
+    EXPECT_EQ(room.get_traps()[0].type, TrapType::SPIKES);
+    EXPECT_EQ(room.get_traps()[0].tile, TilePos(4, 3));
+    EXPECT_EQ(room.get_traps()[0].facing, Direction::NONE);
+
+    EXPECT_EQ(room.get_traps()[1].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(room.get_traps()[1].tile, TilePos(2, 1));
+    EXPECT_EQ(room.get_traps()[1].facing, Direction::DOWN);
+}
+
+TEST(RoomTrapTest, ResetKeepsEditorTrapsAndClearsDynamicState) {
+    Zone zone(10, ZoneType::DUNGEON, 1, 6, 6);
+    std::vector<Tile> palette = {
+            Tile{"floor", TileLayer::BACKGROUND, false, "", ".."},
+            Tile{"wall", TileLayer::WALL, true, "", "WW"},
+    };
+    zone.set_palette(palette);
+    zone.set_tile(2, 0, TileLayer::WALL, 1);
+
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 4.5f, 3.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+
+    CombatConfig config;
+    config.trap_inactive_duration = 0.2f;
+    config.trap_active_duration = 2.0f;
+    config.trap_damage_interval = 1.0f;
+
+    Room room(zone.id(), zone.dungeon_level(), config);
+    room.load_editor_hints(zone);
+    ASSERT_EQ(room.get_traps().size(), 2u);
+
+    const std::vector<Trap> initial_traps = room.get_traps();
+
+    PlayerRegistry players;
+    players.add(Player(HERO_ID, "hero", PlayerAppearance{}, zone.id(), center_of(TilePos(4, 3))));
+    MovementSystem movement;
+    std::vector<const Body*> obstacles;
+
+    // Avanza lo suficiente para activar los pinches y registrar cooldown de daño al jugador.
+    for (int i = 0; i < 10; ++i) {
+        room.update(TICK_SECONDS, zone, players, obstacles, movement);
+    }
+    EXPECT_TRUE(room.get_traps()[0].active);
+    EXPECT_FALSE(room.get_traps()[0].player_cooldowns.empty());
+
+    MineralCatalog catalog;
+    room.reset(zone, catalog, 3);
+
+    ASSERT_EQ(room.get_traps().size(), initial_traps.size());
+    for (std::size_t i = 0; i < initial_traps.size(); ++i) {
+        EXPECT_EQ(room.get_traps()[i].id, initial_traps[i].id);
+        EXPECT_EQ(room.get_traps()[i].type, initial_traps[i].type);
+        EXPECT_EQ(room.get_traps()[i].tile, initial_traps[i].tile);
+        EXPECT_EQ(room.get_traps()[i].facing, initial_traps[i].facing);
+        EXPECT_FALSE(room.get_traps()[i].active);
+        EXPECT_TRUE(room.get_traps()[i].player_cooldowns.empty());
+    }
+}
+
+TEST(RoomTrapTest, MineralsAndEnemiesAvoidTrapDamageTiles) {
+    Zone zone(10, ZoneType::DUNGEON, 1, 5, 5);
+    std::vector<Tile> palette = {
+            Tile{"floor", TileLayer::BACKGROUND, false, "", ".."},
+            Tile{"wall", TileLayer::WALL, true, "", "WW"},
+    };
+    zone.set_palette(palette);
+    zone.set_tile(2, 0, TileLayer::WALL, 1);
+
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 1.5f, 1.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+
+    Room room(zone.id(), zone.dungeon_level());
+    room.load_editor_hints(zone);
+
+    std::set<TilePos> trap_tiles;
+    for (const Trap& trap: room.get_traps()) {
+        trap_tiles.insert(trap.tile);
+    }
+    ASSERT_EQ(trap_tiles.size(), 2u);
+
+    MineralCatalog catalog;
+    for (int i = 0; i < 20; ++i) {
+        room.spawn_minerals(zone, catalog, 25);
+        for (const MineralRock& rock: room.get_rocks()) {
+            EXPECT_EQ(trap_tiles.count(rock.get_position()), 0u);
+        }
+        room.clear_minerals(zone);
+
+        room.spawn_enemies(zone);
+        for (const auto& enemy: room.get_enemies()) {
+            EXPECT_EQ(trap_tiles.count(tile_of(enemy->position())), 0u);
+        }
+    }
+}
