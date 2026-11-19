@@ -7,7 +7,6 @@
 #include "../render/camera.h"
 #include "../render/drawable.h"
 
-#include "enemy_action.h"  //provisional
 #include "protocol_enums.h"
 #include "sheet.h"
 #include "texture_manager.h"

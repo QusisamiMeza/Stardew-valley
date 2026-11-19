@@ -1,6 +1,6 @@
 #include "enemy_sprite.h"
 
-#include <cmath>
+#include <algorithm>
 #include <numeric>
 #include <string>
 #include <vector>
@@ -9,25 +9,23 @@
 
 namespace {
 
-constexpr float MOVE_EPSILON = 0.001f;
-constexpr uint32_t MOVE_GRACE_MS = 150;
-constexpr uint32_t HURT_MS = 300;
 constexpr uint32_t SKULL_FRAME_MS = 150;
 constexpr int SKULL_FRAMES = 4;
 
 struct ClipDef {
     std::string name;
-    uint32_t frame_ms;
+    uint32_t total_ms;  // cada frame dura total_ms / frames
     bool loop;
 };
 
+// total_ms de ATTACK y HURT coincide con lo que dura la accion en el servidor
 const std::unordered_map<EnemyAction, ClipDef> CLIPS{
-        {EnemyAction::IDLE, {"idle", 150, true}},     {EnemyAction::WALK, {"walk", 100, true}},
-        {EnemyAction::ATTACK, {"attack", 80, false}}, {EnemyAction::HURT, {"hurt", 60, false}},
-        {EnemyAction::DEATH, {"death", 100, false}},
+        {EnemyAction::IDLE, {"idle", 900, true}},      {EnemyAction::MOVE, {"move", 800, true}},
+        {EnemyAction::ATTACK, {"attack", 400, false}}, {EnemyAction::HURT, {"hurt", 250, false}},
+        {EnemyAction::DEATH, {"death", 700, false}},
 };
 
-// La calavera no esta porque no tiene hoja de estados, es separado
+// La calavera no esta porque no tiene hojas por accion, se dibuja aparte
 const std::vector<EnemyType> SHEET_TYPES{EnemyType::SKELETON, EnemyType::ORC,
                                          EnemyType::MALE_VAMPIRE, EnemyType::FEMALE_VAMPIRE};
 
@@ -44,8 +42,9 @@ EnemySprite::EnemySprite(const SpriteCatalog& sprites): sprites(sprites) {
         for (const auto& [action, clip]: CLIPS) {
             sheets[type].emplace(action, sprites.enemy_sheet(type, action));
             const int frames = sprites.enemy_def(type, action).frames;
+            const uint32_t frame_ms = std::max<uint32_t>(1, clip.total_ms / frames);
             animations[type].emplace(clip.name,
-                                     Animation(frame_indices(frames), clip.frame_ms, clip.loop));
+                                     Animation(frame_indices(frames), frame_ms, clip.loop));
         }
     }
 }
@@ -56,37 +55,7 @@ void EnemySprite::update_state(AnimState& st, const EnemySnapshot& enemy, uint32
     } else if (enemy.direction == Direction::RIGHT) {
         st.face_left = false;
     }
-
-    if (!st.initialized) {
-        st.last_x = enemy.pos_x;
-        st.last_y = enemy.pos_y;
-        st.last_health = enemy.health_percent;
-        st.initialized = true;
-    }
-
-    const bool changed = std::fabs(enemy.pos_x - st.last_x) > MOVE_EPSILON ||
-                         std::fabs(enemy.pos_y - st.last_y) > MOVE_EPSILON;
-    if (changed) {
-        st.last_move_tick = now;
-        st.last_x = enemy.pos_x;
-        st.last_y = enemy.pos_y;
-    }
-
-    if (enemy.health_percent < st.last_health) {
-        st.hurt_until = now + HURT_MS;
-    }
-    st.last_health = enemy.health_percent;
-
-    if (enemy.health_percent == 0) {
-        st.action = EnemyAction::DEATH;
-    } else if (now < st.hurt_until) {
-        st.action = EnemyAction::HURT;
-    } else if (st.last_move_tick != 0 && (now - st.last_move_tick) < MOVE_GRACE_MS) {
-        st.action = EnemyAction::WALK;
-    } else {
-        st.action = EnemyAction::IDLE;
-    }
-    st.animator.play(CLIPS.at(st.action).name, now);
+    st.animator.play(CLIPS.at(enemy.action).name, now);
 }
 
 Drawable EnemySprite::make_skull(const Camera& camera, const EnemySnapshot& enemy,
@@ -115,10 +84,9 @@ Drawable EnemySprite::make_drawable(const Camera& camera, const EnemySnapshot& e
     AnimState& st = states.try_emplace(key, animations.at(enemy.type)).first->second;
     update_state(st, enemy, now);
 
-    const EnemyAction action = st.action;
     const Layer layer =
             sheets.at(enemy.type)
-                    .at(action)
+                    .at(enemy.action)
                     .layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now));
 
     const int width = layer.src.w * SPRITE_SCALE;

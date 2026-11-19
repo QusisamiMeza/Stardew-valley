@@ -8,7 +8,7 @@
 namespace {
 const std::unordered_map<EnemyAction, EnemyActionDef> VAMPIRE_ACTIONS{
         {EnemyAction::IDLE, {"sprites/enemies/Vampire/enemies-vampire_idle.png", 32, 32, 6}},
-        {EnemyAction::WALK, {"sprites/enemies/Vampire/enemies-vampire_movement.png", 32, 32, 8}},
+        {EnemyAction::MOVE, {"sprites/enemies/Vampire/enemies-vampire_movement.png", 32, 32, 8}},
         {EnemyAction::ATTACK, {"sprites/enemies/Vampire/enemies-vampire_attack.png", 32, 32, 16}},
         {EnemyAction::HURT, {"sprites/enemies/Vampire/enemies-vampire_take_damage.png", 32, 32, 5}},
         {EnemyAction::DEATH, {"sprites/enemies/Vampire/enemies-vampire_death.png", 32, 32, 14}},
@@ -83,7 +83,7 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {EnemyType::SKELETON,
                  {{EnemyAction::IDLE,
                    {"sprites/enemies/Skeleton/enemies-skeleton1_idle.png", 32, 32, 6}},
-                  {EnemyAction::WALK,
+                  {EnemyAction::MOVE,
                    {"sprites/enemies/Skeleton/enemies-skeleton1_movement.png", 32, 32, 10}},
                   {EnemyAction::ATTACK,
                    {"sprites/enemies/Skeleton/enemies-skeleton1_attack.png", 32, 32, 9}},
@@ -93,7 +93,7 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                    {"sprites/enemies/Skeleton/enemies-skeleton1_death.png", 32, 32, 17}}}},
                 {EnemyType::ORC,
                  {{EnemyAction::IDLE, {"sprites/enemies/Orcs/Orc_Idle.png", 100, 100, 6}},
-                  {EnemyAction::WALK, {"sprites/enemies/Orcs/Orc_Walk.png", 100, 100, 8}},
+                  {EnemyAction::MOVE, {"sprites/enemies/Orcs/Orc_Walk.png", 100, 100, 8}},
                   {EnemyAction::ATTACK, {"sprites/enemies/Orcs/Orc_Attack01.png", 100, 100, 6}},
                   {EnemyAction::HURT, {"sprites/enemies/Orcs/Orc_Hurt.png", 100, 100, 4}},
                   {EnemyAction::DEATH, {"sprites/enemies/Orcs/Orc_Death.png", 100, 100, 4}}}},

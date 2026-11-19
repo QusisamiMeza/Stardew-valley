@@ -8,7 +8,6 @@
 #include "messages/enemy_snapshot.h"
 
 #include "animator.h"
-#include "enemy_action.h"
 #include "sheet.h"
 #include "sprite_catalog.h"
 
@@ -16,14 +15,8 @@ class EnemySprite {
 private:
     struct AnimState {
         explicit AnimState(const AnimationSet& set): animator(set) {}
-        EnemyAction action = EnemyAction::IDLE;
-        float last_x = 0.0f;
-        float last_y = 0.0f;
-        uint8_t last_health = 100;
-        bool initialized = false;
+
         bool face_left = false;
-        uint32_t last_move_tick = 0;
-        uint32_t hurt_until = 0;
         Animator animator;
     };
 
