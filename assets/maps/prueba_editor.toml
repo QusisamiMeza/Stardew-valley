@@ -1349,7 +1349,7 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object6.png'
 char = 'cG'
-footprint_h = 3
+footprint_h = 2
 footprint_w = 3
 id = 'community_center/objects/object6.png'
 layer = 'object'
@@ -4456,10 +4456,10 @@ objects = [
     '                                                                                                ',
     '      cL              cE                      cF                    cT  cYcT                    ',
     '                                                                                                ',
-    '                                                                                                ',
+    '                cB                                                                              ',
     '              cz                          cH    cH                                        cM    ',
     '            cA      cC                                                                          ',
-    '            cA      cC                    cG    cG                        cy                    ',
+    '                                          cG    cG                        cy                    ',
     '                cD                                                                        cV    ',
     '                                                                                                ',
     '                                                                                                ',
