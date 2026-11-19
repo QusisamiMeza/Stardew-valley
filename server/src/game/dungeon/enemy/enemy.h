@@ -20,8 +20,8 @@ inline const Hitbox ENEMY_HITBOX = Hitbox();
 
 
 struct ItemDropped {
-    ItemType item;
-    uint16_t quantity;
+    ItemType item = ItemType::PICKAXE;
+    uint16_t quantity = 0;
     // Creo que podría ser Position y ya
     // problema para mañana
     TilePos tile;
@@ -54,11 +54,11 @@ struct Projectile {
 
 
 struct DeathEvent {
-    uint32_t enemy_id;
-    EnemyType type;
-    uint16_t room_level;      // 1..10 (para los 3 esqueletos de salas consecutivas)
-    uint32_t spawn_group_id;  // Identifica la manada de orcos o la pareja de vampiros
-    uint32_t player_id;
+    uint32_t enemy_id = 0;
+    EnemyType type = EnemyType::SKELETON;
+    uint16_t room_level = 0;      // 1..10 (para los 3 esqueletos de salas consecutivas)
+    uint32_t spawn_group_id = 0;  // Identifica la manada de orcos o la pareja de vampiros
+    uint32_t player_id = 0;
     std::vector<ItemDropped> drops;
 };
 

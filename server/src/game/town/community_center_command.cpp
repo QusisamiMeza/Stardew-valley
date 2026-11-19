@@ -6,7 +6,7 @@
 #include "../world.h"
 
 CommunityCenterCommand::CommunityCenterCommand(World& world):
-        world(world), bundle_aliases(), item_aliases() {
+        world(world), donation_service(), bundle_aliases(), item_aliases() {
     initialize_aliases();
 }
 
@@ -79,7 +79,9 @@ std::string CommunityCenterCommand::handle_gold_donation(uint32_t player_id,
         return "Cantidad de oro invalida.";
     }
 
-    const uint32_t donated = world.donate_gold(player_id, amount);
+    CommunityRewardContext reward_context = world.create_reward_context();
+    const uint32_t donated =
+            donation_service.donate_gold(world.get_map(), reward_context, player_id, amount);
     if (donated == 0) {
         return "No pudiste donar esa cantidad (debes estar en el centro comunitario y tener "
                "suficiente oro).";
@@ -116,7 +118,9 @@ std::string CommunityCenterCommand::handle_item_donation(uint32_t player_id,
     const BundleType bundle_type = bundle_iterator->second;
     const ItemType item_type = item_iterator->second;
 
-    const uint32_t donated = world.donate_item(player_id, bundle_type, item_type, quantity);
+    CommunityRewardContext reward_context = world.create_reward_context();
+    const uint32_t donated = donation_service.donate_item(
+            world.get_map(), reward_context, player_id, bundle_type, item_type, quantity);
     if (donated == 0) {
         return "No pudiste donar el item (debes estar en el centro comunitario y tener la cantidad "
                "y calidad requerida).";
