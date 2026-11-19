@@ -29,6 +29,7 @@ add_executable(run_tests
     community_center_test.cpp
     bed_manager_test.cpp
     donation_command_test.cpp
+    victory_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
