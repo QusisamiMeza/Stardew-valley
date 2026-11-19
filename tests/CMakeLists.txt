@@ -28,6 +28,7 @@ add_executable(run_tests
     room_test.cpp
     community_center_test.cpp
     bed_manager_test.cpp
+    tool_catalog_test.cpp
     donation_command_test.cpp
     victory_test.cpp
 )

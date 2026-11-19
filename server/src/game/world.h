@@ -1,7 +1,6 @@
 #ifndef WORLD_H
 #define WORLD_H
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <functional>
@@ -21,7 +20,10 @@
 #include "farm/farm.h"
 #include "farm/farming_system.h"
 #include "housing/bed_manager.h"
+#include "housing/player_wake_service.h"
+#include "interaction/npc_interaction_service.h"
 #include "persistence/game_save.h"
+#include "tools/tool_catalog.h"
 #include "town/town.h"
 #include "utils/position.h"
 #include "utils/rng.h"
@@ -31,6 +33,7 @@
 #include "movement_system.h"
 #include "player.h"
 #include "player_registry.h"
+#include "player_spawn_service.h"
 #include "portal_manager.h"
 
 // Reporte del avance de día: wrappea AnimalDayReport para que la firma de
@@ -100,8 +103,6 @@ public:
     void water_all_farm();
     void feed_all_animals();
     void advance_player_dungeon_level(uint32_t client_id, int32_t levels);
-    uint32_t donate_item(uint32_t player_id, BundleType bundle, ItemType item, uint32_t quantity);
-    uint32_t donate_gold(uint32_t player_id, uint32_t amount);
     const Farm& get_farm() const;
     Farm& get_farm();
     const Dungeon& get_dungeon() const;
@@ -188,6 +189,10 @@ private:
     FarmingSystem farming_system;
     AnimalSystem animal_system;
     BedManager bed_manager;
+    PlayerWakeService player_wake_service;
+    PlayerSpawnService player_spawn_service;
+    NpcInteractionService npc_interaction_service;
+    ToolCatalog tool_catalog;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
@@ -195,20 +200,6 @@ private:
 
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
-
-    // Retorna la casa del mapa, o nullptr si no existe.
-    const Zone* find_house_zone() const;
-
-    // Despierta al jugador junto a su cama, dentro de la casa.
-    void wake_player_in_house(Player& player_ref, const Zone& house_zone,
-                              std::optional<uint16_t> bed_slot);
-
-    // Retorna el punto de aparición configurado para una zona.
-    Position spawn_point_in(const Zone& zone) const;
-
-    // Retorna el NPC más cercano en la zona dentro del radio reach, o nullptr si no hay ninguno.
-    const EntitySpawn* find_closest_npc_in_reach(const Player& player, const Zone& zone,
-                                                 float reach) const;
 
     void check_skull_survival(const Player& player, uint16_t previous_zone_id);
 
@@ -233,19 +224,12 @@ private:
 
     std::vector<const Body*> collect_obstacles() const;
 
-    // Tabla dispatch: asocia cada ItemType con su acción, handler y si consume inventario.
+    // Tabla dispatch: asocia cada tipo de herramienta con su efecto en el mundo.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
 
-    struct ToolOption {
-        ItemType item;
-        PlayerAction action;
-        ToolHandler handler;
-        bool changes_inventory;
-    };
+    std::map<ToolKind, ToolHandler> tool_handlers;
 
-    // Busca la opción de herramienta para el ItemType dado. std::nullopt si no
-    // es una herramienta usable.
-    std::optional<ToolOption> tool_option_for(ItemType type) const;
+    void register_tool_handlers();
 
     // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
     // cliente, ya validada. No aplica nada al mundo.
