@@ -521,23 +521,75 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }
 
 bool Farm::place_chest(TilePos tile, uint16_t zone_id) {
-    if (chest_at(tile) != nullptr) {
+    if (chest_at(zone_id, tile) != nullptr) {
         return false;
     }
     placed_chests.emplace_back(tile, zone_id);
     return true;
 }
 
-Chest* Farm::chest_at(TilePos tile) {
-    const auto it = std::find_if(placed_chests.begin(), placed_chests.end(),
-                                 [tile](const Chest& chest) { return chest.get_tile() == tile; });
+Chest* Farm::chest_at(uint16_t zone_id, TilePos tile) {
+    const auto it = std::find_if(
+            placed_chests.begin(), placed_chests.end(), [zone_id, tile](const Chest& chest) {
+                return chest.get_zone_id() == zone_id && chest.get_tile() == tile;
+            });
     return it == placed_chests.end() ? nullptr : &*it;
 }
 
-const Chest* Farm::chest_at(TilePos tile) const {
-    const auto it = std::find_if(placed_chests.begin(), placed_chests.end(),
-                                 [tile](const Chest& chest) { return chest.get_tile() == tile; });
+const Chest* Farm::chest_at(uint16_t zone_id, TilePos tile) const {
+    const auto it = std::find_if(
+            placed_chests.begin(), placed_chests.end(), [zone_id, tile](const Chest& chest) {
+                return chest.get_zone_id() == zone_id && chest.get_tile() == tile;
+            });
     return it == placed_chests.end() ? nullptr : &*it;
 }
 
 const std::vector<Chest>& Farm::chests() const { return placed_chests; }
+
+void Farm::configure_house_zone(const Zone& house_zone) {
+    house_zone_id = house_zone.id();
+    house_chest_tiles.clear();
+    for (uint16_t y = 0; y < house_zone.height(); ++y) {
+        for (uint16_t x = 0; x < house_zone.width(); ++x) {
+            const TilePos tile(x, y);
+            if (can_hold_chest(house_zone, tile)) {
+                house_chest_tiles.insert(tile);
+            }
+        }
+    }
+}
+
+std::vector<ChestSave> Farm::chests_to_save() const {
+    std::vector<ChestSave> result;
+    result.reserve(placed_chests.size());
+    for (const Chest& chest: placed_chests) {
+        // cppcheck-suppress useStlAlgorithm
+        result.push_back(ChestSave{chest.get_zone_id(), chest.get_tile().x, chest.get_tile().y,
+                                   chest.get_items().all()});
+    }
+    return result;
+}
+
+void Farm::restore_chests(const std::vector<ChestSave>& saved_chests) {
+    placed_chests.clear();
+
+    // A diferencia de los animales, sin casa se descartan: un cofre solo
+    // tiene sentido adentro de la casa.
+    if (!house_zone_id.has_value()) {
+        return;
+    }
+
+    for (const ChestSave& saved: saved_chests) {
+        const TilePos tile(saved.tile_x, saved.tile_y);
+        if (saved.zone_id != *house_zone_id || !house_chest_tiles.contains(tile) ||
+            !place_chest(tile, *house_zone_id)) {
+            continue;
+        }
+
+        ItemContainer& items = placed_chests.back().get_items();
+        const std::size_t count = std::min(saved.slots.size(), items.size());
+        for (std::size_t i = 0; i < count; ++i) {
+            items.set_slot(i, saved.slots[i]);
+        }
+    }
+}

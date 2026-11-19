@@ -62,6 +62,8 @@ public:
     void restore_farm(const std::vector<FarmTileSave>& tiles);
     std::vector<AnimalSave> save_animals() const;
     void restore_animals(const std::vector<AnimalSave>& animals);
+    std::vector<ChestSave> save_chests() const;
+    void restore_chests(const std::vector<ChestSave>& chests);
 
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);

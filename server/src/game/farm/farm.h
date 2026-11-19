@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <set>
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
@@ -120,10 +121,16 @@ public:
     bool place_chest(TilePos tile, uint16_t zone_id);
 
     // El cofre de esa celda, o nullptr si no hay ninguno.
-    Chest* chest_at(TilePos tile);
-    const Chest* chest_at(TilePos tile) const;
+    Chest* chest_at(uint16_t zone_id, TilePos tile);
+    const Chest* chest_at(uint16_t zone_id, TilePos tile) const;
 
     const std::vector<Chest>& chests() const;
+
+    void configure_house_zone(const Zone& house_zone);
+
+    std::vector<ChestSave> chests_to_save() const;
+
+    void restore_chests(const std::vector<ChestSave>& saved_chests);
 
 private:
     Animal* animal_at(TilePos tile);
@@ -137,6 +144,9 @@ private:
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;
     std::vector<Chest> placed_chests;
+    // Vacio si el mapa no tiene casa. No se usa 0 como marca: es un id valido.
+    std::optional<uint16_t> house_zone_id;
+    std::set<TilePos> house_chest_tiles;
     uint16_t barn_zone_id = 0;
     TilePos cow_spawn_base{2, 2};
     TilePos hen_spawn_base{2, 3};

@@ -41,6 +41,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_animals(metadata.animals);
     }
 
+    if (!metadata.chests.empty()) {
+        world.restore_chests(metadata.chests);
+    }
+
     for (auto& player_save: metadata.players) {
         pending_players.emplace(player_save.name, std::move(player_save));
     }
@@ -168,7 +172,8 @@ void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float targ
         return;
     }
 
-    Merchant* merchant = world.find_merchant_at(client_id, target_x, target_y, INTERACTION_REACH);
+    const Merchant* merchant =
+            world.find_merchant_at(client_id, target_x, target_y, INTERACTION_REACH);
     if (merchant == nullptr) {
         return;
     }

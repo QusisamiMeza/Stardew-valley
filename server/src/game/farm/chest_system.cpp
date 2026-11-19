@@ -15,12 +15,7 @@ bool ChestSystem::place(Farm& farm, Player& player_ref, const PlayerRegistry& pl
         return false;
     }
 
-    if (zone.is_solid_at(tile.x, tile.y) || zone.is_occupied_at(tile.x, tile.y)) {
-        return false;
-    }
-
-    if (zone.find_entity_at(EntityKind::PORTAL, tile.x, tile.y) != nullptr ||
-        zone.find_entity_at(EntityKind::BED, tile.x, tile.y) != nullptr) {
+    if (!can_hold_chest(zone, tile)) {
         return false;
     }
 
@@ -54,7 +49,7 @@ bool ChestSystem::deposit(Farm& farm, Player& player_ref, const Zone& zone, Tile
         return false;
     }
 
-    Chest* chest = farm.chest_at(tile);
+    Chest* chest = farm.chest_at(zone.id(), tile);
     if (chest == nullptr) {
         return false;
     }
@@ -84,7 +79,7 @@ bool ChestSystem::withdraw(Farm& farm, Player& player_ref, const Zone& zone, Til
         return false;
     }
 
-    Chest* chest = farm.chest_at(tile);
+    Chest* chest = farm.chest_at(zone.id(), tile);
     if (chest == nullptr || chest_slot >= chest->get_items().size()) {
         return false;
     }

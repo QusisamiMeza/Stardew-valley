@@ -7,8 +7,17 @@
 #include "../utils/body.h"
 #include "../utils/item_container.h"
 #include "../utils/tile_pos.h"
+#include "map/zone.h"
 
 const std::size_t CHEST_CAPACITY = 30;
+
+inline bool can_hold_chest(const Zone& zone, TilePos tile) {
+    if (zone.is_solid_at(tile.x, tile.y) || zone.is_occupied_at(tile.x, tile.y)) {
+        return false;
+    }
+    return zone.find_entity_at(EntityKind::PORTAL, tile.x, tile.y) == nullptr &&
+           zone.find_entity_at(EntityKind::BED, tile.x, tile.y) == nullptr;
+}
 
 // Un cofre colocado por un jugador en la casa, con su propio inventario.
 // Concecptualmente distinto a los cofres de las cavernas.

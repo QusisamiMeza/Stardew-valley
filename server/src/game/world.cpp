@@ -20,10 +20,6 @@ const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 // plantacion. Esto sale cuando exista la compra.
 constexpr uint8_t STARTING_SEEDS_PER_CROP = 5;
 
-// TEMPORAL: sin Robin no hay forma de conseguir un cofre, asi que todos
-// arrancan con uno para poder probar colocarlo, guardar y sacar.
-const uint8_t STARTING_CHESTS = 1;
-
 World::World(Map world_map, GameConfig game_config):
         world_map(std::move(world_map)),
         config(std::move(game_config)),
@@ -40,6 +36,7 @@ World::World(Map world_map, GameConfig game_config):
         if (zone.type() == ZoneType::BARN) {
             farm.configure_barn_zone(zone);
         } else if (zone.type() == ZoneType::HOUSE) {
+            farm.configure_house_zone(zone);
             house_zone = &zone;
         }
     }
@@ -126,6 +123,10 @@ void World::restore_animals(const std::vector<AnimalSave>& animals) {
     farm.restore_animals(animals);
 }
 
+std::vector<ChestSave> World::save_chests() const { return farm.chests_to_save(); }
+
+void World::restore_chests(const std::vector<ChestSave>& chests) { farm.restore_chests(chests); }
+
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
         return false;
@@ -137,6 +138,7 @@ bool World::set_map(const Map& new_map) {
         if (zone.type() == ZoneType::BARN) {
             farm.configure_barn_zone(zone);
         } else if (zone.type() == ZoneType::HOUSE) {
+            farm.configure_house_zone(zone);
             house_zone = &zone;
         }
     }
@@ -170,11 +172,6 @@ bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance ap
     for (const CropData& crop: all_crops()) {
         new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
     }
-    // Va despues de herramientas y semillas, asi ocupa el ultimo slot libre.
-    // Con esto el inventario arranca lleno (9 de 9): otra razon por la que
-    // las semillas y el cofre iniciales son temporales.
-    // DESCOMENTAR ESTA LINEA PARA PROBAR
-    // new_player.add_item(ItemType::CHEST, STARTING_CHESTS);
 
     new_player.add_gold(rng.roll(101));
     players.add(std::move(new_player));
@@ -488,7 +485,7 @@ std::optional<ChestContents> World::chest_contents_for(uint32_t player_id, float
         return std::nullopt;
     }
 
-    const Chest* chest = farm.chest_at(*tile);
+    const Chest* chest = farm.chest_at(actor->zone_id(), *tile);
     if (chest == nullptr) {
         return std::nullopt;
     }
@@ -687,6 +684,7 @@ const Zone* World::zone_of(const Player& player_ref) const {
 }
 
 const Zone* World::find_house_zone() const {
+    // cppcheck-suppress useStlAlgorithm
     for (const Zone& zone: world_map.zones()) {
         if (zone.type() == ZoneType::HOUSE) {
             return &zone;
