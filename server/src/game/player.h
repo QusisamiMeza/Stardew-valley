@@ -28,9 +28,9 @@ constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType:
 // en el momento del USE_TOOL y se ejecutan cuando el trigger dispara
 // (a la mitad de la duración de la animación).
 struct PendingToolUse {
-    ItemType tool;
+    ItemType tool = ItemType::PICKAXE;
     TilePos tile;
-    uint16_t zone_id;
+    uint16_t zone_id = 0;
 };
 
 class Player {

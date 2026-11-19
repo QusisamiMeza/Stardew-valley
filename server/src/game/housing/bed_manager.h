@@ -13,7 +13,7 @@
 class Zone;
 
 struct BedSlot {
-    uint16_t slot_id;
+    uint16_t slot_id = 0;
     TilePos bed_tile;
     Position wake_position;
     std::string assigned_player;
