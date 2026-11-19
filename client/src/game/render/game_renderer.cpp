@@ -17,7 +17,9 @@ void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
             x = d.dst.w - x - w;
         }
         const SDL2pp::Rect dst(d.dst.x + x, d.dst.y + y, w, h);
+        layer.texture->SetColorMod(layer.tint.r, layer.tint.g, layer.tint.b);
         renderer.Copy(*layer.texture, layer.src, dst, 0.0, SDL2pp::NullOpt, d.flip);
+        layer.texture->SetColorMod(255, 255, 255);
     }
 }
 

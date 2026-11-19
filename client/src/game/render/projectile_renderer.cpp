@@ -14,6 +14,10 @@ const std::unordered_map<ProjectileType, std::string> SPRITE_OF{
         {ProjectileType::GREEN_FLAME, "flame_blue"},
 };
 
+const std::unordered_map<ProjectileType, SDL_Color> TINTS{
+        {ProjectileType::GREEN_FLAME, {120, 255, 120, 255}},
+};
+
 }  // namespace
 
 ProjectileRenderer::ProjectileRenderer(const SpriteCatalog& sprites): sprites(sprites) {}
@@ -30,6 +34,11 @@ void ProjectileRenderer::collect(const std::vector<ProjectileSnapshot>& projecti
 
         const float natural_w = static_cast<float>(layer.src.w * SPRITE_SCALE);
         layer.scale = (FLAME_WIDTH_TILES * TILE_SCREEN_PX) / natural_w;
+
+        const auto tint = TINTS.find(projectile.type);
+        if (tint != TINTS.end()) {
+            layer.tint = tint->second;
+        }
 
         const int width = static_cast<int>(layer.src.w * SPRITE_SCALE * layer.scale);
         const int height = static_cast<int>(layer.src.h * SPRITE_SCALE * layer.scale);

@@ -35,6 +35,11 @@ std::vector<int> frame_indices(int count) {
     return indices;
 }
 
+const std::unordered_map<EnemyType, SDL_Color> TINTS{
+        {EnemyType::MALE_VAMPIRE, {120, 160, 255, 255}},
+        {EnemyType::FEMALE_VAMPIRE, {255, 110, 110, 255}},
+};
+
 }  // namespace
 
 EnemySprite::EnemySprite(const SpriteCatalog& sprites): sprites(sprites) {
@@ -84,10 +89,14 @@ Drawable EnemySprite::make_drawable(const Camera& camera, const EnemySnapshot& e
     AnimState& st = states.try_emplace(key, animations.at(enemy.type)).first->second;
     update_state(st, enemy, now);
 
-    const Layer layer =
-            sheets.at(enemy.type)
-                    .at(enemy.action)
-                    .layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now));
+    Layer layer = sheets.at(enemy.type)
+                          .at(enemy.action)
+                          .layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now));
+
+    const auto tint = TINTS.find(enemy.type);
+    if (tint != TINTS.end()) {
+        layer.tint = tint->second;
+    }
 
     const int width = layer.src.w * SPRITE_SCALE;
     const int height = layer.src.h * SPRITE_SCALE;
