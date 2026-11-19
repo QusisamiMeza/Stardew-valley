@@ -1,6 +1,7 @@
 #include "ui/map_editor_window.h"
 
 #include <QAbstractButton>
+#include <QAction>
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QComboBox>
@@ -24,6 +25,7 @@
 #include "map/map_writer.h"
 #include "tools/brush_tool.h"
 #include "tools/bucket_tool.h"
+#include "tools/enemy_spawn_tool.h"
 #include "tools/entity_tool.h"
 #include "tools/eraser_tool.h"
 #include "tools/portal_tool.h"
@@ -38,7 +40,8 @@ MapEditorWindow::MapEditorWindow(const QString& map_path, QWidget* parent):
         QMainWindow(parent),
         dialogs(*this),
         portal_creator(editor, dialogs),
-        entity_placer(editor, dialogs) {
+        entity_placer(editor, dialogs),
+        enemy_spawn_placer(editor) {
     setWindowTitle("Editor de Mapas");
     this->setFixedSize(1680, 920);
 
@@ -151,6 +154,13 @@ QWidget* MapEditorWindow::create_top_toolbar() {
     portal_button->setEnabled(editor.can_create_portals());
     connect(portal_button, &QPushButton::clicked, this, [this]() { tool_selector.select(PORTAL); });
 
+    tool_selector.add(ENEMY_SPAWN, std::make_unique<EnemySpawnTool>(enemy_spawn_placer));
+
+    auto* enemy_spawn_button = new QPushButton("Enemigos", toolbar);
+    enemy_spawn_button->setObjectName("enemy_spawn_button");
+    connect(enemy_spawn_button, &QPushButton::clicked, this,
+            [this]() { tool_selector.select(ENEMY_SPAWN); });
+
     // Ocupa el espacio libre para dejar el botón de guardar en la otra punta
     auto* spacer = new QWidget(toolbar);
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -158,6 +168,10 @@ QWidget* MapEditorWindow::create_top_toolbar() {
     toolbar->addWidget(new QLabel("Zona: ", toolbar));
     toolbar->addWidget(zone_combo);
     toolbar->addWidget(portal_button);
+    // Con addWidget, la visibilidad se maneja desde la acción que lo contiene
+    QAction* enemy_spawn_action = toolbar->addWidget(enemy_spawn_button);
+    enemy_spawn_action->setObjectName("enemy_spawn_action");
+    enemy_spawn_action->setVisible(editor.can_place_enemy_spawns());
     toolbar->addSeparator();
     toolbar->addWidget(new QLabel("Ancho: ", toolbar));
     toolbar->addWidget(width_spin);
@@ -267,6 +281,13 @@ void MapEditorWindow::select_zone(uint16_t zone_id) {
     height_spin->setValue(zone.height());
 
     findChild<QPushButton*>("portal_button")->setEnabled(editor.can_create_portals());
+
+    // El botón "Enemigos" solo se ve en los niveles 1 a 10; si su herramienta quedaba activa en
+    // una zona donde se oculta, se vuelve a la herramienta marcada
+    findChild<QAction*>("enemy_spawn_action")->setVisible(editor.can_place_enemy_spawns());
+    if (!editor.can_place_enemy_spawns() && tool_selector.active_id() == ENEMY_SPAWN) {
+        findChild<QButtonGroup*>()->checkedButton()->click();
+    }
 
     assets_set->show_zone_assets(zone.type());
 }

@@ -39,6 +39,10 @@ set(PROJECT_SOURCES
     tools/bucket_tool.h
     tools/eraser_tool.cpp
     tools/eraser_tool.h
+    tools/enemy_spawn_placer.cpp
+    tools/enemy_spawn_placer.h
+    tools/enemy_spawn_tool.cpp
+    tools/enemy_spawn_tool.h
     tools/entity_placer.cpp
     tools/entity_placer.h
     tools/entity_tool.cpp
