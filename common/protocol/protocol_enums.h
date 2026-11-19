@@ -54,6 +54,16 @@ enum class EnemyType : uint8_t {
     SKULL = 0x05
 };
 
+enum class EnemyAction : uint8_t {
+    NONE = 0x00,
+    IDLE = 0x00,
+    MOVE = 0x01,
+    ATTACK = 0x02,
+    HURT = 0x03,
+    DEATH = 0x04,
+    DEAD = 0x04
+};
+
 enum class EnemyState : uint8_t {
     NONE = 0x00,  // sin estado especial (enemigos normales)
     RAGE = 0x01   // p.ej. el vampiro cuando muere su vampirita
