@@ -170,3 +170,26 @@ TEST(PlayerInventoryTest, ConsumeEquippedNeverSpendsATool) {
         EXPECT_EQ(player.get_current_tool(), STARTING_TOOLS[slot]);
     }
 }
+
+// remove_item con calidad minima saca solo de las pilas que la cumplen: es lo
+// que usan las donaciones al centro comunitario, que piden cierta calidad.
+TEST(PlayerInventoryTest, RemoveItemWithAMinimumQualityIgnoresTheWorseStacks) {
+    Player player = make_player();
+    ASSERT_EQ(player.add_item(ItemType::STRAWBERRY, 5, static_cast<uint8_t>(Quality::BASE)), 0u);
+    ASSERT_EQ(player.add_item(ItemType::STRAWBERRY, 4, static_cast<uint8_t>(Quality::AMAZING)), 0u);
+
+    // Solo las 4 buenas cuentan para el minimo pedido.
+    EXPECT_EQ(player.count_item(ItemType::STRAWBERRY), 9u);
+    EXPECT_EQ(player.count_item(ItemType::STRAWBERRY, Quality::AMAZING), 4u);
+
+    // Pedir mas de las que cumplen falla y no toca nada, aunque en total haya.
+    EXPECT_FALSE(player.remove_item(ItemType::STRAWBERRY, 5, Quality::AMAZING));
+    EXPECT_EQ(total_of(player, ItemType::STRAWBERRY, static_cast<uint8_t>(Quality::AMAZING)), 4);
+    EXPECT_EQ(total_of(player, ItemType::STRAWBERRY, static_cast<uint8_t>(Quality::BASE)), 5);
+
+    EXPECT_TRUE(player.remove_item(ItemType::STRAWBERRY, 3, Quality::AMAZING));
+
+    // Salieron de la pila buena y la basica quedo intacta.
+    EXPECT_EQ(total_of(player, ItemType::STRAWBERRY, static_cast<uint8_t>(Quality::AMAZING)), 1);
+    EXPECT_EQ(total_of(player, ItemType::STRAWBERRY, static_cast<uint8_t>(Quality::BASE)), 5);
+}

@@ -103,6 +103,10 @@ void Match::send_inventory(uint32_t client_id, const Inventory& inventory) {
     clients.send(client_id, ServerMessage(inventory));
 }
 
+void Match::send_chest_contents(uint32_t client_id, const ChestContents& contents) {
+    clients.send(client_id, ServerMessage(contents));
+}
+
 void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
                          const std::string& username) {
     clients.respond_join(client_id, status, player_name, username,

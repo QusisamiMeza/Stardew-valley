@@ -34,6 +34,7 @@ public:
     void broadcast_chat(const ChatMessage&) override {}
     bool enable_multiplayer(uint32_t) override { return false; }
     void on_tick() override {}
+    void send_chest_contents(uint32_t, const ChestContents&) override {}
 };
 
 Map load_test_map() {

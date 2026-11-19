@@ -6,6 +6,7 @@
 #include "../../../../common/game_types.h"
 
 #include "position.h"
+#include "tile_pos.h"
 
 struct Hitbox {
     float half_width;
@@ -59,5 +60,11 @@ struct Body {
         return (left < o_right) && (right > o_left) && (top < o_bottom) && (bottom > o_top);
     }
 };
+
+// El cuerpo que ocupa una celda entera, con el ancla en los pies.
+inline Body tile_body(TilePos tile, uint16_t zone_id) {
+    return Body(Position(static_cast<float>(tile.x) + 0.5f, static_cast<float>(tile.y) + 1.0f),
+                Hitbox(0.5f, 1.0f), zone_id);
+}
 
 #endif

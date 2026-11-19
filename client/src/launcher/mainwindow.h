@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QMap>
+#include <string>
 
 #include "launcherresult.h"
 
@@ -12,6 +13,7 @@ class MainWindow;
 }
 QT_END_NAMESPACE
 
+class LoginScreen;
 class StartScreen;
 class CreateGameScreen;
 class CharacterScreen;
@@ -30,6 +32,7 @@ public:
 private:
     ClientNetwork& network;
     Ui::MainWindow* ui;
+    LoginScreen* loginScreen;
     StartScreen* startScreen;
     CreateGameScreen* createGameScreen;
     CharacterScreen* characterScreen;
@@ -38,6 +41,7 @@ private:
     QWidget* characterOrigin = nullptr;
     LauncherResult launcherResult;
     const QMap<JoinStatus, QString> statusMessages;
+    std::string username;
 
     void refreshWorlds();
     void showScreen(QWidget* screen);

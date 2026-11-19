@@ -106,7 +106,10 @@ enum class ItemType : uint8_t {
     STRAWBERRY = 0x0F,
     POTATO = 0x10,
     GREEN_ONION = 0x11,
-    PUMPKIN = 0x12
+    PUMPKIN = 0x12,
+
+    // Cofre sin colocar: se lleva en el inventario hasta ponerlo en la casa.
+    CHEST = 0x13
 };
 
 enum class Quality : uint8_t {
@@ -121,7 +124,9 @@ enum class ActionType : uint8_t {
     USE_TOOL = 0x01,
     INTERACT = 0x02,
     GIVE_GIFT = 0x03,
-    SELECT_SLOT = 0x04
+    SELECT_SLOT = 0x04,
+    DEPOSIT_ITEM = 0x05,
+    WITHDRAW_ITEM = 0x06
 };
 
 enum class ChatMessageType : uint8_t {
