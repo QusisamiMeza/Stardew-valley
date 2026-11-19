@@ -11,11 +11,15 @@ namespace {
 constexpr float NPC_HALF_WIDTH = 0.5f;
 constexpr float NPC_ABOVE_CENTER = 1.5f;
 constexpr float NPC_BELOW_CENTER = 0.5f;
+constexpr uint32_t PORTAL_INDICATOR_FRAME_MS = 150;
 }  // namespace
 
 
 MapRenderer::MapRenderer(SDL2pp::Renderer& renderer, const Map& map, SpriteCatalog& sprites):
-        renderer(renderer), map(map), sprites(sprites) {}
+        renderer(renderer),
+        map(map),
+        sprites(sprites),
+        animations{{"portal_indicator", Animation({0, 1, 2, 3}, PORTAL_INDICATOR_FRAME_MS)}} {}
 
 SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
     const int width_px = zone.width() * TILE_SIZE;
@@ -118,7 +122,7 @@ void MapRenderer::collect_objects(uint16_t zone_id, const Camera& camera,
     }
 }
 
-void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
+void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera, uint32_t now,
                                    std::vector<Drawable>& out, std::vector<Drawable>& overlays) {
     const Zone* zone = map.find_zone(zone_id);
     if (zone == nullptr) {
@@ -126,18 +130,26 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
     }
 
     for (const EntitySpawn& entity: zone->entities()) {
-        if (entity.asset_path.empty()) {
-            continue;  // spawn point, portales invisibles
-        }
-
         const float feet_y = entity.y + 0.5f;
-        Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
-        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL;
-        out.push_back(drawable);
 
         if (entity.kind == EntityKind::NPC) {
             overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
+        } else if (entity.kind == EntityKind::BUNDLE) {
+            overlays.push_back(
+                    sprites.make_static("emote_bundle", entity.x, feet_y - 1.0f, camera));
+        } else if (entity.kind == EntityKind::PORTAL) {
+            overlays.push_back(sprites.make_frame("portal_indicator",
+                                                  animations.at("portal_indicator").frame_at(now),
+                                                  entity.x, feet_y - 1.0f, camera));
         }
+
+        if (entity.asset_path.empty()) {
+            continue;  // spawn point
+        }
+
+        Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
+        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL;
+        out.push_back(drawable);
     }
 }
 

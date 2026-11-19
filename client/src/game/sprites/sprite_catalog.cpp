@@ -20,6 +20,8 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"icon_sword", {"sprites/items/sword_tool_sheet.png", 16, 16, 5, 0}},
                 {"emote_water", {"sprites/emotes/emote_water.png"}},
                 {"emote_npc", {"sprites/emotes/emote_npc.png"}},
+                {"emote_bundle", {"sprites/emotes/emote_bundle.png"}},
+                {"portal_indicator", {"sprites/tiles/portal_indicator.png", 16, 16, 0, 0}},
                 {"product_egg", {"sprites/animals/egg.png"}},
                 {"product_milk", {"sprites/animals/milk.png"}},
                 {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
@@ -104,6 +106,13 @@ Drawable SpriteCatalog::make_drawable(const Layer& layer, float feet_x, float fe
 Drawable SpriteCatalog::make_static(const std::string& id, float feet_x, float feet_y,
                                     const Camera& camera) const {
     return make_drawable(frame(id), feet_x, feet_y, camera);
+}
+
+Drawable SpriteCatalog::make_frame(const std::string& id, int column, float feet_x, float feet_y,
+                                   const Camera& camera) const {
+    Layer layer = frame(id);
+    layer.src.x += column * layer.src.w;
+    return make_drawable(layer, feet_x, feet_y, camera);
 }
 
 Layer SpriteCatalog::frame(const std::string& id) const {

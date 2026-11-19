@@ -80,7 +80,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);
-    map_renderer.collect_entities(zone_id, camera, drawables, overlays);
+    map_renderer.collect_entities(zone_id, camera, now, drawables, overlays);
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);

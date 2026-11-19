@@ -35,6 +35,8 @@ public:
 
     Drawable make_static(const std::string& id, float feet_x, float feet_y,
                          const Camera& camera) const;
+    Drawable make_frame(const std::string& id, int column, float feet_x, float feet_y,
+                        const Camera& camera) const;
     Layer frame(const std::string& id) const;
     Sheet sheet(const std::string& id) const;
 
