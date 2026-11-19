@@ -252,7 +252,6 @@ void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entit
 const std::vector<EntitySpawn>& Zone::entities() const { return entity_spawns; }
 
 const EntitySpawn* Zone::find_entity(EntityKind kind) const {
-    // cppcheck-suppress useStlAlgorithm
     for (const EntitySpawn& entity: entity_spawns) {
         // cppcheck-suppress useStlAlgorithm
         if (entity.kind == kind) {

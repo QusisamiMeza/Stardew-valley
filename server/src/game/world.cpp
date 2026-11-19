@@ -783,5 +783,84 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
 void World::fill_snapshot(WorldSnapshot& out) const {
     players.fill_snapshot(out);
     farm.fill_snapshot(out, clock.elapsed());
-    dungeon.fill_snapshot(out);
+    dungeon.fill_snapshot(out, players.occupied_zones());
+}
+
+void World::feed_all_animals() { farm.feed_all_animals(); }
+
+void World::advance_player_dungeon_level(uint32_t client_id, int32_t levels) {
+    Player* target_player = players.find(client_id);
+    if (target_player == nullptr) {
+        return;
+    }
+    dungeon.change_level(*target_player, world_map, levels);
+}
+
+uint32_t World::donate_item(uint32_t player_id, BundleType bundle, ItemType item,
+                            uint32_t quantity) {
+    Player* current_player = players.find(player_id);
+    if (current_player == nullptr) {
+        return 0;
+    }
+
+    const Zone* current_zone = zone_of(*current_player);
+    if (current_zone == nullptr || current_zone->type() != ZoneType::COMMUNITY_CENTER) {
+        return 0;
+    }
+
+    if (quantity == 0) {
+        return 0;
+    }
+
+    Quality min_quality = Quality::BASE;
+    if (bundle == BundleType::CROPS) {
+        min_quality = Quality::AMAZING;
+    }
+
+    CommunityCenter& center = town.get_community_center();
+    const uint32_t accepted =
+            std::min(quantity, center.remaining_item_quantity(bundle, item, min_quality));
+    if (accepted == 0 || current_player->count_item(item, min_quality) < accepted) {
+        return 0;
+    }
+
+    CommunityRewardContext reward_context = create_reward_context();
+    const bool success = center.donate_item(bundle, item, accepted, min_quality, reward_context);
+    if (!success) {
+        return 0;
+    }
+
+    current_player->remove_item(item, accepted, min_quality);
+    return accepted;
+}
+
+uint32_t World::donate_gold(uint32_t player_id, uint32_t amount) {
+    Player* current_player = players.find(player_id);
+    if (current_player == nullptr) {
+        return 0;
+    }
+
+    const Zone* current_zone = zone_of(*current_player);
+    if (current_zone == nullptr || current_zone->type() != ZoneType::COMMUNITY_CENTER) {
+        return 0;
+    }
+
+    if (amount == 0) {
+        return 0;
+    }
+
+    CommunityCenter& center = town.get_community_center();
+    const uint32_t accepted = std::min(amount, center.remaining_gold());
+    if (accepted == 0 || current_player->get_gold() < accepted) {
+        return 0;
+    }
+
+    CommunityRewardContext reward_context = create_reward_context();
+    const bool success = center.donate_gold(accepted, reward_context);
+    if (!success) {
+        return 0;
+    }
+
+    current_player->remove_gold(accepted);
+    return accepted;
 }
