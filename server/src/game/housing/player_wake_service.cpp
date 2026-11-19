@@ -45,24 +45,36 @@ void PlayerWakeService::wake_in_house(Player& player_ref, const Zone& house_zone
 
 void PlayerWakeService::start_new_day(Player& player_ref, const Zone* house_zone,
                                       const BedManager& bed_manager) const {
+    restore_vitality(player_ref, house_zone, bed_manager);
+
+    if (house_zone != nullptr) {
+        const std::optional<uint16_t> bed_slot = player_ref.get_bed_slot();
+        wake_in_house(player_ref, *house_zone, bed_manager, bed_slot);
+    }
+}
+
+bool PlayerWakeService::slept_in_bed(const Player& player_ref, const Zone* house_zone,
+                                     const BedManager& bed_manager) const {
+    if (player_ref.is_unconscious()) {
+        return false;
+    }
+    if (house_zone == nullptr || player_ref.zone_id() != house_zone->id()) {
+        return false;
+    }
     const std::optional<uint16_t> bed_slot = player_ref.get_bed_slot();
-    TilePos bed_tile(5, 2);
-    if (bed_slot.has_value()) {
-        bed_tile = bed_manager.get_bed_tile(*bed_slot);
+    if (!bed_slot.has_value()) {
+        return false;
     }
     const Position player_pos = player_ref.position();
     const TilePos player_tile(tile_coord(player_pos.x), tile_coord(player_pos.y));
+    return player_tile == bed_manager.get_bed_tile(*bed_slot);
+}
 
-    const bool is_in_house = (house_zone != nullptr && player_ref.zone_id() == house_zone->id());
-    const bool is_on_bed = (is_in_house && bed_slot.has_value() && player_tile == bed_tile);
-
-    if (!player_ref.is_unconscious() && is_on_bed) {
+void PlayerWakeService::restore_vitality(Player& player_ref, const Zone* house_zone,
+                                         const BedManager& bed_manager) const {
+    if (slept_in_bed(player_ref, house_zone, bed_manager)) {
         player_ref.restore_full();
     } else {
         player_ref.restore_half();
-    }
-
-    if (house_zone != nullptr) {
-        wake_in_house(player_ref, *house_zone, bed_manager, bed_slot);
     }
 }

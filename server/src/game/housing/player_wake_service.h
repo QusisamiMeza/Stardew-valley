@@ -24,6 +24,13 @@ public:
 
     void start_new_day(Player& player_ref, const Zone* house_zone,
                        const BedManager& bed_manager) const;
+
+private:
+    bool slept_in_bed(const Player& player_ref, const Zone* house_zone,
+                      const BedManager& bed_manager) const;
+
+    void restore_vitality(Player& player_ref, const Zone* house_zone,
+                          const BedManager& bed_manager) const;
 };
 
 #endif  // PLAYER_WAKE_SERVICE_H
