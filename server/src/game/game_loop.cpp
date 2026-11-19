@@ -43,6 +43,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_animals(metadata.animals);
     }
 
+    if (!metadata.chests.empty()) {
+        world.restore_chests(metadata.chests);
+    }
+
     for (auto& player_save: metadata.players) {
         pending_players.emplace(player_save.name, std::move(player_save));
     }
@@ -136,12 +140,28 @@ void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
         try_greet_merchant(client_id, payload.target_x, payload.target_y);
     }
 
+    if (payload.type == ActionType::INTERACT || payload.type == ActionType::DEPOSIT_ITEM ||
+        payload.type == ActionType::WITHDRAW_ITEM) {
+        send_chest_contents_to(client_id, payload.target_x, payload.target_y);
+    }
+
     // USE_TOOL no envía inventario de forma inmediata: si consume una semilla,
     // lo hace de forma diferida (en update()) y el inventario se manda ahí.
     // INTERACT y SELECT_SLOT sí modifican el inventario al instante.
     if (payload.type != ActionType::USE_TOOL) {
         send_inventory_to(client_id);
     }
+}
+
+
+void GameLoop::send_chest_contents_to(uint32_t client_id, float target_x, float target_y) {
+    const std::optional<ChestContents> contents =
+            world.chest_contents_for(client_id, target_x, target_y);
+    if (!contents.has_value()) {
+        return;
+    }
+
+    delegate.send_chest_contents(client_id, *contents);
 }
 
 void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float target_y) {
@@ -156,7 +176,8 @@ void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float targ
         return;
     }
 
-    Merchant* merchant = world.find_merchant_at(client_id, target_x, target_y, INTERACTION_REACH);
+    const Merchant* merchant =
+            world.find_merchant_at(client_id, target_x, target_y, INTERACTION_REACH);
     if (merchant == nullptr) {
         return;
     }

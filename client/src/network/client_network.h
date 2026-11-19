@@ -1,6 +1,8 @@
 #ifndef CLIENT_NETWORK_H
 #define CLIENT_NETWORK_H
 
+#include <string>
+
 #include "client_protocol.h"
 #include "messages.h"
 #include "outgoing_command.h"
@@ -20,8 +22,6 @@ private:
     SenderThread sender;
     ReceiverThread receiver;
 
-    std::string get_default_username() const;
-
 public:
     ClientNetwork(const char* hostname, const char* servername);
 
@@ -29,7 +29,7 @@ public:
     void stop();
 
     WorldList list_worlds();
-    GameList list_games();
+    GameList list_games(const std::string& username);
 
     JoinResponse create_game(const CreateGame& command);
     JoinResponse join_game(const JoinGame& command);

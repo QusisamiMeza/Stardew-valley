@@ -2444,6 +2444,30 @@ width = 32
     x = 20.5
     y = 28.5
 
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 29.5
+    y = 3.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 5.5
+    y = 24.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 13.5
+    y = 11.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 25.5
+    y = 12.5
+
 [[zones]]
 decorations = [
     '                                                                ',
@@ -2614,6 +2638,30 @@ width = 32
     x = 21.5
     y = 21.5
 
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 0.5
+    y = 9.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 3.5
+    y = 30.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 28.5
+    y = 9.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 14.5
+    y = 9.5
+
 [[zones]]
 decorations = [
     '                                ',
@@ -2719,6 +2767,30 @@ width = 16
     target_zone = 5
     x = 8.5
     y = 3.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 14.5
+    y = 8.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 5.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 5.5
+    y = 9.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 10.5
+    y = 10.5
 
 [[zones]]
 decorations = [
@@ -2826,6 +2898,30 @@ width = 16
     x = 3.5
     y = 3.5
 
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 12.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 14.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 8.5
+    y = 5.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 5.5
+    y = 9.5
+
 [[zones]]
 decorations = [
     '                                ',
@@ -2931,6 +3027,30 @@ width = 16
     target_zone = 5
     x = 3.5
     y = 3.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 14.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 10.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 6.5
+    y = 8.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 7.5
 
 [[zones]]
 decorations = [
@@ -3038,6 +3158,30 @@ width = 16
     x = 12.5
     y = 12.5
 
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 14.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 6.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 9.5
+    y = 7.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 8.5
+    y = 14.5
+
 [[zones]]
 decorations = [
     '                                ',
@@ -3143,6 +3287,30 @@ width = 16
     target_zone = 13
     x = 9.5
     y = 14.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 9.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 14.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 2.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 10.5
+    y = 6.5
 
 [[zones]]
 decorations = [
@@ -3250,6 +3418,30 @@ width = 16
     x = 10.5
     y = 13.5
 
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 11.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 11.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 7.5
+    y = 8.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 4.5
+    y = 14.5
+
 [[zones]]
 decorations = [
     '                                ',
@@ -3355,6 +3547,30 @@ width = 16
     target_zone = 15
     x = 10.5
     y = 13.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 1.5
+    y = 11.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 11.5
+    y = 4.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 7.5
+    y = 8.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 4.5
+    y = 14.5
 
 [[zones]]
 decorations = [
@@ -3532,6 +3748,30 @@ width = 32
     target_zone = 5
     x = 15.5
     y = 30.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 23.5
+    y = 6.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 6.5
+    y = 8.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 6.5
+    y = 27.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 16.5
+    y = 11.5
 
 [[zones]]
 decorations = [

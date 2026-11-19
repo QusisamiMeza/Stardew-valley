@@ -517,6 +517,30 @@ asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
 
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
 # Nivel 2
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -571,6 +595,30 @@ label = "chest"
 asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
 
 # Nivel 3
 # ---------------------------------------------------------------------------
@@ -627,6 +675,30 @@ asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
 
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
 # Nivel 4
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -681,6 +753,30 @@ label = "chest"
 asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
 
 # Nivel 5
 # ---------------------------------------------------------------------------
@@ -737,6 +833,30 @@ asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
 
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
 # Nivel 6
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -791,6 +911,30 @@ label = "chest"
 asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
 
 # Nivel 7
 # ---------------------------------------------------------------------------
@@ -847,6 +991,30 @@ asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
 
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
 # Nivel 8
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -901,6 +1069,30 @@ label = "chest"
 asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
 
 # Nivel 9
 # ---------------------------------------------------------------------------
@@ -957,6 +1149,30 @@ asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
 
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
 # Nivel 10: el next vuelve a la entrada.
 # ---------------------------------------------------------------------------
 [[zones]]
@@ -1011,3 +1227,27 @@ label = "chest"
 asset_path = "dungeon/chest/chest1.png"
 x = 5.5
 y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5

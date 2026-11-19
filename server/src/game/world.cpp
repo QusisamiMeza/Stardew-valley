@@ -29,6 +29,7 @@ World::World(Map world_map, GameConfig game_config):
         if (zone.type() == ZoneType::BARN) {
             farm.configure_barn_zone(zone);
         } else if (zone.type() == ZoneType::HOUSE) {
+            farm.configure_house_zone(zone);
             house_zone = &zone;
         }
     }
@@ -55,6 +56,10 @@ void World::restore_animals(const std::vector<AnimalSave>& animals) {
     farm.restore_animals(animals);
 }
 
+std::vector<ChestSave> World::save_chests() const { return farm.chests_to_save(); }
+
+void World::restore_chests(const std::vector<ChestSave>& chests) { farm.restore_chests(chests); }
+
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
         return false;
@@ -66,6 +71,7 @@ bool World::set_map(const Map& new_map) {
         if (zone.type() == ZoneType::BARN) {
             farm.configure_barn_zone(zone);
         } else if (zone.type() == ZoneType::HOUSE) {
+            farm.configure_house_zone(zone);
             house_zone = &zone;
         }
     }
@@ -204,6 +210,8 @@ void World::register_action_handlers() {
     action_handlers[ActionType::USE_TOOL] = &World::handle_use_tool_action;
     action_handlers[ActionType::INTERACT] = &World::handle_interact_action;
     action_handlers[ActionType::GIVE_GIFT] = &World::handle_give_gift_action;
+    action_handlers[ActionType::DEPOSIT_ITEM] = &World::handle_deposit_item;
+    action_handlers[ActionType::WITHDRAW_ITEM] = &World::handle_withdraw_item;
 
     interaction_handlers[ZoneType::FARM] = &World::interact_in_farm;
     interaction_handlers[ZoneType::BARN] = &World::interact_in_barn;
@@ -259,6 +267,62 @@ void World::handle_interact_action(Player& actor, const Action& action) {
 
 void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/) {
     // TODO: necesita el guard (consciente, no ocupado, al alcance). Por ahora se descarta.
+}
+
+std::optional<ChestContents> World::chest_contents_for(uint32_t player_id, float target_x,
+                                                       float target_y) const {
+    const Player* actor = players.find(player_id);
+    if (actor == nullptr) {
+        return std::nullopt;
+    }
+
+    const std::optional<TilePos> tile = chest_action_tile(*actor, target_x, target_y);
+    if (!tile.has_value()) {
+        return std::nullopt;
+    }
+
+    const Chest* chest = farm.chest_at(actor->zone_id(), *tile);
+    if (chest == nullptr) {
+        return std::nullopt;
+    }
+
+    return ChestContents{
+            .tile_x = tile->x,
+            .tile_y = tile->y,
+            .slots = chest->get_items().all(),
+    };
+}
+
+std::optional<TilePos> World::chest_action_tile(const Player& actor, float target_x,
+                                                float target_y) const {
+    if (actor.is_unconscious() || actor.is_action_in_progress()) {
+        return std::nullopt;
+    }
+
+    const Zone* zone = zone_of(actor);
+    if (zone == nullptr || zone->type() != ZoneType::HOUSE) {
+        return std::nullopt;
+    }
+
+    return interaction::requested_tile(*zone, actor, target_x, target_y, INTERACTION_REACH);
+}
+
+void World::handle_deposit_item(Player& actor, const Action& action) {
+    const std::optional<TilePos> tile = chest_action_tile(actor, action.target_x, action.target_y);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    chest_system.deposit(farm, actor, *zone_of(actor), *tile, action.item_slot);
+}
+
+void World::handle_withdraw_item(Player& actor, const Action& action) {
+    const std::optional<TilePos> tile = chest_action_tile(actor, action.target_x, action.target_y);
+    if (!tile.has_value()) {
+        return;
+    }
+
+    chest_system.withdraw(farm, actor, *zone_of(actor), *tile, action.item_slot);
 }
 
 void World::interact_in_farm(Player& actor, const Zone& zone, const Action& action) {
@@ -408,15 +472,10 @@ const Zone* World::zone_of(const Player& player_ref) const {
 }
 
 bool World::all_players_unconscious() const {
-    if (players.empty()) {
-        return false;
-    }
-    for (const auto& player_entry: players.all()) {
-        if (!player_entry.second.is_unconscious()) {
-            return false;
-        }
-    }
-    return true;
+    const auto& all = players.all();
+    return !all.empty() && std::all_of(all.begin(), all.end(), [](const auto& player_entry) {
+        return player_entry.second.is_unconscious();
+    });
 }
 
 // Asume que el player con ese id esta en zone
@@ -435,6 +494,7 @@ void World::register_tool_handlers() {
     tool_handlers[ToolKind::PLANT] = &World::plant_seed;
     tool_handlers[ToolKind::PICKAXE] = &World::swing_pickaxe;
     tool_handlers[ToolKind::SWORD] = &World::swing_sword;
+    tool_handlers[ToolKind::PLACE_CHEST] = &World::place_chest;
 }
 
 void World::use_tool(Player& player_ref, const Zone& zone, TilePos tile) {
@@ -511,6 +571,10 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
             dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
         }
     }
+}
+
+void World::place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    chest_system.place(farm, player_ref, players, zone, tile, config.player.tool_energy_cost);
 }
 
 void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {

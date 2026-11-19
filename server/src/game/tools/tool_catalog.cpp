@@ -10,6 +10,7 @@ ToolCatalog::ToolCatalog():
                 {ItemType::POTATO_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
                 {ItemType::GREEN_ONION_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
                 {ItemType::PUMPKIN_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
+                {ItemType::CHEST, {PlayerAction::USE_TOOL, ToolKind::PLACE_CHEST, true}},
         }) {}
 
 std::optional<ToolSpec> ToolCatalog::find(ItemType type) const {

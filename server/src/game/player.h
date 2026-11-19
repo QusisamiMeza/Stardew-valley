@@ -12,12 +12,12 @@
 #include "../config/player_config.h"
 #include "persistence/game_save.h"
 #include "utils/body.h"
+#include "utils/item_container.h"
 #include "utils/position.h"
 #include "utils/tile_pos.h"
 #include "utils/vitality.h"
 
 constexpr std::size_t INVENTORY_SIZE = 9;
-constexpr int MAX_UNITS = 50;
 
 // Herramientas con las que arranca todo jugador. No es un parametro numerico:
 // no sale del GameConfig.
@@ -28,9 +28,9 @@ constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType:
 // en el momento del USE_TOOL y se ejecutan cuando el trigger dispara
 // (a la mitad de la duración de la animación).
 struct PendingToolUse {
-    ItemType tool;
+    ItemType tool = ItemType::PICKAXE;
     TilePos tile;
-    uint16_t zone_id;
+    uint16_t zone_id = 0;
 };
 
 class Player {
@@ -139,6 +139,14 @@ public:
     // Retorna el slot equipado actual del jugador.
     const InventorySlot& get_equipped_slot() const;
 
+    // Copia del slot pedido. Vacio (NONE, 0) si el indice no existe.
+    InventorySlot get_slot(uint8_t slot) const;
+
+    // Saca hasta `quantity` unidades de ese slot y devuelve lo que saco. Vuelve
+    // vacio si el slot no existe, no tiene nada o es una herramienta: las
+    // herramientas no salen del inventario.
+    InventorySlot take_from_slot(uint8_t slot, uint32_t quantity);
+
     // Determina si un tipo de item califica como regalo valido segun el enunciado.
     bool can_be_gifted(ItemType type) const;
 
@@ -197,8 +205,8 @@ private:
     Vitality vitals;
     uint32_t gold = 0;
 
-    // inventario del jugador de tamaño 9, recorrerlo sale barato
-    std::array<InventorySlot, INVENTORY_SIZE> slots;
+    // Inventario del jugador: 9 slots que apilan por tipo y calidad.
+    ItemContainer inventory = ItemContainer(INVENTORY_SIZE);
     uint8_t equipped_slot = 0;
     // Hacia donde se mueve AHORA. (0, 0) significa quieto.
     Position move_dir = Position(0.0f, 0.0f);

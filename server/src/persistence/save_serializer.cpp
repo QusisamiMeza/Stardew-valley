@@ -6,6 +6,7 @@
 #include <stdexcept>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include <toml++/toml.hpp>
 
@@ -104,9 +105,45 @@ ItemType parse_item_type(int64_t val) {
             return ItemType::MILK;
         case static_cast<int64_t>(ItemType::EGG):
             return ItemType::EGG;
+        case static_cast<int64_t>(ItemType::CHEST):
+            return ItemType::CHEST;
         default:
             return ItemType::NONE;
     }
+}
+
+// Los slots de un inventario o un cofre, en el mismo formato para los dos.
+toml::array write_slots(const std::vector<InventorySlot>& slots) {
+    toml::array arr;
+    for (const auto& slot: slots) {
+        toml::table s_tbl;
+        s_tbl.insert_or_assign("type", static_cast<int64_t>(slot.type));
+        s_tbl.insert_or_assign("quantity", static_cast<int64_t>(slot.quantity));
+        s_tbl.insert_or_assign("quality", static_cast<int64_t>(slot.quality));
+        arr.push_back(std::move(s_tbl));
+    }
+    return arr;
+}
+
+// Un slot sin cantidad o de tipo desconocido vuelve vacio.
+std::vector<InventorySlot> parse_slots(const toml::array& arr) {
+    std::vector<InventorySlot> slots;
+    for (const auto& node: arr) {
+        const auto* s_tbl = node.as_table();
+        if (!s_tbl)
+            continue;
+        InventorySlot slot;
+        slot.type = parse_item_type((*s_tbl)["type"].value_or<int64_t>(0));
+        slot.quantity = parse_uint8((*s_tbl)["quantity"].value_or<int64_t>(0));
+        slot.quality = parse_uint8((*s_tbl)["quality"].value_or<int64_t>(0));
+        if (slot.quantity == 0 || slot.type == ItemType::NONE) {
+            slot.type = ItemType::NONE;
+            slot.quantity = 0;
+            slot.quality = 0;
+        }
+        slots.push_back(slot);
+    }
+    return slots;
 }
 
 }  // namespace
@@ -156,15 +193,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         app.insert_or_assign("pants", player.appearance.pants);
         p_tbl.insert_or_assign("appearance", std::move(app));
 
-        toml::array inv_arr;
-        for (const auto& slot: player.inventory) {
-            toml::table s_tbl;
-            s_tbl.insert_or_assign("type", static_cast<int64_t>(slot.type));
-            s_tbl.insert_or_assign("quantity", static_cast<int64_t>(slot.quantity));
-            s_tbl.insert_or_assign("quality", static_cast<int64_t>(slot.quality));
-            inv_arr.push_back(std::move(s_tbl));
-        }
-        p_tbl.insert_or_assign("inventory", std::move(inv_arr));
+        p_tbl.insert_or_assign("inventory", write_slots(player.inventory));
 
         players_arr.push_back(std::move(p_tbl));
     }
@@ -196,6 +225,17 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         animals_arr.push_back(std::move(a_tbl));
     }
     tbl.insert_or_assign("animals", std::move(animals_arr));
+
+    toml::array chests_arr;
+    for (const auto& chest: save.chests) {
+        toml::table c_tbl;
+        c_tbl.insert_or_assign("zone_id", static_cast<int64_t>(chest.zone_id));
+        c_tbl.insert_or_assign("tile_x", static_cast<int64_t>(chest.tile_x));
+        c_tbl.insert_or_assign("tile_y", static_cast<int64_t>(chest.tile_y));
+        c_tbl.insert_or_assign("slots", write_slots(chest.slots));
+        chests_arr.push_back(std::move(c_tbl));
+    }
+    tbl.insert_or_assign("chests", std::move(chests_arr));
 
     std::ostringstream ss;
     ss << tbl;
@@ -267,21 +307,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             }
 
             if (const auto* inv_arr = (*p_tbl)["inventory"].as_array()) {
-                for (const auto& inv_node: *inv_arr) {
-                    const auto* s_tbl = inv_node.as_table();
-                    if (!s_tbl)
-                        continue;
-                    InventorySlot slot;
-                    slot.type = parse_item_type((*s_tbl)["type"].value_or<int64_t>(0));
-                    slot.quantity = parse_uint8((*s_tbl)["quantity"].value_or<int64_t>(0));
-                    slot.quality = parse_uint8((*s_tbl)["quality"].value_or<int64_t>(0));
-                    if (slot.quantity == 0 || slot.type == ItemType::NONE) {
-                        slot.type = ItemType::NONE;
-                        slot.quantity = 0;
-                        slot.quality = 0;
-                    }
-                    p.inventory.push_back(slot);
-                }
+                p.inventory = parse_slots(*inv_arr);
             }
             save.players.push_back(std::move(p));
         }
@@ -320,6 +346,22 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                 continue;
             }
             save.animals.push_back(animal);
+        }
+    }
+
+    if (const auto* chests_arr = tbl["chests"].as_array()) {
+        for (const auto& node: *chests_arr) {
+            const auto* c_tbl = node.as_table();
+            if (!c_tbl)
+                continue;
+            ChestSave chest;
+            chest.zone_id = parse_uint16((*c_tbl)["zone_id"].value_or<int64_t>(0));
+            chest.tile_x = parse_uint16((*c_tbl)["tile_x"].value_or<int64_t>(0));
+            chest.tile_y = parse_uint16((*c_tbl)["tile_y"].value_or<int64_t>(0));
+            if (const auto* slots_arr = (*c_tbl)["slots"].as_array()) {
+                chest.slots = parse_slots(*slots_arr);
+            }
+            save.chests.push_back(std::move(chest));
         }
     }
 

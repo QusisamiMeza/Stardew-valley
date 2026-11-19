@@ -168,6 +168,10 @@ WorldObjectSnapshot ClientProtocol::receive_world_object_snapshot() {
     socket.recvall(&object_id_net, sizeof(object_id_net));
     obj.object_id = ntohl(object_id_net);
 
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    obj.zone_id = ntohs(zone_net);
+
     uint8_t type_raw;
     socket.recvall(&type_raw, sizeof(type_raw));
     obj.type = static_cast<ObjectType>(type_raw);
@@ -393,8 +397,7 @@ WorldSnapshot ClientProtocol::receive_world_snapshot() {
             [this]() { return receive_world_object_snapshot(); });
     dto.projectiles =
             receive_vector<ProjectileSnapshot>([this]() { return receive_projectile_snapshot(); });
-    dto.minerals =
-            receive_vector<MineralSnapshot>([this]() { return receive_mineral_snapshot(); });
+    dto.minerals = receive_vector<MineralSnapshot>([this]() { return receive_mineral_snapshot(); });
 
     return dto;
 }

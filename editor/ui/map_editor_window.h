@@ -8,6 +8,7 @@
 
 #include "model/assets_info.h"
 #include "model/map_editor.h"
+#include "tools/enemy_spawn_placer.h"
 #include "tools/entity_placer.h"
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
@@ -44,7 +45,7 @@ private slots:
     void on_save_clicked();
 
 private:
-    enum ToolId { BRUSH, BUCKET, ERASER, ENTITY, PORTAL };
+    enum ToolId { BRUSH, BUCKET, ERASER, ENTITY, PORTAL, ENEMY_SPAWN };
 
     MapScene* map_scene;
     QGraphicsView* view;
@@ -56,6 +57,7 @@ private:
     MapEditor editor;
     PortalCreator portal_creator;
     EntityPlacer entity_placer;
+    EnemySpawnPlacer enemy_spawn_placer;
     std::unique_ptr<ZoneView> zone_view;
     std::unique_ptr<MapPainter> map_painter;
     ToolSelector tool_selector;

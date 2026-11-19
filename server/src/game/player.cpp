@@ -64,7 +64,7 @@ PlayerSave Player::to_save() const {
     save.gold = gold;
     save.equipped_slot = equipped_slot;
     save.bed_slot = bed_slot;
-    save.inventory.assign(slots.begin(), slots.end());
+    save.inventory = inventory.all();
     return save;
 }
 
@@ -79,11 +79,11 @@ void Player::restore_from_save(const PlayerSave& save) {
     body.player_zone_id = save.zone_id;
     body.facing = save.facing;
 
-    for (std::size_t i = 0; i < INVENTORY_SIZE; ++i) {
+    for (std::size_t i = 0; i < inventory.size(); ++i) {
         if (i < save.inventory.size()) {
-            slots[i] = save.inventory[i];
+            inventory.set_slot(i, save.inventory[i]);
         } else {
-            slots[i] = InventorySlot{ItemType::NONE, 0};
+            inventory.set_slot(i, InventorySlot{ItemType::NONE, 0});
         }
     }
 }
@@ -175,176 +175,52 @@ Position Player::next_position(float delta_seconds) const {
 
 void Player::set_position(Position new_pos) { body.pos = new_pos; }
 
-namespace {
-
-// Pasa del sobrante a la pila lo que quepa hasta MAX_UNITS.
-void fill_slot(InventorySlot& slot, uint32_t& left) {
-    if (slot.quantity >= MAX_UNITS) {
-        return;
-    }
-    const uint32_t room = static_cast<uint32_t>(MAX_UNITS - slot.quantity);
-    const uint32_t moved = std::min(room, left);
-    slot.quantity = static_cast<uint8_t>(slot.quantity + moved);
-    left -= moved;
-}
-
-}  // namespace
-
 uint32_t Player::add_item(ItemType type, uint32_t quantity, uint8_t quality) {
-    if (type == ItemType::NONE || quantity == 0) {
-        return 0;
-    }
-
-    uint32_t left = quantity;
-
-    // El enunciado apila por tipo Y calidad: dos frutillas de calidad distinta
-    // ocupan dos slots. Y primero se completan las pilas empezadas, porque si
-    // no el inventario se fragmenta y se llena antes de los 9 tipos distintos.
-    for (InventorySlot& slot: slots) {
-        if (left == 0) {
-            break;
-        }
-        if (slot.type == type && slot.quality == quality) {
-            fill_slot(slot, left);
-        }
-    }
-
-    // Lo que sobro abre slots nuevos, y puede necesitar mas de uno.
-    for (InventorySlot& slot: slots) {
-        if (left == 0) {
-            break;
-        }
-        if (slot.type == ItemType::NONE) {
-            slot.type = type;
-            slot.quality = quality;
-            slot.quantity = 0;
-            fill_slot(slot, left);
-        }
-    }
-
-    return left;
+    return inventory.add_item(type, quantity, quality);
 }
 
 uint32_t Player::available_space_for(ItemType type, uint8_t quality) const {
-    if (type == ItemType::NONE) {
-        return 0;
-    }
-
-    uint32_t capacity = 0;
-    for (const InventorySlot& slot: slots) {
-        if (slot.type == type && slot.quality == quality) {
-            if (slot.quantity < MAX_UNITS) {
-                capacity += static_cast<uint32_t>(MAX_UNITS - slot.quantity);
-            }
-        } else if (slot.type == ItemType::NONE) {
-            capacity += static_cast<uint32_t>(MAX_UNITS);
-        }
-    }
-    return capacity;
+    return inventory.available_space_for(type, quality);
 }
 
 bool Player::consume_equipped() {
-    InventorySlot& slot = slots[equipped_slot];
-    if (slot.type == ItemType::NONE || slot.quantity == 0 || is_tool(slot.type)) {
+    if (is_tool(get_current_tool())) {
         return false;
     }
-
-    --slot.quantity;
-    if (slot.quantity == 0) {
-        slot = InventorySlot{};
-    }
-    return true;
+    return inventory.take_from_slot(equipped_slot, 1).quantity > 0;
 }
 
-uint32_t Player::count_item(ItemType type) const {
-    uint32_t total = 0;
-    for (const InventorySlot& slot: slots) {
-        if (slot.type == type) {
-            // cppcheck-suppress useStlAlgorithm
-            total += static_cast<uint32_t>(slot.quantity);
-        }
-    }
-    return total;
-}
+uint32_t Player::count_item(ItemType type) const { return inventory.count_item(type); }
 
 uint32_t Player::count_item(ItemType type, Quality minimum_quality) const {
-    uint32_t total = 0;
-    const uint8_t min_qual = static_cast<uint8_t>(minimum_quality);
-    for (const InventorySlot& slot: slots) {
-        if (slot.type == type && slot.quality >= min_qual) {
-            // cppcheck-suppress useStlAlgorithm
-            total += static_cast<uint32_t>(slot.quantity);
-        }
-    }
-    return total;
+    return inventory.count_item(type, minimum_quality);
 }
 
 bool Player::remove_item(ItemType type, uint32_t quantity) {
-    if (quantity == 0) {
-        return true;
-    }
-
-    if (count_item(type) < quantity) {
-        return false;
-    }
-
-    uint32_t remaining_to_remove = quantity;
-    for (InventorySlot& slot: slots) {
-        if (remaining_to_remove == 0) {
-            break;
-        }
-
-        if (slot.type != type) {
-            continue;
-        }
-
-        if (slot.quantity <= remaining_to_remove) {
-            remaining_to_remove -= slot.quantity;
-            slot = InventorySlot{};
-        } else {
-            slot.quantity = static_cast<uint8_t>(slot.quantity - remaining_to_remove);
-            remaining_to_remove = 0;
-        }
-    }
-
-    return true;
+    return inventory.remove_item(type, quantity);
 }
 
 bool Player::remove_item(ItemType type, uint32_t quantity, Quality minimum_quality) {
-    if (quantity == 0) {
-        return true;
-    }
-
-    if (count_item(type, minimum_quality) < quantity) {
-        return false;
-    }
-
-    const uint8_t min_qual = static_cast<uint8_t>(minimum_quality);
-    uint32_t remaining_to_remove = quantity;
-    for (InventorySlot& slot: slots) {
-        if (remaining_to_remove == 0) {
-            break;
-        }
-
-        if (slot.type != type || slot.quality < min_qual) {
-            continue;
-        }
-
-        if (slot.quantity <= remaining_to_remove) {
-            remaining_to_remove -= slot.quantity;
-            slot = InventorySlot{};
-        } else {
-            slot.quantity = static_cast<uint8_t>(slot.quantity - remaining_to_remove);
-            remaining_to_remove = 0;
-        }
-    }
-
-    return true;
+    return inventory.remove_item(type, quantity, minimum_quality);
 }
 
-ItemType Player::get_current_tool() const { return slots[equipped_slot].type; }
+ItemType Player::get_current_tool() const { return get_equipped_slot().type; }
 
-const InventorySlot& Player::get_equipped_slot() const { return slots[equipped_slot]; }
+const InventorySlot& Player::get_equipped_slot() const { return inventory.slot_at(equipped_slot); }
+
+InventorySlot Player::get_slot(uint8_t slot) const {
+    if (slot >= inventory.size()) {
+        return InventorySlot{};
+    }
+    return inventory.slot_at(slot);
+}
+
+InventorySlot Player::take_from_slot(uint8_t slot, uint32_t quantity) {
+    if (slot >= inventory.size() || is_tool(inventory.slot_at(slot).type)) {
+        return InventorySlot{};
+    }
+    return inventory.take_from_slot(slot, quantity);
+}
 
 bool Player::is_tool(ItemType type) const {
     return std::find(STARTING_TOOLS.begin(), STARTING_TOOLS.end(), type) != STARTING_TOOLS.end();
@@ -424,15 +300,15 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.energy_percent = vitals.energy_percent();
     snapshot.direction = body.facing;
     snapshot.current_action = static_cast<uint8_t>(current_action);
-    snapshot.equipped_item_id = static_cast<uint8_t>(slots[equipped_slot].type);
+    snapshot.equipped_item_id = static_cast<uint8_t>(get_current_tool());
     snapshot.gold = gold;
     return snapshot;
 }
 
 Inventory Player::to_inventory() const {
-    Inventory inventory;
-    inventory.player_id = id;
-    inventory.equipped_slot = equipped_slot;
-    inventory.slots.assign(slots.begin(), slots.end());
-    return inventory;
+    Inventory out;
+    out.player_id = id;
+    out.equipped_slot = equipped_slot;
+    out.slots = inventory.all();
+    return out;
 }

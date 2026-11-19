@@ -821,6 +821,30 @@ TEST_F(ProtocolTest, WorldSnapshot_MineralRoundTrip) {
     EXPECT_EQ(received.minerals[1].hits_remaining, 4u);
 }
 
+TEST_F(ProtocolTest, WorldSnapshot_WorldObjectRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+
+    sent.objects.push_back(WorldObjectSnapshot{
+            .object_id = 42,
+            .zone_id = 9,
+            .type = ObjectType::CHEST,
+            .pos_x = 3.5f,
+            .pos_y = 2.5f,
+    });
+
+    server_proto->send_world_snapshot(sent);
+    client_proto->receive_event_type();
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.objects.size(), 1u);
+    EXPECT_EQ(received.objects[0].object_id, 42u);
+    EXPECT_EQ(received.objects[0].zone_id, 9u);
+    EXPECT_EQ(received.objects[0].type, ObjectType::CHEST);
+    EXPECT_FLOAT_EQ(received.objects[0].pos_x, 3.5f);
+    EXPECT_FLOAT_EQ(received.objects[0].pos_y, 2.5f);
+}
+
 // ============================================================
 // ADVANCED PROTOCOL CASES (Stream / UTF8)
 // ============================================================

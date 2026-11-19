@@ -1,8 +1,7 @@
-#include "game/housing/player_wake_service.h"
-
 #include <gtest/gtest.h>
 
 #include "game/housing/bed_manager.h"
+#include "game/housing/player_wake_service.h"
 #include "game/player.h"
 #include "map/zone.h"
 
@@ -114,4 +113,3 @@ TEST(SleepTest, PlayerWakesNextToHisBed) {
     EXPECT_FLOAT_EQ(player.position().x, WAKE_POSITION_SLOT_0.x);
     EXPECT_FLOAT_EQ(player.position().y, WAKE_POSITION_SLOT_0.y);
 }
-
