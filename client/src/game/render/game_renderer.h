@@ -22,6 +22,7 @@
 #include "inventory_bar.h"
 #include "map_renderer.h"
 #include "mineral_renderer.h"
+#include "projectile_renderer.h"
 #include "text_renderer.h"
 
 class GameRenderer {
@@ -42,6 +43,7 @@ private:
     AnimalRenderer animal_renderer;
     CropRenderer crop_renderer;
     EnemyRenderer enemy_renderer;
+    ProjectileRenderer projectile_renderer;
     MineralRenderer mineral_renderer;
     TextRenderer text;
     ChatBox chat_box;
