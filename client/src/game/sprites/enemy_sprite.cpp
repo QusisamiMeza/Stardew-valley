@@ -1,6 +1,7 @@
 #include "enemy_sprite.h"
 
 #include <algorithm>
+#include <cmath>
 #include <numeric>
 #include <string>
 #include <vector>
@@ -39,6 +40,29 @@ const std::unordered_map<EnemyType, SDL_Color> TINTS{
         {EnemyType::MALE_VAMPIRE, {120, 160, 255, 255}},
         {EnemyType::FEMALE_VAMPIRE, {255, 110, 110, 255}},
 };
+
+const std::unordered_map<EnemyType, SDL2pp::Point> FEET{
+        {EnemyType::SKELETON, {15, 29}},
+        {EnemyType::ORC, {55, 57}},
+        {EnemyType::MALE_VAMPIRE, {13, 29}},
+        {EnemyType::FEMALE_VAMPIRE, {13, 29}},
+};
+
+// efecto RAGE vampiros
+constexpr uint32_t RAGE_PULSE_MS = 400;
+constexpr float TWO_PI = 6.2831853f;
+constexpr SDL_Color RAGE_COLOR{255, 40, 40, 255};
+
+// Mezcla el tinte base con rojo segun una onda: 0 = base, 1 = rojo pleno.
+SDL_Color rage_pulse(SDL_Color base, uint32_t now) {
+    const float phase = static_cast<float>(now % RAGE_PULSE_MS) / RAGE_PULSE_MS;
+    const float t = 0.5f + 0.5f * std::sin(phase * TWO_PI);
+    const auto mix = [t](uint8_t from, uint8_t to) {
+        return static_cast<uint8_t>(from + (to - from) * t);
+    };
+    return {mix(base.r, RAGE_COLOR.r), mix(base.g, RAGE_COLOR.g), mix(base.b, RAGE_COLOR.b),
+            base.a};
+}
 
 }  // namespace
 
@@ -98,13 +122,20 @@ Drawable EnemySprite::make_drawable(const Camera& camera, const EnemySnapshot& e
         layer.tint = tint->second;
     }
 
+    if (enemy.state == EnemyState::RAGE) {
+        layer.tint = rage_pulse(layer.tint, now);
+    }
+
     const int width = layer.src.w * SPRITE_SCALE;
     const int height = layer.src.h * SPRITE_SCALE;
     const SDL2pp::Point feet = camera.world_to_screen(enemy.pos_x, enemy.pos_y);
 
     Drawable d;
     d.sort_y = enemy.pos_y;
-    d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
+    const SDL2pp::Point anchor = FEET.at(enemy.type);
+    const int anchor_x = st.face_left ? layer.src.w - anchor.x : anchor.x;
+    d.dst = SDL2pp::Rect(feet.x - anchor_x * SPRITE_SCALE, feet.y - anchor.y * SPRITE_SCALE, width,
+                         height);
     d.flip = st.face_left ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
     d.layers.push_back(layer);
     return d;
