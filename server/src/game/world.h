@@ -188,7 +188,6 @@ private:
     Town town;
     Dungeon dungeon;
     GameClock clock;
-    bool unconscious_day_end_signaled;
     PlayerRegistry players;
 
     // Sistemas sin estado propio: reciben todo lo que necesitan por parametro.

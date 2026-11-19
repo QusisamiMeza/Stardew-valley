@@ -19,7 +19,6 @@ World::World(Map world_map, GameConfig game_config):
         town(config.economy, farm),
         dungeon(),
         clock(config.time.day_speed),
-        unconscious_day_end_signaled(false),
         players(),
         action_handlers(),
         interaction_handlers(),
@@ -429,12 +428,7 @@ WorldUpdateResult World::update(float delta_seconds) {
     dungeon.update(delta_seconds, world_map, players, obstacles, movement_system,
                    players.occupied_zones());
 
-    const bool all_unconscious = all_players_unconscious();
-    if (all_unconscious && !unconscious_day_end_signaled) {
-        unconscious_day_end_signaled = true;
-        result.day_ended = true;
-    }
-    if (clock_ended) {
+    if (clock_ended || all_players_unconscious()) {
         result.day_ended = true;
     }
 
@@ -445,11 +439,10 @@ uint16_t World::game_time_minutes() const { return clock.minute_of_day(); }
 
 uint8_t World::current_day() const { return clock.day(); }
 
-bool World::is_day_ending() const { return clock.is_day_over(); }
+bool World::is_day_ending() const { return clock.is_day_over() || all_players_unconscious(); }
 
 WorldDayReport World::advance_day() {
     clock.start_new_day();
-    unconscious_day_end_signaled = false;
 
     const Zone* house_zone = player_wake_service.find_house_zone(world_map);
 

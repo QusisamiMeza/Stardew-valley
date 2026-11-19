@@ -11,9 +11,9 @@
 enum class ToolKind : uint8_t { TILL, WATER, PLANT, PICKAXE, SWORD, PLACE_CHEST };
 
 struct ToolSpec {
-    PlayerAction action;
-    ToolKind kind;
-    bool changes_inventory;
+    PlayerAction action = PlayerAction::NONE;
+    ToolKind kind = ToolKind::TILL;
+    bool changes_inventory = false;
 };
 
 class ToolCatalog {

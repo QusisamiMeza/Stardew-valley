@@ -12,8 +12,8 @@
 const Position DEFAULT_SPAWN_POSITION(1.0f, 1.0f);
 
 const Zone* PlayerWakeService::find_house_zone(const Map& world_map) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const Zone& zone: world_map.zones()) {
-        // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::HOUSE) {
             return &zone;
         }
