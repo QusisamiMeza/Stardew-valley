@@ -7,6 +7,8 @@
 
 #include "../../../../common/protocol/protocol_enums.h"
 
+#include "donation_service.h"
+
 class World;
 
 // Procesa el comando de chat /donar para realizar entregas al centro comunitario.
@@ -24,6 +26,7 @@ public:
 
 private:
     World& world;
+    DonationService donation_service;
     std::map<std::string, BundleType> bundle_aliases;
     std::map<std::string, ItemType> item_aliases;
 

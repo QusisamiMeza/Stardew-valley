@@ -14,7 +14,7 @@ enum class TrapType : uint8_t {
 
 struct FlameSetup {
     TilePos damage_tile;
-    Direction facing;
+    Direction facing = Direction::NONE;
 };
 
 struct Trap {

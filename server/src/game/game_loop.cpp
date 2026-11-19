@@ -31,7 +31,9 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world(std::move(world_map), config),
         chat_manager(world, delegate),
         cheat_manager(world),
-        gift_manager(world, delegate) {
+        gift_manager(world, delegate),
+        victory_notifier(chat_manager),
+        victory_manager(world.get_town().get_community_center(), victory_notifier) {
 
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
@@ -78,6 +80,8 @@ void GameLoop::run() {
 
         const WorldUpdateResult result = world.update(delta_seconds);
         gift_manager.update_distances();
+
+        victory_manager.check_victory();
 
         if (result.day_ended) {
             const WorldDayReport report = world.advance_day();
@@ -273,6 +277,7 @@ void GameLoop::admit_player(uint32_t client_id, const std::string& username,
 
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, username);
     send_inventory_to(client_id);
+    victory_manager.notify_late_joiner(client_id);
     persistence.persist(metadata, world, pending_players, match_code);
 }
 

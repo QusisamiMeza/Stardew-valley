@@ -19,6 +19,8 @@
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
 #include "social/gift_manager.h"
+#include "victory/chat_victory_notifier.h"
+#include "victory/victory_manager.h"
 
 #include "cheat_manager.h"
 #include "game_loop_delegate.h"
@@ -97,6 +99,8 @@ private:
     ChatManager chat_manager;
     CheatManager cheat_manager;
     GiftManager gift_manager;
+    ChatVictoryNotifier victory_notifier;
+    VictoryManager victory_manager;
 };
 
 #endif  // GAME_LOOP_H
