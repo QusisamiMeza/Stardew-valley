@@ -19,7 +19,7 @@ name = "Valle por defecto"
 
 # ---------------------------------------------------------------------------
 # Paleta de tiles: pasto, tierra, camino, arena, agua, piso, pared, roca,
-# arbol y reja.
+# arbol, reja y la pared de la mazmorra (de los lanzallamas).
 # ---------------------------------------------------------------------------
 [[palette]]
 char = '..'
@@ -71,13 +71,6 @@ solid = true
 asset_path = "town/objects/shrub_1.png"
 
 [[palette]]
-char = 'WW'
-id = "dungeon_wall"
-layer = "wall"
-solid = true
-asset_path = "dungeon/wall/wall1.png"
-
-[[palette]]
 char = '**'
 id = "rock"
 layer = "object"
@@ -97,6 +90,13 @@ id = "fence"
 layer = "object"
 solid = true
 asset_path = "town/objects/fence_1.png"
+
+[[palette]]
+char = 'WW'
+id = "dungeon_wall"
+layer = "wall"
+solid = true
+asset_path = "dungeon/wall/wall1.png"
 
 # ---------------------------------------------------------------------------
 # Granja: contiene el punto de aparicion y las entradas a la casa y al granero.

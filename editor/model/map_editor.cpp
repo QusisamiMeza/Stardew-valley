@@ -129,6 +129,7 @@ void MapEditor::erase_wall(int row, int col) {
         return;
     }
 
+    remove_trap(row, col, TRAP_FLAMETHROWER_LABEL);
     edited_zone().clear_tile(uint16_t(col), uint16_t(row), TileLayer::WALL);
     emit tile_changed(row, col, TileLayer::WALL);
 }
@@ -248,9 +249,24 @@ const EntitySpawn* MapEditor::entity_at(int row, int col) const {
 
 bool MapEditor::can_create_portals() const { return dungeon.can_create_portals_in(current_zone()); }
 
-bool MapEditor::can_place_enemy_spawns() const {
+bool MapEditor::can_place_enemy_spawns() const { return is_dungeon_level(); }
+
+bool MapEditor::can_place_traps() const { return is_dungeon_level(); }
+
+bool MapEditor::is_dungeon_level() const {
     const Zone& zone = current_zone();
     return zone.type() == ZoneType::DUNGEON && zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
+}
+
+void MapEditor::remove_trap(int row, int col, const std::string& label) {
+    const EntitySpawn* trap =
+            current_zone().find_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
+    if (trap == nullptr || trap->label != label) {
+        return;
+    }
+
+    edited_zone().remove_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
+    emit entity_changed(row, col);
 }
 
 void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
@@ -258,6 +274,7 @@ void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
         for (int y = row; y < row + tile.footprint_h; ++y) {
             for (int x = col; x < col + tile.footprint_w; ++x) {
                 remove_enemy_spawn(y, x);
+                remove_trap(y, x, TRAP_SPIKES_LABEL);
             }
         }
     }

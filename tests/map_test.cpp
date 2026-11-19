@@ -188,7 +188,7 @@ TEST_F(MapTest, PaletteDeclaresEveryTile) {
     const Map map = parser.load(default_map_path());
 
     const std::vector<Tile>& palette = map.palette();
-    ASSERT_EQ(palette.size(), 10u);
+    ASSERT_EQ(palette.size(), 11u);
 
     EXPECT_EQ(map.tile_index_of("grass"), 0);
     EXPECT_EQ(map.tile_index_of("water"), 4);

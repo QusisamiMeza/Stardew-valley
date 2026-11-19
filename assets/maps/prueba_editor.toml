@@ -2425,6 +2425,86 @@ width = 32
     y = 21.5
 
     [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 29.5
+    y = 3.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 5.5
+    y = 24.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 25.5
+    y = 12.5
+
+    [[zones.entities]]
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 13.5
+    y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 11.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 17.5
+    y = 22.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 17.5
+    y = 23.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 17.5
+    y = 24.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 19.5
+    y = 20.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 24.5
+    y = 22.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 9.5
+    y = 19.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 14.5
+    y = 8.5
+
+    [[zones.entities]]
     asset_path = 'dungeon/portals/exit.png'
     kind = 'portal'
     label = 'exit'
@@ -2443,30 +2523,6 @@ width = 32
     target_zone = 7
     x = 20.5
     y = 28.5
-
-    [[zones.entities]]
-    kind = 'spawn'
-    label = 'enemy_spawn'
-    x = 29.5
-    y = 3.5
-
-    [[zones.entities]]
-    kind = 'spawn'
-    label = 'enemy_spawn'
-    x = 5.5
-    y = 24.5
-
-    [[zones.entities]]
-    kind = 'spawn'
-    label = 'enemy_spawn'
-    x = 13.5
-    y = 11.5
-
-    [[zones.entities]]
-    kind = 'spawn'
-    label = 'enemy_spawn'
-    x = 25.5
-    y = 12.5
 
 [[zones]]
 decorations = [
@@ -2619,26 +2675,6 @@ width = 32
     y = 20.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 26.5
-    y = 27.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 8.5
-    target_y = 4.5
-    target_zone = 8
-    x = 21.5
-    y = 21.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 0.5
@@ -2661,6 +2697,89 @@ width = 32
     label = 'enemy_spawn'
     x = 14.5
     y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 16.5
+    y = 26.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 10.5
+    y = 28.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 19.5
+    y = 19.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 20.5
+    y = 19.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 18.5
+    y = 19.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 10.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 10.5
+    y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 16.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 3.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 26.5
+    y = 27.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 8.5
+    target_y = 4.5
+    target_zone = 8
+    x = 21.5
+    y = 21.5
 
 [[zones]]
 decorations = [
@@ -2749,26 +2868,6 @@ width = 16
     y = 14.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 3.5
-    target_y = 4.5
-    target_zone = 9
-    x = 8.5
-    y = 14.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 8.5
-    y = 3.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 14.5
@@ -2791,6 +2890,82 @@ width = 16
     label = 'enemy_spawn'
     x = 10.5
     y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 7.5
+    y = 8.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 9.5
+    y = 8.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 10.5
+    y = 8.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 8.5
+    y = 8.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 10.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 11.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 12.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 13.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 3.5
+    target_y = 4.5
+    target_zone = 9
+    x = 8.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 8.5
+    y = 3.5
 
 [[zones]]
 decorations = [
@@ -2879,26 +3054,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 3.5
-    target_y = 4.5
-    target_zone = 10
-    x = 11.5
-    y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 3.5
-    y = 3.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -2921,6 +3076,82 @@ width = 16
     label = 'enemy_spawn'
     x = 5.5
     y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 6.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 8.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 9.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 12.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 9.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 12.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 6.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 7.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 3.5
+    target_y = 4.5
+    target_zone = 10
+    x = 11.5
+    y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 3.5
+    y = 3.5
 
 [[zones]]
 decorations = [
@@ -3009,26 +3240,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 6.5
-    target_y = 4.5
-    target_zone = 11
-    x = 12.5
-    y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 3.5
-    y = 3.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3051,6 +3262,89 @@ width = 16
     label = 'enemy_spawn'
     x = 1.5
     y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 4.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 7.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 10.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 13.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 7.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 9.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 11.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 13.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 6.5
+    target_y = 4.5
+    target_zone = 11
+    x = 12.5
+    y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 3.5
+    y = 3.5
 
 [[zones]]
 decorations = [
@@ -3139,26 +3433,6 @@ width = 16
     y = 12.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 6.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 7.5
-    target_y = 4.5
-    target_zone = 12
-    x = 12.5
-    y = 12.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 14.5
@@ -3181,6 +3455,82 @@ width = 16
     label = 'enemy_spawn'
     x = 8.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 5.5
+    y = 8.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 7.5
+    y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 12.5
+    y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 13.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 11.5
+    y = 15.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 6.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 7.5
+    target_y = 4.5
+    target_zone = 12
+    x = 12.5
+    y = 12.5
 
 [[zones]]
 decorations = [
@@ -3269,26 +3619,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 7.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 4.5
-    target_y = 4.5
-    target_zone = 13
-    x = 9.5
-    y = 14.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3311,6 +3641,82 @@ width = 16
     label = 'enemy_spawn'
     x = 10.5
     y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 6.5
+    y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 6.5
+    y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 9.5
+    y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 10.5
+    y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 7.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 4.5
+    target_y = 4.5
+    target_zone = 13
+    x = 9.5
+    y = 14.5
 
 [[zones]]
 decorations = [
@@ -3399,26 +3805,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 4.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 4.5
-    target_y = 4.5
-    target_zone = 14
-    x = 10.5
-    y = 13.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3441,6 +3827,82 @@ width = 16
     label = 'enemy_spawn'
     x = 4.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 11.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 4.5
+    y = 5.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 3.5
+    y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 9.5
+    y = 12.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 9.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 7.5
+    y = 15.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 4.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 4.5
+    target_y = 4.5
+    target_zone = 14
+    x = 10.5
+    y = 13.5
 
 [[zones]]
 decorations = [
@@ -3529,26 +3991,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 4.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 13.5
-    target_y = 4.5
-    target_zone = 15
-    x = 10.5
-    y = 13.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3571,6 +4013,82 @@ width = 16
     label = 'enemy_spawn'
     x = 4.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 7.5
+    y = 2.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 15.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 13.5
+    y = 15.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 0.5
+    y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 7.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 4.5
+    y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 11.5
+    y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 10.5
+    y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 4.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 13.5
+    target_y = 4.5
+    target_zone = 15
+    x = 10.5
+    y = 13.5
 
 [[zones]]
 decorations = [
@@ -3730,26 +4248,6 @@ width = 32
     y = 18.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 13.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 15.5
-    y = 30.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 23.5
@@ -3772,6 +4270,124 @@ width = 32
     label = 'enemy_spawn'
     x = 16.5
     y = 11.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 13.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 15.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 16.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 14.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 13.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 14.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 15.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/spikes.png'
+    kind = 'trap'
+    label = 'spikes'
+    x = 16.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 12.5
+    y = 16.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 17.5
+    y = 16.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 10.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 8.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 19.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/traps/flamethrower.png'
+    kind = 'trap'
+    label = 'flamethrower'
+    x = 22.5
+    y = 17.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 13.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 15.5
+    y = 30.5
 
 [[zones]]
 decorations = [

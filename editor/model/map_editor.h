@@ -78,6 +78,8 @@ public:
     bool can_create_portals() const;
     // La zona actual es un nivel de la mazmorra (1 a 10): solo ahí van los spawns de enemigos
     bool can_place_enemy_spawns() const;
+    // Las trampas también van solo en los niveles 1 a 10
+    bool can_place_traps() const;
 
 signals:
     // Señales que avisan a la escena que algo cambió y debe actualizarse.
@@ -95,6 +97,9 @@ private:
     // Zona actual para modificarla desde los comandos
     Zone& edited_zone();
     void clear_overlapped(int row, int col, const Tile& tile);
+    // Quita la trampa de ese tipo de la celda; si no hay, no hace nada
+    void remove_trap(int row, int col, const std::string& label);
+    bool is_dungeon_level() const;
     QString map_name_from_file(const QString& path) const;
 };
 

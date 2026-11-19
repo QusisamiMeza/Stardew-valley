@@ -17,6 +17,9 @@ private:
     const EditorDialogs& dialogs;
 
     void place_dungeon_portal(int row, int col);
+    void place_trap(int row, int col);
+    bool is_occupied(int row, int col) const;
+    void add_selected_entity(int row, int col);
 };
 
 #endif  // ENTITY_PLACER_H
