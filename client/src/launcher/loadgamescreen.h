@@ -4,6 +4,7 @@
 #include <QWidget>
 
 class QListWidgetItem;
+class QPixmap;
 
 namespace Ui {
 class LoadGameScreen;
@@ -16,7 +17,7 @@ public:
     explicit LoadGameScreen(QWidget* parent = nullptr);
     ~LoadGameScreen();
     void addSavedGame(const QString& gameName, const QString& characterName,
-                      const QString& characterImagePath, bool multiplayer);
+                      const QPixmap& characterImage, bool multiplayer);
     void showError(const QString& message);
     void clearSavedGames();
 

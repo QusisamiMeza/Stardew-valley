@@ -155,8 +155,8 @@ void MainWindow::refreshSavedGames() {
         const GameList list = network.list_games(username);
         for (const GameInfo& game: list.games) {
             loadGameScreen->addSavedGame(QString::fromStdString(game.game_name),
-                                         QString::fromStdString(game.player_name), "",
-                                         game.multiplayer);
+                                         QString::fromStdString(game.player_name),
+                                         portrait.render(game.owner_appearance), game.multiplayer);
         }
     } catch (const std::exception&) {
         loadGameScreen->showError("Connection to the server lost");

@@ -73,6 +73,7 @@ add_executable(client
       src/game/audio/audio_manager.cpp
       src/game/audio/sound_manager.cpp
       src/game/audio/sound_catalog.cpp
+      src/launcher/farmerportrait.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

@@ -1,8 +1,9 @@
 #ifndef CHARACTERSCREEN_H
 #define CHARACTERSCREEN_H
 
-#include <QPixmap>
 #include <QWidget>
+
+#include "farmerportrait.h"
 
 namespace Ui {
 class CharacterScreen;
@@ -29,11 +30,8 @@ private:
     int hairIndex = 0;
     int shirtIndex = 0;
     int pantsIndex = 0;
-    QPixmap baseSheet;
-    QPixmap hatSheet;
-    QPixmap hairSheet;
-    QPixmap shirtSheet;
-    QPixmap pantsSheet;
+
+    FarmerPortrait portrait;
 };
 
 #endif  // CHARACTERSCREEN_H
