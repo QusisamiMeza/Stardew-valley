@@ -46,6 +46,9 @@ private:
     void update_music(const PlayerSnapshot& now);
     void update_effects(const PlayerSnapshot& before, const PlayerSnapshot& now);
     void update_steps(const PlayerSnapshot& before, const PlayerSnapshot& now);
+    // True si el jugador local escucha el evento, segun quienes deben escucharlo.
+    bool is_heard(const GameEvent& event, Listeners listeners,
+                  const PlayerSnapshot& local_player) const;
     bool is_in_hearing_range(const GameEvent& event, const PlayerSnapshot& local_player) const;
     void play_effect(const std::string& id, int channel = -1, int loops = 0);
 };

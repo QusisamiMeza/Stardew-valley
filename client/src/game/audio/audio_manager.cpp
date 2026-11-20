@@ -87,15 +87,25 @@ void AudioManager::play_sound_effects_for(const GameEvents& tick_events) {
     }
 
     for (const GameEvent& event: tick_events.events) {
-        if (!is_in_hearing_range(event, *last_snapshot)) {
-            continue;
-        }
-
-        if (const std::optional<std::string> sound_effect_id =
-                    catalog.sound_effect_for(event.type)) {
-            play_effect(*sound_effect_id);
+        const std::optional<EventSound> sound = catalog.sound_effect_for(event.type);
+        if (sound && is_heard(event, sound->listeners, *last_snapshot)) {
+            play_effect(sound->sound_effect_id);
         }
     }
+}
+
+bool AudioManager::is_heard(const GameEvent& event, Listeners listeners,
+                            const PlayerSnapshot& local_player) const {
+    switch (listeners) {
+        case Listeners::NEARBY:
+            return is_in_hearing_range(event, local_player);
+        case Listeners::EVERYONE:
+            return true;
+        case Listeners::ACTOR_ONLY:
+            return event.actor_id == local_player_id;
+    }
+
+    return false;
 }
 
 bool AudioManager::is_in_hearing_range(const GameEvent& event,
