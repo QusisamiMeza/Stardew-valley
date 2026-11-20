@@ -6,6 +6,7 @@
 
 #include "../../../common/protocol/messages/chat_message.h"
 #include "../../../common/protocol/messages/chest_contents.h"
+#include "../../../common/protocol/messages/game_events.h"
 #include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
 #include "../../../common/protocol/protocol_enums.h"
@@ -15,6 +16,9 @@ class GameLoopDelegate {
 public:
     // Notifica el nuevo estado del mundo para transmitir a los clientes.
     virtual void broadcast(const WorldSnapshot& snapshot) = 0;
+
+    // Notifica los eventos de juego confirmados durante el tick.
+    virtual void broadcast_events(const GameEvents& events) = 0;
 
     // Notifica el resultado del intento de ingreso de un cliente.
     virtual void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,

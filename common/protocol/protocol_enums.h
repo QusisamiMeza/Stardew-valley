@@ -29,7 +29,17 @@ enum class ServerEventType : uint8_t {
     INVENTORY_UPDATE = 0x06,
     WORLD_LIST = 0x07,
     GAME_LIST = 0x08,
-    MULTIPLAYER_STATUS = 0x09
+    MULTIPLAYER_STATUS = 0x09,
+    GAME_EVENTS = 0x0A
+};
+
+enum class GameEventType : uint8_t {
+    SOIL_TILLED = 0x01,
+    SOIL_WATERED = 0x02,
+    ROCK_HIT = 0x03,
+    ROCK_BROKEN = 0x04,
+    ENEMY_HIT = 0x05,
+    ENEMY_KILLED = 0x06
 };
 
 enum class JoinStatus : uint8_t {

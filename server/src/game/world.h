@@ -32,6 +32,7 @@
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
+#include "game_event_log.h"
 #include "movement_system.h"
 #include "player.h"
 #include "player_registry.h"
@@ -49,6 +50,7 @@ struct WorldDayReport {
 struct WorldUpdateResult {
     bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
+    std::vector<GameEvent> events;
 };
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
@@ -201,6 +203,7 @@ private:
     PlayerSpawnService player_spawn_service;
     NpcInteractionService npc_interaction_service;
     ToolCatalog tool_catalog;
+    GameEventLog event_log;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.

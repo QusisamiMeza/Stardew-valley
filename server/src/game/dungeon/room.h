@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "../../config/combat_config.h"
+#include "../game_event_log.h"
 #include "../movement_system.h"
 #include "../player.h"
 #include "../player_registry.h"
@@ -55,7 +56,7 @@ public:
     // Aplica el golpe del pico a una roca en la posición tile.
     // Si la roca es destruida, libera el tile en la zona para que vuelva a ser transitable.
     bool hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
-                  uint16_t energy_cost = 2);
+                  GameEventLog& events, uint16_t energy_cost = 2);
 
     HitEnemyResult hit_enemy(Player& player, TilePos tile, uint16_t energy_cost = 2);
     // Abre un cofre abandonado en la posición tile y otorga su recompensa de oro al jugador.

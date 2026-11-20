@@ -78,7 +78,7 @@ void GameLoop::run() {
             break;
         }
 
-        const WorldUpdateResult result = world.update(delta_seconds);
+        WorldUpdateResult result = world.update(delta_seconds);
         gift_manager.update_distances();
 
         victory_manager.check_victory();
@@ -107,6 +107,13 @@ void GameLoop::run() {
         world.fill_snapshot(snapshot);
 
         delegate.broadcast(snapshot);
+
+        if (!result.events.empty()) {
+            GameEvents events;
+            events.tick = snapshot.current_tick;
+            events.events = std::move(result.events);
+            delegate.broadcast_events(events);
+        }
 
         next_tick += TICK;
         if (next_tick < std::chrono::steady_clock::now()) {

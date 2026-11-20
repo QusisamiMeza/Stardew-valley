@@ -7,6 +7,7 @@
 
 #include "game/dungeon/mineral_catalog.h"
 #include "game/dungeon/room.h"
+#include "game/game_event_log.h"
 #include "game/game_limits.h"
 #include "game/world.h"
 #include "map/map_parser.h"
@@ -98,8 +99,9 @@ TEST(DungeonTest, DestroyingRockClearsSolidTile) {
     Player player = make_test_player();
 
     // Golpear hasta destruir (máximo 3 golpes para plata/oro/carbón)
+    GameEventLog events;
     for (int i = 0; i < 5; ++i) {
-        room.hit_rock(player, *dungeon_zone, rock_pos, catalog);
+        room.hit_rock(player, *dungeon_zone, rock_pos, catalog, events);
     }
 
     // Al destruirse, la celda vuelve a ser transitable
@@ -172,7 +174,8 @@ TEST(DungeonTest, HitEmptyTileReturnsFalse) {
     Player player = make_test_player();
 
     // Celda vacía sin rocas
-    EXPECT_FALSE(room.hit_rock(player, *dungeon_zone, TilePos{4, 4}, catalog));
+    GameEventLog events;
+    EXPECT_FALSE(room.hit_rock(player, *dungeon_zone, TilePos{4, 4}, catalog, events));
 }
 
 TEST(DungeonTest, MineralsNeverSpawnOnPortalTiles) {
@@ -379,7 +382,7 @@ void stand_on_entrance_portal(World& world, const Map& map, uint32_t id) {
     world.player(id)->set_position(Position{portal->x, portal->y});
 }
 
-void swing_sword_at(World& world, uint32_t id, TilePos tile) {
+WorldUpdateResult swing_sword_at(World& world, uint32_t id, TilePos tile) {
     world.apply_action(id, Action{.type = ActionType::SELECT_SLOT,
                                   .target_x = 0.0f,
                                   .target_y = 0.0f,
@@ -390,7 +393,7 @@ void swing_sword_at(World& world, uint32_t id, TilePos tile) {
                                   .target_y = static_cast<float>(tile.y) + 0.5f,
                                   .target_entity_id = 0,
                                   .item_slot = 0});
-    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    return world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
 }
 
 }  // namespace
@@ -444,6 +447,70 @@ TEST(DungeonWorldTest, SwordKillsEnemyInTheDungeon) {
 
     EXPECT_FALSE(skeleton->is_alive());
     EXPECT_LT(world.player(HERO_ID)->get_energy(), world.player(HERO_ID)->get_max_energy());
+}
+
+TEST(DungeonWorldTest, SwordHitRecordsEnemyHitEvent) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
+    const TilePos hero_tile = free_pair_start(entrance);
+    const TilePos target{static_cast<uint16_t>(hero_tile.x + 1), hero_tile.y};
+    world.player(HERO_ID)->set_zone_id(entrance.id());
+    world.player(HERO_ID)->set_position(Position{static_cast<float>(hero_tile.x) + 0.5f,
+                                                 static_cast<float>(hero_tile.y) + 0.5f});
+    const Enemy* skeleton =
+            room_of(world, entrance.id()).place_enemy(entrance, EnemyType::SKELETON, target);
+
+    const WorldUpdateResult result = swing_sword_at(world, HERO_ID, target);
+
+    ASSERT_TRUE(skeleton->is_alive());
+    ASSERT_EQ(result.events.size(), 1u);
+    const GameEvent& event = result.events[0];
+    EXPECT_EQ(event.type, GameEventType::ENEMY_HIT);
+    EXPECT_EQ(event.actor_id, HERO_ID);
+    EXPECT_EQ(event.zone_id, entrance.id());
+    EXPECT_EQ(event.tile_x, target.x);
+    EXPECT_EQ(event.tile_y, target.y);
+}
+
+TEST(DungeonWorldTest, SwordKillRecordsEnemyKilledEvent) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
+    const TilePos hero_tile = free_pair_start(entrance);
+    const TilePos target{static_cast<uint16_t>(hero_tile.x + 1), hero_tile.y};
+    world.player(HERO_ID)->set_zone_id(entrance.id());
+    world.player(HERO_ID)->set_position(Position{static_cast<float>(hero_tile.x) + 0.5f,
+                                                 static_cast<float>(hero_tile.y) + 0.5f});
+    const Enemy* skeleton =
+            room_of(world, entrance.id()).place_enemy(entrance, EnemyType::SKELETON, target);
+
+    WorldUpdateResult result;
+    for (int swing = 0; swing < 20 && skeleton->is_alive(); ++swing) {
+        result = swing_sword_at(world, HERO_ID, target);
+    }
+
+    ASSERT_FALSE(skeleton->is_alive());
+    ASSERT_EQ(result.events.size(), 1u);
+    EXPECT_EQ(result.events[0].type, GameEventType::ENEMY_KILLED);
+}
+
+TEST(DungeonWorldTest, SwordMissRecordsNoEvent) {
+    const Map map = load_test_map();
+    World world(map);
+    ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
+    const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
+    const TilePos hero_tile = free_pair_start(entrance);
+    const TilePos target{static_cast<uint16_t>(hero_tile.x + 1), hero_tile.y};
+    world.player(HERO_ID)->set_zone_id(entrance.id());
+    world.player(HERO_ID)->set_position(Position{static_cast<float>(hero_tile.x) + 0.5f,
+                                                 static_cast<float>(hero_tile.y) + 0.5f});
+
+    const WorldUpdateResult result = swing_sword_at(world, HERO_ID, target);
+
+    EXPECT_TRUE(result.events.empty());
 }
 
 TEST(DungeonWorldTest, SwordOutsideTheDungeonDoesNothing) {

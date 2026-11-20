@@ -23,6 +23,7 @@ public:
     }
 
     void broadcast(const WorldSnapshot&) override {}
+    void broadcast_events(const GameEvents&) override {}
     void respond_join(uint32_t, JoinStatus, const std::string&, const std::string&) override {}
     void send_inventory(uint32_t client_id, const Inventory&) override {
         inventory_updates.push_back(client_id);

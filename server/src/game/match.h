@@ -67,6 +67,9 @@ public:
     // Envía el estado del mundo a todos los jugadores activos.
     void broadcast(const WorldSnapshot& snapshot) override;
 
+    // Envía los eventos del tick a todos los jugadores activos.
+    void broadcast_events(const GameEvents& events) override;
+
     // Retorna la cantidad de clientes conectados.
     std::size_t client_count() const;
 

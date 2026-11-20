@@ -67,6 +67,7 @@ public:
     std::vector<ChatMessage> broadcasted;
 
     void broadcast(const WorldSnapshot&) override {}
+    void broadcast_events(const GameEvents&) override {}
     void respond_join(uint32_t, JoinStatus, const std::string&, const std::string&) override {}
     void send_inventory(uint32_t, const Inventory&) override {}
     void deliver_chat(uint32_t, const ChatMessage& message) override {
@@ -371,6 +372,56 @@ TEST_F(WorldTest, HoeTillsTheTileInFront) {
 }
 
 // Arar cansa. Con 100 de energia y 2 por golpe queda en 98%.
+TEST_F(WorldTest, TillingRecordsSoilTilledEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    start_use_tool(world, 1);
+
+    const WorldUpdateResult result = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    ASSERT_EQ(result.events.size(), 1u);
+    const GameEvent& event = result.events[0];
+    EXPECT_EQ(event.type, GameEventType::SOIL_TILLED);
+    EXPECT_EQ(event.actor_id, 1u);
+    EXPECT_EQ(event.zone_id, default_map::ZONE_FARM);
+    EXPECT_EQ(event.tile_x, 8u);
+    EXPECT_EQ(event.tile_y, 9u);
+}
+
+TEST_F(WorldTest, TillingTheSameTileTwiceRecordsOnlyOneEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    use_tool(world, 1);
+
+    start_use_tool(world, 1);
+    const WorldUpdateResult result = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    EXPECT_TRUE(result.events.empty());
+}
+
+TEST_F(WorldTest, TillingASolidTileRecordsNoEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    walk(world, 1, 0.0f, -1.0f, 5.0f);
+
+    start_use_tool(world, 1);
+    const WorldUpdateResult result = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    EXPECT_TRUE(result.events.empty());
+}
+
+TEST_F(WorldTest, TillingOutsideTheFarmRecordsNoEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    walk(world, 1, 0.0f, 1.0f, 4.0f);
+    ASSERT_EQ(world.player(1)->zone_id(), default_map::ZONE_TOWN);
+
+    start_use_tool(world, 1);
+    const WorldUpdateResult result = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    EXPECT_TRUE(result.events.empty());
+}
+
 TEST_F(WorldTest, TillingSpendsEnergy) {
     World world = make_world();
     equip(world, 1, 2);
@@ -575,6 +626,24 @@ TEST_F(WorldTest, WateringCanWetsTilledSoil) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
+TEST_F(WorldTest, WateringTilledSoilRecordsSoilWateredEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    use_tool(world, 1);
+    equip(world, 1, 1);
+
+    start_use_tool(world, 1);
+    const WorldUpdateResult result = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    ASSERT_EQ(result.events.size(), 1u);
+    const GameEvent& event = result.events[0];
+    EXPECT_EQ(event.type, GameEventType::SOIL_WATERED);
+    EXPECT_EQ(event.actor_id, 1u);
+    EXPECT_EQ(event.zone_id, default_map::ZONE_FARM);
+    EXPECT_EQ(event.tile_x, 8u);
+    EXPECT_EQ(event.tile_y, 9u);
+}
+
 // Regar el pasto no existe: sin arar antes, no pasa nada y no se cobra.
 TEST_F(WorldTest, WateringCanDoesNothingOnUntilledGround) {
     World world = make_world();
@@ -584,6 +653,28 @@ TEST_F(WorldTest, WateringCanDoesNothingOnUntilledGround) {
 
     EXPECT_TRUE(tiles_of(world).empty());
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+TEST_F(WorldTest, WateringUntilledGroundRecordsNoEvent) {
+    World world = make_world();
+    equip(world, 1, 1);
+
+    start_use_tool(world, 1);
+    const WorldUpdateResult result = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+
+    EXPECT_TRUE(result.events.empty());
+}
+
+TEST_F(WorldTest, GameEventsAreClearedAfterTheTick) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    start_use_tool(world, 1);
+
+    const WorldUpdateResult first_tick = world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    ASSERT_FALSE(first_tick.events.empty());
+
+    const WorldUpdateResult next_tick = world.update(0.016f);
+    EXPECT_TRUE(next_tick.events.empty());
 }
 
 // Regar dos veces la misma celda no vuelve a cansar.

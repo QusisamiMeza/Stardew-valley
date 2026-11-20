@@ -1,3 +1,6 @@
+#include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <thread>
@@ -95,6 +98,14 @@ protected:
         EXPECT_EQ(actual.current_action, expected.current_action);
         EXPECT_EQ(actual.equipped_item_id, expected.equipped_item_id);
         EXPECT_EQ(actual.gold, expected.gold);
+    }
+
+    void expect_game_event_eq(const GameEvent& actual, const GameEvent& expected) {
+        EXPECT_EQ(actual.type, expected.type);
+        EXPECT_EQ(actual.actor_id, expected.actor_id);
+        EXPECT_EQ(actual.zone_id, expected.zone_id);
+        EXPECT_EQ(actual.tile_x, expected.tile_x);
+        EXPECT_EQ(actual.tile_y, expected.tile_y);
     }
 };
 
@@ -490,6 +501,78 @@ TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
     EXPECT_EQ(received.player_id, 42);
     EXPECT_EQ(received.equipped_slot, 5);
     EXPECT_TRUE(received.slots.empty());
+}
+
+// ============================================================
+// GAME EVENTS (servidor -> cliente)
+// ============================================================
+
+TEST_F(ProtocolTest, GameEvents_MultipleEventsRoundTrip) {
+    GameEvents sent{
+            .tick = 12345,
+            .events =
+                    {
+                            {.type = GameEventType::SOIL_TILLED,
+                             .actor_id = 7,
+                             .zone_id = 2,
+                             .tile_x = 10,
+                             .tile_y = 11},
+                            {.type = GameEventType::ROCK_BROKEN,
+                             .actor_id = 8,
+                             .zone_id = 5,
+                             .tile_x = 20,
+                             .tile_y = 21},
+                            {.type = GameEventType::ENEMY_KILLED,
+                             .actor_id = 9,
+                             .zone_id = 6,
+                             .tile_x = 30,
+                             .tile_y = 31},
+                    },
+    };
+
+    server_proto->send_game_events(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::GAME_EVENTS);
+
+    GameEvents received = client_proto->receive_game_events();
+    EXPECT_EQ(received.tick, sent.tick);
+    ASSERT_EQ(received.events.size(), sent.events.size());
+
+    for (std::size_t index = 0; index < sent.events.size(); ++index) {
+        expect_game_event_eq(received.events[index], sent.events[index]);
+    }
+}
+
+TEST_F(ProtocolTest, GameEvents_EmptyRoundTrip) {
+    GameEvents sent{.tick = 999, .events = {}};
+
+    server_proto->send_game_events(sent);
+    client_proto->receive_event_type();
+
+    GameEvents received = client_proto->receive_game_events();
+    EXPECT_EQ(received.tick, 999u);
+    EXPECT_TRUE(received.events.empty());
+}
+
+TEST_F(ProtocolTest, GameEvents_ExtremeValuesRoundTrip) {
+    GameEvents sent{
+            .tick = std::numeric_limits<uint32_t>::max(),
+            .events =
+                    {
+                            {.type = GameEventType::ROCK_HIT,
+                             .actor_id = std::numeric_limits<uint32_t>::max(),
+                             .zone_id = std::numeric_limits<uint16_t>::max(),
+                             .tile_x = std::numeric_limits<uint16_t>::max(),
+                             .tile_y = std::numeric_limits<uint16_t>::max()},
+                    },
+    };
+
+    server_proto->send_game_events(sent);
+    client_proto->receive_event_type();
+
+    GameEvents received = client_proto->receive_game_events();
+    EXPECT_EQ(received.tick, sent.tick);
+    ASSERT_EQ(received.events.size(), 1u);
+    expect_game_event_eq(received.events[0], sent.events[0]);
 }
 
 // ============================================================

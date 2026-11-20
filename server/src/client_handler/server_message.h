@@ -5,6 +5,7 @@
 
 #include "../../../common/protocol/messages/chat_message.h"
 #include "../../../common/protocol/messages/chest_contents.h"
+#include "../../../common/protocol/messages/game_events.h"
 #include "../../../common/protocol/messages/game_info.h"
 #include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/join_response.h"
@@ -16,6 +17,7 @@
 // salida. Es un variant: agregar un evento nuevo (mapa, chat, inventario) es
 // sumarle una alternativa, sin tocar el Sender.
 using ServerMessage = std::variant<JoinResponse, WorldSnapshot, ChatMessage, Inventory,
-                                   ChestContents, WorldList, GameList, MultiplayerStatus>;
+                                   ChestContents, WorldList, GameList, MultiplayerStatus,
+                                   GameEvents>;
 
 #endif  // SERVER_MESSAGE_H

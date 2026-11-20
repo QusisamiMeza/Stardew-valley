@@ -237,6 +237,32 @@ InventorySlot ClientProtocol::receive_inventory_slot() {
     return slot;
 }
 
+GameEvent ClientProtocol::receive_game_event() {
+    GameEvent event;
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    event.type = static_cast<GameEventType>(type_raw);
+
+    uint32_t actor_id_net;
+    socket.recvall(&actor_id_net, sizeof(actor_id_net));
+    event.actor_id = ntohl(actor_id_net);
+
+    uint16_t zone_id_net;
+    socket.recvall(&zone_id_net, sizeof(zone_id_net));
+    event.zone_id = ntohs(zone_id_net);
+
+    uint16_t tile_x_net;
+    socket.recvall(&tile_x_net, sizeof(tile_x_net));
+    event.tile_x = ntohs(tile_x_net);
+
+    uint16_t tile_y_net;
+    socket.recvall(&tile_y_net, sizeof(tile_y_net));
+    event.tile_y = ntohs(tile_y_net);
+
+    return event;
+}
+
 // Metodos de envio (c->s)
 
 void ClientProtocol::send_create_game(const CreateGame& dto) {
@@ -412,6 +438,18 @@ Inventory ClientProtocol::receive_inventory() {
     socket.recvall(&dto.equipped_slot, sizeof(dto.equipped_slot));
 
     dto.slots = receive_vector<InventorySlot>([this]() { return receive_inventory_slot(); });
+
+    return dto;
+}
+
+GameEvents ClientProtocol::receive_game_events() {
+    GameEvents dto;
+
+    uint32_t tick_net;
+    socket.recvall(&tick_net, sizeof(tick_net));
+    dto.tick = ntohl(tick_net);
+
+    dto.events = receive_vector<GameEvent>([this]() { return receive_game_event(); });
 
     return dto;
 }

@@ -432,6 +432,7 @@ WorldUpdateResult World::update(float delta_seconds) {
         result.day_ended = true;
     }
 
+    result.events = event_log.take();
     return result;
 }
 
@@ -544,12 +545,12 @@ bool World::apply_tool_use(Player& player_ref, const PendingToolUse& use) {
 }
 
 void World::till_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
-    farming_system.till(farm, player_ref, zone, tile, config.player.tool_energy_cost);
+    farming_system.till(farm, player_ref, zone, tile, config.player.tool_energy_cost, event_log);
 }
 
 void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
     farming_system.water(farm, player_ref, zone, tile, config.player.tool_energy_cost,
-                         clock.elapsed());
+                         clock.elapsed(), event_log);
 }
 
 void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
@@ -561,7 +562,8 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
     if (zone.type() == ZoneType::DUNGEON) {
         Zone* mutable_zone = world_map.find_zone(zone.id());
         if (mutable_zone != nullptr) {
-            dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
+            dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, event_log,
+                                   config.player.tool_energy_cost);
         }
     }
 }
@@ -591,6 +593,17 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
         if (result.death_event.has_value()) {
             CommunityRewardContext reward_context = create_reward_context();
             town.get_community_center().register_enemy_kill(*result.death_event, reward_context);
+        }
+
+        if (result.hit_occurred) {
+            const GameEventType event_type = result.death_event.has_value()
+                                                     ? GameEventType::ENEMY_KILLED
+                                                     : GameEventType::ENEMY_HIT;
+            event_log.record(GameEvent{.type = event_type,
+                                       .actor_id = player_ref.get_id(),
+                                       .zone_id = zone.id(),
+                                       .tile_x = tile.x,
+                                       .tile_y = tile.y});
         }
     }
     std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
