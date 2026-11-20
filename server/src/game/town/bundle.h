@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../game_event_log.h"
 
 class PlayerRegistry;
 class Farm;
@@ -16,6 +17,7 @@ struct CommunityRewardContext {
     PlayerRegistry& players;
     Farm& farm;
     Town& town;
+    GameEventLog& events;
 };
 
 struct ItemRequirement {

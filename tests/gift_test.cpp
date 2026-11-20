@@ -46,9 +46,10 @@ Map load_test_map() {
 }  // namespace
 
 TEST(GiftTest, ProposeGiftSuccess) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -76,9 +77,10 @@ TEST(GiftTest, ProposeGiftSuccess) {
 }
 
 TEST(GiftTest, ProposeGiftRejectsToolsAndEmptyHand) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -109,9 +111,10 @@ TEST(GiftTest, ProposeGiftRejectsToolsAndEmptyHand) {
 }
 
 TEST(GiftTest, ProposeGiftRejectsSelfAndOutOfReach) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -138,9 +141,10 @@ TEST(GiftTest, ProposeGiftRejectsSelfAndOutOfReach) {
 }
 
 TEST(GiftTest, ProposeGiftRejectsWhenAlreadyPending) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -177,9 +181,10 @@ TEST(GiftTest, ProposeGiftRejectsWhenAlreadyPending) {
 }
 
 TEST(GiftTest, AcceptGiftTransfersItemAtomically) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -211,10 +216,59 @@ TEST(GiftTest, AcceptGiftTransfersItemAtomically) {
               std::string::npos);
 }
 
-TEST(GiftTest, DeclineGiftCancelsProposal) {
-    World world(load_test_map());
+TEST(GiftTest, AcceptedGiftRecordsGiftReceivedEventAtTheReceiver) {
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    ASSERT_TRUE(world.add_player(2, "bob"));
+    world.player(1)->set_zone_id(0);
+    world.player(2)->set_zone_id(0);
+    world.player(1)->set_position(Position(5.0f, 5.0f));
+    world.player(2)->set_position(Position(5.5f, 5.0f));
+    world.player(1)->add_item(ItemType::POTATO, 2, 2);
+    world.player(1)->select_slot(8);
+
+    gifts.make_gift(1, 2);
+    gifts.handle_command(2, "/accept");
+
+    const std::vector<GameEvent> recorded = events.take();
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].type, GameEventType::GIFT_RECEIVED);
+    EXPECT_EQ(recorded[0].actor_id, 2u);
+    EXPECT_EQ(recorded[0].zone_id, 0u);
+    EXPECT_EQ(recorded[0].tile_x, 5u);
+    EXPECT_EQ(recorded[0].tile_y, 5u);
+}
+
+TEST(GiftTest, DeclinedGiftRecordsNoEvent) {
+    GameEventLog events;
+    World world(load_test_map(), events);
+    FakeDelegate delegate;
+    GiftManager gifts(world, delegate, events);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    ASSERT_TRUE(world.add_player(2, "bob"));
+    world.player(1)->set_zone_id(0);
+    world.player(2)->set_zone_id(0);
+    world.player(1)->set_position(Position(5.0f, 5.0f));
+    world.player(2)->set_position(Position(5.5f, 5.0f));
+    world.player(1)->add_item(ItemType::POTATO, 2, 0);
+    world.player(1)->select_slot(8);
+
+    gifts.make_gift(1, 2);
+    gifts.handle_command(2, "/decline");
+
+    EXPECT_TRUE(events.take().empty());
+}
+
+TEST(GiftTest, DeclineGiftCancelsProposal) {
+    GameEventLog events;
+    World world(load_test_map(), events);
+    FakeDelegate delegate;
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -250,9 +304,10 @@ TEST(GiftTest, DeclineGiftCancelsProposal) {
 }
 
 TEST(GiftTest, AutoCancelWhenPlayersMoveAway) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -287,9 +342,10 @@ TEST(GiftTest, AutoCancelWhenPlayersMoveAway) {
 }
 
 TEST(GiftTest, CancelOnPlayerLeft) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -315,9 +371,10 @@ TEST(GiftTest, CancelOnPlayerLeft) {
 }
 
 TEST(GiftTest, AcceptRejectsWhenGiverSwitchesSlot) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -350,9 +407,10 @@ TEST(GiftTest, AcceptRejectsWhenGiverSwitchesSlot) {
 }
 
 TEST(GiftTest, ProposeRejectsUnconsciousPlayers) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -386,9 +444,10 @@ TEST(GiftTest, ProposeRejectsUnconsciousPlayers) {
 }
 
 TEST(GiftTest, PreservesQualityAndStacksIntoExistingSlot) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -421,9 +480,10 @@ TEST(GiftTest, PreservesQualityAndStacksIntoExistingSlot) {
 }
 
 TEST(GiftTest, SingleItemGiftEmptiesGiverSlot) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -451,9 +511,10 @@ TEST(GiftTest, SingleItemGiftEmptiesGiverSlot) {
 }
 
 TEST(GiftTest, HandlesCommandWithTrailingWhitespaceAndArguments) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));
@@ -478,9 +539,10 @@ TEST(GiftTest, HandlesCommandWithTrailingWhitespaceAndArguments) {
 }
 
 TEST(GiftTest, AutoCancelWhenPlayerChangesZone) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     FakeDelegate delegate;
-    GiftManager gifts(world, delegate);
+    GiftManager gifts(world, delegate, events);
 
     ASSERT_TRUE(world.add_player(1, "alice"));
     ASSERT_TRUE(world.add_player(2, "bob"));

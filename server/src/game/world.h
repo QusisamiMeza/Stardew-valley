@@ -50,14 +50,13 @@ struct WorldDayReport {
 struct WorldUpdateResult {
     bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
-    std::vector<GameEvent> events;
 };
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
 // colisiones y transiciones de los jugadores.
 class World {
 public:
-    explicit World(Map world_map, GameConfig game_config = {});
+    explicit World(Map world_map, GameEventLog& event_log, GameConfig game_config = {});
 
     // Metodos de persistencia
 
@@ -203,7 +202,7 @@ private:
     PlayerSpawnService player_spawn_service;
     NpcInteractionService npc_interaction_service;
     ToolCatalog tool_catalog;
-    GameEventLog event_log;
+    GameEventLog& event_log;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
@@ -250,6 +249,8 @@ private:
     std::map<ToolKind, ToolHandler> tool_handlers;
 
     void register_tool_handlers();
+    // Hace que el desmayo del jugador quede registrado como PLAYER_FAINTED.
+    void record_faints_of(Player& player);
 
     // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
     // cliente, ya validada. No aplica nada al mundo.

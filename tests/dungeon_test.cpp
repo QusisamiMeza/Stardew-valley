@@ -15,8 +15,6 @@
 
 #include "default_map_zones.h"
 
-#include "default_map_zones.h"
-
 namespace {
 
 Map load_test_map() {
@@ -35,6 +33,7 @@ Player make_test_player() {
 
 const Zone* find_dungeon_zone(const Map& map, uint8_t level) {
     for (const Zone& zone: map.zones()) {
+        // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == level) {
             return &zone;
         }
@@ -55,6 +54,7 @@ TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
     for (uint8_t lvl = 0; lvl <= 10; ++lvl) {
         bool found = false;
         for (const auto& room: dungeon.get_rooms()) {
+            // cppcheck-suppress useStlAlgorithm
             if (room.get_level() == lvl) {
                 found = true;
                 break;
@@ -156,7 +156,8 @@ TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
 }
 
 TEST(DungeonTest, WorldIntegratesDungeonAndRegeneratesOnDayAdvance) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     EXPECT_EQ(world.get_dungeon().get_rooms().size(), 11u);
 
     // Avance de día no debe crashear y debe ejecutar la regeneración
@@ -222,7 +223,8 @@ TEST(DungeonTest, FindRoomWithInvalidZoneReturnsNullptr) {
 
 TEST(DungeonTest, ChangeLevelClampsToDungeonBounds) {
     Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     const Zone* level_one = find_dungeon_zone(map, 1);
@@ -248,7 +250,8 @@ TEST(DungeonTest, ChangeLevelClampsToDungeonBounds) {
 
 TEST(DungeonTest, ChangeLevelDoesNotMoveWhenAlreadyAtClampedLevel) {
     Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     const Zone* entrance = find_dungeon_zone(map, DUNGEON_ENTRANCE_LEVEL);
@@ -276,7 +279,8 @@ TEST(DungeonTest, ChangeLevelDoesNotMoveWhenAlreadyAtClampedLevel) {
 
 TEST(DungeonTest, ChangeLevelMovesByRequestedDeltaWithinBounds) {
     Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     const Zone* level_one = find_dungeon_zone(map, 1);
@@ -291,7 +295,8 @@ TEST(DungeonTest, ChangeLevelMovesByRequestedDeltaWithinBounds) {
 }
 
 TEST(DungeonTest, PickaxeOutsideDungeonDoesNotHitDungeonRooms) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     // Jugador en la granja (zona 0)
@@ -400,7 +405,8 @@ WorldUpdateResult swing_sword_at(World& world, uint32_t id, TilePos tile) {
 
 TEST(DungeonWorldTest, EnteringAnEmptyRoomRepopulatesIt) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     place_crowd(world, map, default_map::ZONE_DUNGEON_LEVEL_1);
     stand_on_entrance_portal(world, map, HERO_ID);
@@ -413,7 +419,8 @@ TEST(DungeonWorldTest, EnteringAnEmptyRoomRepopulatesIt) {
 
 TEST(DungeonWorldTest, EnteringAnOccupiedRoomKeepsItsEnemies) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     ASSERT_TRUE(world.add_player(SIDEKICK_ID, "bob"));
     world.player(SIDEKICK_ID)->set_zone_id(default_map::ZONE_DUNGEON_LEVEL_1);
@@ -430,7 +437,8 @@ TEST(DungeonWorldTest, EnteringAnOccupiedRoomKeepsItsEnemies) {
 // La entrada no tiene enemigos propios: el unico es el que pone el test.
 TEST(DungeonWorldTest, SwordKillsEnemyInTheDungeon) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
     const TilePos hero_tile = free_pair_start(entrance);
@@ -451,7 +459,8 @@ TEST(DungeonWorldTest, SwordKillsEnemyInTheDungeon) {
 
 TEST(DungeonWorldTest, SwordHitRecordsEnemyHitEvent) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
     const TilePos hero_tile = free_pair_start(entrance);
@@ -462,11 +471,12 @@ TEST(DungeonWorldTest, SwordHitRecordsEnemyHitEvent) {
     const Enemy* skeleton =
             room_of(world, entrance.id()).place_enemy(entrance, EnemyType::SKELETON, target);
 
-    const WorldUpdateResult result = swing_sword_at(world, HERO_ID, target);
+    swing_sword_at(world, HERO_ID, target);
+    const std::vector<GameEvent> recorded = events.take();
 
     ASSERT_TRUE(skeleton->is_alive());
-    ASSERT_EQ(result.events.size(), 1u);
-    const GameEvent& event = result.events[0];
+    ASSERT_EQ(recorded.size(), 1u);
+    const GameEvent& event = recorded[0];
     EXPECT_EQ(event.type, GameEventType::ENEMY_HIT);
     EXPECT_EQ(event.actor_id, HERO_ID);
     EXPECT_EQ(event.zone_id, entrance.id());
@@ -476,7 +486,8 @@ TEST(DungeonWorldTest, SwordHitRecordsEnemyHitEvent) {
 
 TEST(DungeonWorldTest, SwordKillRecordsEnemyKilledEvent) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
     const TilePos hero_tile = free_pair_start(entrance);
@@ -487,19 +498,22 @@ TEST(DungeonWorldTest, SwordKillRecordsEnemyKilledEvent) {
     const Enemy* skeleton =
             room_of(world, entrance.id()).place_enemy(entrance, EnemyType::SKELETON, target);
 
-    WorldUpdateResult result;
+    std::vector<GameEvent> last_swing_events;
     for (int swing = 0; swing < 20 && skeleton->is_alive(); ++swing) {
-        result = swing_sword_at(world, HERO_ID, target);
+        swing_sword_at(world, HERO_ID, target);
+        last_swing_events = events.take();
     }
 
     ASSERT_FALSE(skeleton->is_alive());
-    ASSERT_EQ(result.events.size(), 1u);
-    EXPECT_EQ(result.events[0].type, GameEventType::ENEMY_KILLED);
+    ASSERT_EQ(last_swing_events.size(), 1u);
+    // cppcheck-suppress containerOutOfBounds
+    EXPECT_EQ(last_swing_events[0].type, GameEventType::ENEMY_KILLED);
 }
 
 TEST(DungeonWorldTest, SwordMissRecordsNoEvent) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     const Zone& entrance = zone_of(map, default_map::ZONE_DUNGEON_ENTRANCE);
     const TilePos hero_tile = free_pair_start(entrance);
@@ -508,14 +522,15 @@ TEST(DungeonWorldTest, SwordMissRecordsNoEvent) {
     world.player(HERO_ID)->set_position(Position{static_cast<float>(hero_tile.x) + 0.5f,
                                                  static_cast<float>(hero_tile.y) + 0.5f});
 
-    const WorldUpdateResult result = swing_sword_at(world, HERO_ID, target);
+    swing_sword_at(world, HERO_ID, target);
 
-    EXPECT_TRUE(result.events.empty());
+    EXPECT_TRUE(events.take().empty());
 }
 
 TEST(DungeonWorldTest, SwordOutsideTheDungeonDoesNothing) {
     const Map map = load_test_map();
-    World world(map);
+    GameEventLog events;
+    World world(map, events);
     ASSERT_TRUE(world.add_player(HERO_ID, "alice"));
     world.player(HERO_ID)->set_zone_id(default_map::ZONE_FARM);
     world.player(HERO_ID)->set_position(Position{5.5f, 5.5f});
@@ -527,7 +542,8 @@ TEST(DungeonWorldTest, SwordOutsideTheDungeonDoesNothing) {
 }
 
 TEST(DungeonWorldTest, WorldSnapshotOnlyIncludesOccupiedRooms) {
-    World world(load_test_map());
+    GameEventLog events;
+    World world(load_test_map(), events);
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     // En la granja: ninguna sala tiene jugadores, no viaja ningun enemigo.

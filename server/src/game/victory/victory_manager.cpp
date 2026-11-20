@@ -1,7 +1,11 @@
 #include "victory_manager.h"
 
-VictoryManager::VictoryManager(const CommunityCenter& community_center, VictoryNotifier& notifier):
-        community_center(community_center), notifier(notifier), victory_achieved(false) {}
+VictoryManager::VictoryManager(const CommunityCenter& community_center, VictoryNotifier& notifier,
+                               GameEventLog& event_log):
+        community_center(community_center),
+        notifier(notifier),
+        event_log(event_log),
+        victory_achieved(false) {}
 
 void VictoryManager::check_victory() {
     if (victory_achieved) {
@@ -14,6 +18,7 @@ void VictoryManager::check_victory() {
 
     victory_achieved = true;
     notifier.notify_victory();
+    event_log.record(GameEvent{.type = GameEventType::GAME_WON});
 }
 
 void VictoryManager::notify_late_joiner(uint32_t client_id) {

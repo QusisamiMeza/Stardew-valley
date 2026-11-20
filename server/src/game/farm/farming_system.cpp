@@ -103,7 +103,7 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
 
 
 void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                            uint16_t energy_cost, Rng& rng) const {
+                            uint16_t energy_cost, Rng& rng, GameEventLog& events) const {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -129,6 +129,12 @@ void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, Ti
     farm.harvest(tile);
     // La energia se cobra al final y solo si la accion se hizo.
     player_ref.spend_energy(energy_cost);
+
+    events.record(GameEvent{.type = GameEventType::CROP_HARVESTED,
+                            .actor_id = player_ref.get_id(),
+                            .zone_id = zone.id(),
+                            .tile_x = tile.x,
+                            .tile_y = tile.y});
 
     std::cout << "Jugador " << player_ref.get_id() << " cosecha " << crop_name(data->type)
               << " de calidad " << quality::name_of(level) << " en la celda (" << tile.x << ", "

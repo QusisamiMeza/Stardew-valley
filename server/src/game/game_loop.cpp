@@ -28,12 +28,13 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         match_code(std::move(match_code)),
         delegate(delegate),
         current_tick(0),
-        world(std::move(world_map), config),
+        event_log(),
+        world(std::move(world_map), event_log, config),
         chat_manager(world, delegate),
         cheat_manager(world),
-        gift_manager(world, delegate),
+        gift_manager(world, delegate, event_log),
         victory_notifier(chat_manager),
-        victory_manager(world.get_town().get_community_center(), victory_notifier) {
+        victory_manager(world.get_town().get_community_center(), victory_notifier, event_log) {
 
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
@@ -85,6 +86,8 @@ void GameLoop::run() {
 
         if (result.day_ended) {
             const WorldDayReport report = world.advance_day();
+            // Evento global: no ocurre en una celda ni lo causa un jugador.
+            event_log.record(GameEvent{.type = GameEventType::DAY_STARTED});
             if (report.animals.ready_cows > 0) {
                 chat_manager.broadcast_system_info("Hay vacas listas para dar leche.");
             }
@@ -107,13 +110,7 @@ void GameLoop::run() {
         world.fill_snapshot(snapshot);
 
         delegate.broadcast(snapshot);
-
-        if (!result.events.empty()) {
-            GameEvents events;
-            events.tick = snapshot.current_tick;
-            events.events = std::move(result.events);
-            delegate.broadcast_events(events);
-        }
+        broadcast_events();
 
         next_tick += TICK;
         if (next_tick < std::chrono::steady_clock::now()) {
@@ -123,6 +120,18 @@ void GameLoop::run() {
     }
 
     persistence.persist(metadata, world, pending_players, match_code);
+}
+
+void GameLoop::broadcast_events() {
+    std::vector<GameEvent> tick_events = event_log.take();
+    if (tick_events.empty()) {
+        return;
+    }
+
+    GameEvents events;
+    events.tick = current_tick;
+    events.events = std::move(tick_events);
+    delegate.broadcast_events(events);
 }
 
 void GameLoop::dispatch_command(const GameCommand& command) {

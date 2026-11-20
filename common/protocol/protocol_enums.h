@@ -39,7 +39,16 @@ enum class GameEventType : uint8_t {
     ROCK_HIT = 0x03,
     ROCK_BROKEN = 0x04,
     ENEMY_HIT = 0x05,
-    ENEMY_KILLED = 0x06
+    ENEMY_KILLED = 0x06,
+    CROP_HARVESTED = 0x07,
+    MILK_COLLECTED = 0x08,
+    EGG_COLLECTED = 0x09,
+    ITEM_PURCHASED = 0x0A,
+    BUNDLE_COMPLETED = 0x0B,
+    PLAYER_FAINTED = 0x0C,
+    GIFT_RECEIVED = 0x0D,
+    DAY_STARTED = 0x0E,
+    GAME_WON = 0x0F
 };
 
 enum class JoinStatus : uint8_t {

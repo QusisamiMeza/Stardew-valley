@@ -27,7 +27,7 @@ public:
 
     // rng para el factor de suerte de la calidad del producto cosechado.
     void harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                 uint16_t energy_cost, Rng& rng) const;
+                 uint16_t energy_cost, Rng& rng, GameEventLog& events) const;
 };
 
 #endif  // FARMING_SYSTEM_H

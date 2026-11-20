@@ -2,8 +2,12 @@
 
 #include "../game_limits.h"
 
-GiftManager::GiftManager(World& world, GameLoopDelegate& delegate):
-        world(world), delegate(delegate), command_handlers(), pending_by_receiver() {
+GiftManager::GiftManager(World& world, GameLoopDelegate& delegate, GameEventLog& event_log):
+        world(world),
+        delegate(delegate),
+        event_log(event_log),
+        command_handlers(),
+        pending_by_receiver() {
     register_command_handlers();
 }
 
@@ -158,6 +162,12 @@ void GiftManager::execute_gift_transfer(Player& giver, Player& receiver, const P
     delegate.send_inventory(gift.giver_id, giver.to_inventory());
     delegate.send_inventory(gift.receiver_id, receiver.to_inventory());
 
+    event_log.record(GameEvent{.type = GameEventType::GIFT_RECEIVED,
+                               .actor_id = gift.receiver_id,
+                               .zone_id = receiver.zone_id(),
+                               .tile_x = tile_coord(receiver.position().x),
+                               .tile_y = tile_coord(receiver.position().y)});
+
     notify_system(gift.giver_id, receiver.name() + " acepto tu regalo.");
     notify_system(gift.receiver_id, "Aceptaste el regalo de " + giver.name() + ".");
 }
@@ -215,8 +225,8 @@ void GiftManager::handle_decline(uint32_t receiver_id) {
     const PendingGift gift = it->second;
     pending_by_receiver.erase(it);
 
-    Player* giver = world.player(gift.giver_id);
-    Player* receiver = world.player(receiver_id);
+    const Player* giver = world.player(gift.giver_id);
+    const Player* receiver = world.player(receiver_id);
 
     const std::string receiver_name = receiver != nullptr ? receiver->name() : "El destinatario";
     const std::string giver_name = giver != nullptr ? giver->name() : "El emisor";

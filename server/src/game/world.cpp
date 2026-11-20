@@ -12,7 +12,7 @@
 
 #include "game_limits.h"
 
-World::World(Map world_map, GameConfig game_config):
+World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         world_map(std::move(world_map)),
         config(std::move(game_config)),
         farm(),
@@ -22,7 +22,8 @@ World::World(Map world_map, GameConfig game_config):
         players(),
         action_handlers(),
         interaction_handlers(),
-        bed_manager() {
+        bed_manager(),
+        event_log(event_log) {
     const Zone* house_zone = nullptr;
     for (const Zone& zone: this->world_map.zones()) {
         if (zone.type() == ZoneType::BARN) {
@@ -39,8 +40,24 @@ World::World(Map world_map, GameConfig game_config):
 }
 
 bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
-    return player_spawn_service.add_player_from_save(players, world_map, bed_manager, config,
-                                                     player_wake_service, id, save);
+    if (!player_spawn_service.add_player_from_save(players, world_map, bed_manager, config,
+                                                   player_wake_service, id, save)) {
+        return false;
+    }
+    record_faints_of(*players.find(id));
+    return true;
+}
+
+void World::record_faints_of(Player& player) {
+    GameEventLog& log = event_log;
+    player.on_faint([&log](const Player& fainted) {
+        const Position position = fainted.position();
+        log.record(GameEvent{.type = GameEventType::PLAYER_FAINTED,
+                             .actor_id = fainted.get_id(),
+                             .zone_id = fainted.zone_id(),
+                             .tile_x = tile_coord(position.x),
+                             .tile_y = tile_coord(position.y)});
+    });
 }
 
 std::vector<PlayerSave> World::save_players() const { return players.to_saves(); }
@@ -80,9 +97,13 @@ bool World::set_map(const Map& new_map) {
 
 bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance,
                        std::string username) {
-    return player_spawn_service.add_player(players, world_map, bed_manager, rng, config,
-                                           player_wake_service, id, name, appearance,
-                                           std::move(username));
+    if (!player_spawn_service.add_player(players, world_map, bed_manager, rng, config,
+                                         player_wake_service, id, name, appearance,
+                                         std::move(username))) {
+        return false;
+    }
+    record_faints_of(*players.find(id));
+    return true;
 }
 
 void World::remove_player(uint32_t id) { players.remove(id); }
@@ -175,7 +196,7 @@ PlayerRegistry& World::get_players() { return players; }
 const PlayerRegistry& World::get_players() const { return players; }
 
 CommunityRewardContext World::create_reward_context() {
-    return CommunityRewardContext{players, farm, town};
+    return CommunityRewardContext{players, farm, town, event_log};
 }
 
 void World::complete_bundle(BundleType type) {
@@ -332,7 +353,8 @@ void World::interact_in_farm(Player& actor, const Zone& zone, const Action& acti
     }
 
     if (farm.is_ready_to_harvest(*tile)) {
-        farming_system.harvest(farm, actor, zone, *tile, config.player.tool_energy_cost, rng);
+        farming_system.harvest(farm, actor, zone, *tile, config.player.tool_energy_cost, rng,
+                               event_log);
         return;
     }
 
@@ -350,7 +372,8 @@ void World::interact_in_barn(Player& actor, const Zone& zone, const Action& acti
     }
 
     if (farm.animal_at(zone.id(), *tile) != nullptr) {
-        animal_system.collect_one(farm, actor, zone, *tile, config.player.animal_energy_cost);
+        animal_system.collect_one(farm, actor, zone, *tile, config.player.animal_energy_cost,
+                                  event_log);
         return;
     }
 }
@@ -432,7 +455,6 @@ WorldUpdateResult World::update(float delta_seconds) {
         result.day_ended = true;
     }
 
-    result.events = event_log.take();
     return result;
 }
 
@@ -596,9 +618,9 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
         }
 
         if (result.hit_occurred) {
-            const GameEventType event_type = result.death_event.has_value()
-                                                     ? GameEventType::ENEMY_KILLED
-                                                     : GameEventType::ENEMY_HIT;
+            const GameEventType event_type = result.death_event.has_value() ?
+                                                     GameEventType::ENEMY_KILLED :
+                                                     GameEventType::ENEMY_HIT;
             event_log.record(GameEvent{.type = event_type,
                                        .actor_id = player_ref.get_id(),
                                        .zone_id = zone.id(),

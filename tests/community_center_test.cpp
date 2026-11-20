@@ -1,8 +1,9 @@
+#include "game/town/community_center.h"
+
 #include <gtest/gtest.h>
 
 #include "game/cheat_manager.h"
 #include "game/town/bundle.h"
-#include "game/town/community_center.h"
 #include "game/town/community_room.h"
 #include "game/world.h"
 #include "map/map_parser.h"
@@ -11,14 +12,16 @@
 #define TEST_MAPS_DIR "tests/maps"
 #endif
 
-class CommunityCenterTest : public ::testing::Test {
+class CommunityCenterTest: public ::testing::Test {
 protected:
+    // Vive mas que cada World del test: World guarda una referencia.
+    GameEventLog event_log;
     MapParser parser;
 
     Map load_default_map() { return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"); }
 
     World make_world_with_players() {
-        World world(load_default_map());
+        World world(load_default_map(), event_log);
         world.add_player(1, "Ana");
         world.add_player(2, "Beto");
         world.add_player(3, "Carlos");
@@ -33,21 +36,21 @@ TEST_F(CommunityCenterTest, CropsBundleRequiresAmazingOrPerfectQuality) {
     CommunityRewardContext context = world.create_reward_context();
 
     // Donating BASE or GOOD quality fails
-    EXPECT_FALSE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1,
-                                    Quality::BASE, context));
-    EXPECT_FALSE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1,
-                                    Quality::GOOD, context));
+    EXPECT_FALSE(
+            center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1, Quality::BASE, context));
+    EXPECT_FALSE(
+            center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1, Quality::GOOD, context));
 
     // Donating AMAZING quality succeeds
-    EXPECT_TRUE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 2,
-                                   Quality::AMAZING, context));
+    EXPECT_TRUE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 2, Quality::AMAZING,
+                                   context));
     // Donating PERFECT quality succeeds
-    EXPECT_TRUE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1,
-                                   Quality::PERFECT, context));
+    EXPECT_TRUE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1, Quality::PERFECT,
+                                   context));
 
     // Cannot donate more than required (3)
-    EXPECT_FALSE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1,
-                                    Quality::AMAZING, context));
+    EXPECT_FALSE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 1, Quality::AMAZING,
+                                    context));
 }
 
 TEST_F(CommunityCenterTest, CropsBundleCompletionAwardsSeedsToAllPlayers) {
@@ -81,6 +84,25 @@ TEST_F(CommunityCenterTest, CropsBundleCompletionAwardsSeedsToAllPlayers) {
         EXPECT_EQ(inventory.slots[7].type, ItemType::PUMPKIN_SEED);
         EXPECT_EQ(inventory.slots[7].quantity, 10);
     }
+}
+
+TEST_F(CommunityCenterTest, CompletingABundleRecordsBundleCompletedEventOnce) {
+    World world = make_world_with_players();
+    CommunityCenter& center = world.get_town().get_community_center();
+    CommunityRewardContext context = world.create_reward_context();
+
+    center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 3, Quality::AMAZING, context);
+    center.donate_item(BundleType::CROPS, ItemType::GREEN_ONION, 3, Quality::AMAZING, context);
+    center.donate_item(BundleType::CROPS, ItemType::POTATO, 3, Quality::PERFECT, context);
+    const std::vector<GameEvent> before_completion = event_log.take();
+
+    center.donate_item(BundleType::CROPS, ItemType::PUMPKIN, 3, Quality::PERFECT, context);
+    center.complete_bundle(BundleType::CROPS, context);
+    const std::vector<GameEvent> after_completion = event_log.take();
+
+    EXPECT_TRUE(before_completion.empty());
+    ASSERT_EQ(after_completion.size(), 1u);
+    EXPECT_EQ(after_completion[0].type, GameEventType::BUNDLE_COMPLETED);
 }
 
 TEST_F(CommunityCenterTest, MetalsBundleAwardsGoldToAllPlayers) {
@@ -163,7 +185,8 @@ TEST_F(CommunityCenterTest, CombatBundleMultiplayerSharedProgressAndVitalityBoos
     CommunityCenter& center = town.get_community_center();
     CommunityRewardContext context = world.create_reward_context();
 
-    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
+    CombatBundle* combat_bundle =
+            dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
     ASSERT_NE(combat_bundle, nullptr);
 
     const uint16_t initial_max_health = world.player(1)->get_max_health();
@@ -256,8 +279,8 @@ TEST_F(CommunityCenterTest, CheatManagerCanCompleteIndividualAndAllBundles) {
     EXPECT_FALSE(crops->is_completed());
 
     // Complete individual bundle cheat
-    cheat_manager.handle(1, Cheat{CheatType::COMPLETE_BUNDLE,
-                                  static_cast<int32_t>(BundleType::CROPS)});
+    cheat_manager.handle(
+            1, Cheat{CheatType::COMPLETE_BUNDLE, static_cast<int32_t>(BundleType::CROPS)});
     EXPECT_TRUE(crops->is_completed());
     EXPECT_FALSE(center.is_completed());
 
@@ -271,54 +294,47 @@ TEST_F(CommunityCenterTest, RegisterEnemyKillThroughCommunityCenterDispatchesCor
     CommunityCenter& center = world.get_town().get_community_center();
     CommunityRewardContext context = world.create_reward_context();
 
-    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
+    CombatBundle* combat_bundle =
+            dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
     ASSERT_NE(combat_bundle, nullptr);
 
     // 4 orcs of the same group
     for (uint32_t i = 0; i < 4; ++i) {
-        DeathEvent orc_death{
-                .enemy_id = 10 + i,
-                .type = EnemyType::ORC,
-                .room_level = 1,
-                .spawn_group_id = 50,
-                .player_id = 1,
-                .drops = {}
-        };
+        DeathEvent orc_death{.enemy_id = 10 + i,
+                             .type = EnemyType::ORC,
+                             .room_level = 1,
+                             .spawn_group_id = 50,
+                             .player_id = 1,
+                             .drops = {}};
         center.register_enemy_kill(orc_death, context);
     }
     EXPECT_TRUE(combat_bundle->has_orcs_completed());
 
     // 2 vampires of the same pair (one male, one female)
-    DeathEvent male_vampire_death{
-            .enemy_id = 20,
-            .type = EnemyType::MALE_VAMPIRE,
-            .room_level = 2,
-            .spawn_group_id = 77,
-            .player_id = 2,
-            .drops = {}
-    };
-    DeathEvent female_vampire_death{
-            .enemy_id = 21,
-            .type = EnemyType::FEMALE_VAMPIRE,
-            .room_level = 2,
-            .spawn_group_id = 77,
-            .player_id = 2,
-            .drops = {}
-    };
+    DeathEvent male_vampire_death{.enemy_id = 20,
+                                  .type = EnemyType::MALE_VAMPIRE,
+                                  .room_level = 2,
+                                  .spawn_group_id = 77,
+                                  .player_id = 2,
+                                  .drops = {}};
+    DeathEvent female_vampire_death{.enemy_id = 21,
+                                    .type = EnemyType::FEMALE_VAMPIRE,
+                                    .room_level = 2,
+                                    .spawn_group_id = 77,
+                                    .player_id = 2,
+                                    .drops = {}};
     center.register_enemy_kill(male_vampire_death, context);
     center.register_enemy_kill(female_vampire_death, context);
     EXPECT_TRUE(combat_bundle->has_vampires_completed());
 
     // 3 skeletons in consecutive rooms
     for (uint8_t room_lvl = 1; room_lvl <= 3; ++room_lvl) {
-        DeathEvent skeleton_death{
-                .enemy_id = static_cast<uint32_t>(30 + room_lvl),
-                .type = EnemyType::SKELETON,
-                .room_level = room_lvl,
-                .spawn_group_id = static_cast<uint32_t>(100 + room_lvl),
-                .player_id = 3,
-                .drops = {}
-        };
+        DeathEvent skeleton_death{.enemy_id = static_cast<uint32_t>(30 + room_lvl),
+                                  .type = EnemyType::SKELETON,
+                                  .room_level = room_lvl,
+                                  .spawn_group_id = static_cast<uint32_t>(100 + room_lvl),
+                                  .player_id = 3,
+                                  .drops = {}};
         center.register_enemy_kill(skeleton_death, context);
     }
     EXPECT_TRUE(combat_bundle->has_skeletons_completed());
@@ -334,7 +350,8 @@ TEST_F(CommunityCenterTest, RegisterEnemyKillThroughCommunityCenterDispatchesCor
 TEST_F(CommunityCenterTest, WorldCombatActionAdvancesCombatBundle) {
     World world = make_world_with_players();
     CommunityCenter& center = world.get_town().get_community_center();
-    CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
+    CombatBundle* combat_bundle =
+            dynamic_cast<CombatBundle*>(center.find_bundle(BundleType::COMBAT));
     ASSERT_NE(combat_bundle, nullptr);
 
     Zone* dungeon_zone = nullptr;
@@ -357,7 +374,8 @@ TEST_F(CommunityCenterTest, WorldCombatActionAdvancesCombatBundle) {
     Player* player = world.player(1);
     ASSERT_NE(player, nullptr);
     player->set_zone_id(dungeon_zone->id());
-    player->set_position(Position{static_cast<float>(spawn_tile.x), static_cast<float>(spawn_tile.y)});
+    player->set_position(
+            Position{static_cast<float>(spawn_tile.x), static_cast<float>(spawn_tile.y)});
 
     while (placed->is_alive()) {
         world.apply_action(1, Action{.type = ActionType::SELECT_SLOT,
