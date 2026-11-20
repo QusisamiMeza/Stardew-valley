@@ -140,8 +140,9 @@ void MainWindow::refreshWorlds() {
     try {
         const WorldList list = network.list_worlds();
         for (const WorldInfo& world: list.worlds) {
-            createGameScreen->addWorld(QString::fromStdString(world.display_name),
-                                       QString::fromStdString(world.map_id), "");
+            const QString mapId = QString::fromStdString(world.map_id);
+            createGameScreen->addWorld(QString::fromStdString(world.display_name), mapId,
+                                       QString(MAPS_PATH) + "/" + mapId + "_granja.png");
         }
     } catch (const std::exception&) {
         createGameScreen->showError("Connection to the server lost");
