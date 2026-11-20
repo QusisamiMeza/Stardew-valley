@@ -1,5 +1,6 @@
 #include "sound_catalog.h"
 
+#include <iostream>
 #include <stdexcept>
 
 SoundCatalog::SoundCatalog(SoundManager& sounds):
@@ -8,8 +9,18 @@ SoundCatalog::SoundCatalog(SoundManager& sounds):
                 {"water", "audio/sounds/water.wav"},
                 {"plow", "audio/sounds/plow.wav"},
                 {"mine", "audio/sounds/mine.ogg"},
+                {"mine_break", "audio/sounds/mine_break.ogg"},
                 {"purchase", "audio/sounds/purchaseRepeat.wav"},
                 {"steps", "audio/sounds/Steps.ogg"},
+                {"chicken", "audio/sounds/chicken.wav"},
+                {"cow", "audio/sounds/cow.wav"},
+                {"thunder", "audio/sounds/thunder.wav"},
+                {"receive_gift", "audio/sounds/receive_gift.wav"},
+                {"new_day", "audio/sounds/new_day.wav"},
+                {"death", "audio/sounds/death.wav"},
+                {"time_running_out", "audio/sounds/time_running_out.wav"},
+                {"set_complete", "audio/sounds/set_complete.wav"},
+                {"win", "audio/sounds/stadium_cheer.wav"},
         },
         music{
                 {ZoneType::FARM, "audio/music/farm.mp3"},
@@ -19,10 +30,11 @@ SoundCatalog::SoundCatalog(SoundManager& sounds):
                 {ZoneType::DUNGEON, "audio/music/dungeon.mp3"},
                 {ZoneType::COMMUNITY_CENTER, "audio/music/cc.mp3"},
         },
-        tool_effects{
-                {ItemType::WATERING_CAN, "water"},
-                {ItemType::HOE, "plow"},
-                {ItemType::PICKAXE, "mine"},
+        event_effects{
+                {GameEventType::SOIL_TILLED, "plow"},
+                {GameEventType::SOIL_WATERED, "water"},
+                {GameEventType::ROCK_HIT, "mine"},
+                {GameEventType::ROCK_BROKEN, "mine_break"},
         } {}
 
 SDL2pp::Chunk& SoundCatalog::effect(const std::string& id) const {
@@ -43,11 +55,21 @@ const std::string& SoundCatalog::music_for(ZoneType type) const {
     return it->second;
 }
 
-std::optional<std::string> SoundCatalog::effect_for(ItemType tool) const {
-    const auto it = tool_effects.find(tool);
-    if (it == tool_effects.end()) {
+std::optional<std::string> SoundCatalog::sound_effect_for(GameEventType event) const {
+    const auto it = event_effects.find(event);
+    if (it == event_effects.end()) {
         return std::nullopt;
     }
 
     return it->second;
+}
+
+void SoundCatalog::preload_sound_effects() const {
+    for (const auto& [id, path]: effects) {
+        try {
+            sounds.load(path);
+        } catch (const SDL2pp::Exception& e) {
+            std::cerr << "No se pudo precargar el sonido '" << id << "': " << e.what() << '\n';
+        }
+    }
 }

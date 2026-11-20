@@ -5,16 +5,23 @@
 
 const int MUSIC_LEVELS = 16;
 const int DEFAULT_MUSIC_LEVEL = 1;
-const int DEFAULT_EFFECTS_VOLUME = MIX_MAX_VOLUME / 8;
+const int SOUND_EFFECTS_LEVELS = 16;
+const int DEFAULT_SOUND_EFFECTS_LEVEL = 8;
 
 const int STEPS_CHANNEL = 0;
+const int ALL_CHANNELS = -1;
+
+// Distancia maxima, en tiles, a la que el jugador local escucha un evento.
+const float HEARING_RADIUS_IN_TILES = 10.0f;
 
 AudioManager::AudioManager(SDL2pp::Mixer& mixer, const Map& map, uint32_t local_player_id):
         mixer(mixer), catalog(sounds), music(mixer), map(map), local_player_id(local_player_id) {
-    level = DEFAULT_MUSIC_LEVEL;
-    music.set_volume(level * MIX_MAX_VOLUME / MUSIC_LEVELS);
-    mixer.SetVolume(-1, DEFAULT_EFFECTS_VOLUME);
+    current_music_level = DEFAULT_MUSIC_LEVEL;
+    music.set_volume(current_music_level * MIX_MAX_VOLUME / MUSIC_LEVELS);
+    current_sound_effects_level = DEFAULT_SOUND_EFFECTS_LEVEL;
+    mixer.SetVolume(-1, current_sound_effects_level * MIX_MAX_VOLUME / SOUND_EFFECTS_LEVELS);
     mixer.ReserveChannels(1);
+    catalog.preload_sound_effects();
 }
 
 void AudioManager::update(const WorldSnapshot& snapshot) {
@@ -47,6 +54,7 @@ std::optional<PlayerSnapshot> AudioManager::find_snapshot(const WorldSnapshot& s
     if (it == snapshot.players.end()) {
         return std::nullopt;
     }
+
     return *it;
 }
 
@@ -73,18 +81,56 @@ void AudioManager::update_steps(const PlayerSnapshot& before, const PlayerSnapsh
     }
 }
 
+void AudioManager::play_sound_effects_for(const GameEvents& tick_events) {
+    if (!last_snapshot) {
+        return;
+    }
+
+    for (const GameEvent& event: tick_events.events) {
+        if (!is_in_hearing_range(event, *last_snapshot)) {
+            continue;
+        }
+
+        if (const std::optional<std::string> sound_effect_id =
+                    catalog.sound_effect_for(event.type)) {
+            play_effect(*sound_effect_id);
+        }
+    }
+}
+
+bool AudioManager::is_in_hearing_range(const GameEvent& event,
+                                       const PlayerSnapshot& local_player) const {
+    if (event.zone_id != local_player.zone_id) {
+        return false;
+    }
+
+    const float distance_x = (static_cast<float>(event.tile_x) + 0.5f) - local_player.pos_x;
+    const float distance_y = (static_cast<float>(event.tile_y) + 0.5f) - local_player.pos_y;
+
+    return distance_x * distance_x + distance_y * distance_y <=
+           HEARING_RADIUS_IN_TILES * HEARING_RADIUS_IN_TILES;
+}
+
 void AudioManager::play_effect(const std::string& id, int channel, int loops) {
     try {
         mixer.PlayChannel(channel, catalog.effect(id), loops);
     } catch (const SDL2pp::Exception& e) {
-        // Un sonido faltante (o sin canales libres), se catchea el error y continua la ejecución.
         std::cerr << "No se pudo reproducir el sonido '" << id << "': " << e.what() << '\n';
     }
 }
 
 void AudioManager::change_music_level(int delta) {
-    level = std::clamp(level + delta, 0, MUSIC_LEVELS);
-    music.set_volume(level * MIX_MAX_VOLUME / MUSIC_LEVELS);
+    current_music_level = std::clamp(current_music_level + delta, 0, MUSIC_LEVELS);
+    music.set_volume(current_music_level * MIX_MAX_VOLUME / MUSIC_LEVELS);
 }
 
-int AudioManager::music_level() const { return level; }
+int AudioManager::music_level() const { return current_music_level; }
+
+void AudioManager::change_sound_effects_level(int delta) {
+    current_sound_effects_level =
+            std::clamp(current_sound_effects_level + delta, 0, SOUND_EFFECTS_LEVELS);
+    mixer.SetVolume(ALL_CHANNELS,
+                    current_sound_effects_level * MIX_MAX_VOLUME / SOUND_EFFECTS_LEVELS);
+}
+
+int AudioManager::sound_effects_level() const { return current_sound_effects_level; }
