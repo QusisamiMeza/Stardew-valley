@@ -6,7 +6,7 @@
 namespace {
 // Desde DUSK_START oscurece de a poco hasta llegar al maximo en NIGHT_FULL.
 // Entre medianoche y las 6:00 (fin del dia a las 2:00) queda al maximo.
-constexpr int DUSK_START_MINUTE = 7 * 60;
+constexpr int DUSK_START_MINUTE = 17 * 60;
 constexpr int NIGHT_FULL_MINUTE = 22 * 60;
 constexpr int DAWN_MINUTE = 6 * 60;
 
