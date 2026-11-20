@@ -34,6 +34,7 @@ public:
     std::string owner_username() const;
     bool has_user(const std::string& username) const;
     std::string player_name_for_user(const std::string& username) const;
+    PlayerAppearance player_appearance_for_user(const std::string& username) const;
     bool is_user_connected(const std::string& username) const;
 
     // Inicia el hilo del ciclo de juego.
@@ -47,7 +48,8 @@ public:
 
     // Agrega un cliente a la partida.
     JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler, const std::string& username,
-                              const std::string& player_name);
+                              const std::string& player_name,
+                              const PlayerAppearance& appearance = {});
 
     // Enqueue un comando entrante. Lanza ClosedQueue si la partida se está cerrando.
     void enqueue(const GameCommand& command);
