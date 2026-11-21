@@ -21,6 +21,7 @@ public:
     explicit Animator(const AnimationSet& set): set(set) {}
 
     void play(const std::string& name, uint32_t now);
+    void restart(const std::string& name, uint32_t now);
     int frame(uint32_t now) const;
     bool finished(uint32_t now) const;
 };
