@@ -86,6 +86,10 @@ EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
     socket.recvall(&dir_raw, sizeof(dir_raw));
     enemy.direction = static_cast<Direction>(dir_raw);
 
+    uint8_t action_raw;
+    socket.recvall(&action_raw, sizeof(action_raw));
+    enemy.action = static_cast<EnemyAction>(action_raw);
+
     uint8_t state_raw;
     socket.recvall(&state_raw, sizeof(state_raw));
     enemy.state = static_cast<EnemyState>(state_raw);

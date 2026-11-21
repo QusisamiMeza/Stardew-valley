@@ -5,6 +5,16 @@
 
 #include "../../constants.h"
 
+namespace {
+const std::unordered_map<EnemyAction, EnemyActionDef> VAMPIRE_ACTIONS{
+        {EnemyAction::IDLE, {"sprites/enemies/Vampire/enemies-vampire_idle.png", 32, 32, 6}},
+        {EnemyAction::MOVE, {"sprites/enemies/Vampire/enemies-vampire_movement.png", 32, 32, 8}},
+        {EnemyAction::ATTACK, {"sprites/enemies/Vampire/enemies-vampire_attack.png", 32, 32, 16}},
+        {EnemyAction::HURT, {"sprites/enemies/Vampire/enemies-vampire_take_damage.png", 32, 32, 5}},
+        {EnemyAction::DEATH, {"sprites/enemies/Vampire/enemies-vampire_death.png", 32, 32, 14}},
+};
+}  // namespace
+
 SpriteCatalog::SpriteCatalog(TextureManager& textures):
         textures(textures),
         defs{
@@ -32,6 +42,11 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"hud_money_box", {"sprites/hud/money_box.png"}},
                 {"hud_weather_sun", {"sprites/hud/clock_weather_sun.png"}},
                 {"hud_weather_spring", {"sprites/hud/clock_weather_spring.png"}},
+                {"skull_1", {"sprites/enemies/Skull/Idle/skull_v2_1.png"}},
+                {"skull_2", {"sprites/enemies/Skull/Idle/skull_v2_2.png"}},
+                {"skull_3", {"sprites/enemies/Skull/Idle/skull_v2_3.png"}},
+                {"skull_4", {"sprites/enemies/Skull/Idle/skull_v2_4.png"}},
+                {"flame_blue", {"sprites/enemies/Skull/fire/fire_skull.png"}},
         },
         sheets{
                 {"player_body",
@@ -63,6 +78,28 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
         animal_sheets{
                 {AnimalType::COW, "animal_cow"},
                 {AnimalType::HEN, "animal_hen"},
+        },
+        enemies{
+                {EnemyType::SKELETON,
+                 {{EnemyAction::IDLE,
+                   {"sprites/enemies/Skeleton/enemies-skeleton1_idle.png", 32, 32, 6}},
+                  {EnemyAction::MOVE,
+                   {"sprites/enemies/Skeleton/enemies-skeleton1_movement.png", 32, 32, 10}},
+                  {EnemyAction::ATTACK,
+                   {"sprites/enemies/Skeleton/enemies-skeleton1_attack.png", 32, 32, 9}},
+                  {EnemyAction::HURT,
+                   {"sprites/enemies/Skeleton/enemies-skeleton1_take_damage.png", 32, 32, 5}},
+                  {EnemyAction::DEATH,
+                   {"sprites/enemies/Skeleton/enemies-skeleton1_death.png", 32, 32, 17}}}},
+                {EnemyType::ORC,
+                 {{EnemyAction::IDLE, {"sprites/enemies/Orcs/Orc_Idle.png", 100, 100, 6}},
+                  {EnemyAction::MOVE, {"sprites/enemies/Orcs/Orc_Walk.png", 100, 100, 8}},
+                  {EnemyAction::ATTACK, {"sprites/enemies/Orcs/Orc_Attack01.png", 100, 100, 6}},
+                  {EnemyAction::HURT, {"sprites/enemies/Orcs/Orc_Hurt.png", 100, 100, 4}},
+                  {EnemyAction::DEATH, {"sprites/enemies/Orcs/Orc_Death.png", 100, 100, 4}}}},
+                {EnemyType::MALE_VAMPIRE, VAMPIRE_ACTIONS},
+                {EnemyType::FEMALE_VAMPIRE, VAMPIRE_ACTIONS},
+                // MALE_VAMPIRE y FEMALE_VAMPIRE comparten rutas
         } {
     const std::array<std::string, 5> qualities = {"base", "good", "excellent", "incredible",
                                                   "perfect"};
@@ -151,4 +188,22 @@ Sheet SpriteCatalog::animal_sheet(AnimalType type) const {
         throw std::runtime_error("Animal desconocido en el catalogo");
     }
     return sheet(it->second);
+}
+
+const EnemyActionDef& SpriteCatalog::enemy_def(EnemyType type, EnemyAction action) const {
+    const auto by_type = enemies.find(type);
+    if (by_type == enemies.end()) {
+        throw std::runtime_error("Enemigo desconocido en el catalogo");
+    }
+    const auto it = by_type->second.find(action);
+    if (it == by_type->second.end()) {
+        throw std::runtime_error("Accion de enemigo desconocida en el catalogo");
+    }
+    return it->second;
+}
+
+Sheet SpriteCatalog::enemy_sheet(EnemyType type, EnemyAction action) const {
+    const EnemyActionDef& def = enemy_def(type, action);
+    return Sheet(textures.load(def.path),
+                 {def.frame_w, def.frame_h, def.frame_w, def.frame_h, {0, 0, 0}});
 }
