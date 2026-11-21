@@ -1,6 +1,7 @@
 #include "player_sprite.h"
 
 #include <cmath>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -53,10 +54,10 @@ const std::unordered_map<ItemType, std::string> ACTION_OF{
         {ItemType::PICKAXE, "tool"},
         {ItemType::WATERING_CAN, "water"},
         {ItemType::SWORD, "sword"},
-        {ItemType::STRAWBERRY_SEED, "plant"},
-        {ItemType::GREEN_ONION_SEED, "plant"},
-        {ItemType::POTATO_SEED, "plant"},
-        {ItemType::PUMPKIN_SEED, "plant"},
+        {ItemType::STRAWBERRY_SEED, "water"},
+        {ItemType::GREEN_ONION_SEED, "water"},
+        {ItemType::POTATO_SEED, "water"},
+        {ItemType::PUMPKIN_SEED, "water"},
 };
 
 using FrameOffsets = std::unordered_map<Direction, std::vector<SDL2pp::Point>>;
@@ -74,11 +75,63 @@ const std::unordered_map<std::string, FrameOffsets> HEAD_OFFSET{
          {{Direction::DOWN, {{0, -1}, {0, -1}, {0, 1}, {0, 1}, {0, 3}, {0, 3}}},
           {Direction::RIGHT, {{0, -1}, {0, -1}, {0, 0}, {0, 1}, {0, 0}, {0, 0}}},
           {Direction::UP, {{0, 1}, {0, 1}, {0, 0}, {0, 0}, {0, 1}, {0, 1}}}}},
-        {"plant",
-         {{Direction::DOWN, {{0, 0}, {0, 0}}},
-          {Direction::RIGHT, {{-1, -1}, {-1, -1}}},
-          {Direction::UP, {{0, 1}, {0, 1}}}}},
 };
+
+struct ToolPose {
+    int cell;
+    SDL2pp::Point offset;
+    double angle;
+    bool behind;
+};
+
+const std::unordered_map<std::string, std::unordered_map<Direction, std::vector<ToolPose>>>
+        TOOL_POSE{
+                {"tool",
+                 {{Direction::DOWN,
+                   {{0, {-1, -6}, 0, true},
+                    {0, {2, -3}, 0, true},
+                    {1, {3, 10}, 0, false},
+                    {1, {3, 12}, 0, false},
+                    {1, {3, 13}, 0, false}}},
+                  {Direction::RIGHT,
+                   {{2, {-2, -7}, -70, true},
+                    {2, {3, -8}, -20, false},
+                    {2, {8, -6}, 30, false},
+                    {2, {8, -3}, 80, false},
+                    {2, {8, -1}, 110, false}}},
+                  {Direction::UP,
+                   {{4, {3, -9}, 0, true},
+                    {4, {3, -10}, 0, true},
+                    {4, {3, -6}, 0, true},
+                    {4, {3, -3}, 0, true},
+                    {4, {3, -2}, 0, true}}}}},
+                {"water",
+                 {{Direction::DOWN, {{1, {3, 12}, 0, false}, {1, {3, 10}, 0, false}}},
+                  {Direction::RIGHT, {{4, {7, 10}, 0, false}, {4, {7, 9}, 0, false}}},
+                  {Direction::UP, {{3, {3, 6}, 0, true}, {3, {3, 6}, 0, true}}}}},
+                {"sword",
+                 {{Direction::DOWN,
+                   {{0, {3, -8}, 0, true},
+                    {0, {3, -5}, 30, true},
+                    {0, {3, -3}, 80, false},
+                    {0, {3, 2}, 130, false},
+                    {0, {3, 4}, 160, false},
+                    {0, {3, 6}, 180, false}}},
+                  {Direction::RIGHT,
+                   {{0, {-2, -9}, -90, true},
+                    {0, {1, -8}, -45, true},
+                    {0, {5, -5}, 0, false},
+                    {0, {6, 0}, 45, false},
+                    {0, {7, 2}, 90, false},
+                    {0, {8, 3}, 120, false}}},
+                  {Direction::UP,
+                   {{0, {3, -9}, -90, true},
+                    {0, {3, -9}, -45, true},
+                    {0, {3, -9}, 0, true},
+                    {0, {3, -9}, 45, true},
+                    {0, {3, -9}, 90, true},
+                    {0, {3, -9}, 120, true}}}}},
+        };
 
 }  // namespace
 
@@ -90,12 +143,10 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         hats(sprites.sheet("player_hat")),
         action_bodies{{"tool", sprites.sheet("player_action_tool")},
                       {"water", sprites.sheet("player_action_water")},
-                      {"sword", sprites.sheet("player_action_sword")},
-                      {"plant", sprites.sheet("player_action_plant")}},
+                      {"sword", sprites.sheet("player_action_sword")}},
         action_pants{{"tool", sprites.sheet("pants_action_tool")},
                      {"water", sprites.sheet("pants_action_water")},
-                     {"sword", sprites.sheet("pants_action_sword")},
-                     {"plant", sprites.sheet("pants_action_plant")}},
+                     {"sword", sprites.sheet("pants_action_sword")}},
         tools{{ItemType::HOE, sprites.sheet("tool_hoe")},
               {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
               {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
@@ -112,7 +163,6 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {"tool", Animation({0, 1, 2, 3, 4}, ACTION_MS / 5, false)},
                 {"water", Animation({0, 1}, ACTION_MS / 2, false)},
                 {"sword", Animation({0, 1, 2, 3, 4, 5}, ACTION_MS / 6, false)},
-                {"plant", Animation({0, 1}, ACTION_MS / 2, false)},
         } {}
 
 
@@ -161,9 +211,10 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     const int col = st.animator.frame(now);
     const Direction dir = st.facing;
 
+    const Direction side = (dir == Direction::LEFT) ? Direction::RIGHT : dir;
+
     const int bob = (col == 0) ? 0 : 1;
 
-    // Durante una accion, cuerpo y pantalones salen de los recortes de actions
     const auto action_body = action_bodies.find(st.action);
     const bool acting = action_body != action_bodies.end();
     const Sheet& body_sheet = acting ? action_body->second : body;
@@ -175,8 +226,32 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
 
     SDL2pp::Point head(0, bob);
     if (acting) {
-        const Direction side = (dir == Direction::LEFT) ? Direction::RIGHT : dir;
         head = HEAD_OFFSET.at(st.action).at(side).at(col);
+    }
+
+    // Herramienta en la mano: pose fija si no hay accion, la del frame si la hay
+    const ItemType item = static_cast<ItemType>(player.equipped_item_id);
+    const auto tool = tools.find(item);
+    std::optional<Layer> held_tool;
+    bool tool_behind = false;
+    if (tool != tools.end() && !acting) {
+        const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
+        held_tool = tool->second.layer(SDL2pp::Point(0, 0), dir, TOOL_CELL.at(dir),
+                                       SDL2pp::Point(hand.x, hand.y + bob));
+    }
+    const auto poses = TOOL_POSE.find(st.action);
+    if (tool != tools.end() && acting && poses != TOOL_POSE.end()) {
+        const ToolPose& pose = poses->second.at(side).at(col);
+        held_tool = tool->second.layer(SDL2pp::Point(0, 0), dir, pose.cell, pose.offset);
+        held_tool->angle = pose.angle;
+        tool_behind = pose.behind;
+    }
+    if (held_tool) {
+        held_tool->scale = TOOL_SCALE;
+    }
+
+    if (held_tool && tool_behind) {
+        d.layers.push_back(*held_tool);
     }
 
     d.layers.push_back(body_sheet.layer(body_origin, dir, col));
@@ -184,18 +259,10 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
             SDL2pp::Point((a.pants % 10) * pants_w, (a.pants / 10) * pants_h), dir, col));
     d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
                                     SHIRT_OFFSET + head));
-
     d.layers.push_back(body_sheet.layer(arms_origin, dir, col));
 
-    const ItemType item = static_cast<ItemType>(player.equipped_item_id);
-    const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
-
-    const auto tool = tools.find(item);
-    if (tool != tools.end() && !acting) {
-        Layer held = tool->second.layer(SDL2pp::Point(0, 0), dir, TOOL_CELL.at(dir),
-                                        SDL2pp::Point(hand.x, hand.y + bob));
-        held.scale = TOOL_SCALE;
-        d.layers.push_back(held);
+    if (held_tool && !tool_behind) {
+        d.layers.push_back(*held_tool);
     }
 
     const auto seed = held_seeds.find(item);

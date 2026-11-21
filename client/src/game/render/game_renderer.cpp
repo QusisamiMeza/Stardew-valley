@@ -18,7 +18,9 @@ void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
         }
         const SDL2pp::Rect dst(d.dst.x + x, d.dst.y + y, w, h);
         layer.texture->SetColorMod(layer.tint.r, layer.tint.g, layer.tint.b);
-        renderer.Copy(*layer.texture, layer.src, dst, 0.0, SDL2pp::NullOpt, d.flip);
+        const double angle = (d.flip == SDL_FLIP_HORIZONTAL) ? -layer.angle : layer.angle;
+        const SDL2pp::Point pivot(w / 2, h);
+        renderer.Copy(*layer.texture, layer.src, dst, angle, pivot, d.flip);
         layer.texture->SetColorMod(255, 255, 255);
     }
 }
