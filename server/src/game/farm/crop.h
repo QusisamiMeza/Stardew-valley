@@ -97,6 +97,10 @@ const CropData* crop_data(CropType type);
 // semilla. Es lo que convierte la herramienta equipada en algo plantable.
 CropType crop_from_seed(ItemType item);
 
+// Los datos del cultivo que da ese producto al cosecharlo, o nullptr si el
+// item no es un cultivo cosechado.
+const CropData* crop_by_product(ItemType item);
+
 // El nombre del cultivo para mostrar, o "nada" si no es uno de los cuatro.
 // Nunca devuelve nullptr, asi el que imprime no tiene que chequear.
 const char* crop_name(CropType type);

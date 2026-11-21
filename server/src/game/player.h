@@ -121,6 +121,9 @@ public:
     // Cuenta la cantidad de items de ese tipo con calidad igual o superior a la requerida.
     uint32_t count_item(ItemType type, Quality minimum_quality) const;
 
+    // Cuenta la cantidad de items de ese tipo con la calidad exacta requerida.
+    uint32_t count_item_exact(ItemType type, Quality exact_quality) const;
+
     // Remueve una cantidad de items de ese tipo del inventario.
     // Retorna false si no tiene suficiente cantidad (sin modificar nada),
     // o true si se removieron con exito.
@@ -128,6 +131,9 @@ public:
 
     // Remueve items con calidad minima requerida.
     bool remove_item(ItemType type, uint32_t quantity, Quality minimum_quality);
+
+    // Remueve items con la calidad exacta requerida.
+    bool remove_item_exact(ItemType type, uint32_t quantity, Quality exact_quality);
 
     // Cambia el slot equipado. Se ignora si hay una accion en curso, para que
     // el slot equipado no cambie entre el inicio y el consumo de la semilla.

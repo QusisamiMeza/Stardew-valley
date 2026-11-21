@@ -26,6 +26,10 @@ const std::array<AnimalData, ANIMAL_COUNT>& all_animals();
 
 const AnimalData* animal_data(AnimalType type);
 
+// Los datos del animal que produce ese item (leche, huevo), o nullptr si no es
+// un producto animal.
+const AnimalData* animal_by_product(ItemType item);
+
 const char* animal_name(AnimalType type);
 
 class Animal {

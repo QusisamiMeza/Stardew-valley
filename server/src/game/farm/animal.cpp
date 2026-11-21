@@ -23,6 +23,16 @@ const AnimalData* animal_data(AnimalType type) {
     return nullptr;
 }
 
+const AnimalData* animal_by_product(ItemType item) {
+    for (const auto& data: ANIMALS) {
+        // cppcheck-suppress useStlAlgorithm
+        if (data.product == item) {
+            return &data;
+        }
+    }
+    return nullptr;
+}
+
 const char* animal_name(AnimalType type) {
     const AnimalData* data = animal_data(type);
     return data != nullptr ? data->name : "desconocido";

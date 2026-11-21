@@ -32,6 +32,42 @@ std::size_t index_of(Quality level) {
 
 const char* name_of(Quality level) { return NAMES[index_of(level)]; }
 
+std::optional<Quality> from_name(const std::string& name) {
+    if (name == "base") {
+        return Quality::BASE;
+    }
+    if (name == "buena" || name == "bueno") {
+        return Quality::GOOD;
+    }
+    if (name == "excelente") {
+        return Quality::EXCELLENT;
+    }
+    if (name == "increible") {
+        return Quality::AMAZING;
+    }
+    if (name == "perfecta" || name == "perfecto") {
+        return Quality::PERFECT;
+    }
+    return std::nullopt;
+}
+
+uint32_t price_for(uint32_t base_price, Quality level) {
+    const uint64_t base = static_cast<uint64_t>(base_price);
+    switch (level) {
+        case Quality::BASE:
+            return base_price;
+        case Quality::GOOD:
+            return static_cast<uint32_t>((base * 5 + 2) / 4);
+        case Quality::EXCELLENT:
+            return static_cast<uint32_t>(base * 2);
+        case Quality::AMAZING:
+            return static_cast<uint32_t>(base * 4);
+        case Quality::PERFECT:
+            return static_cast<uint32_t>(base * 8);
+    }
+    return base_price;
+}
+
 Quality next_level(Quality level) {
     const std::size_t raw = index_of(level);
     return raw + 1 < LEVEL_COUNT ? static_cast<Quality>(raw + 1) : Quality::PERFECT;

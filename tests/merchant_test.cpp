@@ -98,8 +98,8 @@ TEST(PierreTest, CatalogShowsAliasesAndBuyCommands) {
 
     EXPECT_NE(catalog.find("frutilla"), std::string::npos);
     EXPECT_NE(catalog.find("/comprar frutilla <cantidad>"), std::string::npos);
-    EXPECT_NE(catalog.find("verdeo"), std::string::npos);
-    EXPECT_NE(catalog.find("/comprar verdeo <cantidad>"), std::string::npos);
+    EXPECT_NE(catalog.find("cebolla"), std::string::npos);
+    EXPECT_NE(catalog.find("/comprar cebolla <cantidad>"), std::string::npos);
     EXPECT_EQ(catalog.find("Catalogo de semillas de Pierre"), std::string::npos);
 }
 
@@ -108,9 +108,93 @@ TEST(PierreTest, BuyGreenOnionByAlias) {
     Player player = make_player();
     player.add_gold(100);
 
-    EXPECT_EQ(pierre.handle_buy(player, "verdeo 3"), "Compraste 3 semillas por 30 de oro.");
+    EXPECT_EQ(pierre.handle_buy(player, "cebolla 3"), "Compraste 3 semillas por 30 de oro.");
     EXPECT_EQ(player.get_gold(), 70u);
     EXPECT_EQ(count_item(player, ItemType::GREEN_ONION_SEED), 3u);
+}
+
+TEST(PierreTest, SellCropPaysBasePriceTimesQuality) {
+    Pierre pierre{EconomyConfig{}};
+    Player player = make_player();
+    player.add_item(ItemType::PUMPKIN, 3, static_cast<uint8_t>(Quality::EXCELLENT));
+
+    // Calabaza: 50 de base, x2 por excelente.
+    EXPECT_EQ(pierre.handle_sell(player, "calabaza 2 excelente"),
+              "Le vendiste 2 Calabaza (excelente) a Pierre por 200 de oro.");
+    EXPECT_EQ(player.get_gold(), 200u);
+    EXPECT_EQ(count_item(player, ItemType::PUMPKIN), 1u);
+}
+
+TEST(PierreTest, SellCropWithoutQualitySellsBase) {
+    Pierre pierre{EconomyConfig{}};
+    Player player = make_player();
+    player.add_item(ItemType::POTATO, 2);
+    player.add_item(ItemType::POTATO, 2, static_cast<uint8_t>(Quality::PERFECT));
+
+    EXPECT_EQ(pierre.handle_sell(player, "papa 2"),
+              "Le vendiste 2 Papa (base) a Pierre por 36 de oro.");
+    // Las perfectas no se tocan.
+    EXPECT_EQ(player.count_item_exact(ItemType::POTATO, Quality::PERFECT), 2u);
+    EXPECT_EQ(player.count_item_exact(ItemType::POTATO, Quality::BASE), 0u);
+}
+
+TEST(PierreTest, SellCropRequiresExactQualityStock) {
+    Pierre pierre{EconomyConfig{}};
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 1);
+
+    EXPECT_NE(pierre.handle_sell(player, "frutilla 1 excelente").find("No tenes suficientes"),
+              std::string::npos);
+    EXPECT_NE(pierre.handle_sell(player, "frutilla 1 dorada").find("Calidad invalida"),
+              std::string::npos);
+    EXPECT_EQ(player.get_gold(), 0u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 1u);
+}
+
+TEST(PierreTest, SellAnimalProductsWithoutQuality) {
+    Pierre pierre{EconomyConfig{}};
+    Player player = make_player();
+    player.add_item(ItemType::MILK, 2);
+    player.add_item(ItemType::EGG, 5);
+
+    EXPECT_EQ(pierre.handle_sell(player, "leche 2"), "Le vendiste 2 Leche a Pierre por 60 de oro.");
+    EXPECT_EQ(pierre.handle_sell(player, "huevo"), "Le vendiste 1 Huevo a Pierre por 3 de oro.");
+    EXPECT_EQ(player.get_gold(), 63u);
+    EXPECT_EQ(count_item(player, ItemType::EGG), 4u);
+}
+
+TEST(PierreTest, SellMilkRejectsQuality) {
+    Pierre pierre{EconomyConfig{}};
+    Player player = make_player();
+    player.add_item(ItemType::MILK, 3);
+
+    EXPECT_NE(pierre.handle_sell(player, "leche 3 excelente").find("no tiene calidad"),
+              std::string::npos);
+    EXPECT_EQ(count_item(player, ItemType::MILK), 3u);
+}
+
+TEST(PierreTest, SellRejectsUnknownProductsAndBadQuantities) {
+    Pierre pierre{EconomyConfig{}};
+    Player player = make_player();
+    player.add_item(ItemType::COAL, 1);
+    player.add_item(ItemType::MILK, 1);
+
+    EXPECT_EQ(pierre.handle_sell(player, "carbon 1"),
+              "No compro ese producto. Escribi /consultar_catalogo para ver que compro.");
+    EXPECT_NE(pierre.handle_sell(player, "leche 0").find("Uso"), std::string::npos);
+    EXPECT_NE(pierre.handle_sell(player, "leche -1").find("Uso"), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 0u);
+}
+
+TEST(PierreTest, SellUsesConfiguredPriceOverTheTable) {
+    EconomyConfig economy;
+    economy.prices[ItemType::EGG] = ItemPrices{.buy = 0, .sell = 7};
+    Pierre pierre(economy);
+    Player player = make_player();
+    player.add_item(ItemType::EGG, 2);
+
+    EXPECT_EQ(pierre.handle_command(player, "/vender", "huevo 2"),
+              "Le vendiste 2 Huevo a Pierre por 14 de oro.");
 }
 
 TEST(MarnieTest, BuyAddsAnimalsAndChargesGold) {

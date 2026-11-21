@@ -41,12 +41,18 @@ public:
     // Total de unidades de ese tipo con calidad igual o mejor que la pedida.
     uint32_t count_item(ItemType type, Quality minimum_quality) const;
 
+    // Total de unidades de ese tipo con la calidad exacta pedida.
+    uint32_t count_item_exact(ItemType type, Quality exact_quality) const;
+
     // Saca esa cantidad del tipo dado, sin mirar la calidad. False si no
     // alcanza, y en ese caso no modifica nada.
     bool remove_item(ItemType type, uint32_t quantity);
 
     // Igual, pero solo de las pilas con calidad igual o mejor que la pedida.
     bool remove_item(ItemType type, uint32_t quantity, Quality minimum_quality);
+
+    // Igual, pero solo de las pilas con la calidad exacta pedida.
+    bool remove_item_exact(ItemType type, uint32_t quantity, Quality exact_quality);
 
     // Saca hasta `quantity` unidades de ese slot y devuelve lo que saco, con
     // su tipo y calidad. Slot vacio (NONE, 0) si el indice no existe o no

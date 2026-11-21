@@ -196,12 +196,20 @@ uint32_t Player::count_item(ItemType type, Quality minimum_quality) const {
     return inventory.count_item(type, minimum_quality);
 }
 
+uint32_t Player::count_item_exact(ItemType type, Quality exact_quality) const {
+    return inventory.count_item_exact(type, exact_quality);
+}
+
 bool Player::remove_item(ItemType type, uint32_t quantity) {
     return inventory.remove_item(type, quantity);
 }
 
 bool Player::remove_item(ItemType type, uint32_t quantity, Quality minimum_quality) {
     return inventory.remove_item(type, quantity, minimum_quality);
+}
+
+bool Player::remove_item_exact(ItemType type, uint32_t quantity, Quality exact_quality) {
+    return inventory.remove_item_exact(type, quantity, exact_quality);
 }
 
 ItemType Player::get_current_tool() const { return get_equipped_slot().type; }

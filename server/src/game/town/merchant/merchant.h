@@ -2,6 +2,7 @@
 #define MERCHANT_H
 
 #include <string>
+
 #include "../../../../../common/protocol/protocol_enums.h"
 #include "../../player.h"
 
@@ -19,6 +20,8 @@ public:
 
     virtual std::string handle_command(Player& player, const std::string& command_name,
                                        const std::string& arguments) = 0;
+
+    virtual void advance_day() {}
 
     virtual ~Merchant() = default;
 

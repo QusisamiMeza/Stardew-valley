@@ -96,6 +96,18 @@ uint32_t ItemContainer::count_item(ItemType type, Quality minimum_quality) const
     return total;
 }
 
+uint32_t ItemContainer::count_item_exact(ItemType type, Quality exact_quality) const {
+    const uint8_t target_quality = static_cast<uint8_t>(exact_quality);
+    uint32_t total = 0;
+    for (const InventorySlot& slot: slots) {
+        if (slot.type == type && slot.quality == target_quality) {
+            // cppcheck-suppress useStlAlgorithm
+            total += static_cast<uint32_t>(slot.quantity);
+        }
+    }
+    return total;
+}
+
 bool ItemContainer::remove_item(ItemType type, uint32_t quantity) {
     return remove_item(type, quantity, Quality::BASE);
 }
@@ -117,6 +129,38 @@ bool ItemContainer::remove_item(ItemType type, uint32_t quantity, Quality minimu
         }
 
         if (slot.type != type || slot.quality < min_quality) {
+            continue;
+        }
+
+        if (slot.quantity <= remaining_to_remove) {
+            remaining_to_remove -= slot.quantity;
+            slot = InventorySlot{};
+        } else {
+            slot.quantity = static_cast<uint8_t>(slot.quantity - remaining_to_remove);
+            remaining_to_remove = 0;
+        }
+    }
+
+    return true;
+}
+
+bool ItemContainer::remove_item_exact(ItemType type, uint32_t quantity, Quality exact_quality) {
+    if (quantity == 0) {
+        return true;
+    }
+
+    if (count_item_exact(type, exact_quality) < quantity) {
+        return false;
+    }
+
+    const uint8_t target_quality = static_cast<uint8_t>(exact_quality);
+    uint32_t remaining_to_remove = quantity;
+    for (InventorySlot& slot: slots) {
+        if (remaining_to_remove == 0) {
+            break;
+        }
+
+        if (slot.type != type || slot.quality != target_quality) {
             continue;
         }
 

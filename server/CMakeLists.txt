@@ -56,6 +56,7 @@ add_library(server_core STATIC
     src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp
     src/game/town/merchant/pierre.cpp
+    src/game/town/merchant/robin.cpp
     src/persistence/match_persistence_manager.cpp
     src/persistence/save_repository.cpp
     src/persistence/save_serializer.cpp

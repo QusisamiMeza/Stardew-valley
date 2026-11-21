@@ -30,6 +30,12 @@ CropType crop_from_seed(ItemType item) {
     return it == CROPS.end() ? CropType::NONE : it->type;
 }
 
+const CropData* crop_by_product(ItemType item) {
+    auto it = std::find_if(CROPS.begin(), CROPS.end(),
+                           [item](const CropData& crop) { return crop.product == item; });
+    return it == CROPS.end() ? nullptr : &(*it);
+}
+
 const char* crop_name(CropType type) {
     const CropData* data = crop_data(type);
     return data == nullptr ? "nada" : data->name;

@@ -3,6 +3,8 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <optional>
+#include <string>
 
 #include "../../../../common/protocol/protocol_enums.h"
 
@@ -17,6 +19,11 @@ const uint8_t LUCK_CHANCE = 10;
 std::size_t index_of(Quality level);
 
 const char* name_of(Quality level);
+
+std::optional<Quality> from_name(const std::string& name);
+
+// Precio unitario aplicando el multiplicador de calidad (x1, x1.25, x2, x4, x8).
+uint32_t price_for(uint32_t base_price, Quality level);
 
 // El nivel siguiente, topeado en el mejor.
 Quality next_level(Quality level);
