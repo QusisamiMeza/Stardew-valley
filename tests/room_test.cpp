@@ -110,14 +110,14 @@ protected:
         for (float elapsed = 0.0f; elapsed < seconds; elapsed += TICK_SECONDS) {
             std::vector<const Body*> obstacles;
             players.collect_bodies(obstacles);
-            room.collect_bodies(obstacles);
-            room.update(TICK_SECONDS, *zone, players, obstacles, movement);
+            room.collect_enemy_bodies(obstacles);
+            room.advance_simulation(TICK_SECONDS, *zone, players, obstacles, movement);
         }
     }
 
     // Golpea con la espada hasta matar, sin gastar energia.
     void kill_with_sword(Room& room, Player& hero, TilePos tile) {
-        while (room.hit_enemy(hero, tile, 0)) {}
+        while (room.hit_enemy(hero, tile, 0).hit_occurred) {}
     }
 };
 
@@ -311,7 +311,7 @@ TEST_F(RoomTest, SwordOnEmptyTileMissesAndCostsNothing) {
     Player& hero = add_player(HERO_ID, right_of(start, 1));
     const uint16_t energy = hero.get_energy();
 
-    EXPECT_FALSE(room.hit_enemy(hero, start, 2));
+    EXPECT_FALSE(room.hit_enemy(hero, start, 2).hit_occurred);
     EXPECT_EQ(hero.get_energy(), energy);
 }
 
@@ -322,7 +322,7 @@ TEST_F(RoomTest, SwordHurtsEnemyAndCostsEnergy) {
     const uint16_t energy = hero.get_energy();
     const uint16_t life = CombatConfig().for_type(EnemyType::SKELETON).life;
 
-    EXPECT_TRUE(room.hit_enemy(hero, start, 2));
+    EXPECT_TRUE(room.hit_enemy(hero, start, 2).hit_occurred);
 
     EXPECT_EQ(skeleton->health_percent(), 100u - (hero.get_damage() * 100u / life));
     EXPECT_EQ(hero.get_energy(), energy - 2);
@@ -350,7 +350,7 @@ TEST_F(RoomTest, DeadEnemyCannotBeHitAgain) {
 
     kill_with_sword(room, hero, start);
 
-    EXPECT_FALSE(room.hit_enemy(hero, start, 0));
+    EXPECT_FALSE(room.hit_enemy(hero, start, 0).hit_occurred);
 }
 
 TEST_F(RoomTest, SwordDoesNotHurtSkull) {
@@ -358,7 +358,7 @@ TEST_F(RoomTest, SwordDoesNotHurtSkull) {
     const Enemy* skull = room.place_enemy(*zone, EnemyType::SKULL, start);
     Player& hero = add_player(HERO_ID, right_of(start, 1));
 
-    EXPECT_TRUE(room.hit_enemy(hero, start, 0));
+    EXPECT_TRUE(room.hit_enemy(hero, start, 0).hit_occurred);
     EXPECT_TRUE(skull->is_alive());
     EXPECT_EQ(skull->health_percent(), 100u);
 }
@@ -481,7 +481,7 @@ TEST_F(RoomTest, SnapshotHasEnemiesAndFlamesOfTheRoom) {
     run(room, TICK_SECONDS);
 
     WorldSnapshot out;
-    room.fill_snapshot(out);
+    room.append_entities_to_snapshot(out);
 
     ASSERT_EQ(out.enemies.size(), 2u);
     EXPECT_NE(out.enemies[0].enemy_id, out.enemies[1].enemy_id);
@@ -504,7 +504,7 @@ TEST_F(RoomTest, ResetReplacesEnemiesAndClearsFlames) {
     run(room, TICK_SECONDS);
     ASSERT_FALSE(room.get_projectiles().empty());
 
-    room.reset(*zone, catalog, 5);
+    room.reset_room_contents(*zone, catalog, 5);
 
     EXPECT_TRUE(room.get_projectiles().empty());
     int in_pile = 0;
@@ -521,7 +521,7 @@ TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
     room.spawn_minerals(*zone, catalog, 3);
 
     WorldSnapshot out;
-    room.fill_snapshot(out);
+    room.append_entities_to_snapshot(out);
     EXPECT_EQ(out.minerals.size(), 3u);
     for (std::size_t index = 0; index < out.minerals.size(); ++index) {
         EXPECT_EQ(out.minerals[index].zone_id, zone->id());
@@ -533,7 +533,7 @@ TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
     while (room.hit_rock(hero, *zone, rock_position, catalog, events, 0)) {}
 
     WorldSnapshot out_after_destruction;
-    room.fill_snapshot(out_after_destruction);
+    room.append_entities_to_snapshot(out_after_destruction);
     EXPECT_EQ(out_after_destruction.minerals.size(), 2u);
 }
 
@@ -600,7 +600,9 @@ TEST_F(RoomTest, HittingAnEmptyTileRecordsNoEvent) {
     for (uint16_t y = 0; y < zone->height() && !found_empty_tile; ++y) {
         for (uint16_t x = 0; x < zone->width() && !found_empty_tile; ++x) {
             bool has_rock = false;
+            // cppcheck-suppress useStlAlgorithm
             for (const MineralRock& rock: room.get_rocks()) {
+                // cppcheck-suppress useStlAlgorithm
                 if (!rock.is_destroyed() && rock.get_position() == TilePos{x, y}) {
                     has_rock = true;
                     break;

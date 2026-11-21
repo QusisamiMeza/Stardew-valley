@@ -20,6 +20,11 @@ add_library(server_core STATIC
     src/game/dungeon/enemy/skull.cpp
     src/game/dungeon/enemy/vampire.cpp
     src/game/dungeon/dungeon.cpp
+    src/game/dungeon/mineral_manager.cpp
+    src/game/dungeon/enemy_manager.cpp
+    src/game/dungeon/player_damage_manager.cpp
+    src/game/dungeon/projectile_manager.cpp
+    src/game/dungeon/trap_manager.cpp
     src/game/dungeon/room.cpp
     src/game/dungeon/mineral_catalog.cpp
     src/game/dungeon/mineral_rock.cpp
