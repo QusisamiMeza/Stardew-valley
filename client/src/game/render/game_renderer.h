@@ -7,6 +7,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
+#include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
@@ -36,6 +37,8 @@ public:
     SettingsMenu& settings();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    GiftPrompt& gift();
+    std::optional<uint32_t> player_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
     SDL2pp::Renderer& renderer;
@@ -57,6 +60,7 @@ private:
     Camera camera;
     const Map& map;
     SettingsMenu settings_menu;
+    GiftPrompt gift_prompt;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

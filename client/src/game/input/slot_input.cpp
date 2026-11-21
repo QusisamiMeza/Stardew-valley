@@ -2,10 +2,7 @@
 
 #include <cstdint>
 
-// Cantidad de slots del inventario. Duplica el INVENTORY_SIZE del server
-// porque ese vive en server/game/player.h y el cliente no lo puede incluir.
-// Deberia salir de la config compartida.
-constexpr uint8_t INVENTORY_SLOTS = 9;
+#include "../../constants.h"
 
 SlotInput::SlotInput(ClientNetwork& network): network(network) {}
 

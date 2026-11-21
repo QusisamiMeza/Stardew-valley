@@ -1,6 +1,7 @@
 #include "game_renderer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,9 @@ void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
         layer.texture->SetColorMod(255, 255, 255);
     }
 }
+
+constexpr float PLAYER_HALF_WIDTH = 0.5f;
+constexpr float PLAYER_HEIGHT = 2.0f;
 
 }  // namespace
 
@@ -148,4 +152,24 @@ bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint&
     const Zone* zone = map.find_zone(player->zone_id);
     return zone != nullptr && zone->type() == ZoneType::BARN &&
            animal_renderer.is_animal_at(snapshot.animals, point);
+}
+
+GiftPrompt& GameRenderer::gift() { return gift_prompt; }
+
+std::optional<uint32_t> GameRenderer::player_at(const WorldSnapshot& snapshot,
+                                                const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> me = local_player(snapshot);
+    if (!me) {
+        return std::nullopt;
+    }
+    for (const PlayerSnapshot& other: snapshot.players) {
+        if (other.player_id == local_player_id || other.zone_id != me->zone_id) {
+            continue;
+        }
+        if (std::abs(point.x - other.pos_x) <= PLAYER_HALF_WIDTH &&
+            point.y >= other.pos_y - PLAYER_HEIGHT && point.y <= other.pos_y) {
+            return other.player_id;
+        }
+    }
+    return std::nullopt;
 }

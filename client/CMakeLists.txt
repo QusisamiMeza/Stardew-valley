@@ -78,6 +78,8 @@ add_executable(client
       src/game/render/enemy_renderer.cpp
       src/game/render/projectile_renderer.cpp
       src/game/render/day_night_overlay.cpp
+      src/game/input/gift_input.cpp
+      src/game/gift/gift_prompt.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
