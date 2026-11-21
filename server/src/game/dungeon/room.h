@@ -71,7 +71,8 @@ public:
     void collect_enemy_bodies(std::vector<const Body*>& out) const;
 
     void advance_simulation(float delta_time, const Zone& zone, PlayerRegistry& players,
-                            const std::vector<const Body*>& obstacles, const MovementSystem& movement);
+                            const std::vector<const Body*>& obstacles,
+                            const MovementSystem& movement);
 
     void reset_room_contents(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count,
                              const std::set<TilePos>& reserved = {});

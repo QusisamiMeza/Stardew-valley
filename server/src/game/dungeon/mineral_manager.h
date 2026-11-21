@@ -10,6 +10,7 @@
 #include "../player.h"
 #include "../utils/tile_pos.h"
 #include "map/zone.h"
+
 #include "mineral_catalog.h"
 #include "mineral_rock.h"
 
@@ -28,9 +29,8 @@ public:
 
     void clear(Zone& zone);
 
-    RockHitResult hit(Player& player, Zone& zone, TilePos tile,
-                      const MineralCatalog& catalog, std::mt19937& gen,
-                      GameEventLog& events, uint16_t energy_cost = 2);
+    RockHitResult hit(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
+                      std::mt19937& gen, GameEventLog& events, uint16_t energy_cost = 2);
 
     const std::vector<MineralRock>& get_rocks() const;
 

@@ -78,8 +78,8 @@ RockHitResult MineralManager::hit(Player& player, Zone& zone, TilePos tile,
         out.orc_ambush_tile = tile;
     }
 
-    const GameEventType event_type = result.rock_destroyed ? GameEventType::ROCK_BROKEN
-                                                           : GameEventType::ROCK_HIT;
+    const GameEventType event_type =
+            result.rock_destroyed ? GameEventType::ROCK_BROKEN : GameEventType::ROCK_HIT;
     events.record(GameEvent{.type = event_type,
                             .actor_id = player.get_id(),
                             .zone_id = zone.id(),
@@ -91,6 +91,7 @@ RockHitResult MineralManager::hit(Player& player, Zone& zone, TilePos tile,
 
 MineralRock* MineralManager::find_rock_at(TilePos tile) {
     for (auto& rock: rocks) {
+        // cppcheck-suppress useStlAlgorithm
         if (!rock.is_destroyed() && rock.get_position() == tile) {
             return &rock;
         }
@@ -98,6 +99,4 @@ MineralRock* MineralManager::find_rock_at(TilePos tile) {
     return nullptr;
 }
 
-const std::vector<MineralRock>& MineralManager::get_rocks() const {
-    return rocks;
-}
+const std::vector<MineralRock>& MineralManager::get_rocks() const { return rocks; }

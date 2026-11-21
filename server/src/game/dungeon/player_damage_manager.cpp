@@ -1,9 +1,10 @@
 #include "player_damage_manager.h"
 
 #include "enemy/enemy.h"
+
 #include "enemy_manager.h"
 
-PlayerDamageManager::PlayerDamageManager() : damaged_players() {}
+PlayerDamageManager::PlayerDamageManager(): damaged_players() {}
 
 void PlayerDamageManager::damage_player(Player& victim, uint16_t damage, EnemyManager& enemies) {
     damage_player(victim, damage);
@@ -15,6 +16,7 @@ void PlayerDamageManager::damage_player(Player& victim, uint16_t damage) {
     damaged_players.insert(victim.get_id());
 }
 
+// cppcheck-suppress constParameterReference
 void PlayerDamageManager::notify_vampires_about_blood(const Player& victim, EnemyManager& enemies) {
     if (victim.get_health_percent() > 20) {
         return;
@@ -35,6 +37,4 @@ void PlayerDamageManager::clear_player_damage_record(uint32_t player_id) {
     damaged_players.erase(player_id);
 }
 
-void PlayerDamageManager::clear() {
-    damaged_players.clear();
-}
+void PlayerDamageManager::clear() { damaged_players.clear(); }

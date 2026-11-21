@@ -8,44 +8,39 @@
 #include "enemy/skeleton.h"
 #include "enemy/skull.h"
 #include "enemy/vampire.h"
+
 #include "player_damage_manager.h"
 #include "projectile_manager.h"
 
-EnemyManager::EnemyManager()
-    : enemies(), next_enemy_id(1), next_group_id(1) {
-    enemy_creators[EnemyType::SKELETON] = [](uint32_t enemy_id, uint32_t group_id,
-                                             uint16_t rl, Position start,
-                                             const EnemyConfig& stats) {
+EnemyManager::EnemyManager(): enemies(), next_enemy_id(1), next_group_id(1) {
+    enemy_creators[EnemyType::SKELETON] = [](uint32_t enemy_id, uint32_t group_id, uint16_t rl,
+                                             Position start, const EnemyConfig& stats) {
         return std::make_unique<Skeleton>(enemy_id, group_id, rl, start, stats);
     };
-    enemy_creators[EnemyType::ORC] = [](uint32_t enemy_id, uint32_t group_id,
-                                        uint16_t rl, Position start,
-                                        const EnemyConfig& stats) {
+    enemy_creators[EnemyType::ORC] = [](uint32_t enemy_id, uint32_t group_id, uint16_t rl,
+                                        Position start, const EnemyConfig& stats) {
         return std::make_unique<Orc>(enemy_id, group_id, rl, start, stats);
     };
-    enemy_creators[EnemyType::SKULL] = [](uint32_t enemy_id, uint32_t group_id,
-                                          uint16_t rl, Position start,
-                                          const EnemyConfig& stats) {
+    enemy_creators[EnemyType::SKULL] = [](uint32_t enemy_id, uint32_t group_id, uint16_t rl,
+                                          Position start, const EnemyConfig& stats) {
         return std::make_unique<Skull>(enemy_id, group_id, rl, start, stats);
     };
-    enemy_creators[EnemyType::MALE_VAMPIRE] = [](uint32_t enemy_id, uint32_t group_id,
-                                                  uint16_t rl, Position start,
-                                                  const EnemyConfig& stats) {
-        return std::make_unique<Vampire>(enemy_id, group_id, rl, VampireGender::MALE,
-                                          start, stats);
+    enemy_creators[EnemyType::MALE_VAMPIRE] = [](uint32_t enemy_id, uint32_t group_id, uint16_t rl,
+                                                 Position start, const EnemyConfig& stats) {
+        return std::make_unique<Vampire>(enemy_id, group_id, rl, VampireGender::MALE, start, stats);
     };
     enemy_creators[EnemyType::FEMALE_VAMPIRE] = [](uint32_t enemy_id, uint32_t group_id,
-                                                    uint16_t rl, Position start,
-                                                    const EnemyConfig& stats) {
-        return std::make_unique<Vampire>(enemy_id, group_id, rl, VampireGender::FEMALE,
-                                          start, stats);
+                                                   uint16_t rl, Position start,
+                                                   const EnemyConfig& stats) {
+        return std::make_unique<Vampire>(enemy_id, group_id, rl, VampireGender::FEMALE, start,
+                                         stats);
     };
 }
 
 void EnemyManager::spawn_enemies(const Zone& zone, uint8_t room_level,
-                                  const std::vector<TilePos>& spawn_candidates,
-                                  const CombatConfig& config, std::mt19937& gen,
-                                  FreeClusterFinder find_free_cluster) {
+                                 const std::vector<TilePos>& spawn_candidates,
+                                 const CombatConfig& config, std::mt19937& gen,
+                                 FreeClusterFinder find_free_cluster) {
     enemies.clear();
     next_enemy_id = 1;
     next_group_id = 1;
@@ -58,6 +53,7 @@ void EnemyManager::spawn_enemies(const Zone& zone, uint8_t room_level,
     std::vector<EnemyType> filtered;
     for (const auto& type: available) {
         if (type != EnemyType::FEMALE_VAMPIRE) {
+            // cppcheck-suppress useStlAlgorithm
             filtered.push_back(type);
         }
     }
@@ -86,6 +82,7 @@ void EnemyManager::spawn_enemies(const Zone& zone, uint8_t room_level,
             std::vector<EnemyType> without_skull;
             for (const auto& t: filtered) {
                 if (t != EnemyType::SKULL) {
+                    // cppcheck-suppress useStlAlgorithm
                     without_skull.push_back(t);
                 }
             }
@@ -95,8 +92,8 @@ void EnemyManager::spawn_enemies(const Zone& zone, uint8_t room_level,
 }
 
 std::unique_ptr<Enemy> EnemyManager::create_enemy(EnemyType type, uint32_t enemy_id,
-                                                   uint32_t group_id, uint16_t rl,
-                                                   Position start, const EnemyConfig& stats) {
+                                                  uint32_t group_id, uint16_t rl, Position start,
+                                                  const EnemyConfig& stats) {
     auto creator = enemy_creators.find(type);
     if (creator == enemy_creators.end()) {
         return nullptr;
@@ -117,10 +114,9 @@ TilePos EnemyManager::tile_position_of(const Enemy& enemy) const {
     return TilePos{tile_coord(pos.x), tile_coord(pos.y)};
 }
 
-void EnemyManager::spawn_group(const Zone& zone, EnemyType type, TilePos center,
-                                uint32_t group_id, uint8_t room_level,
-                                const CombatConfig& config, std::mt19937& gen,
-                                FreeClusterFinder find_free_cluster) {
+void EnemyManager::spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id,
+                               uint8_t room_level, const CombatConfig& config, std::mt19937& gen,
+                               FreeClusterFinder find_free_cluster) {
     if (is_vampire_type(type)) {
         spawn_vampire_pair(zone, center, group_id, room_level, config, gen, find_free_cluster);
         return;
@@ -136,26 +132,25 @@ void EnemyManager::spawn_group(const Zone& zone, EnemyType type, TilePos center,
     }
 
     for (const TilePos& pos: spots) {
-        add_enemy(zone,
-                  create_enemy(type, allocate_enemy_id(), group_id, room_level,
-                               tile_center(pos), stats));
+        add_enemy(zone, create_enemy(type, allocate_enemy_id(), group_id, room_level,
+                                     tile_center(pos), stats));
     }
 }
 
 void EnemyManager::spawn_vampire_pair(const Zone& zone, TilePos center, uint32_t group_id,
-                                       uint8_t room_level, const CombatConfig& config,
-                                       std::mt19937& gen, FreeClusterFinder find_free_cluster) {
+                                      uint8_t room_level, const CombatConfig& config,
+                                      std::mt19937& gen, FreeClusterFinder find_free_cluster) {
     const std::vector<TilePos> spots = find_free_cluster(center, 2);
     if (spots.size() < 2) {
         return;
     }
 
     auto male = std::make_unique<Vampire>(allocate_enemy_id(), group_id, room_level,
-                                           VampireGender::MALE, tile_center(spots[0]),
-                                           config.for_type(EnemyType::MALE_VAMPIRE));
+                                          VampireGender::MALE, tile_center(spots[0]),
+                                          config.for_type(EnemyType::MALE_VAMPIRE));
     auto female = std::make_unique<Vampire>(allocate_enemy_id(), group_id, room_level,
-                                             VampireGender::FEMALE, tile_center(spots[1]),
-                                             config.for_type(EnemyType::FEMALE_VAMPIRE));
+                                            VampireGender::FEMALE, tile_center(spots[1]),
+                                            config.for_type(EnemyType::FEMALE_VAMPIRE));
 
     male->bind_partner(female.get());
     female->bind_partner(male.get());
@@ -182,6 +177,7 @@ void EnemyManager::collect_enemy_bodies(std::vector<const Body*>& out) const {
 }
 
 bool EnemyManager::contains_skull_enemy() const {
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& enemy: enemies) {
         if (enemy != nullptr && enemy->get_type() == EnemyType::SKULL) {
             return true;
@@ -192,6 +188,7 @@ bool EnemyManager::contains_skull_enemy() const {
 
 Enemy* EnemyManager::find_alive_enemy_at(TilePos tile) {
     for (auto& enemy: enemies) {
+        // cppcheck-suppress useStlAlgorithm
         if (enemy != nullptr && enemy->is_alive() && tile_position_of(*enemy) == tile) {
             return enemy.get();
         }
@@ -200,6 +197,7 @@ Enemy* EnemyManager::find_alive_enemy_at(TilePos tile) {
 }
 
 bool EnemyManager::has_enemy_at(TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& enemy: enemies) {
         if (enemy != nullptr && tile_position_of(*enemy) == tile) {
             return true;
@@ -213,7 +211,7 @@ uint32_t EnemyManager::allocate_enemy_id() { return next_enemy_id++; }
 uint32_t EnemyManager::allocate_group_id() { return next_group_id++; }
 
 Player* EnemyManager::find_closest_prey(Position from, uint16_t target_zone_id,
-                                       PlayerRegistry& players) const {
+                                        PlayerRegistry& players) const {
     Player* closest = nullptr;
     float best_dist_sq = 0.0f;
 
@@ -235,12 +233,10 @@ Player* EnemyManager::find_closest_prey(Position from, uint16_t target_zone_id,
     return closest;
 }
 
-const std::vector<std::unique_ptr<Enemy>>& EnemyManager::get_enemies() const {
-    return enemies;
-}
+const std::vector<std::unique_ptr<Enemy>>& EnemyManager::get_enemies() const { return enemies; }
 
 HitEnemyResult EnemyManager::hit_enemy(Player& player, TilePos tile, uint16_t energy_cost,
-                                        std::mt19937& gen) {
+                                       std::mt19937& gen) {
     Enemy* hit_target = find_alive_enemy_at(tile);
 
     if (hit_target == nullptr) {
@@ -266,10 +262,10 @@ HitEnemyResult EnemyManager::hit_enemy(Player& player, TilePos tile, uint16_t en
     return HitEnemyResult{true, death_event};
 }
 
-Enemy* EnemyManager::place_enemy(const Zone& zone, EnemyType type, TilePos tile,
-                                  uint8_t room_level, const CombatConfig& config) {
-    auto enemy = create_enemy(type, allocate_enemy_id(), allocate_group_id(),
-                              room_level, tile_center(tile), config.for_type(type));
+Enemy* EnemyManager::place_enemy(const Zone& zone, EnemyType type, TilePos tile, uint8_t room_level,
+                                 const CombatConfig& config) {
+    auto enemy = create_enemy(type, allocate_enemy_id(), allocate_group_id(), room_level,
+                              tile_center(tile), config.for_type(type));
     Enemy* placed = enemy.get();
     add_enemy(zone, std::move(enemy));
     return placed;
@@ -282,18 +278,17 @@ void EnemyManager::clear_enemies_and_reset_ids() {
 }
 
 void EnemyManager::advance_enemies(float delta_time, const Zone& zone, PlayerRegistry& players,
-                                    const std::vector<const Body*>& obstacles,
-                                    const MovementSystem& movement,
-                                    ProjectileManager& projectiles,
-                                    PlayerDamageManager& damage_manager, std::mt19937& gen) {
+                                   const std::vector<const Body*>& obstacles,
+                                   const MovementSystem& movement, ProjectileManager& projectiles,
+                                   PlayerDamageManager& damage_manager, std::mt19937& gen) {
     for (auto& enemy: enemies) {
         if (enemy == nullptr) {
             continue;
         }
 
-        Player* prey = enemy->is_alive()
-                               ? find_closest_prey(enemy->position(), zone.id(), players)
-                               : nullptr;
+        Player* prey = enemy->is_alive() ?
+                               find_closest_prey(enemy->position(), zone.id(), players) :
+                               nullptr;
 
         if (prey != nullptr) {
             enemy->chase(prey->get_body());

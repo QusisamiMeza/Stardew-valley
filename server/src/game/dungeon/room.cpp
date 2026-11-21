@@ -5,10 +5,7 @@
 #include <utility>
 
 Room::Room(uint16_t zone_id, uint8_t room_level, const CombatConfig& config):
-        zone_id(zone_id),
-        room_level(room_level),
-        gen(std::random_device{}()),
-        config(config) {}
+        zone_id(zone_id), room_level(room_level), gen(std::random_device{}()), config(config) {}
 
 uint16_t Room::get_zone_id() const { return zone_id; }
 
@@ -41,6 +38,7 @@ void Room::load_chests_from_zone(const Zone& zone) {
 }
 
 bool Room::is_tile_occupied(const Zone& zone, TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& rock: minerals.get_rocks()) {
         if (!rock.is_destroyed() && rock.get_position() == tile) {
             return true;
@@ -59,8 +57,8 @@ bool Room::is_tile_occupied(const Zone& zone, TilePos tile) const {
     return false;
 }
 
-std::vector<TilePos> Room::collect_unoccupied_walkable_tiles(const Zone& zone,
-                                                              const std::set<TilePos>& reserved) const {
+std::vector<TilePos> Room::collect_unoccupied_walkable_tiles(
+        const Zone& zone, const std::set<TilePos>& reserved) const {
     std::vector<TilePos> candidates;
 
     for (uint16_t y = 0; y < zone.height(); ++y) {
@@ -83,6 +81,7 @@ std::vector<TilePos> Room::collect_enemy_spawn_tiles(const Zone& zone) const {
         std::vector<TilePos> valid_hints;
         for (const TilePos& pos: enemy_spawn_hints) {
             if (!zone.is_solid_at(pos.x, pos.y) && !is_tile_occupied(zone, pos)) {
+                // cppcheck-suppress useStlAlgorithm
                 valid_hints.push_back(pos);
             }
         }
@@ -94,7 +93,7 @@ std::vector<TilePos> Room::collect_enemy_spawn_tiles(const Zone& zone) const {
 }
 
 std::vector<TilePos> Room::collect_free_tiles_around(const Zone& zone, TilePos center,
-                                                      std::size_t needed) const {
+                                                     std::size_t needed) const {
     std::vector<TilePos> spots;
 
     for (int r = 0; r <= 2; ++r) {
@@ -131,12 +130,14 @@ void Room::spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t cou
         return;
     }
 
+    clear_minerals(zone);
     std::vector<TilePos> candidates = collect_unoccupied_walkable_tiles(zone, reserved);
     minerals.spawn(zone, room_level, catalog, count, std::move(candidates), gen);
 }
 
 DungeonChest* Room::find_chest_at(TilePos tile) {
     for (auto& chest: chests) {
+        // cppcheck-suppress useStlAlgorithm
         if (chest.position == tile) {
             return &chest;
         }
@@ -150,8 +151,8 @@ bool Room::hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatal
             minerals.hit(player, zone, tile, catalog, gen, events, energy_cost);
 
     if (result.hit_occurred && result.orc_ambush_tile.has_value()) {
-        enemies.spawn_group(zone, EnemyType::ORC, *result.orc_ambush_tile, enemies.allocate_group_id(),
-                            room_level, config, gen,
+        enemies.spawn_group(zone, EnemyType::ORC, *result.orc_ambush_tile,
+                            enemies.allocate_group_id(), room_level, config, gen,
                             [this, &zone](TilePos center, std::size_t needed) {
                                 return collect_free_tiles_around(zone, center, needed);
                             });
@@ -175,16 +176,13 @@ bool Room::open_chest(Player& player, TilePos tile) {
     return true;
 }
 
-void Room::clear_minerals(Zone& zone) {
-    minerals.clear(zone);
-}
+void Room::clear_minerals(Zone& zone) { minerals.clear(zone); }
 
 void Room::spawn_traps(const Zone& zone, const std::set<TilePos>& reserved) {
     if (room_level == DUNGEON_ENTRANCE_LEVEL) {
         return;
     }
-    const std::vector<TilePos> candidates =
-            collect_unoccupied_walkable_tiles(zone, reserved);
+    const std::vector<TilePos> candidates = collect_unoccupied_walkable_tiles(zone, reserved);
     traps.spawn(zone, room_level, reserved, candidates, config, gen);
 }
 
@@ -194,9 +192,9 @@ void Room::spawn_enemies(const Zone& zone) {
 
     const std::vector<TilePos> candidates = collect_enemy_spawn_tiles(zone);
     enemies.spawn_enemies(zone, room_level, candidates, config, gen,
-        [this, &zone](TilePos center, std::size_t needed) {
-            return collect_free_tiles_around(zone, center, needed);
-        });
+                          [this, &zone](TilePos center, std::size_t needed) {
+                              return collect_free_tiles_around(zone, center, needed);
+                          });
 }
 
 Enemy* Room::place_enemy(const Zone& zone, EnemyType type, TilePos tile) {
@@ -208,17 +206,16 @@ void Room::collect_enemy_bodies(std::vector<const Body*>& out) const {
 }
 
 void Room::advance_simulation(float delta_time, const Zone& zone, PlayerRegistry& players,
-                              const std::vector<const Body*>& obstacles, const MovementSystem& movement) {
-    enemies.advance_enemies(delta_time, zone, players, obstacles, movement,
-                           projectiles, damage_manager, gen);
-    projectiles.advance(delta_time, zone, players, movement,
-                       damage_manager, enemies);
-    traps.advance(delta_time, zone_id, players, config,
-                 damage_manager, enemies);
+                              const std::vector<const Body*>& obstacles,
+                              const MovementSystem& movement) {
+    enemies.advance_enemies(delta_time, zone, players, obstacles, movement, projectiles,
+                            damage_manager, gen);
+    projectiles.advance(delta_time, zone, players, movement, damage_manager, enemies);
+    traps.advance(delta_time, zone_id, players, config, damage_manager, enemies);
 }
 
 void Room::reset_room_contents(Zone& zone, const MineralCatalog& catalog, uint8_t mineral_count,
-                                const std::set<TilePos>& reserved) {
+                               const std::set<TilePos>& reserved) {
     enemies.clear_enemies_and_reset_ids();
     damage_manager.clear();
     minerals.clear(zone);
@@ -247,9 +244,7 @@ void Room::append_entities_to_snapshot(WorldSnapshot& out) const {
     }
 }
 
-bool Room::contains_skull_enemy() const {
-    return enemies.contains_skull_enemy();
-}
+bool Room::contains_skull_enemy() const { return enemies.contains_skull_enemy(); }
 
 bool Room::player_received_damage(uint32_t player_id) const {
     return damage_manager.player_received_damage(player_id);
@@ -261,10 +256,14 @@ void Room::clear_player_damage_record(uint32_t player_id) {
 
 const std::vector<MineralRock>& Room::get_rocks() const { return minerals.get_rocks(); }
 
-const std::vector<std::unique_ptr<Enemy>>& Room::get_enemies() const { return enemies.get_enemies(); }
+const std::vector<std::unique_ptr<Enemy>>& Room::get_enemies() const {
+    return enemies.get_enemies();
+}
 
 const std::vector<TilePos>& Room::get_enemy_spawn_hints() const { return enemy_spawn_hints; }
 
 const std::vector<DungeonChest>& Room::get_chests() const { return chests; }
 
-const std::vector<Projectile>& Room::get_projectiles() const { return projectiles.get_projectiles(); }
+const std::vector<Projectile>& Room::get_projectiles() const {
+    return projectiles.get_projectiles();
+}

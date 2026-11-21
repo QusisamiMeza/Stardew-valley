@@ -15,8 +15,6 @@
 
 #include "default_map_zones.h"
 
-#include "default_map_zones.h"
-
 namespace {
 
 Map load_test_map() {
@@ -35,6 +33,7 @@ Player make_test_player() {
 
 const Zone* find_dungeon_zone(const Map& map, uint8_t level) {
     for (const Zone& zone: map.zones()) {
+        // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == level) {
             return &zone;
         }
@@ -54,7 +53,9 @@ TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
 
     for (uint8_t lvl = 0; lvl <= 10; ++lvl) {
         bool found = false;
+        // cppcheck-suppress useStlAlgorithm
         for (const auto& room: dungeon.get_rooms()) {
+            // cppcheck-suppress useStlAlgorithm
             if (room.get_level() == lvl) {
                 found = true;
                 break;
