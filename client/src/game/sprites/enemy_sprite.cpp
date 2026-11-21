@@ -4,6 +4,7 @@
 #include <cmath>
 #include <numeric>
 #include <string>
+#include <unordered_set>
 #include <vector>
 
 #include "../../constants.h"
@@ -64,6 +65,10 @@ SDL_Color rage_pulse(SDL_Color base, uint32_t now) {
             base.a};
 }
 
+uint64_t enemy_key(const EnemySnapshot& enemy) {
+    return (static_cast<uint64_t>(enemy.zone_id) << 32) | enemy.enemy_id;
+}
+
 }  // namespace
 
 EnemySprite::EnemySprite(const SpriteCatalog& sprites): sprites(sprites) {
@@ -109,8 +114,13 @@ Drawable EnemySprite::make_drawable(const Camera& camera, const EnemySnapshot& e
         return make_skull(camera, enemy, now);
     }
 
-    const uint64_t key = (static_cast<uint64_t>(enemy.zone_id) << 32) | enemy.enemy_id;
-    AnimState& st = states.try_emplace(key, animations.at(enemy.type)).first->second;
+    const uint64_t key = enemy_key(enemy);
+    const auto it = states.find(key);
+    if (it != states.end() && it->second.type != enemy.type) {
+        states.erase(it);
+    }
+
+    AnimState& st = states.try_emplace(key, enemy.type, animations.at(enemy.type)).first->second;
     update_state(st, enemy, now);
 
     Layer layer = sheets.at(enemy.type)
@@ -139,4 +149,12 @@ Drawable EnemySprite::make_drawable(const Camera& camera, const EnemySnapshot& e
     d.flip = st.face_left ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
     d.layers.push_back(layer);
     return d;
+}
+
+void EnemySprite::forget_missing(const std::vector<EnemySnapshot>& enemies) {
+    std::unordered_set<uint64_t> alive;
+    for (const EnemySnapshot& enemy: enemies) {
+        alive.insert(enemy_key(enemy));
+    }
+    std::erase_if(states, [&alive](const auto& entry) { return !alive.contains(entry.first); });
 }

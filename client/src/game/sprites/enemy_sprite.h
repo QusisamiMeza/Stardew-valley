@@ -2,6 +2,7 @@
 #define ENEMY_SPRITE_H
 
 #include <unordered_map>
+#include <vector>
 
 #include "../render/camera.h"
 #include "../render/drawable.h"
@@ -14,8 +15,8 @@
 class EnemySprite {
 private:
     struct AnimState {
-        explicit AnimState(const AnimationSet& set): animator(set) {}
-
+        AnimState(EnemyType type, const AnimationSet& set): type(type), animator(set) {}
+        EnemyType type;
         bool face_left = false;
         Animator animator;
     };
@@ -35,6 +36,7 @@ public:
     EnemySprite& operator=(const EnemySprite&) = delete;
 
     Drawable make_drawable(const Camera& camera, const EnemySnapshot& enemy, uint32_t now);
+    void forget_missing(const std::vector<EnemySnapshot>& enemies);
 };
 
 #endif
