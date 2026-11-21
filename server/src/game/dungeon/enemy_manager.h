@@ -17,13 +17,15 @@
 #include "../utils/position.h"
 #include "../utils/tile_pos.h"
 #include "enemy/enemy.h"
-#include "hit_enemy_result.h"
 #include "map/zone.h"
+
+#include "hit_enemy_result.h"
 
 class PlayerDamageManager;
 class ProjectileManager;
 
-using EnemyCreator = std::function<std::unique_ptr<Enemy>(uint32_t, uint32_t, uint16_t, Position, const EnemyConfig&)>;
+using EnemyCreator = std::function<std::unique_ptr<Enemy>(uint32_t, uint32_t, uint16_t, Position,
+                                                          const EnemyConfig&)>;
 using FreeClusterFinder = std::function<std::vector<TilePos>(TilePos center, std::size_t needed)>;
 
 class EnemyManager {
@@ -35,9 +37,8 @@ public:
     EnemyManager& operator=(EnemyManager&&) noexcept = default;
 
     void spawn_enemies(const Zone& zone, uint8_t room_level,
-                       const std::vector<TilePos>& spawn_candidates,
-                       const CombatConfig& config, std::mt19937& gen,
-                       FreeClusterFinder find_free_cluster);
+                       const std::vector<TilePos>& spawn_candidates, const CombatConfig& config,
+                       std::mt19937& gen, FreeClusterFinder find_free_cluster);
 
     void spawn_group(const Zone& zone, EnemyType type, TilePos center, uint32_t group_id,
                      uint8_t room_level, const CombatConfig& config, std::mt19937& gen,
@@ -89,8 +90,8 @@ private:
 
     TilePos tile_position_of(const Enemy& enemy) const;
 
-    void spawn_vampire_pair(const Zone& zone, TilePos center, uint32_t group_id,
-                            uint8_t room_level, const CombatConfig& config, std::mt19937& gen,
+    void spawn_vampire_pair(const Zone& zone, TilePos center, uint32_t group_id, uint8_t room_level,
+                            const CombatConfig& config, std::mt19937& gen,
                             FreeClusterFinder find_free_cluster);
 };
 

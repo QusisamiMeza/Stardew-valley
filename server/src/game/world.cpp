@@ -596,9 +596,9 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
         }
 
         if (result.hit_occurred) {
-            const GameEventType event_type = result.death_event.has_value()
-                                                     ? GameEventType::ENEMY_KILLED
-                                                     : GameEventType::ENEMY_HIT;
+            const GameEventType event_type = result.death_event.has_value() ?
+                                                     GameEventType::ENEMY_KILLED :
+                                                     GameEventType::ENEMY_HIT;
             event_log.record(GameEvent{.type = event_type,
                                        .actor_id = player_ref.get_id(),
                                        .zone_id = zone.id(),

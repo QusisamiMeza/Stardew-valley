@@ -1584,6 +1584,7 @@ TEST_F(WorldTest, PickaxeDestroysSpawnedDungeonMineral) {
 
     bool destroyed = false;
     for (const MineralRock& rock: room->get_rocks()) {
+        // cppcheck-suppress useStlAlgorithm
         if (rock.get_position() == rock_tile) {
             destroyed = rock.is_destroyed();
             break;

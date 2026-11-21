@@ -5,8 +5,7 @@
 #include "enemy_manager.h"
 #include "player_damage_manager.h"
 
-ProjectileManager::ProjectileManager()
-    : projectiles(), next_projectile_id(1) {}
+ProjectileManager::ProjectileManager(): projectiles(), next_projectile_id(1) {}
 
 void ProjectileManager::add_projectile(Projectile proj) {
     proj.id = next_projectile_id++;
@@ -14,8 +13,8 @@ void ProjectileManager::add_projectile(Projectile proj) {
 }
 
 void ProjectileManager::advance(float delta_time, const Zone& zone, PlayerRegistry& players,
-                                 const MovementSystem& movement,
-                                 PlayerDamageManager& damage_manager, EnemyManager& enemies) {
+                                const MovementSystem& movement, PlayerDamageManager& damage_manager,
+                                EnemyManager& enemies) {
     std::vector<Projectile> surviving;
     for (std::size_t i = 0; i < projectiles.size(); ++i) {
         projectiles[i].update(delta_time);
@@ -51,6 +50,4 @@ void ProjectileManager::clear_projectiles_and_reset_ids() {
     next_projectile_id = 1;
 }
 
-const std::vector<Projectile>& ProjectileManager::get_projectiles() const {
-    return projectiles;
-}
+const std::vector<Projectile>& ProjectileManager::get_projectiles() const { return projectiles; }

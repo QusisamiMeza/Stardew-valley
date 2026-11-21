@@ -2,20 +2,21 @@
 
 #include <algorithm>
 #include <random>
+#include <unordered_map>
 #include <utility>
 
 #include "../../config/combat_config.h"
 #include "../player.h"
 #include "../utils/interaction.h"
+
 #include "enemy_manager.h"
 #include "player_damage_manager.h"
 
-TrapManager::TrapManager()
-    : traps(), next_trap_id(1) {}
+TrapManager::TrapManager(): traps(), next_trap_id(1) {}
 
 void TrapManager::spawn(const Zone& zone, uint8_t room_level, const std::set<TilePos>& reserved,
-                        const std::vector<TilePos>& walkable_candidates,
-                        const CombatConfig& config, std::mt19937& gen) {
+                        const std::vector<TilePos>& walkable_candidates, const CombatConfig& config,
+                        std::mt19937& gen) {
     traps.clear();
     next_trap_id = 1;
 
@@ -28,8 +29,8 @@ void TrapManager::spawn(const Zone& zone, uint8_t room_level, const std::set<Til
 }
 
 void TrapManager::advance(float delta_time, uint16_t zone_id, PlayerRegistry& players,
-                           const CombatConfig& config, PlayerDamageManager& damage_manager,
-                           EnemyManager& enemies) {
+                          const CombatConfig& config, PlayerDamageManager& damage_manager,
+                          EnemyManager& enemies) {
     for (auto& trap: traps) {
         trap.time_left -= delta_time;
 
@@ -71,6 +72,7 @@ void TrapManager::advance(float delta_time, uint16_t zone_id, PlayerRegistry& pl
 }
 
 bool TrapManager::has_trap_at(TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& trap: traps) {
         if (trap.tile == tile) {
             return true;
@@ -80,6 +82,7 @@ bool TrapManager::has_trap_at(TilePos tile) const {
 }
 
 bool TrapManager::is_adjacent_to_portal(const Zone& zone, TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& entity: zone.entities()) {
         if (entity.kind == EntityKind::PORTAL) {
             const int dx = std::abs(static_cast<int>(tile.x) - static_cast<int>(entity.x));
@@ -92,8 +95,8 @@ bool TrapManager::is_adjacent_to_portal(const Zone& zone, TilePos tile) const {
     return false;
 }
 
-std::vector<FlameSetup> TrapManager::collect_flamethrower_damage_tiles(const Zone& zone,
-                                                                        const std::set<TilePos>& reserved) const {
+std::vector<FlameSetup> TrapManager::collect_flamethrower_damage_tiles(
+        const Zone& zone, const std::set<TilePos>& reserved) const {
     std::vector<FlameSetup> candidates;
 
     for (uint16_t y = 0; y < zone.height(); ++y) {
@@ -143,10 +146,11 @@ float TrapManager::generate_initial_delay(std::mt19937& gen, const CombatConfig&
 }
 
 void TrapManager::spawn_spikes(const Zone& zone, const std::vector<TilePos>& walkable_candidates,
-                                const CombatConfig& config, std::mt19937& gen) {
+                               const CombatConfig& config, std::mt19937& gen) {
     std::vector<TilePos> candidates;
     for (const auto& pos: walkable_candidates) {
         if (!is_adjacent_to_portal(zone, pos)) {
+            // cppcheck-suppress useStlAlgorithm
             candidates.push_back(pos);
         }
     }
@@ -165,7 +169,7 @@ void TrapManager::spawn_spikes(const Zone& zone, const std::vector<TilePos>& wal
 }
 
 void TrapManager::spawn_flamethrowers(const Zone& zone, const std::set<TilePos>& reserved,
-                                       const CombatConfig& config, std::mt19937& gen) {
+                                      const CombatConfig& config, std::mt19937& gen) {
     std::vector<FlameSetup> candidates = collect_flamethrower_damage_tiles(zone, reserved);
 
     std::shuffle(candidates.begin(), candidates.end(), gen);

@@ -25,8 +25,8 @@ void Dungeon::initialize(Map& world_map) {
 }
 
 Room* Dungeon::find_room(uint16_t zone_id) {
-    // cppcheck-suppress useStlAlgorithm
     for (auto& room: rooms) {
+        // cppcheck-suppress useStlAlgorithm
         if (room.get_zone_id() == zone_id) {
             return &room;
         }
@@ -184,6 +184,7 @@ bool Dungeon::change_level(Player& player, const Map& world_map, int32_t levels_
     const uint8_t target_level_u8 = static_cast<uint8_t>(target_level);
     const Zone* destination_zone = nullptr;
     for (const Zone& zone: world_map.zones()) {
+        // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == target_level_u8) {
             destination_zone = &zone;
             break;

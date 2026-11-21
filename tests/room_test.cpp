@@ -600,7 +600,9 @@ TEST_F(RoomTest, HittingAnEmptyTileRecordsNoEvent) {
     for (uint16_t y = 0; y < zone->height() && !found_empty_tile; ++y) {
         for (uint16_t x = 0; x < zone->width() && !found_empty_tile; ++x) {
             bool has_rock = false;
+            // cppcheck-suppress useStlAlgorithm
             for (const MineralRock& rock: room.get_rocks()) {
+                // cppcheck-suppress useStlAlgorithm
                 if (!rock.is_destroyed() && rock.get_position() == TilePos{x, y}) {
                     has_rock = true;
                     break;

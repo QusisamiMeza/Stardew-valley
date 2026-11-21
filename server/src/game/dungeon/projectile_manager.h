@@ -25,8 +25,8 @@ public:
     void add_projectile(Projectile proj);
 
     void advance(float delta_time, const Zone& zone, PlayerRegistry& players,
-                 const MovementSystem& movement,
-                 PlayerDamageManager& damage_manager, EnemyManager& enemies);
+                 const MovementSystem& movement, PlayerDamageManager& damage_manager,
+                 EnemyManager& enemies);
 
     void clear_projectiles_and_reset_ids();
 
