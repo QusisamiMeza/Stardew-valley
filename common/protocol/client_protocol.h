@@ -23,6 +23,7 @@ private:
     ProjectileSnapshot receive_projectile_snapshot();
     MineralSnapshot receive_mineral_snapshot();
     InventorySlot receive_inventory_slot();
+    GameEvent receive_game_event();
     WorldInfo receive_world_info();
     GameInfo receive_game_info();
 
@@ -49,6 +50,7 @@ public:
     WorldSnapshot receive_world_snapshot();
     ChatMessage receive_chat_message();
     Inventory receive_inventory();
+    GameEvents receive_game_events();
     WorldList receive_world_list();
     GameList receive_game_list();
     MultiplayerStatus receive_multiplayer_status();

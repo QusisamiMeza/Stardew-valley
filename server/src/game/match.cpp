@@ -86,6 +86,10 @@ void Match::broadcast(const WorldSnapshot& snapshot) {
     clients.broadcast_to_playing(ServerMessage(snapshot));
 }
 
+void Match::broadcast_events(const GameEvents& events) {
+    clients.broadcast_to_playing(ServerMessage(events));
+}
+
 std::size_t Match::client_count() const { return clients.client_count(); }
 
 void Match::on_tick() {

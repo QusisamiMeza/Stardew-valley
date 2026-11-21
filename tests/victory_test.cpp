@@ -1,5 +1,6 @@
 #include <cstdint>
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -29,11 +30,12 @@ public:
 
 TEST(VictoryTest, DoesNotNotifyWhenCommunityCenterIsIncomplete) {
     MapParser parser;
-    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"));
+    GameEventLog events;
+    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"), events);
     CommunityCenter& center = world.get_town().get_community_center();
 
     MockVictoryNotifier notifier;
-    VictoryManager manager(center, notifier);
+    VictoryManager manager(center, notifier, events);
 
     manager.check_victory();
 
@@ -43,12 +45,13 @@ TEST(VictoryTest, DoesNotNotifyWhenCommunityCenterIsIncomplete) {
 
 TEST(VictoryTest, NotifiesOnceAfterCompletionAndStaysIdempotent) {
     MapParser parser;
-    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"));
+    GameEventLog events;
+    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"), events);
     CommunityCenter& center = world.get_town().get_community_center();
     CommunityRewardContext context = world.create_reward_context();
 
     MockVictoryNotifier notifier;
-    VictoryManager manager(center, notifier);
+    VictoryManager manager(center, notifier, events);
 
     manager.check_victory();
     EXPECT_FALSE(manager.has_won());
@@ -68,14 +71,39 @@ TEST(VictoryTest, NotifiesOnceAfterCompletionAndStaysIdempotent) {
     EXPECT_EQ(notifier.global_notifications, 1u);
 }
 
-TEST(VictoryTest, LateJoinerGetsNotifiedOnlyAfterVictory) {
+TEST(VictoryTest, RecordsGameWonEventOnlyOnce) {
     MapParser parser;
-    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"));
+    GameEventLog events;
+    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"), events);
     CommunityCenter& center = world.get_town().get_community_center();
     CommunityRewardContext context = world.create_reward_context();
 
     MockVictoryNotifier notifier;
-    VictoryManager manager(center, notifier);
+    VictoryManager manager(center, notifier, events);
+
+    manager.check_victory();
+    EXPECT_TRUE(events.take().empty());
+
+    center.complete_all_bundles(context);
+    // Completar los bundles deja sus BUNDLE_COMPLETED en el mismo log.
+    events.take();
+    manager.check_victory();
+    manager.check_victory();
+
+    const std::vector<GameEvent> recorded = events.take();
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].type, GameEventType::GAME_WON);
+}
+
+TEST(VictoryTest, LateJoinerGetsNotifiedOnlyAfterVictory) {
+    MapParser parser;
+    GameEventLog events;
+    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"), events);
+    CommunityCenter& center = world.get_town().get_community_center();
+    CommunityRewardContext context = world.create_reward_context();
+
+    MockVictoryNotifier notifier;
+    VictoryManager manager(center, notifier, events);
 
     manager.notify_late_joiner(10);
     EXPECT_EQ(notifier.player_notifications, 0u);
@@ -91,11 +119,12 @@ TEST(VictoryTest, LateJoinerGetsNotifiedOnlyAfterVictory) {
 
 TEST(VictoryTest, CompletingAllBundlesThroughWorldTriggersVictory) {
     MapParser parser;
-    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"));
+    GameEventLog events;
+    World world(parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"), events);
     CommunityCenter& center = world.get_town().get_community_center();
 
     MockVictoryNotifier notifier;
-    VictoryManager manager(center, notifier);
+    VictoryManager manager(center, notifier, events);
 
     world.complete_all_bundles();
     manager.check_victory();

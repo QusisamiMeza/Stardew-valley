@@ -169,6 +169,23 @@ void ServerProtocol::send_inventory_slot(const InventorySlot& slot) {
     socket.sendall(&slot.quality, sizeof(slot.quality));
 }
 
+void ServerProtocol::send_game_event(const GameEvent& event) {
+    uint8_t type = static_cast<uint8_t>(event.type);
+    socket.sendall(&type, sizeof(type));
+
+    uint32_t actor_id_net = htonl(event.actor_id);
+    socket.sendall(&actor_id_net, sizeof(actor_id_net));
+
+    uint16_t zone_id_net = htons(event.zone_id);
+    socket.sendall(&zone_id_net, sizeof(zone_id_net));
+
+    uint16_t tile_x_net = htons(event.tile_x);
+    socket.sendall(&tile_x_net, sizeof(tile_x_net));
+
+    uint16_t tile_y_net = htons(event.tile_y);
+    socket.sendall(&tile_y_net, sizeof(tile_y_net));
+}
+
 // Metodos de recepciones (c->s)
 
 CommandType ServerProtocol::receive_command_type() {
@@ -331,6 +348,16 @@ void ServerProtocol::send_inventory(const Inventory& dto) {
     socket.sendall(&dto.equipped_slot, sizeof(dto.equipped_slot));
 
     send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
+}
+
+void ServerProtocol::send_game_events(const GameEvents& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::GAME_EVENTS);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint32_t tick_net = htonl(dto.tick);
+    socket.sendall(&tick_net, sizeof(tick_net));
+
+    send_vector(dto.events, [this](const GameEvent& event) { send_game_event(event); });
 }
 
 void ServerProtocol::send_world_info(const WorldInfo& info) {

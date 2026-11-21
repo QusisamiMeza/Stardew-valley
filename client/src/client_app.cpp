@@ -76,6 +76,12 @@ int ClientApp::run(const LauncherResult& result) {
 
             game_renderer.render(last_snapshot, last_inventory);
             audio.update(last_snapshot);
+
+            GameEvents events;
+            while (network.try_pop_game_events(events)) {
+                audio.play_sound_effects_for(events);
+            }
+
             SDL_Delay(16);  // aprox 60FPS
         }
         network.stop();

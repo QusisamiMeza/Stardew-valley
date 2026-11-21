@@ -191,7 +191,7 @@ DungeonChest* Room::find_chest_at(TilePos tile) {
 }
 
 bool Room::hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatalog& catalog,
-                    uint16_t energy_cost) {
+                    GameEventLog& events, uint16_t energy_cost) {
     MineralRock* rock = find_rock_at(tile);
     if (rock == nullptr) {
         return false;
@@ -211,6 +211,14 @@ bool Room::hit_rock(Player& player, Zone& zone, TilePos tile, const MineralCatal
             spawn_group(zone, EnemyType::ORC, tile, take_group_id());
         }
     }
+
+    const GameEventType event_type = result.rock_destroyed ? GameEventType::ROCK_BROKEN
+                                                           : GameEventType::ROCK_HIT;
+    events.record(GameEvent{.type = event_type,
+                            .actor_id = player.get_id(),
+                            .zone_id = zone.id(),
+                            .tile_x = tile.x,
+                            .tile_y = tile.y});
 
     return true;
 }
