@@ -17,6 +17,7 @@
 #include "animal_renderer.h"
 #include "camera.h"
 #include "crop_renderer.h"
+#include "day_night_overlay.h"
 #include "drawable.h"
 #include "enemy_renderer.h"
 #include "inventory_bar.h"
@@ -51,6 +52,7 @@ private:
     Hud hud;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
+    DayNightOverlay day_night;
     uint32_t local_player_id;
     Camera camera;
     const Map& map;

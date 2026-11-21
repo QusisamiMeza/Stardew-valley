@@ -114,6 +114,10 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         draw(renderer, d);
     }
 
+    if (zone != nullptr) {
+        day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
+    }
+
     inventory_bar.draw(renderer, inventory);
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
