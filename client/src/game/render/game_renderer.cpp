@@ -17,7 +17,9 @@ void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
             x = d.dst.w - x - w;
         }
         const SDL2pp::Rect dst(d.dst.x + x, d.dst.y + y, w, h);
+        layer.texture->SetColorMod(layer.tint.r, layer.tint.g, layer.tint.b);
         renderer.Copy(*layer.texture, layer.src, dst, 0.0, SDL2pp::NullOpt, d.flip);
+        layer.texture->SetColorMod(255, 255, 255);
     }
 }
 
@@ -29,6 +31,8 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         sprites(textures),
         animal_renderer(sprites),
         crop_renderer(sprites),
+        enemy_renderer(sprites),
+        projectile_renderer(sprites),
         mineral_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
@@ -92,6 +96,8 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     if (zone != nullptr && zone->type() == ZoneType::DUNGEON) {
         mineral_renderer.collect(snapshot.minerals, zone_id, camera, drawables);
+        enemy_renderer.collect(snapshot.enemies, zone_id, camera, now, drawables);
+        projectile_renderer.collect(snapshot.projectiles, zone_id, camera, drawables);
     }
 
     std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
@@ -106,6 +112,10 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
     for (const Drawable& d: overlays) {
         draw(renderer, d);
+    }
+
+    if (zone != nullptr) {
+        day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
 
     inventory_bar.draw(renderer, inventory);
