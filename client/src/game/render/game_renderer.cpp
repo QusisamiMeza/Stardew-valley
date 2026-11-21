@@ -78,6 +78,11 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
     const uint16_t zone_id = player_current ? player_current->zone_id : 0;
 
+    if (gift_prompt.close_if_target_left(snapshot.players, zone_id)) {
+        chat_box.add(ChatMessage{ChatMessageType::SYSTEM_INFO, "Regalo", "",
+                                 "Regalo cancelado: el jugador ya no esta."});
+    }
+
     map_renderer.draw_background(zone_id, camera);
 
     std::vector<Drawable> drawables;
@@ -87,6 +92,10 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
             continue;
         }
         drawables.push_back(player_sprite.make_drawable(camera, player, now));
+        if (gift_prompt.target() == player.player_id) {
+            overlays.push_back(sprites.make_static("emote_gift", player.pos_x,
+                                                   player.pos_y - PLAYER_HEIGHT, camera));
+        }
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);
@@ -124,7 +133,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
 
-    inventory_bar.draw(renderer, inventory);
+    inventory_bar.draw(renderer, inventory, gift_prompt.is_active());
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }

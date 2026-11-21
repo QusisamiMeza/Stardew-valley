@@ -4,6 +4,7 @@
 #include <array>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "../../constants.h"
 
@@ -13,6 +14,19 @@ constexpr int ICON_SCALE = 2;
 constexpr int SLOT_ART_PX = 15;
 constexpr SDL_Color TEXT_COLOR{85, 45, 15, 255};
 constexpr int TEXT_PAD_PX = 3;
+
+constexpr Uint8 DIMMED = 90;
+constexpr Uint8 NORMAL = 255;
+
+const std::unordered_set<ItemType> NOT_GIFTABLE{
+        ItemType::NONE, ItemType::PICKAXE, ItemType::WATERING_CAN, ItemType::HOE, ItemType::SWORD};
+
+void copy_shaded(SDL2pp::Renderer& renderer, const Layer& layer, const SDL2pp::Rect& dst,
+                 Uint8 shade) {
+    layer.texture->SetColorMod(shade, shade, shade);
+    renderer.Copy(*layer.texture, layer.src, dst);
+    layer.texture->SetColorMod(NORMAL, NORMAL, NORMAL);
+}
 
 const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::HOE, "icon_hoe"},
@@ -57,7 +71,8 @@ std::string icon_id_of(const InventorySlot& slot) {
 InventoryBar::InventoryBar(const SpriteCatalog& sprites, TextRenderer& text):
         sprites(sprites), text(text) {}
 
-void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory) const {
+void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
+                        bool gift_mode) const {
     const int slot_count = static_cast<int>(inventory.slots.size());
     const Layer slot = sprites.frame("slot");
     const Layer selected = sprites.frame("slot_selected");
@@ -69,8 +84,11 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory) 
 
     for (int i = 0; i < slot_count; ++i) {
         const SDL2pp::Rect dst(x0 + i * size, y, size, size);
+        const bool dimmed = gift_mode && NOT_GIFTABLE.count(inventory.slots[i].type) > 0;
+        const Uint8 shade = dimmed ? DIMMED : NORMAL;
+
         const Layer& sprite = (i == inventory.equipped_slot) ? selected : slot;
-        renderer.Copy(*sprite.texture, sprite.src, dst);
+        copy_shaded(renderer, sprite, dst, shade);
 
         const std::string icon_id = icon_id_of(inventory.slots[i]);
         if (!icon_id.empty()) {
@@ -78,7 +96,7 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory) 
             const int icon_size = icon.src.w * ICON_SCALE;
             const int pad = (SLOT_ART_PX * SPRITE_SCALE - icon_size) / 2;
             const SDL2pp::Rect icon_dst(dst.x + pad, dst.y + pad, icon_size, icon_size);
-            renderer.Copy(*icon.texture, icon.src, icon_dst);
+            copy_shaded(renderer, icon, icon_dst, shade);
         }
 
         const uint8_t quantity = inventory.slots[i].quantity;

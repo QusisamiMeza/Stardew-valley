@@ -15,7 +15,7 @@ public:
     explicit InventoryBar(const SpriteCatalog& sprites, TextRenderer& text);
     TextRenderer& text;
 
-    void draw(SDL2pp::Renderer& renderer, const Inventory& inventory) const;
+    void draw(SDL2pp::Renderer& renderer, const Inventory& inventory, bool gift_mode) const;
 
 private:
     const SpriteCatalog& sprites;

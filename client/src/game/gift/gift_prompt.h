@@ -3,6 +3,9 @@
 
 #include <cstdint>
 #include <optional>
+#include <vector>
+
+#include "game_types.h"
 
 // Estado del modo regalo
 class GiftPrompt {
@@ -11,6 +14,7 @@ public:
     void close();
     bool is_active() const;
     std::optional<uint32_t> target() const;
+    bool close_if_target_left(const std::vector<PlayerSnapshot>& players, uint16_t zone_id);
 
 private:
     std::optional<uint32_t> target_id;
