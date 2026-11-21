@@ -43,6 +43,20 @@ const std::unordered_map<Direction, SDL2pp::Point> SEED_OFFSET{
 constexpr float TOOL_SCALE = 0.60f;
 constexpr float SEED_SCALE = 0.50f;
 
+const SDL2pp::Point ACTION_BODY_ORIGIN(0, 0);
+const SDL2pp::Point ACTION_ARMS_ORIGIN(96, 0);
+
+const std::unordered_map<ItemType, std::string> ACTION_OF{
+        {ItemType::HOE, "tool"},
+        {ItemType::PICKAXE, "tool"},
+        {ItemType::WATERING_CAN, "water"},
+        {ItemType::SWORD, "sword"},
+        {ItemType::STRAWBERRY_SEED, "plant"},
+        {ItemType::GREEN_ONION_SEED, "plant"},
+        {ItemType::POTATO_SEED, "plant"},
+        {ItemType::PUMPKIN_SEED, "plant"},
+};
+
 }  // namespace
 
 PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
@@ -51,6 +65,14 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         shirts(sprites.sheet("player_shirt")),
         hairs(sprites.sheet("player_hair")),
         hats(sprites.sheet("player_hat")),
+        action_bodies{{"tool", sprites.sheet("player_action_tool")},
+                      {"water", sprites.sheet("player_action_water")},
+                      {"sword", sprites.sheet("player_action_sword")},
+                      {"plant", sprites.sheet("player_action_plant")}},
+        action_pants{{"tool", sprites.sheet("pants_action_tool")},
+                     {"water", sprites.sheet("pants_action_water")},
+                     {"sword", sprites.sheet("pants_action_sword")},
+                     {"plant", sprites.sheet("pants_action_plant")}},
         tools{{ItemType::HOE, sprites.sheet("tool_hoe")},
               {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
               {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
@@ -64,6 +86,10 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         animations{
                 {"idle", Animation({0}, 1000)},
                 {"walk", Animation({0, 1, 0, 2}, WALK_FRAME_MS)},
+                {"tool", Animation({0, 1, 2, 3, 4}, ACTION_MS / 5, false)},
+                {"water", Animation({0, 1}, ACTION_MS / 2, false)},
+                {"sword", Animation({0, 1, 2, 3, 4, 5}, ACTION_MS / 6, false)},
+                {"plant", Animation({0, 1}, ACTION_MS / 2, false)},
         } {}
 
 
@@ -89,7 +115,9 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uin
     }
 
     const bool moving = st.last_move_tick != 0 && (now - st.last_move_tick) < MOVE_GRACE_MS;
-    st.animator.play(moving ? "walk" : "idle", now);
+    if (!update_action(st, player, now)) {
+        st.animator.play(moving ? "walk" : "idle", now);
+    }
 }
 
 Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player,
@@ -112,18 +140,29 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
 
     const int bob = (col == 0) ? 0 : 1;
 
-    d.layers.push_back(body.layer(BODY_ORIGIN, dir, col));
-    d.layers.push_back(
-            pants.layer(SDL2pp::Point((a.pants % 10) * 192, (a.pants / 10) * 688), dir, col));
+    // Durante una accion, cuerpo y pantalones salen de los recortes de actions
+    const auto action_body = action_bodies.find(st.action);
+    const bool acting = action_body != action_bodies.end();
+    const Sheet& body_sheet = acting ? action_body->second : body;
+    const Sheet& pants_sheet = acting ? action_pants.at(st.action) : pants;
+    const SDL2pp::Point body_origin = acting ? ACTION_BODY_ORIGIN : BODY_ORIGIN;
+    const SDL2pp::Point arms_origin = acting ? ACTION_ARMS_ORIGIN : ARMS_ORIGIN;
+    const int pants_w = acting ? 96 : 192;
+    const int pants_h = acting ? 96 : 688;
+
+    d.layers.push_back(body_sheet.layer(body_origin, dir, col));
+    d.layers.push_back(pants_sheet.layer(
+            SDL2pp::Point((a.pants % 10) * pants_w, (a.pants / 10) * pants_h), dir, col));
     d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
                                     SDL2pp::Point(SHIRT_OFFSET.x, SHIRT_OFFSET.y + bob)));
-    d.layers.push_back(body.layer(ARMS_ORIGIN, dir, col));
+
+    d.layers.push_back(body_sheet.layer(arms_origin, dir, col));
 
     const ItemType item = static_cast<ItemType>(player.equipped_item_id);
     const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
 
     const auto tool = tools.find(item);
-    if (tool != tools.end()) {
+    if (tool != tools.end() && !acting) {
         Layer held = tool->second.layer(SDL2pp::Point(0, 0), dir, TOOL_CELL.at(dir),
                                         SDL2pp::Point(hand.x, hand.y + bob));
         held.scale = TOOL_SCALE;
@@ -131,7 +170,7 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     }
 
     const auto seed = held_seeds.find(item);
-    if (seed != held_seeds.end()) {
+    if (seed != held_seeds.end() && !acting) {
         const SDL2pp::Point seed_hand = SEED_OFFSET.at(dir);
         Layer held = seed->second;
         held.offset = SDL2pp::Point(seed_hand.x, seed_hand.y + bob);
@@ -147,4 +186,24 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
                                       SDL2pp::Point(HAT_OFFSET.x, HAT_OFFSET.y + bob)));
     }
     return d;
+}
+
+bool PlayerSprite::update_action(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
+    const bool acting = player.current_action == static_cast<uint8_t>(PlayerAction::USE_TOOL);
+    const bool started = acting && st.last_action != player.current_action;
+    st.last_action = player.current_action;
+
+    const auto it = ACTION_OF.find(static_cast<ItemType>(player.equipped_item_id));
+    if (!acting || it == ACTION_OF.end()) {
+        st.action.clear();
+        return false;
+    }
+
+    st.action = it->second;
+    if (started) {
+        st.animator.restart(st.action, now);
+    } else {
+        st.animator.play(st.action, now);
+    }
+    return true;
 }
