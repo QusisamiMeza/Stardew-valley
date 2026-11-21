@@ -13,6 +13,7 @@ struct EnemySnapshot {
     float pos_y = 0.0f;
     uint8_t health_percent = 0;
     Direction direction = Direction::DOWN;
+    EnemyAction action = EnemyAction::NONE;
     EnemyState state = EnemyState::NONE;
 };
 
