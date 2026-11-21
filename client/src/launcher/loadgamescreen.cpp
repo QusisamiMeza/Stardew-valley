@@ -24,10 +24,10 @@ LoadGameScreen::LoadGameScreen(QWidget* parent): QWidget(parent), ui(new Ui::Loa
 LoadGameScreen::~LoadGameScreen() { delete ui; }
 
 void LoadGameScreen::addSavedGame(const QString& gameName, const QString& characterName,
-                                  const QString& characterImagePath, bool multiplayer) {
+                                  const QPixmap& characterImage, bool multiplayer) {
     auto* item = new QListWidgetItem(gameName, ui->saveGameList);
     item->setData(CharacterNameRole, characterName);
-    item->setData(CharacterImageRole, characterImagePath);
+    item->setData(CharacterImageRole, characterImage);
     item->setData(MultiplayerRole, multiplayer);
 }
 
@@ -52,7 +52,7 @@ void LoadGameScreen::onGameChanged() {
     ui->typeGame->setText(game->data(MultiplayerRole).toBool() ? "Multiplayer" : "Single player");
     ui->nameCharacterLabel->setText(game->data(CharacterNameRole).toString());
 
-    QPixmap image(game->data(CharacterImageRole).toString());
+    const QPixmap image = game->data(CharacterImageRole).value<QPixmap>();
     if (image.isNull()) {
         ui->characterImage->setText("No preview");
         return;
