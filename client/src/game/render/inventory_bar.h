@@ -16,9 +16,12 @@ public:
     TextRenderer& text;
 
     void draw(SDL2pp::Renderer& renderer, const Inventory& inventory, bool gift_mode) const;
+    std::optional<uint8_t> slot_at(const SDL2pp::Point& view, int slot_count, int x, int y) const;
 
 private:
     const SpriteCatalog& sprites;
+
+    SDL2pp::Rect slot_rect(const SDL2pp::Point& view, int slot_count, int index) const;
 };
 
 #endif  // INVENTORY_BAR_H

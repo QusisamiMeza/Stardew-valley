@@ -9,10 +9,12 @@
 #include "messages/world_snapshot.h"
 
 #include "input_layer.h"
+#include "slot_picker.h"
 
 class GiftInput: public InputLayer {
 public:
-    GiftInput(ClientNetwork& network, GameRenderer& renderer, const WorldSnapshot& snapshot);
+    GiftInput(ClientNetwork& network, GameRenderer& renderer, const WorldSnapshot& snapshot,
+              const Inventory& inventory);
 
     bool handle_event(const SDL_Event& event) override;
 
@@ -20,6 +22,7 @@ private:
     ClientNetwork& network;
     GameRenderer& renderer;
     const WorldSnapshot& snapshot;
+    SlotPicker picker;
 
     bool try_start(const SDL_Event& event);
     bool handle_choosing(const SDL_Event& event);

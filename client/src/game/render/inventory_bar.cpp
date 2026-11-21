@@ -77,13 +77,10 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
     const Layer slot = sprites.frame("slot");
     const Layer selected = sprites.frame("slot_selected");
 
-    const int size = slot.src.w * SPRITE_SCALE;
     const SDL2pp::Point view = renderer.GetOutputSize();
-    const int x0 = (view.x - slot_count * size) / 2;
-    const int y = view.y - size - MARGIN_BOTTOM_PX;
 
     for (int i = 0; i < slot_count; ++i) {
-        const SDL2pp::Rect dst(x0 + i * size, y, size, size);
+        const SDL2pp::Rect dst = slot_rect(view, slot_count, i);
         const bool dimmed = gift_mode && NOT_GIFTABLE.count(inventory.slots[i].type) > 0;
         const Uint8 shade = dimmed ? DIMMED : NORMAL;
 
@@ -108,4 +105,21 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
             text.draw(label, tx, ty, TEXT_COLOR);
         }
     }
+}
+
+SDL2pp::Rect InventoryBar::slot_rect(const SDL2pp::Point& view, int slot_count, int index) const {
+    const int size = sprites.frame("slot").src.w * SPRITE_SCALE;
+    const int x0 = (view.x - slot_count * size) / 2;
+    const int y = view.y - size - MARGIN_BOTTOM_PX;
+    return SDL2pp::Rect(x0 + index * size, y, size, size);
+}
+
+std::optional<uint8_t> InventoryBar::slot_at(const SDL2pp::Point& view, int slot_count, int x,
+                                             int y) const {
+    for (int i = 0; i < slot_count; ++i) {
+        if (slot_rect(view, slot_count, i).Contains(SDL2pp::Point(x, y))) {
+            return static_cast<uint8_t>(i);
+        }
+    }
+    return std::nullopt;
 }

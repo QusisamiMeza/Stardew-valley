@@ -4,8 +4,9 @@
 
 #include "../../constants.h"
 
-GiftInput::GiftInput(ClientNetwork& network, GameRenderer& renderer, const WorldSnapshot& snapshot):
-        network(network), renderer(renderer), snapshot(snapshot) {}
+GiftInput::GiftInput(ClientNetwork& network, GameRenderer& renderer, const WorldSnapshot& snapshot,
+                     const Inventory& inventory):
+        network(network), renderer(renderer), snapshot(snapshot), picker(renderer, inventory) {}
 
 bool GiftInput::handle_event(const SDL_Event& event) {
     if (!renderer.gift().is_active()) {
@@ -24,28 +25,26 @@ bool GiftInput::try_start(const SDL_Event& event) {
         return false;
     }
     renderer.gift().open(*target);
-    notify("Elige que regalar con las teclas 1-9. Esc para cancelar.");
+    notify("Elige que regalar con (1-9 o clic en el inventario). Esc para cancelar.");
     return true;
 }
 
 bool GiftInput::handle_choosing(const SDL_Event& event) {
-    if (event.type == SDL_MOUSEBUTTONDOWN) {
-        return try_start(event);
-    }
-    if (event.type != SDL_KEYDOWN || event.key.repeat) {
-        return false;
-    }
-
-    const SDL_Keycode key = event.key.keysym.sym;
-    if (key == SDLK_ESCAPE) {
+    if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE) {
         renderer.gift().close();
         notify("Regalo cancelado.");
         return true;
     }
-    if (key >= SDLK_1 && key < SDLK_1 + INVENTORY_SLOTS) {
-        send_gift(static_cast<uint8_t>(key - SDLK_1), *renderer.gift().target());
+
+    const std::optional<uint8_t> slot = picker.pick(event);
+    if (slot) {
+        send_gift(*slot, *renderer.gift().target());
         renderer.gift().close();
         return true;
+    }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN) {
+        return try_start(event);
     }
     return false;
 }

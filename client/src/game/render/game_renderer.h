@@ -39,6 +39,7 @@ public:
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     GiftPrompt& gift();
     std::optional<uint32_t> player_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    std::optional<uint8_t> inventory_slot_at(const Inventory& inventory, int x, int y) const;
 
 private:
     SDL2pp::Renderer& renderer;

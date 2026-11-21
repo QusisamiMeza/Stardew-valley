@@ -182,3 +182,9 @@ std::optional<uint32_t> GameRenderer::player_at(const WorldSnapshot& snapshot,
     }
     return std::nullopt;
 }
+
+std::optional<uint8_t> GameRenderer::inventory_slot_at(const Inventory& inventory, int x,
+                                                       int y) const {
+    return inventory_bar.slot_at(renderer.GetOutputSize(), static_cast<int>(inventory.slots.size()),
+                                 x, y);
+}
