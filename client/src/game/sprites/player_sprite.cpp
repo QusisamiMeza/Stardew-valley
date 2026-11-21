@@ -1,6 +1,8 @@
 #include "player_sprite.h"
 
 #include <cmath>
+#include <string>
+#include <vector>
 
 #include "../../constants.h"
 
@@ -55,6 +57,27 @@ const std::unordered_map<ItemType, std::string> ACTION_OF{
         {ItemType::GREEN_ONION_SEED, "plant"},
         {ItemType::POTATO_SEED, "plant"},
         {ItemType::PUMPKIN_SEED, "plant"},
+};
+
+using FrameOffsets = std::unordered_map<Direction, std::vector<SDL2pp::Point>>;
+
+const std::unordered_map<std::string, FrameOffsets> HEAD_OFFSET{
+        {"tool",
+         {{Direction::DOWN, {{0, 1}, {0, 0}, {0, -1}, {0, -2}, {0, 0}}},
+          {Direction::RIGHT, {{-1, 0}, {0, -1}, {0, -2}, {0, -3}, {0, -2}}},
+          {Direction::UP, {{0, 1}, {0, 1}, {0, 0}, {0, 0}, {0, 1}}}}},
+        {"water",
+         {{Direction::DOWN, {{0, 4}, {0, 3}}},
+          {Direction::RIGHT, {{0, 2}, {-1, 1}}},
+          {Direction::UP, {{0, 4}, {0, 2}}}}},
+        {"sword",
+         {{Direction::DOWN, {{0, -1}, {0, -1}, {0, 1}, {0, 1}, {0, 3}, {0, 3}}},
+          {Direction::RIGHT, {{0, -1}, {0, -1}, {0, 0}, {0, 1}, {0, 0}, {0, 0}}},
+          {Direction::UP, {{0, 1}, {0, 1}, {0, 0}, {0, 0}, {0, 1}, {0, 1}}}}},
+        {"plant",
+         {{Direction::DOWN, {{0, 0}, {0, 0}}},
+          {Direction::RIGHT, {{-1, -1}, {-1, -1}}},
+          {Direction::UP, {{0, 1}, {0, 1}}}}},
 };
 
 }  // namespace
@@ -150,11 +173,17 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     const int pants_w = acting ? 96 : 192;
     const int pants_h = acting ? 96 : 688;
 
+    SDL2pp::Point head(0, bob);
+    if (acting) {
+        const Direction side = (dir == Direction::LEFT) ? Direction::RIGHT : dir;
+        head = HEAD_OFFSET.at(st.action).at(side).at(col);
+    }
+
     d.layers.push_back(body_sheet.layer(body_origin, dir, col));
     d.layers.push_back(pants_sheet.layer(
             SDL2pp::Point((a.pants % 10) * pants_w, (a.pants / 10) * pants_h), dir, col));
     d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
-                                    SDL2pp::Point(SHIRT_OFFSET.x, SHIRT_OFFSET.y + bob)));
+                                    SHIRT_OFFSET + head));
 
     d.layers.push_back(body_sheet.layer(arms_origin, dir, col));
 
@@ -179,11 +208,11 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     }
 
     d.layers.push_back(hairs.layer(SDL2pp::Point((a.hair % 16) * 16, (a.hair / 16) * 96), dir, 0,
-                                   SDL2pp::Point(HAIR_OFFSET.x, HAIR_OFFSET.y + bob)));
+                                   HAIR_OFFSET + head));
     if (a.hat > 0) {
         const int hat = a.hat - 1;
         d.layers.push_back(hats.layer(SDL2pp::Point((hat % 12) * 20, (hat / 12) * 80), dir, 0,
-                                      SDL2pp::Point(HAT_OFFSET.x, HAT_OFFSET.y + bob)));
+                                      HAT_OFFSET + head));
     }
     return d;
 }
