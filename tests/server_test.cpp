@@ -51,6 +51,9 @@ TEST(ServerIntegrationTest, CreateGameThenMoveReturnsWorldSnapshot) {
     EXPECT_EQ(inventory.slots.size(), 9u);
     EXPECT_EQ(inventory.slots[0].type, ItemType::PICKAXE);
 
+    ASSERT_EQ(client.receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+    client.receive_community_center_status();
+
     MoveInput move{.dir_x = 1.0f, .dir_y = 0.0f};
     client.send_move_input(move);
 
@@ -169,6 +172,8 @@ TEST(ServerIntegrationTest, JoinGameRequiresInviteCode) {
     ASSERT_EQ(created.status, JoinStatus::SUCCESS);
     ASSERT_EQ(creator.receive_event_type(), ServerEventType::INVENTORY_UPDATE);
     creator.receive_inventory();
+    ASSERT_EQ(creator.receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+    creator.receive_community_center_status();
 
     ClientProtocol joiner(Socket("127.0.0.1", port));
     joiner.send_join_game(JoinGame{
@@ -188,6 +193,8 @@ TEST(ServerIntegrationTest, JoinGameRequiresInviteCode) {
     EXPECT_EQ(joiner.receive_join_response().status, JoinStatus::SUCCESS);
     ASSERT_EQ(joiner.receive_event_type(), ServerEventType::INVENTORY_UPDATE);
     joiner.receive_inventory();
+    ASSERT_EQ(joiner.receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+    joiner.receive_community_center_status();
 
     server.stop();
     server_thread.join();

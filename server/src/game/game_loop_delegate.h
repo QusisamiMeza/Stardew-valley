@@ -6,6 +6,7 @@
 
 #include "../../../common/protocol/messages/chat_message.h"
 #include "../../../common/protocol/messages/chest_contents.h"
+#include "../../../common/protocol/messages/community_center_status.h"
 #include "../../../common/protocol/messages/game_events.h"
 #include "../../../common/protocol/messages/inventory.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
@@ -33,6 +34,11 @@ public:
     virtual void deliver_chat(uint32_t client_id, const ChatMessage& message) = 0;
 
     virtual void broadcast_chat(const ChatMessage& message) = 0;
+
+    virtual void broadcast_community_center_status(const CommunityCenterStatus& status) = 0;
+
+    virtual void send_community_center_status(uint32_t client_id,
+                                              const CommunityCenterStatus& status) = 0;
 
     virtual bool enable_multiplayer(uint32_t client_id) = 0;
 

@@ -70,6 +70,11 @@ public:
     // Envía los eventos del tick a todos los jugadores activos.
     void broadcast_events(const GameEvents& events) override;
 
+    void broadcast_community_center_status(const CommunityCenterStatus& status) override;
+
+    void send_community_center_status(uint32_t client_id,
+                                      const CommunityCenterStatus& status) override;
+
     // Retorna la cantidad de clientes conectados.
     std::size_t client_count() const;
 

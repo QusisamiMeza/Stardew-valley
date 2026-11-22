@@ -31,6 +31,9 @@ void ReceiverThread::register_handlers() {
     handlers[ServerEventType::GAME_EVENTS] = [this]() {
         events_queue.push(protocol.receive_game_events());
     };
+    handlers[ServerEventType::COMMUNITY_CENTER_STATUS] = [this]() {
+        protocol.receive_community_center_status();
+    };
 }
 
 void ReceiverThread::run() {

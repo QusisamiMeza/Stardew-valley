@@ -398,6 +398,7 @@ std::vector<const Body*> World::collect_obstacles() const {
 
 WorldUpdateResult World::update(float delta_seconds) {
     WorldUpdateResult result;
+    combat_bundle_changed = false;
     const bool clock_ended = clock.advance(delta_seconds);
 
     for (auto& [id, current_player]: players.all()) {
@@ -455,6 +456,7 @@ WorldUpdateResult World::update(float delta_seconds) {
         result.day_ended = true;
     }
 
+    result.combat_bundle_updated = combat_bundle_changed;
     return result;
 }
 
@@ -605,7 +607,9 @@ void World::check_skull_survival(const Player& player, uint16_t previous_zone_id
         return;
     }
     CommunityRewardContext reward_context = create_reward_context();
-    town.get_community_center().register_skull_survived(player.get_id(), reward_context);
+    if (town.get_community_center().register_skull_survived(player.get_id(), reward_context)) {
+        combat_bundle_changed = true;
+    }
 }
 
 void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
@@ -614,7 +618,10 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
                 dungeon.handle_sword(player_ref, zone, tile, config.player.tool_energy_cost);
         if (result.death_event.has_value()) {
             CommunityRewardContext reward_context = create_reward_context();
-            town.get_community_center().register_enemy_kill(*result.death_event, reward_context);
+            if (town.get_community_center().register_enemy_kill(*result.death_event,
+                                                                reward_context)) {
+                combat_bundle_changed = true;
+            }
         }
 
         if (result.hit_occurred) {
@@ -628,8 +635,6 @@ void World::swing_sword(Player& player_ref, const Zone& zone, TilePos tile, Item
                                        .tile_y = tile.y});
         }
     }
-    std::cout << "Jugador " << player_ref.get_id() << " ataca hacia la celda (" << tile.x << ", "
-              << tile.y << ")\n";
 }
 
 void World::fill_snapshot(WorldSnapshot& out) const {

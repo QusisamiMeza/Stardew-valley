@@ -23,6 +23,9 @@ private:
     ProjectileSnapshot receive_projectile_snapshot();
     MineralSnapshot receive_mineral_snapshot();
     InventorySlot receive_inventory_slot();
+    BundleItemStatus receive_bundle_item_status();
+    CombatRequirementStatus receive_combat_requirement_status();
+    BundleStatus receive_bundle_status();
     GameEvent receive_game_event();
     WorldInfo receive_world_info();
     GameInfo receive_game_info();
@@ -54,6 +57,7 @@ public:
     WorldList receive_world_list();
     GameList receive_game_list();
     MultiplayerStatus receive_multiplayer_status();
+    CommunityCenterStatus receive_community_center_status();
 
     ClientProtocol(const ClientProtocol&) = delete;
     ClientProtocol& operator=(const ClientProtocol&) = delete;
