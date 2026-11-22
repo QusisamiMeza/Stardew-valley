@@ -84,23 +84,22 @@ std::string Pierre::handle_catalog_query(Player& /*player*/, const std::string& 
 uint32_t Pierre::get_seed_price(ItemType seed_type) const {
     const auto iterator = prices.find(seed_type);
     if (iterator != prices.end()) {
-        return iterator->second.buy;
+        return apply_buy_bonus(iterator->second.buy);
     }
     return 0;
 }
 
 uint32_t Pierre::get_sell_price(ItemType item_type) const {
+    uint32_t base = 0;
     const auto iterator = prices.find(item_type);
     if (iterator != prices.end() && iterator->second.sell > 0) {
-        return iterator->second.sell;
+        base = iterator->second.sell;
+    } else if (const CropData* crop = crop_by_product(item_type)) {
+        base = crop->base_price;
+    } else if (const AnimalData* animal = animal_by_product(item_type)) {
+        base = animal->product_sell_price;
     }
-    if (const CropData* crop = crop_by_product(item_type)) {
-        return crop->base_price;
-    }
-    if (const AnimalData* animal = animal_by_product(item_type)) {
-        return animal->product_sell_price;
-    }
-    return 0;
+    return apply_sell_bonus(base);
 }
 
 bool Pierre::parse_quantity(const std::string& text, uint32_t& quantity) const {

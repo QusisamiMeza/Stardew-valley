@@ -21,7 +21,10 @@ void Town::initialize_merchants(const EconomyConfig& economy, Farm& farm) {
     merchants["robin"] = std::make_unique<Robin>(economy);
 }
 
-void Town::rebind_farm(Farm& farm) { merchants["marnie"] = std::make_unique<Marnie>(farm); }
+void Town::rebind_farm(Farm& farm) {
+    merchants["marnie"] = std::make_unique<Marnie>(farm);
+    merchants["marnie"]->set_market_bonus(active_market_bonus);
+}
 
 Merchant* Town::find_merchant(const std::string& merchant_name) {
     const auto iterator = merchants.find(merchant_name);
@@ -45,6 +48,7 @@ void Town::advance_day() {
     pending_market_bonus = false;
     for (auto& [name, merchant]: merchants) {
         if (merchant != nullptr) {
+            merchant->set_market_bonus(active_market_bonus);
             merchant->advance_day();
         }
     }

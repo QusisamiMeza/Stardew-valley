@@ -9,6 +9,8 @@
 #include "game/town/merchant/clint.h"
 #include "game/town/merchant/marnie.h"
 #include "game/town/merchant/pierre.h"
+#include "game/town/merchant/robin.h"
+#include "game/town/town.h"
 #include "game/utils/position.h"
 
 namespace {
@@ -272,15 +274,15 @@ TEST(MarnieTest, BuyRejectsUnknownAnimal) {
     EXPECT_EQ(farm.get_animals().size(), 0u);
 }
 
-TEST(MarnieTest, SellRemovesAnimalsAndPaysThePurchasePrice) {
+TEST(MarnieTest, SellRemovesAnimalsAndPaysResalePrice) {
     Farm farm;
     Marnie marnie(farm);
     Player player = make_player();
     ASSERT_TRUE(farm.add_animal(AnimalType::COW));
     ASSERT_TRUE(farm.add_animal(AnimalType::COW));
 
-    EXPECT_EQ(marnie.handle_sell(player, "vacas 2"), "Vendiste 2 vacas por 160 de oro.");
-    EXPECT_EQ(player.get_gold(), 160u);
+    EXPECT_EQ(marnie.handle_sell(player, "vacas 2"), "Vendiste 2 vacas por 40 de oro.");
+    EXPECT_EQ(player.get_gold(), 40u);
     EXPECT_EQ(farm.animal_count(AnimalType::COW), 0u);
 }
 
@@ -303,8 +305,8 @@ TEST(MarnieTest, CatalogListsAvailableAnimals) {
 
     const std::string catalog = marnie.handle_command(player, "/consultar_catalogo", "");
 
-    EXPECT_NE(catalog.find("- vaca: 80 oro (max 5)"), std::string::npos);
-    EXPECT_NE(catalog.find("- gallina: 20 oro (max 10)"), std::string::npos);
+    EXPECT_NE(catalog.find("- vaca: compra 80 oro, vende 20 oro (max 5)"), std::string::npos);
+    EXPECT_NE(catalog.find("- gallina: compra 20 oro, vende 5 oro (max 10)"), std::string::npos);
 }
 
 TEST(MarnieTest, HandleCommandRoutesCatalogBuyAndSell) {
@@ -316,7 +318,7 @@ TEST(MarnieTest, HandleCommandRoutesCatalogBuyAndSell) {
     EXPECT_NE(marnie.handle_command(player, "/consultar_catalogo", "").find("- vaca"),
               std::string::npos);
     EXPECT_EQ(marnie.handle_command(player, "/comprar", "vaca"), "Compraste 1 vaca por 80 de oro.");
-    EXPECT_EQ(marnie.handle_command(player, "/vender", "vaca"), "Vendiste 1 vaca por 80 de oro.");
+    EXPECT_EQ(marnie.handle_command(player, "/vender", "vaca"), "Vendiste 1 vaca por 20 de oro.");
     EXPECT_EQ(marnie.handle_command(player, "/regalar", ""),
               "No reconozco el comando '/regalar'. Escribi /consultar_catalogo para ver mis "
               "animales.");
@@ -386,4 +388,85 @@ TEST(ClintTest, SellRejectsUnknownItemOrInsufficientQuantity) {
               "No tenes suficientes unidades de ese mineral en tu inventario.");
     EXPECT_EQ(player.count_item(ItemType::COAL), 2u);
     EXPECT_EQ(player.get_gold(), 0u);
+}
+
+TEST(RobinTest, TownRegistersRobinAndRotatesCatalogDaily) {
+    Farm farm;
+    Town town(economy_with_price(ItemType::CHEST, 50), farm);
+
+    Merchant* robin = town.find_merchant("robin");
+    ASSERT_NE(robin, nullptr);
+    EXPECT_EQ(robin->get_name(), "Robin");
+
+    // Dia 1: cofre y primeros 6 accesorios estan disponibles; barril (indice 12) todavia no.
+    Player player = make_player();
+    player.add_gold(200);
+    EXPECT_EQ(robin->handle_command(player, "/comprar", "cofre 1"),
+              "Compraste 1 Cofre por 50 de oro.");
+    EXPECT_EQ(count_item(player, ItemType::CHEST), 1u);
+    EXPECT_EQ(robin->handle_command(player, "/comprar", "barril 1"),
+              "No vendo ese producto hoy. Escribi /consultar_catalogo para ver mis productos.");
+
+    // Dia 2: rota al siguiente bloque de 7 productos (barril disponible, cofre no).
+    town.advance_day();
+    EXPECT_EQ(robin->handle_command(player, "/comprar", "barril 1"),
+              "Compraste 1 Barril pequeno por 35 de oro.");
+    EXPECT_EQ(count_item(player, ItemType::SMALL_BARREL), 1u);
+    EXPECT_EQ(robin->handle_command(player, "/comprar", "cofre 1"),
+              "No vendo ese producto hoy. Escribi /consultar_catalogo para ver mis productos.");
+}
+
+TEST(RobinTest, MarketBonusDiscountsBuysAndDoublesSellsAcrossMerchants) {
+    EconomyConfig economy;
+    economy.prices[ItemType::STRAWBERRY_SEED] = ItemPrices{.buy = 20, .sell = 0};
+    economy.prices[ItemType::STRAWBERRY] = ItemPrices{.buy = 0, .sell = 25};
+    economy.prices[ItemType::CHEST] = ItemPrices{.buy = 50, .sell = 0};
+
+    Farm farm;
+    Town town(economy, farm);
+    town.trigger_next_day_market_bonus();
+    town.advance_day();
+
+    Merchant* pierre = town.find_merchant("pierre");
+    Merchant* clint = town.find_merchant("clint");
+    Merchant* robin = town.find_merchant("robin");
+    Merchant* marnie = town.find_merchant("marnie");
+    ASSERT_NE(pierre, nullptr);
+    ASSERT_NE(clint, nullptr);
+    ASSERT_NE(robin, nullptr);
+    ASSERT_NE(marnie, nullptr);
+
+    Player player = make_player();
+    player.add_gold(200);
+    EXPECT_EQ(player.add_item(ItemType::STRAWBERRY, 1), 0u);
+    EXPECT_EQ(player.add_item(ItemType::COAL, 1), 0u);
+
+    // Pierre: semilla 20 -> 10 oro; venta frutilla base 25 -> 50 oro.
+    EXPECT_EQ(pierre->handle_command(player, "/comprar", "frutilla 1"),
+              "Compraste 1 semillas por 10 de oro.");
+    EXPECT_EQ(pierre->handle_command(player, "/vender", "frutilla 1 base"),
+              "Le vendiste 1 Frutilla (base) a Pierre por 50 de oro.");
+
+    // Clint: carbon 10 -> 20 oro.
+    EXPECT_NE(clint->handle_command(player, "/vender", "carbon 1").find("20 de oro"),
+              std::string::npos);
+
+    // Robin (dia 2: barril default 35 -> 17 oro).
+    EXPECT_EQ(robin->handle_command(player, "/comprar", "barril 1"),
+              "Compraste 1 Barril pequeno por 17 de oro.");
+
+    // Marnie: vaca compra 80 -> 40 oro; reventa 20 -> 40 oro (sin ganancia al comprar y vender).
+    const uint32_t gold_before_marnie = player.get_gold();
+    EXPECT_EQ(marnie->handle_command(player, "/comprar", "vaca 1"),
+              "Compraste 1 vaca por 40 de oro.");
+    EXPECT_EQ(marnie->handle_command(player, "/vender", "vaca 1"),
+              "Vendiste 1 vaca por 40 de oro.");
+    EXPECT_EQ(player.get_gold(), gold_before_marnie);
+
+    // Al dia siguiente se apaga el bono.
+    town.advance_day();
+    EXPECT_FALSE(pierre->has_market_bonus());
+    EXPECT_FALSE(clint->has_market_bonus());
+    EXPECT_FALSE(robin->has_market_bonus());
+    EXPECT_FALSE(marnie->has_market_bonus());
 }

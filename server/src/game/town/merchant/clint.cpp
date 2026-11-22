@@ -2,16 +2,12 @@
 
 #include <charconv>
 #include <sstream>
-
 #include <utility>
 
 Clint::Clint(): Clint(MineralCatalog{}) {}
 
 Clint::Clint(MineralCatalog catalog):
-        merchant_name("clint"),
-        catalog(std::move(catalog)),
-        command_handlers(),
-        mineral_aliases() {
+        merchant_name("clint"), catalog(std::move(catalog)), command_handlers(), mineral_aliases() {
     register_handlers();
     register_aliases();
 }
@@ -71,7 +67,8 @@ std::string Clint::handle_catalog_query(Player&, const std::string&) const {
         if (!data.has_value()) {
             continue;
         }
-        ss << "- " << data->name << ": pago " << data->sell_price << " de oro por unidad\n";
+        ss << "- " << data->name << ": pago " << apply_sell_bonus(data->sell_price)
+           << " de oro por unidad\n";
     }
     return ss.str();
 }
@@ -112,10 +109,9 @@ std::string Clint::handle_sell(Player& player, const std::string& arguments) con
     }
 
     player.remove_item(type, quantity);
-    const uint32_t total_earned = data_opt->sell_price * quantity;
+    const uint32_t total_earned = apply_sell_bonus(data_opt->sell_price) * quantity;
     player.add_gold(total_earned);
 
     return "Le vendiste " + std::to_string(quantity) + " de " + data_opt->name + " a Clint por " +
            std::to_string(total_earned) + " de oro.";
 }
-

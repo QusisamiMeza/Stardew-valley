@@ -3,12 +3,24 @@
 #include <charconv>
 #include <sstream>
 
-const std::vector<CatalogItem> Robin::catalog = {
-        {ItemType::CHEST, "Cofre", "cofre"},
-};
+#include "../../farm/decoration.h"
+
+std::vector<CatalogItem> Robin::build_catalog() {
+    std::vector<CatalogItem> items;
+    items.reserve(1 + DECORATION_COUNT);
+    items.push_back({ItemType::CHEST, "Cofre", "cofre"});
+    for (const DecorationData& deco: all_decorations()) {
+        // cppcheck-suppress useStlAlgorithm
+        items.push_back({deco.item, deco.name, deco.command_alias});
+    }
+    return items;
+}
 
 Robin::Robin(const EconomyConfig& economy):
-        merchant_name("Robin"), prices(economy.prices), command_handlers() {
+        catalog(build_catalog()),
+        merchant_name("Robin"),
+        prices(economy.prices),
+        command_handlers() {
     register_handlers();
 }
 
@@ -71,8 +83,11 @@ std::optional<CatalogItem> Robin::find_daily_item(const std::string& alias) cons
 
 uint32_t Robin::get_item_price(ItemType item_type) const {
     const auto iterator = prices.find(item_type);
-    if (iterator != prices.end()) {
-        return iterator->second.buy;
+    if (iterator != prices.end() && iterator->second.buy > 0) {
+        return apply_buy_bonus(iterator->second.buy);
+    }
+    if (const DecorationData* deco = decoration_by_item(item_type)) {
+        return apply_buy_bonus(deco->default_price);
     }
     return 0;
 }

@@ -36,12 +36,14 @@ private:
     using CommandHandler = std::function<std::string(Player&, const std::string&)>;
 
     static const std::size_t DAILY_CATALOG_SIZE = 7;
-    static const std::vector<CatalogItem> catalog;
 
+    const std::vector<CatalogItem> catalog;
     std::string merchant_name;
     std::unordered_map<ItemType, ItemPrices> prices;
     std::unordered_map<std::string, CommandHandler> command_handlers;
     std::size_t day_offset = 0;
+
+    static std::vector<CatalogItem> build_catalog();
 
     void register_handlers();
 

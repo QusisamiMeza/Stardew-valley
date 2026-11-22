@@ -16,6 +16,7 @@ struct AnimalData {
     uint8_t production_interval_days;
     bool requires_interaction;
     uint32_t purchase_price;
+    uint32_t resale_price;
     uint32_t product_sell_price;
     uint8_t max_per_farm;
 };

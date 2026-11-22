@@ -5,8 +5,8 @@
 namespace {
 
 const std::array<AnimalData, ANIMAL_COUNT> ANIMALS = {{
-        {AnimalType::COW, "vaca", ItemType::MILK, 2, true, 80, 30, 5},
-        {AnimalType::HEN, "gallina", ItemType::EGG, 1, false, 20, 3, 10},
+        {AnimalType::COW, "vaca", ItemType::MILK, 2, true, 80, 20, 30, 5},
+        {AnimalType::HEN, "gallina", ItemType::EGG, 1, false, 20, 5, 3, 10},
 }};
 
 }  // namespace

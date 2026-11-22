@@ -87,7 +87,8 @@ std::string Marnie::catalog_text() const {
     stream << "Catalogo de animales de Marnie:\n";
 
     for (const AnimalData& animal: all_animals()) {
-        stream << "- " << animal.name << ": " << animal.purchase_price << " oro (max "
+        stream << "- " << animal.name << ": compra " << apply_buy_bonus(animal.purchase_price)
+               << " oro, vende " << apply_sell_bonus(animal.resale_price) << " oro (max "
                << static_cast<uint32_t>(animal.max_per_farm) << ")\n";
     }
 
@@ -117,7 +118,8 @@ std::string Marnie::handle_buy(Player& player, const std::string& arguments) {
         return "No tenes espacio en la granja para esa cantidad de animales.";
     }
 
-    const uint64_t total_cost = static_cast<uint64_t>(animal->purchase_price) * request->quantity;
+    const uint64_t total_cost =
+            static_cast<uint64_t>(apply_buy_bonus(animal->purchase_price)) * request->quantity;
     if (static_cast<uint64_t>(player.get_gold()) < total_cost) {
         return "No tenes suficiente oro.";
     }
@@ -153,7 +155,8 @@ std::string Marnie::handle_sell(Player& player, const std::string& arguments) {
         farm.remove_animal(animal->type);
     }
 
-    const uint64_t total = static_cast<uint64_t>(animal->purchase_price) * request->quantity;
+    const uint64_t total =
+            static_cast<uint64_t>(apply_sell_bonus(animal->resale_price)) * request->quantity;
     player.add_gold(static_cast<uint32_t>(total));
 
     return "Vendiste " + std::to_string(request->quantity) + " " +
