@@ -8,6 +8,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../render/close_button.h"
 #include "../render/nine_slice.h"
 #include "../render/text_renderer.h"
 #include "messages/community_center_status.h"
@@ -15,7 +16,7 @@
 class BundlePanel {
 public:
     BundlePanel(SDL2pp::Texture& panel, SDL2pp::Texture& slot_frame, SDL2pp::Texture& minus_icon,
-                SDL2pp::Texture& plus_icon, TextRenderer& text);
+                SDL2pp::Texture& plus_icon, SDL2pp::Texture& close_icon, TextRenderer& text);
 
     void open(BundleType type);
     void close();
@@ -32,6 +33,7 @@ public:
     void append_gold(const std::string& typed);
     void erase_gold();
     std::optional<uint32_t> take_gold();
+    bool hit_close(int x, int y) const;
 
 private:
     struct Row {
@@ -56,6 +58,7 @@ private:
     std::vector<ItemControl> controls;
     SDL2pp::Rect donate_button;
     std::string gold_draft;
+    CloseButton close_button;
 
     std::vector<Row> rows_of(const BundleStatus& bundle) const;
     void draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& bundle,

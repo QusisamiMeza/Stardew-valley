@@ -65,11 +65,12 @@ std::string progress(uint32_t done, uint32_t required) {
 
 BundlePanel::BundlePanel(SDL2pp::Texture& panel, SDL2pp::Texture& slot_frame,
                          SDL2pp::Texture& minus_icon, SDL2pp::Texture& plus_icon,
-                         TextRenderer& text):
+                         SDL2pp::Texture& close_icon, TextRenderer& text):
         frame(panel, CORNER, STRETCH, SPRITE_SCALE),
         button_frame(slot_frame, SLOT_CORNER, SLOT_STRETCH, SLOT_SCALE),
         minus_icon(minus_icon),
         plus_icon(plus_icon),
+        close_button(close_icon),
         text(text) {}
 
 void BundlePanel::open(BundleType type) {
@@ -84,6 +85,7 @@ void BundlePanel::close() {
     controls.clear();
     donate_button = SDL2pp::Rect();
     gold_draft.clear();
+    close_button.hide();
 }
 
 std::optional<BundleType> BundlePanel::current() const { return opened; }
@@ -147,6 +149,7 @@ void BundlePanel::draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& 
     const SDL2pp::Point view = renderer.GetOutputSize();
     const SDL2pp::Rect area((view.x - PANEL_W) / 2, (view.y - height) / 2, PANEL_W, height);
     frame.draw(renderer, area);
+    close_button.draw(renderer, area);
 
     const std::string& title = TITLE.at(*opened);
     text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + PADDING, BROWN);
@@ -257,3 +260,5 @@ std::optional<uint32_t> BundlePanel::take_gold() {
     }
     return static_cast<uint32_t>(std::stoul(typed));
 }
+
+bool BundlePanel::hit_close(int x, int y) const { return close_button.hit(x, y); }

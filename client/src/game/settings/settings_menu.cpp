@@ -35,7 +35,8 @@ const std::unordered_map<JoinStatus, std::string> STATUS_TEXT = {
 
 SettingsMenu::SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon,
                            SDL2pp::Texture& minus_icon, SDL2pp::Texture& plus_icon,
-                           SDL2pp::Texture& slot_frame, TextRenderer& text):
+                           SDL2pp::Texture& slot_frame, SDL2pp::Texture& close_icon,
+                           TextRenderer& text):
         panel(panel),
         gear_icon(gear_icon),
         text(text),
@@ -43,13 +44,24 @@ SettingsMenu::SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon,
         plus_icon(plus_icon),
         slot_frame(slot_frame),
         panel_frame(panel, CORNER, STRETCH, SCALE),
-        button_frame(slot_frame, SLOT_CORNER, SLOT_STRETCH, SLOT_SCALE) {
+        button_frame(slot_frame, SLOT_CORNER, SLOT_STRETCH, SLOT_SCALE),
+        close_button(close_icon) {
     minus_icon.SetColorMod(BROWN.r, BROWN.g, BROWN.b);
     plus_icon.SetColorMod(BROWN.r, BROWN.g, BROWN.b);
 }
 
-void SettingsMenu::toggle() { opened = !opened; }
-void SettingsMenu::close() { opened = false; }
+void SettingsMenu::toggle() {
+    opened = !opened;
+    if (!opened) {
+        close_button.hide();
+    }
+}
+
+void SettingsMenu::close() {
+    opened = false;
+    close_button.hide();
+}
+
 bool SettingsMenu::is_open() const { return opened; }
 
 bool SettingsMenu::hit_multiplayer_button(int x, int y) const {
@@ -80,6 +92,7 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     button = SDL2pp::Rect(area.x + (PANEL_W - BUTTON_W) / 2, area.y + 70, BUTTON_W, BUTTON_H);
 
     panel_frame.draw(renderer, area);
+    close_button.draw(renderer, area);
     button_frame.draw(renderer, button);
 
     const std::string title = "Codigo multijugador:";
@@ -115,3 +128,5 @@ bool SettingsMenu::hit_music_up(int x, int y) const {
     return opened && x >= music_up.x && x < music_up.x + music_up.w && y >= music_up.y &&
            y < music_up.y + music_up.h;
 }
+
+bool SettingsMenu::hit_close(int x, int y) const { return close_button.hit(x, y); }

@@ -58,6 +58,10 @@ bool BundleInput::handle_open(const SDL_Event& event) {
     }
 
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+        if (panel.hit_close(event.button.x, event.button.y)) {
+            close_panel();
+            return true;
+        }
         if (panel.adjust_amount(event.button.x, event.button.y)) {
             return true;
         }

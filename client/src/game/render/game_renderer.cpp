@@ -47,11 +47,12 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         settings_menu(textures.load("sprites/menu/menu_panel.png"),
                       textures.load("sprites/hud/gear_cream.png"),
                       textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
-                      textures.load("sprites/menu/menu_slot.png"), text),
+                      textures.load("sprites/menu/menu_slot.png"),
+                      textures.load("sprites/hud/close.png"), text),
         bundle_panel(textures.load("sprites/menu/menu_panel.png"),
                      textures.load("sprites/menu/menu_slot.png"),
                      textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
-                     text) {}
+                     textures.load("sprites/hud/close.png"), text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
