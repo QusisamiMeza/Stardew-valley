@@ -54,6 +54,14 @@ bool SettingsInput::handle_open(const SDL_Event& event) {
         return true;
     }
 
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
+        menu.hit_exit(event.button.x, event.button.y)) {
+        SDL_Event quit{};
+        quit.type = SDL_QUIT;
+        SDL_PushEvent(&quit);
+        return true;
+    }
+
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
         const int delta = menu.hit_music_up(event.button.x, event.button.y)   ? 1 :
                           menu.hit_music_down(event.button.x, event.button.y) ? -1 :

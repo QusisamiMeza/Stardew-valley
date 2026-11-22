@@ -11,7 +11,7 @@ constexpr int STRETCH = 16;
 constexpr int SCALE = SPRITE_SCALE;
 
 constexpr int PANEL_W = 360;
-constexpr int PANEL_H = 240;
+constexpr int PANEL_H = 310;
 constexpr int BUTTON_W = 280;
 constexpr int BUTTON_H = 48;
 constexpr int BUTTON_SCALE = 2;
@@ -27,6 +27,8 @@ constexpr int MUSIC_ROW_MARGIN = 60;
 constexpr int SLOT_CORNER = 1;
 constexpr int SLOT_STRETCH = 14;
 constexpr int SLOT_SCALE = 3;
+
+constexpr int EXIT_ROW_Y = 230;
 
 const std::unordered_map<JoinStatus, std::string> STATUS_TEXT = {
         {JoinStatus::NOT_AUTHORIZED, "Solo el creador puede hacerlo"},
@@ -109,6 +111,13 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     renderer.Copy(plus_icon, SDL2pp::NullOpt, music_up);
 
     const std::string label = "Musica: " + std::to_string(music_level);
+    exit_button = SDL2pp::Rect(area.x + (PANEL_W - BUTTON_W) / 2, area.y + EXIT_ROW_Y, BUTTON_W,
+                               BUTTON_H);
+    button_frame.draw(renderer, exit_button);
+    const std::string exit_text = "Salir del juego";
+
+    text.draw(exit_text, exit_button.x + (exit_button.w - text.width_of(exit_text)) / 2,
+              exit_button.y + (exit_button.h - text.height()) / 2, BROWN);
     text.draw(label, area.x + (area.w - text.width_of(label)) / 2,
               row_y + (ICON_SIZE - text.height()) / 2, BROWN);
 }
@@ -130,3 +139,8 @@ bool SettingsMenu::hit_music_up(int x, int y) const {
 }
 
 bool SettingsMenu::hit_close(int x, int y) const { return close_button.hit(x, y); }
+
+bool SettingsMenu::hit_exit(int x, int y) const {
+    return opened && x >= exit_button.x && x < exit_button.x + exit_button.w &&
+           y >= exit_button.y && y < exit_button.y + exit_button.h;
+}
