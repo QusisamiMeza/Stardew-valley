@@ -87,6 +87,7 @@ void BundlePanel::close() {
     donate_button = SDL2pp::Rect();
     gold_draft.clear();
     close_button.hide();
+    gold_field_shown = false;
 }
 
 std::optional<BundleType> BundlePanel::current() const { return opened; }
@@ -131,6 +132,7 @@ void BundlePanel::draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& 
     }
 
     const bool accepts_gold = bundle->remaining_gold > 0;
+    gold_field_shown = accepts_gold;
     const bool accepts_items =
             std::any_of(bundle->items.begin(), bundle->items.end(),
                         [](const BundleItemStatus& item) { return item.remaining_quantity > 0; });
@@ -240,6 +242,10 @@ void BundlePanel::draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& 
 }
 
 void BundlePanel::append_gold(const std::string& typed) {
+    if (!gold_field_shown) {
+        return;
+    }
+
     for (const char c: typed) {
         if (std::isdigit(static_cast<unsigned char>(c)) && gold_draft.size() < MAX_GOLD_DIGITS) {
             gold_draft += c;
@@ -256,7 +262,7 @@ void BundlePanel::erase_gold() {
 std::optional<uint32_t> BundlePanel::take_gold() {
     const std::string typed = gold_draft;
     gold_draft.clear();
-    if (typed.empty() || std::stoul(typed) == 0) {
+    if (!gold_field_shown || typed.empty() || std::stoul(typed) == 0) {
         return std::nullopt;
     }
     return static_cast<uint32_t>(std::stoul(typed));

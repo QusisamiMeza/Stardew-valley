@@ -59,6 +59,7 @@ private:
     SDL2pp::Rect donate_button;
     std::string gold_draft;
     CloseButton close_button;
+    bool gold_field_shown = false;
 
     std::vector<Row> rows_of(const BundleStatus& bundle) const;
     void draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& bundle,
