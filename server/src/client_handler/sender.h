@@ -36,6 +36,7 @@ private:
     void send_payload(const WorldList& payload);
     void send_payload(const GameList& payload);
     void send_payload(const MultiplayerStatus& status);
+    void send_payload(const CommunityCenterStatus& status);
 };
 
 #endif  // SERVER_SENDER_H

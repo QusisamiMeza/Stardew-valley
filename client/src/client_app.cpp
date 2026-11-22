@@ -9,6 +9,7 @@
 
 #include "game/audio/audio_manager.h"
 #include "game/input/animal_input.h"
+#include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
 #include "game/input/gift_input.h"
 #include "game/input/input_router.h"
@@ -41,9 +42,12 @@ int ClientApp::run(const LauncherResult& result) {
 
         WorldSnapshot last_snapshot{};
         Inventory last_inventory{};
+        CommunityCenterStatus last_community{};
 
         InputRouter router(network);
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
+        router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
+                                                       game_renderer.bundles()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(
                 std::make_unique<GiftInput>(network, game_renderer, last_snapshot, last_inventory));
@@ -67,6 +71,11 @@ int ClientApp::run(const LauncherResult& result) {
                 last_inventory = std::move(inventory);
             }
 
+            CommunityCenterStatus community;
+            while (network.try_pop_community_status(community)) {
+                last_community = std::move(community);
+            }
+
             ChatMessage chat;
             while (network.try_pop_chat(chat)) {
                 game_renderer.chat().add(chat);
@@ -77,7 +86,7 @@ int ClientApp::run(const LauncherResult& result) {
                 game_renderer.settings().show_multiplayer_status(status);
             }
 
-            game_renderer.render(last_snapshot, last_inventory);
+            game_renderer.render(last_snapshot, last_inventory, last_community);
             audio.update(last_snapshot);
 
             GameEvents events;
@@ -85,7 +94,7 @@ int ClientApp::run(const LauncherResult& result) {
                 audio.play_sound_effects_for(events);
             }
 
-            SDL_Delay(16);  // aprox 60FPS
+            SDL_Delay(16);
         }
         network.stop();
 

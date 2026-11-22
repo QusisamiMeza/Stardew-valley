@@ -6,6 +6,7 @@
 #include "messages/animal_snapshot.h"
 #include "messages/chat_message.h"
 #include "messages/cheat.h"
+#include "messages/community_center_status.h"
 #include "messages/create_game.h"
 #include "messages/dropped_item_snapshot.h"
 #include "messages/enable_multiplayer.h"

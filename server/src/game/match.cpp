@@ -133,6 +133,15 @@ void Match::broadcast_chat(const ChatMessage& message) {
     clients.broadcast_to_playing(ServerMessage(message));
 }
 
+void Match::broadcast_community_center_status(const CommunityCenterStatus& status) {
+    clients.broadcast_to_playing(ServerMessage(status));
+}
+
+void Match::send_community_center_status(uint32_t client_id,
+                                         const CommunityCenterStatus& status) {
+    clients.send(client_id, ServerMessage(status));
+}
+
 bool Match::enable_multiplayer(uint32_t client_id) {
     if (!clients.is_owner(client_id)) {
         clients.send(client_id, ServerMessage(MultiplayerStatus{JoinStatus::NOT_AUTHORIZED, ""}));

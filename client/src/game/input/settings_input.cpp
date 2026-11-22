@@ -37,6 +37,12 @@ bool SettingsInput::handle_open(const SDL_Event& event) {
     }
 
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
+        menu.hit_close(event.button.x, event.button.y)) {
+        menu.close();
+        return true;
+    }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
         menu.hit_gear(event.button.x, event.button.y)) {
         menu.toggle();
         return true;
