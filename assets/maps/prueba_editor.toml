@@ -1507,6 +1507,70 @@ id = 'community_center/decoration/minerals.png'
 layer = 'decoration'
 solid = false
 
+[[palette]]
+asset_path = 'community_center/objects/npc0.png'
+char = 'c2'
+id = 'community_center/objects/npc0.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc11.png'
+char = 'c3'
+id = 'community_center/objects/npc11.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc7.png'
+char = 'c4'
+id = 'community_center/objects/npc7.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc1.png'
+char = 'c5'
+id = 'community_center/objects/npc1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/deco77.png'
+char = 'c6'
+id = 'community_center/objects/deco77.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/deco5.png'
+char = 'c7'
+footprint_w = 2
+id = 'community_center/objects/deco5.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/img211.png'
+char = 'c8'
+id = 'community_center/objects/img211.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc3.png'
+char = 'c9'
+id = 'community_center/objects/npc3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc10.png'
+char = 'c_'
+id = 'community_center/objects/npc10.png'
+layer = 'object'
+solid = true
+
 [[zones]]
 decorations = [
     '                                                                                                ',
@@ -3853,21 +3917,21 @@ objects = [
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
+    '                                    c6            c6                          c7        c7      ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
-    '                                                                                                ',
-    '      cL              cE                      cF                    cT  cYcT                    ',
+    '      cL              cE                      cF        c8          cT  cYcT                    ',
     '                                                                                                ',
     '                                                                                                ',
     '                cB                                                                        cM    ',
-    '            cAcz    cC                    cH    cH                                              ',
-    '                                                                                                ',
+    '            cAcz    cC                    cH    cH                              c5              ',
+    '                                            c2    c_                                            ',
     '                cD                                                          cy            cV    ',
-    '                                          cG    cG                                              ',
-    '                                                                                                ',
-    '                                                                                                ',
+    '                                          cG    cG                                    c3        ',
+    '      c4                                                                                        ',
+    '            c9                                                                                  ',
     '                                                                                                ',
     '      cI  cJ                                                                                    ',
     '                                                                                          cM    ',
