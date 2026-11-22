@@ -6,7 +6,12 @@
 namespace {
 constexpr uint8_t READY_PERCENT =
         100;  // el server manda 100 cuando ya se puede cosechar - agregar en un common/
+constexpr float EMOTE_HEIGHT = 1.5f;
+
+bool is_ready(const TileCropSnapshot& tile) {
+    return tile.crop_type != CropType::NONE && tile.growth_percent >= READY_PERCENT;
 }
+}  // namespace
 
 CropRenderer::CropRenderer(const SpriteCatalog& sprites): sprites(sprites) {}
 
@@ -36,8 +41,12 @@ void CropRenderer::collect(const std::vector<TileCropSnapshot>& tiles, const Cam
         world.push_back(
                 sprites.make_crop(tile.crop_type, tile.growth_percent, feet_x, feet_y, camera));
 
-        if (tile.needs_water) {
-            overlays.push_back(sprites.make_static("emote_water", feet_x, feet_y - 1.0f, camera));
+        if (is_ready(tile)) {
+            overlays.push_back(sprites.make_static("emote_exclamation", feet_x,
+                                                   feet_y - EMOTE_HEIGHT, camera));
+        } else if (tile.needs_water) {
+            overlays.push_back(
+                    sprites.make_static("emote_water", feet_x, feet_y - EMOTE_HEIGHT, camera));
         }
     }
 }
@@ -47,7 +56,6 @@ bool CropRenderer::is_ready_crop_at(const std::vector<TileCropSnapshot>& tiles,
     const int tile_x = static_cast<int>(std::floor(point.x));
     const int tile_y = static_cast<int>(std::floor(point.y));
     return std::any_of(tiles.begin(), tiles.end(), [tile_x, tile_y](const TileCropSnapshot& t) {
-        return t.crop_type != CropType::NONE && t.growth_percent >= READY_PERCENT &&
-               t.tile_x == tile_x && t.tile_y == tile_y;
+        return is_ready(t) && t.tile_x == tile_x && t.tile_y == tile_y;
     });
 }
