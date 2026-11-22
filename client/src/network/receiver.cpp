@@ -42,6 +42,9 @@ void ReceiverThread::run() {
     while (should_keep_running()) {
         try {
             ServerEventType type = protocol.receive_event_type();
+            if (protocol.is_connection_closed()) {
+                break;
+            }
             auto it = handlers.find(type);
             if (it == handlers.end()) {
                 break;

@@ -46,6 +46,10 @@ public:
     void send_list_games(const std::string& username = "");
     void send_enable_multiplayer();
 
+    // true si el stream de envio o de recepcion fue cerrado, ya sea por un
+    // shutdown propio o porque el peer cerro la conexion.
+    bool is_connection_closed() const;
+
     // Recepciones (s->c)
 
     ServerEventType receive_event_type();

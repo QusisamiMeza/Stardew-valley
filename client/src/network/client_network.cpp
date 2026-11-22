@@ -101,3 +101,5 @@ void ClientNetwork::send_cheat(const Cheat& cheat) { send_queue.push(cheat); }
 bool ClientNetwork::try_pop_community_status(CommunityCenterStatus& status) {
     return community_queue.try_pop(status);
 }
+
+bool ClientNetwork::is_connected() const { return receiver.is_alive(); }
