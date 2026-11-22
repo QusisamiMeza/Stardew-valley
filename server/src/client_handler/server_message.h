@@ -16,8 +16,8 @@
 // Todo lo que el game loop le manda a un cliente puntual por su queue de
 // salida. Es un variant: agregar un evento nuevo (mapa, chat, inventario) es
 // sumarle una alternativa, sin tocar el Sender.
-using ServerMessage =
-        std::variant<JoinResponse, WorldSnapshot, ChatMessage, Inventory, ChestContents, WorldList,
-                     GameList, MultiplayerStatus, GameEvents>;
+using ServerMessage = std::variant<JoinResponse, WorldSnapshot, ChatMessage, Inventory,
+                                   ChestContents, WorldList, GameList, MultiplayerStatus,
+                                   GameEvents>;
 
 #endif  // SERVER_MESSAGE_H

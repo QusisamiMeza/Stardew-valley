@@ -53,7 +53,6 @@ TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
 
     for (uint8_t lvl = 0; lvl <= 10; ++lvl) {
         bool found = false;
-        // cppcheck-suppress useStlAlgorithm
         for (const auto& room: dungeon.get_rooms()) {
             // cppcheck-suppress useStlAlgorithm
             if (room.get_level() == lvl) {
