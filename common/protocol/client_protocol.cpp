@@ -180,6 +180,10 @@ WorldObjectSnapshot ClientProtocol::receive_world_object_snapshot() {
     socket.recvall(&type_raw, sizeof(type_raw));
     obj.type = static_cast<ObjectType>(type_raw);
 
+    uint8_t item_type_raw;
+    socket.recvall(&item_type_raw, sizeof(item_type_raw));
+    obj.item_type = static_cast<ItemType>(item_type_raw);
+
     socket.recvall(&obj.pos_x, sizeof(obj.pos_x));
     socket.recvall(&obj.pos_y, sizeof(obj.pos_y));
 

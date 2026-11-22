@@ -130,6 +130,9 @@ void ServerProtocol::send_world_object_snapshot(const WorldObjectSnapshot& obj) 
     uint8_t type = static_cast<uint8_t>(obj.type);
     socket.sendall(&type, sizeof(type));
 
+    uint8_t item_type = static_cast<uint8_t>(obj.item_type);
+    socket.sendall(&item_type, sizeof(item_type));
+
     socket.sendall(&obj.pos_x, sizeof(obj.pos_x));
     socket.sendall(&obj.pos_y, sizeof(obj.pos_y));
 }

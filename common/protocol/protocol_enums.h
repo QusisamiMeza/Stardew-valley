@@ -119,7 +119,30 @@ enum class ItemType : uint8_t {
     PUMPKIN = 0x12,
 
     // Cofre sin colocar: se lleva en el inventario hasta ponerlo en la casa.
-    CHEST = 0x13
+    CHEST = 0x13,
+
+    // Decoraciones y accesorios colocables en cabaña, patio (granja) y granero.
+    WOODEN_CHAIR = 0x14,
+    WOODEN_STOOL = 0x15,
+    WOODEN_BENCH = 0x16,
+    ROUND_TABLE = 0x17,
+    SMALL_PLANT_POT = 0x18,
+    WIDE_LEAF_POT = 0x19,
+    TALL_POTTED_PLANT = 0x1A,
+    FLOOR_LAMP = 0x1B,
+    HANGING_LANTERN = 0x1C,
+    TABLE_LAMP = 0x1D,
+    ROUND_RUG = 0x1E,
+    SMALL_BARREL = 0x1F,
+    COW_PAINTING = 0x20,
+    PIG_PAINTING = 0x21,
+    FISH_PLAQUE = 0x22,
+    WALL_CLOCK = 0x23,
+    ANVIL_DECOR = 0x24,
+    DECORATIVE_PICKAXE = 0x25,
+    BROOM_DECOR = 0x26,
+    PUMPKIN_LANTERN = 0x27,
+    POTTED_CACTUS = 0x28
 };
 
 enum class Quality : uint8_t {

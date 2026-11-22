@@ -833,20 +833,38 @@ TEST_F(ProtocolTest, WorldSnapshot_WorldObjectRoundTrip) {
             .object_id = 42,
             .zone_id = 9,
             .type = ObjectType::CHEST,
+            .item_type = ItemType::CHEST,
             .pos_x = 3.5f,
             .pos_y = 2.5f,
+    });
+
+    sent.objects.push_back(WorldObjectSnapshot{
+            .object_id = 43,
+            .zone_id = 9,
+            .type = ObjectType::FURNITURE,
+            .item_type = ItemType::POTTED_CACTUS,
+            .pos_x = 5.0f,
+            .pos_y = 6.0f,
     });
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
-    ASSERT_EQ(received.objects.size(), 1u);
+    ASSERT_EQ(received.objects.size(), 2u);
     EXPECT_EQ(received.objects[0].object_id, 42u);
     EXPECT_EQ(received.objects[0].zone_id, 9u);
     EXPECT_EQ(received.objects[0].type, ObjectType::CHEST);
+    EXPECT_EQ(received.objects[0].item_type, ItemType::CHEST);
     EXPECT_FLOAT_EQ(received.objects[0].pos_x, 3.5f);
     EXPECT_FLOAT_EQ(received.objects[0].pos_y, 2.5f);
+
+    EXPECT_EQ(received.objects[1].object_id, 43u);
+    EXPECT_EQ(received.objects[1].zone_id, 9u);
+    EXPECT_EQ(received.objects[1].type, ObjectType::FURNITURE);
+    EXPECT_EQ(received.objects[1].item_type, ItemType::POTTED_CACTUS);
+    EXPECT_FLOAT_EQ(received.objects[1].pos_x, 5.0f);
+    EXPECT_FLOAT_EQ(received.objects[1].pos_y, 6.0f);
 }
 
 // ============================================================
