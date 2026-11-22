@@ -31,7 +31,7 @@ enum class ServerEventType : uint8_t {
     GAME_LIST = 0x08,
     MULTIPLAYER_STATUS = 0x09,
     GAME_EVENTS = 0x0A,
-    CHEST_CONTENTS = 0x0B
+    CHEST_CONTENTS = 0x0C
 };
 
 enum class GameEventType : uint8_t {
