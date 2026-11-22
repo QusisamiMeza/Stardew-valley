@@ -7,6 +7,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
+#include "../community_center/bundle_panel.h"
 #include "../hud/hud.h"
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
@@ -30,10 +31,12 @@ class GameRenderer {
 public:
     explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
 
-    void render(const WorldSnapshot& snapshot, const Inventory& inventory);
+    void render(const WorldSnapshot& snapshot, const Inventory& inventory,
+                const CommunityCenterStatus& community);
     const Camera& get_camera() const;
     ChatBox& chat();
     SettingsMenu& settings();
+    BundlePanel& bundles();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     std::optional<BundleType> bundle_at(const WorldSnapshot& snapshot,
@@ -59,6 +62,7 @@ private:
     Camera camera;
     const Map& map;
     SettingsMenu settings_menu;
+    BundlePanel bundle_panel;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

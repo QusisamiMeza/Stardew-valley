@@ -46,9 +46,10 @@ int ClientApp::run(const LauncherResult& result) {
         InputRouter router(network);
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
+        router.add_layer(std::make_unique<BundleInput>(game_renderer, last_snapshot,
+                                                       game_renderer.bundles()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
-        router.add_layer(std::make_unique<BundleInput>(game_renderer, last_snapshot));
         router.add_layer(std::make_unique<AnimalInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
@@ -82,7 +83,7 @@ int ClientApp::run(const LauncherResult& result) {
                 game_renderer.settings().show_multiplayer_status(status);
             }
 
-            game_renderer.render(last_snapshot, last_inventory);
+            game_renderer.render(last_snapshot, last_inventory, last_community);
             audio.update(last_snapshot);
 
             GameEvents events;

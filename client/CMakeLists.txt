@@ -79,6 +79,9 @@ add_executable(client
       src/game/render/projectile_renderer.cpp
       src/game/render/day_night_overlay.cpp
       src/game/input/bundle_input.cpp
+      src/game/render/nine_slice.cpp
+      src/game/render/nine_slice.cpp
+      src/game/community_center/bundle_panel.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

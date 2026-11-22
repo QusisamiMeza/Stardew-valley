@@ -5,6 +5,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../render/nine_slice.h"
 #include "../render/text_renderer.h"
 #include "messages/multiplayer_status.h"
 
@@ -38,6 +39,8 @@ private:
     SDL2pp::Texture& minus_icon;
     SDL2pp::Texture& plus_icon;
     SDL2pp::Texture& slot_frame;
+    NineSlice panel_frame;
+    NineSlice button_frame;
     int music_level = 0;
     SDL2pp::Rect music_down;
     SDL2pp::Rect music_up;
