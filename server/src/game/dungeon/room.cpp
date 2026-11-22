@@ -11,16 +11,17 @@ uint16_t Room::get_zone_id() const { return zone_id; }
 
 uint8_t Room::get_level() const { return room_level; }
 
-void Room::load_editor_hints(const Zone& zone) {
+void Room::load_editor_hints(const Map& map, const Zone& zone) {
     load_spawn_hints_from_zone(zone);
     load_chests_from_zone(zone);
+    traps.load_from_zone(map, zone, room_level, config, gen);
 }
 
 void Room::load_spawn_hints_from_zone(const Zone& zone) {
     enemy_spawn_hints.clear();
     for (const auto& entity: zone.entities()) {
-        const TilePos pos{static_cast<uint16_t>(entity.x), static_cast<uint16_t>(entity.y)};
-        if (entity.label == "enemy_spawn" || entity.kind == EntityKind::SPAWN_POINT) {
+        const TilePos pos{tile_coord(entity.x), tile_coord(entity.y)};
+        if (entity.label == ENEMY_SPAWN_LABEL || entity.kind == EntityKind::SPAWN_POINT) {
             enemy_spawn_hints.push_back(pos);
         }
     }
@@ -178,14 +179,6 @@ bool Room::open_chest(Player& player, TilePos tile) {
 
 void Room::clear_minerals(Zone& zone) { minerals.clear(zone); }
 
-void Room::spawn_traps(const Zone& zone, const std::set<TilePos>& reserved) {
-    if (room_level == DUNGEON_ENTRANCE_LEVEL) {
-        return;
-    }
-    const std::vector<TilePos> candidates = collect_unoccupied_walkable_tiles(zone, reserved);
-    traps.spawn(zone, room_level, reserved, candidates, config, gen);
-}
-
 void Room::spawn_enemies(const Zone& zone) {
     enemies.clear_enemies_and_reset_ids();
     projectiles.clear_projectiles_and_reset_ids();
@@ -219,7 +212,7 @@ void Room::reset_room_contents(Zone& zone, const MineralCatalog& catalog, uint8_
     enemies.clear_enemies_and_reset_ids();
     damage_manager.clear();
     minerals.clear(zone);
-    spawn_traps(zone, reserved);
+    traps.reset(config, gen);
     spawn_minerals(zone, catalog, mineral_count, reserved);
     spawn_enemies(zone);
 }
@@ -267,3 +260,5 @@ const std::vector<DungeonChest>& Room::get_chests() const { return chests; }
 const std::vector<Projectile>& Room::get_projectiles() const {
     return projectiles.get_projectiles();
 }
+
+const std::vector<Trap>& Room::get_traps() const { return traps.get_traps(); }

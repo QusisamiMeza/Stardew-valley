@@ -15,6 +15,7 @@
 #include "../player_registry.h"
 #include "../utils/tile_pos.h"
 #include "enemy/enemy.h"
+#include "map/map.h"
 #include "map/zone.h"
 
 #include "dungeon_chest.h"
@@ -37,8 +38,8 @@ public:
     uint16_t get_zone_id() const;
     uint8_t get_level() const;
 
-    // Carga los hints del editor (cofres y puntos de spawn de enemigos) desde la zona
-    void load_editor_hints(const Zone& zone);
+    // Carga los hints del editor (cofres, puntos de spawn de enemigos y trampas) desde la zona
+    void load_editor_hints(const Map& map, const Zone& zone);
 
     // Spawnea rocas minerales en celdas transitables de la zona
     void spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count,
@@ -58,9 +59,6 @@ public:
 
     // Spawnea enemigos alrededor de los hints del editor.
     void spawn_enemies(const Zone& zone);
-
-    // Pone pinches y lanzallamas al azar, sin tocar las celdas reservadas.
-    void spawn_traps(const Zone& zone, const std::set<TilePos>& reserved);
 
     // Pone un enemigo del tipo dado en el centro de la celda, sin validarla.
     Enemy* place_enemy(const Zone& zone, EnemyType type, TilePos tile);
@@ -82,6 +80,7 @@ public:
     const std::vector<DungeonChest>& get_chests() const;
     const std::vector<std::unique_ptr<Enemy>>& get_enemies() const;
     const std::vector<Projectile>& get_projectiles() const;
+    const std::vector<Trap>& get_traps() const;
 
     Room(const Room&) = delete;
     Room& operator=(const Room&) = delete;

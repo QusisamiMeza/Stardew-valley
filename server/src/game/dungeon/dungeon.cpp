@@ -14,9 +14,8 @@ void Dungeon::initialize(Map& world_map) {
         }
 
         Room room(zone.id(), zone.dungeon_level());
-        room.load_editor_hints(zone);
+        room.load_editor_hints(world_map, zone);
         const std::set<TilePos> reserved = reserved_spawn_tiles(zone, world_map);
-        room.spawn_traps(zone, reserved);
         room.spawn_minerals(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
         room.spawn_enemies(zone);
 
@@ -56,6 +55,7 @@ HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos t
 
 bool Dungeon::is_skull_room(uint16_t zone_id) const {
     for (std::size_t index = 0; index < rooms.size(); ++index) {
+        // cppcheck-suppress useStlAlgorithm
         if (rooms[index].get_zone_id() == zone_id) {
             return rooms[index].contains_skull_enemy();
         }
@@ -65,6 +65,7 @@ bool Dungeon::is_skull_room(uint16_t zone_id) const {
 
 bool Dungeon::player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) const {
     for (std::size_t index = 0; index < rooms.size(); ++index) {
+        // cppcheck-suppress useStlAlgorithm
         if (rooms[index].get_zone_id() == zone_id) {
             return rooms[index].player_received_damage(player_id);
         }

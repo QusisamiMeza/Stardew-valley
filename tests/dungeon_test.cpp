@@ -137,7 +137,7 @@ TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
                              static_cast<uint16_t>(chest_entity->y)};
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
-    room.load_editor_hints(*dungeon_zone);
+    room.load_editor_hints(map, *dungeon_zone);
 
     ASSERT_EQ(room.get_chests().size(), 1u);
     EXPECT_FALSE(room.get_chests()[0].opened);

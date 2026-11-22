@@ -14,11 +14,6 @@ struct CombatConfig {
     uint16_t weapon_damage = 1;
     std::unordered_map<EnemyType, EnemyConfig> enemies;
 
-    // Cantidad de cada trampa por sala: se sortea entre min y max (ambos incluidos).
-    uint8_t min_spikes_per_room = 2;
-    uint8_t max_spikes_per_room = 5;
-    uint8_t min_flamethrowers_per_room = 2;
-    uint8_t max_flamethrowers_per_room = 5;
     uint16_t trap_damage = 5;
     float trap_active_duration = 1.5f;
     float trap_inactive_duration = 5.0f;

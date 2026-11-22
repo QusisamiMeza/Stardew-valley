@@ -16,6 +16,7 @@ void ZoneView::show_current_zone() {
     scene.clear_portals();
     scene.clear_entities();
     scene.clear_enemy_spawns();
+    scene.clear_flames();
     scene.resize(zone.height(), zone.width());
 
     draw_tiles(zone);
@@ -41,6 +42,7 @@ void ZoneView::update_tile(int row, int col, TileLayer layer) {
 void ZoneView::update_entity(int row, int col) {
     scene.clear_entity(row, col);
     scene.clear_enemy_spawn(row, col);
+    scene.clear_flame(row, col);
     for (const EntitySpawn& entity: editor.current_zone().entities()) {
         if (entity.kind != EntityKind::PORTAL && is_at(entity, row, col)) {
             draw_entity(entity);
@@ -119,6 +121,17 @@ void ZoneView::draw_entity(const EntitySpawn& entity) {
     if (asset) {
         scene.set_entity(int(std::floor(entity.y)), int(std::floor(entity.x)), asset->pixmap,
                          QString::fromStdString(entity.label));
+    }
+    draw_flame(entity);
+}
+
+void ZoneView::draw_flame(const EntitySpawn& trap) {
+    const int row = int(std::floor(trap.y));
+    const int col = int(std::floor(trap.x));
+    const auto flame = editor.trap_rules().flame_target(col, row, trap.label);
+
+    if (flame && editor.current_zone().in_bounds(uint16_t(flame->first), uint16_t(flame->second))) {
+        scene.set_flame(row, col, flame->second, flame->first);
     }
 }
 
