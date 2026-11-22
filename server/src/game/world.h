@@ -19,6 +19,7 @@
 #include "dungeon/dungeon.h"
 #include "farm/animal_system.h"
 #include "farm/chest_system.h"
+#include "farm/decoration_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
 #include "housing/bed_manager.h"
@@ -67,6 +68,8 @@ public:
     void restore_animals(const std::vector<AnimalSave>& animals);
     std::vector<ChestSave> save_chests() const;
     void restore_chests(const std::vector<ChestSave>& chests);
+    std::vector<DecorationSave> save_decorations() const;
+    void restore_decorations(const std::vector<DecorationSave>& decorations);
 
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
@@ -196,6 +199,7 @@ private:
     FarmingSystem farming_system;
     AnimalSystem animal_system;
     ChestSystem chest_system;
+    DecorationSystem decoration_system;
     BedManager bed_manager;
     PlayerWakeService player_wake_service;
     PlayerSpawnService player_spawn_service;
@@ -243,8 +247,10 @@ private:
 
     // Tabla dispatch: asocia cada tipo de herramienta con su efecto en el mundo.
     using ToolHandler = void (World::*)(Player&, const Zone&, TilePos, ItemType);
+    using PickaxeHandler = void (World::*)(Player&, const Zone&, TilePos);
 
     std::map<ToolKind, ToolHandler> tool_handlers;
+    std::map<ZoneType, PickaxeHandler> pickaxe_handlers;
 
     void register_tool_handlers();
 
@@ -260,7 +266,10 @@ private:
     void water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void pickaxe_in_dungeon(Player& player_ref, const Zone& zone, TilePos tile);
+    void pickaxe_decoration(Player& player_ref, const Zone& zone, TilePos tile);
     void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void place_decoration(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H

@@ -9,8 +9,8 @@ void FarmingSystem::till(Farm& farm, Player& player_ref, const Zone& zone, TileP
         return;
     }
 
-    // No se ara sobre el agua, un arbol ni una pared.
-    if (zone.is_solid_at(tile.x, tile.y)) {
+    // No se ara sobre el agua, un arbol, una pared ni una decoracion colocada.
+    if (zone.is_solid_at(tile.x, tile.y) || farm.has_decoration_at(zone.id(), tile)) {
         return;
     }
 

@@ -5,27 +5,40 @@
 
 #include "../utils/interaction.h"
 
-bool ChestSystem::place(Farm& farm, Player& player_ref, const PlayerRegistry& players,
-                        const Zone& zone, TilePos tile, uint16_t energy_cost) const {
+bool ChestSystem::can_place(const Farm& farm, const Zone& zone, TilePos tile,
+                            const PlayerRegistry* players) const {
     if (zone.type() != ZoneType::HOUSE) {
         return false;
     }
 
+    if (!can_hold_chest(zone, tile) || farm.is_protected_cell(zone, tile) ||
+        farm.chest_at(zone.id(), tile) != nullptr ||
+        farm.has_decoration_at(zone.id(), tile, PlacementSurface::FLOOR)) {
+        return false;
+    }
+
+    if (players != nullptr) {
+        // Encima de un jugador lo dejaria trabado: el movimiento lo frenaria en
+        // cualquier direccion mientras alguna esquina de su hitbox toque el cofre.
+        for (const auto& [id, other]: players->all()) {
+            // cppcheck-suppress useStlAlgorithm
+            if (other.zone_id() == zone.id() && interaction::touches_tile(other.get_body(), tile)) {
+                return false;
+            }
+        }
+    }
+
+    return true;
+}
+
+bool ChestSystem::place(Farm& farm, Player& player_ref, const PlayerRegistry& players,
+                        const Zone& zone, TilePos tile, uint16_t energy_cost) const {
     if (player_ref.get_current_tool() != ItemType::CHEST) {
         return false;
     }
 
-    if (!can_hold_chest(zone, tile)) {
+    if (!can_place(farm, zone, tile, &players)) {
         return false;
-    }
-
-    // Encima de un jugador lo dejaria trabado: el movimiento lo frenaria en
-    // cualquier direccion mientras alguna esquina de su hitbox toque el cofre.
-    for (const auto& [id, other]: players.all()) {
-        // cppcheck-suppress useStlAlgorithm
-        if (other.zone_id() == zone.id() && interaction::touches_tile(other.get_body(), tile)) {
-            return false;
-        }
     }
 
     // Desde aca es un obstaculo: Farm::collect_bodies junta su cuerpo.

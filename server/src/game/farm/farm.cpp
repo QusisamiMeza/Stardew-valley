@@ -4,6 +4,8 @@
 #include <iostream>
 #include <vector>
 
+#include "../housing/bed_manager.h"
+#include "map/map.h"
 #include "map/zone.h"
 
 #include "crop.h"
@@ -103,6 +105,7 @@ void Farm::configure_barn_zone(const Zone& barn_zone) {
     }
 
     const auto candidate_exists = [this](TilePos tile) {
+        // cppcheck-suppress useStlAlgorithm
         for (const TilePos& candidate: barn_spawn_candidates) {
             if (candidate == tile) {
                 return true;
@@ -168,7 +171,8 @@ std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
         const std::size_t start = animal_count(type);
         for (std::size_t attempt = 0; attempt < MAX_FALLBACK_ATTEMPTS; ++attempt) {
             const TilePos candidate = default_spawn_position(type, start + attempt);
-            if (animal_at(candidate) == nullptr) {
+            if (animal_at(candidate) == nullptr &&
+                !has_solid_decoration_at(barn_zone_id, candidate)) {
                 return candidate;
             }
         }
@@ -187,7 +191,8 @@ std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
             if (comes_after_base != from_base) {
                 continue;
             }
-            if (animal_at(candidate) == nullptr) {
+            if (animal_at(candidate) == nullptr &&
+                !has_solid_decoration_at(barn_zone_id, candidate)) {
                 return candidate;
             }
         }
@@ -202,6 +207,7 @@ std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
 }
 
 bool Farm::is_barn_walkable_tile(TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const TilePos& candidate: barn_walkable_tiles) {
         if (candidate == tile) {
             return true;
@@ -231,12 +237,34 @@ bool Farm::add_animal(AnimalType type, TilePos pos) {
         return false;
     }
 
-    if (animal_at(pos) != nullptr) {
+    if (animal_at(pos) != nullptr || has_solid_decoration_at(barn_zone_id, pos)) {
         return false;
     }
 
     animals.emplace_back(type, pos, 0, barn_zone_id);
     return true;
+}
+
+std::size_t Farm::free_spawn_slots(AnimalType type) const {
+    if (animal_data(type) == nullptr) {
+        return 0;
+    }
+    if (barn_zone_id == 0) {
+        return animal_capacity(type);
+    }
+
+    std::size_t free_count = 0;
+    for (const TilePos& candidate: barn_spawn_candidates) {
+        if (animal_at(candidate) == nullptr && !has_solid_decoration_at(barn_zone_id, candidate)) {
+            // cppcheck-suppress useStlAlgorithm
+            ++free_count;
+        }
+    }
+    return free_count;
+}
+
+bool Farm::can_add_animals(AnimalType type, std::size_t count) const {
+    return count <= animal_capacity(type) && count <= free_spawn_slots(type);
 }
 
 bool Farm::remove_animal(AnimalType type) {
@@ -293,11 +321,17 @@ const std::vector<Animal>& Farm::get_animals() const { return animals; }
 
 void Farm::collect_bodies(std::vector<const Body*>& out) const {
     for (const Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
         out.push_back(&animal.get_body());
     }
 
     for (const Chest& chest: placed_chests) {
+        // cppcheck-suppress useStlAlgorithm
         out.push_back(&chest.get_body());
+    }
+
+    for (const PlacedDecoration& deco: placed_decorations) {
+        deco.collect_bodies(out);
     }
 }
 
@@ -318,6 +352,7 @@ AnimalDayReport Farm::advance_animals_day() {
 }
 
 bool Farm::has_animal_at(uint16_t zone_id, TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const Animal& animal: animals) {
         if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
             return true;
@@ -348,6 +383,7 @@ Animal* Farm::animal_at(TilePos tile) {
 
 const Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) const {
     for (const Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
         if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
             return &animal;
         }
@@ -357,6 +393,7 @@ const Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) const {
 
 Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) {
     for (Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
         if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
             return &animal;
         }
@@ -490,16 +527,48 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
     // Los cofres colocados, para que el cliente los dibuje y sepa donde
     // clickear para abrirlos. Como los animales, la posicion es la celda y el
     // id sale del indice: un cofre colocado no se saca, asi que no cambia.
-    out.objects.reserve(out.objects.size() + placed_chests.size());
-    for (std::size_t i = 0; i < placed_chests.size(); ++i) {
-        const Chest& chest = placed_chests[i];
+    out.objects.reserve(out.objects.size() + placed_chests.size() + placed_decorations.size());
+    for (const Chest& chest: placed_chests) {
         const TilePos tile = chest.get_tile();
         out.objects.push_back(WorldObjectSnapshot{
-                .object_id = static_cast<uint32_t>(i + 1),
+                .object_id = chest.get_id(),
                 .zone_id = chest.get_zone_id(),
                 .type = ObjectType::CHEST,
+                .item_type = ItemType::CHEST,
                 .pos_x = static_cast<float>(tile.x),
                 .pos_y = static_cast<float>(tile.y),
+        });
+    }
+
+    // Primero alfombras (capa inferior) y luego muebles/paredes para que el cliente
+    // pueda dibujarlos en orden.
+    for (const PlacedDecoration& deco: placed_decorations) {
+        if (deco.get_surface() != PlacementSurface::FLOOR_UNDERLAY) {
+            continue;
+        }
+        const TilePos anchor = deco.get_anchor();
+        out.objects.push_back(WorldObjectSnapshot{
+                .object_id = deco.get_id(),
+                .zone_id = deco.get_zone_id(),
+                .type = ObjectType::FURNITURE,
+                .item_type = deco.get_item(),
+                .pos_x = static_cast<float>(anchor.x),
+                .pos_y = static_cast<float>(anchor.y),
+        });
+    }
+
+    for (const PlacedDecoration& deco: placed_decorations) {
+        if (deco.get_surface() == PlacementSurface::FLOOR_UNDERLAY) {
+            continue;
+        }
+        const TilePos anchor = deco.get_anchor();
+        out.objects.push_back(WorldObjectSnapshot{
+                .object_id = deco.get_id(),
+                .zone_id = deco.get_zone_id(),
+                .type = ObjectType::FURNITURE,
+                .item_type = deco.get_item(),
+                .pos_x = static_cast<float>(anchor.x),
+                .pos_y = static_cast<float>(anchor.y),
         });
     }
 
@@ -524,7 +593,7 @@ bool Farm::place_chest(TilePos tile, uint16_t zone_id) {
     if (chest_at(zone_id, tile) != nullptr) {
         return false;
     }
-    placed_chests.emplace_back(tile, zone_id);
+    placed_chests.emplace_back(tile, zone_id, next_object_id++);
     return true;
 }
 
@@ -546,18 +615,7 @@ const Chest* Farm::chest_at(uint16_t zone_id, TilePos tile) const {
 
 const std::vector<Chest>& Farm::chests() const { return placed_chests; }
 
-void Farm::configure_house_zone(const Zone& house_zone) {
-    house_zone_id = house_zone.id();
-    house_chest_tiles.clear();
-    for (uint16_t y = 0; y < house_zone.height(); ++y) {
-        for (uint16_t x = 0; x < house_zone.width(); ++x) {
-            const TilePos tile(x, y);
-            if (can_hold_chest(house_zone, tile)) {
-                house_chest_tiles.insert(tile);
-            }
-        }
-    }
-}
+void Farm::configure_house_zone(const Zone& house_zone) { house_zone_id = house_zone.id(); }
 
 std::vector<ChestSave> Farm::chests_to_save() const {
     std::vector<ChestSave> result;
@@ -570,26 +628,170 @@ std::vector<ChestSave> Farm::chests_to_save() const {
     return result;
 }
 
-void Farm::restore_chests(const std::vector<ChestSave>& saved_chests) {
-    placed_chests.clear();
+void Farm::clear_chests() { placed_chests.clear(); }
 
-    // A diferencia de los animales, sin casa se descartan: un cofre solo
-    // tiene sentido adentro de la casa.
+void Farm::configure_protected_tiles(const Map& world_map, const BedManager& bed_manager) {
+    protected_tiles.clear();
+
+    for (const Zone& source: world_map.zones()) {
+        for (const EntitySpawn& entity: source.entities()) {
+            if (entity.kind != EntityKind::PORTAL) {
+                continue;
+            }
+            const Zone* target = world_map.find_zone(entity.target_zone);
+            if (target == nullptr) {
+                continue;
+            }
+            const uint16_t tx = tile_coord(entity.target_x);
+            const uint16_t ty = tile_coord(entity.target_y);
+            if (target->in_bounds(tx, ty)) {
+                protected_tiles[target->id()].insert(TilePos(tx, ty));
+            }
+        }
+    }
+
     if (!house_zone_id.has_value()) {
         return;
     }
 
-    for (const ChestSave& saved: saved_chests) {
-        const TilePos tile(saved.tile_x, saved.tile_y);
-        if (saved.zone_id != *house_zone_id || !house_chest_tiles.contains(tile) ||
-            !place_chest(tile, *house_zone_id)) {
-            continue;
-        }
+    const Zone* house_zone = world_map.find_zone(*house_zone_id);
+    if (house_zone == nullptr) {
+        return;
+    }
 
-        ItemContainer& items = placed_chests.back().get_items();
-        const std::size_t count = std::min(saved.slots.size(), items.size());
-        for (std::size_t i = 0; i < count; ++i) {
-            items.set_slot(i, saved.slots[i]);
+    for (uint16_t slot = 0; slot < bed_manager.total_beds(); ++slot) {
+        const Position wake = bed_manager.get_wake_position(slot);
+        if (wake.x >= 0.0f && wake.y >= 0.0f) {
+            const uint16_t wx = tile_coord(wake.x);
+            const uint16_t wy = tile_coord(wake.y);
+            if (house_zone->in_bounds(wx, wy)) {
+                protected_tiles[*house_zone_id].insert(TilePos(wx, wy));
+            }
+        }
+        const TilePos bed_tile = bed_manager.get_bed_tile(slot);
+        if (house_zone->in_bounds(bed_tile.x, bed_tile.y)) {
+            protected_tiles[*house_zone_id].insert(bed_tile);
         }
     }
+}
+
+bool Farm::is_protected_cell(const Zone& zone, TilePos cell) const {
+    const auto protected_it = protected_tiles.find(zone.id());
+    if (protected_it != protected_tiles.end() && protected_it->second.contains(cell)) {
+        return true;
+    }
+
+    if (zone.find_entity_at(EntityKind::SPAWN_POINT, cell.x, cell.y) != nullptr) {
+        return true;
+    }
+
+    // Posicion fija donde despierta un jugador sin cama en wake_in_house (5.5, 3.5).
+    if (zone.type() == ZoneType::HOUSE && cell == TilePos(5, 3)) {
+        return true;
+    }
+
+    // La celda misma y sus cuatro vecinas.
+    const int offset_x[5] = {0, 0, 0, -1, 1};
+    const int offset_y[5] = {0, -1, 1, 0, 0};
+    for (int index = 0; index < 5; ++index) {
+        const int nx = static_cast<int>(cell.x) + offset_x[index];
+        const int ny = static_cast<int>(cell.y) + offset_y[index];
+        if (nx < 0 || ny < 0 || nx >= static_cast<int>(zone.width()) ||
+            ny >= static_cast<int>(zone.height())) {
+            continue;
+        }
+        const uint16_t ux = static_cast<uint16_t>(nx);
+        const uint16_t uy = static_cast<uint16_t>(ny);
+        if (zone.find_entity_at(EntityKind::PORTAL, ux, uy) != nullptr ||
+            zone.find_entity_at(EntityKind::BED, ux, uy) != nullptr) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+bool Farm::place_decoration(TilePos anchor, uint16_t zone_id, const DecorationData& data) {
+    // cppcheck-suppress useStlAlgorithm
+    for (const PlacedDecoration& existing: placed_decorations) {
+        if (existing.get_surface() == data.surface &&
+            existing.overlaps(zone_id, anchor, data.footprint_w, data.footprint_h)) {
+            return false;
+        }
+    }
+    placed_decorations.emplace_back(next_object_id++, anchor, zone_id, data);
+    return true;
+}
+
+void Farm::clear_decorations() { placed_decorations.clear(); }
+
+std::optional<ItemType> Farm::remove_decoration_at(uint16_t zone_id, TilePos cell) {
+    // Prioriza muebles/paredes por sobre alfombras si comparten celda.
+    auto match = placed_decorations.end();
+    for (auto it = placed_decorations.begin(); it != placed_decorations.end(); ++it) {
+        if (!it->covers(zone_id, cell)) {
+            continue;
+        }
+        if (it->get_surface() != PlacementSurface::FLOOR_UNDERLAY) {
+            match = it;
+            break;
+        }
+        if (match == placed_decorations.end()) {
+            match = it;
+        }
+    }
+    if (match == placed_decorations.end()) {
+        return std::nullopt;
+    }
+    const ItemType removed = match->get_item();
+    placed_decorations.erase(match);
+    return removed;
+}
+
+bool Farm::has_decoration_at(uint16_t zone_id, TilePos cell) const {
+    return decoration_at(zone_id, cell) != nullptr;
+}
+
+bool Farm::has_decoration_at(uint16_t zone_id, TilePos cell, PlacementSurface surface) const {
+    // cppcheck-suppress useStlAlgorithm
+    for (const PlacedDecoration& deco: placed_decorations) {
+        if (deco.get_surface() == surface && deco.covers(zone_id, cell)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool Farm::has_solid_decoration_at(uint16_t zone_id, TilePos cell) const {
+    const PlacedDecoration* deco = decoration_at(zone_id, cell);
+    return deco != nullptr && deco->is_solid();
+}
+
+const PlacedDecoration* Farm::decoration_at(uint16_t zone_id, TilePos cell) const {
+    const PlacedDecoration* underlay = nullptr;
+    for (const PlacedDecoration& deco: placed_decorations) {
+        if (!deco.covers(zone_id, cell)) {
+            continue;
+        }
+        if (deco.get_surface() != PlacementSurface::FLOOR_UNDERLAY) {
+            return &deco;
+        }
+        if (underlay == nullptr) {
+            underlay = &deco;
+        }
+    }
+    return underlay;
+}
+
+const std::vector<PlacedDecoration>& Farm::decorations() const { return placed_decorations; }
+
+std::vector<DecorationSave> Farm::decorations_to_save() const {
+    std::vector<DecorationSave> result;
+    result.reserve(placed_decorations.size());
+    for (const PlacedDecoration& deco: placed_decorations) {
+        // cppcheck-suppress useStlAlgorithm
+        result.push_back(DecorationSave{deco.get_zone_id(), deco.get_anchor().x,
+                                        deco.get_anchor().y, deco.get_item()});
+    }
+    return result;
 }

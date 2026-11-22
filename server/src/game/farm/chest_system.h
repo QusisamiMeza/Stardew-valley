@@ -23,6 +23,11 @@ public:
     bool place(Farm& farm, Player& player_ref, const PlayerRegistry& players, const Zone& zone,
                TilePos tile, uint16_t energy_cost) const;
 
+    // Valida zona, celda libre, celda protegida y ausencia de cofres/decoraciones.
+    // Si `players` no es nullptr, tambien verifica que ningun jugador toque la celda.
+    bool can_place(const Farm& farm, const Zone& zone, TilePos tile,
+                   const PlayerRegistry* players = nullptr) const;
+
     // Pasa al cofre de esa celda la pila de ese slot del jugador, o lo que
     // entre. Las herramientas no se guardan. False si no movio nada.
     bool deposit(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,

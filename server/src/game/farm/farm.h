@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <string>
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
@@ -17,6 +18,7 @@
 
 #include "animal.h"
 #include "chest.h"
+#include "decoration.h"
 #include "soil_tile.h"
 
 struct AnimalDayReport {
@@ -24,6 +26,8 @@ struct AnimalDayReport {
     uint32_t ready_hens = 0;
 };
 
+class BedManager;
+class Map;
 class Zone;
 
 // El estado de la granja de una partida.
@@ -65,6 +69,12 @@ public:
 
     // Determina si hay un animal en la celda y zona indicadas (para colisiones).
     bool has_animal_at(uint16_t zone_id, TilePos tile) const;
+
+    // Celdas libres en el granero donde puede spawnear ese tipo de animal.
+    std::size_t free_spawn_slots(AnimalType type) const;
+
+    // True si entran `count` animales mas respetando tope y celdas libres.
+    bool can_add_animals(AnimalType type, std::size_t count) const;
 
     Animal* animal_at(uint16_t zone_id, TilePos tile);
     const Animal* animal_at(uint16_t zone_id, TilePos tile) const;
@@ -128,9 +138,35 @@ public:
 
     void configure_house_zone(const Zone& house_zone);
 
+    // Precalcula las llegadas de portales entre zonas y los slots de camas/despertar
+    // para protegerlos de cofres y muebles solidos.
+    void configure_protected_tiles(const Map& world_map, const BedManager& bed_manager);
+
+    // True si la celda es critica para transitar o aparecer (portales y sus vecinos,
+    // llegadas de portales, camas y sus vecinos, spawn del jugador, (5, 3) en casa).
+    bool is_protected_cell(const Zone& zone, TilePos cell) const;
+
     std::vector<ChestSave> chests_to_save() const;
 
-    void restore_chests(const std::vector<ChestSave>& saved_chests);
+    void clear_chests();
+
+    bool place_decoration(TilePos anchor, uint16_t zone_id, const DecorationData& data);
+
+    void clear_decorations();
+
+    std::optional<ItemType> remove_decoration_at(uint16_t zone_id, TilePos cell);
+
+    bool has_decoration_at(uint16_t zone_id, TilePos cell) const;
+
+    bool has_decoration_at(uint16_t zone_id, TilePos cell, PlacementSurface surface) const;
+
+    bool has_solid_decoration_at(uint16_t zone_id, TilePos cell) const;
+
+    const PlacedDecoration* decoration_at(uint16_t zone_id, TilePos cell) const;
+
+    const std::vector<PlacedDecoration>& decorations() const;
+
+    std::vector<DecorationSave> decorations_to_save() const;
 
 private:
     Animal* animal_at(TilePos tile);
@@ -144,9 +180,11 @@ private:
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;
     std::vector<Chest> placed_chests;
+    std::vector<PlacedDecoration> placed_decorations;
+    uint32_t next_object_id = 1;
+    std::map<uint16_t, std::set<TilePos>> protected_tiles;
     // Vacio si el mapa no tiene casa. No se usa 0 como marca: es un id valido.
     std::optional<uint16_t> house_zone_id;
-    std::set<TilePos> house_chest_tiles;
     uint16_t barn_zone_id = 0;
     TilePos cow_spawn_base{2, 2};
     TilePos hen_spawn_base{2, 3};

@@ -33,6 +33,7 @@ World::World(Map world_map, GameConfig game_config):
         }
     }
     bed_manager.initialize(house_zone);
+    farm.configure_protected_tiles(this->world_map, bed_manager);
     dungeon.initialize(this->world_map);
     register_action_handlers();
     register_tool_handlers();
@@ -57,7 +58,46 @@ void World::restore_animals(const std::vector<AnimalSave>& animals) {
 
 std::vector<ChestSave> World::save_chests() const { return farm.chests_to_save(); }
 
-void World::restore_chests(const std::vector<ChestSave>& chests) { farm.restore_chests(chests); }
+void World::restore_chests(const std::vector<ChestSave>& chests) {
+    farm.clear_chests();
+    for (const ChestSave& saved: chests) {
+        const Zone* zone = world_map.find_zone(saved.zone_id);
+        if (zone == nullptr) {
+            continue;
+        }
+        const TilePos tile(saved.tile_x, saved.tile_y);
+        if (!chest_system.can_place(farm, *zone, tile) || !farm.place_chest(tile, zone->id())) {
+            continue;
+        }
+        Chest* placed = farm.chest_at(zone->id(), tile);
+        if (placed == nullptr) {
+            continue;
+        }
+        ItemContainer& items = placed->get_items();
+        const std::size_t count = std::min(saved.slots.size(), items.size());
+        for (std::size_t i = 0; i < count; ++i) {
+            items.set_slot(i, saved.slots[i]);
+        }
+    }
+}
+
+std::vector<DecorationSave> World::save_decorations() const { return farm.decorations_to_save(); }
+
+void World::restore_decorations(const std::vector<DecorationSave>& decorations) {
+    farm.clear_decorations();
+    for (const DecorationSave& saved: decorations) {
+        const Zone* zone = world_map.find_zone(saved.zone_id);
+        const DecorationData* data = decoration_by_item(saved.item);
+        if (zone == nullptr || data == nullptr) {
+            continue;
+        }
+        const TilePos anchor(saved.tile_x, saved.tile_y);
+        if (!decoration_system.can_place(farm, *zone, anchor, *data)) {
+            continue;
+        }
+        farm.place_decoration(anchor, saved.zone_id, *data);
+    }
+}
 
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
@@ -75,6 +115,7 @@ bool World::set_map(const Map& new_map) {
         }
     }
     bed_manager.initialize(house_zone);
+    farm.configure_protected_tiles(world_map, bed_manager);
     return true;
 }
 
@@ -488,6 +529,12 @@ void World::register_tool_handlers() {
     tool_handlers[ToolKind::PICKAXE] = &World::swing_pickaxe;
     tool_handlers[ToolKind::SWORD] = &World::swing_sword;
     tool_handlers[ToolKind::PLACE_CHEST] = &World::place_chest;
+    tool_handlers[ToolKind::PLACE_DECORATION] = &World::place_decoration;
+
+    pickaxe_handlers[ZoneType::DUNGEON] = &World::pickaxe_in_dungeon;
+    pickaxe_handlers[ZoneType::HOUSE] = &World::pickaxe_decoration;
+    pickaxe_handlers[ZoneType::FARM] = &World::pickaxe_decoration;
+    pickaxe_handlers[ZoneType::BARN] = &World::pickaxe_decoration;
 }
 
 void World::use_tool(Player& player_ref, const Zone& zone, TilePos tile) {
@@ -558,16 +605,29 @@ void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemT
 }
 
 void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
-    if (zone.type() == ZoneType::DUNGEON) {
-        Zone* mutable_zone = world_map.find_zone(zone.id());
-        if (mutable_zone != nullptr) {
-            dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
-        }
+    const auto it = pickaxe_handlers.find(zone.type());
+    if (it != pickaxe_handlers.end()) {
+        (this->*(it->second))(player_ref, zone, tile);
     }
+}
+
+void World::pickaxe_in_dungeon(Player& player_ref, const Zone& zone, TilePos tile) {
+    Zone* mutable_zone = world_map.find_zone(zone.id());
+    if (mutable_zone != nullptr) {
+        dungeon.handle_pickaxe(player_ref, *mutable_zone, tile, config.player.tool_energy_cost);
+    }
+}
+
+void World::pickaxe_decoration(Player& player_ref, const Zone& zone, TilePos tile) {
+    decoration_system.pickup(farm, player_ref, zone, tile);
 }
 
 void World::place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
     chest_system.place(farm, player_ref, players, zone, tile, config.player.tool_energy_cost);
+}
+
+void World::place_decoration(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
+    decoration_system.place(farm, player_ref, players, zone, tile, item);
 }
 
 void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {

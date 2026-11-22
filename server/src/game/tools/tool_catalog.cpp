@@ -1,5 +1,7 @@
 #include "tool_catalog.h"
 
+#include "../farm/decoration.h"
+
 ToolCatalog::ToolCatalog():
         tools({
                 {ItemType::HOE, {PlayerAction::USE_TOOL, ToolKind::TILL, false}},
@@ -11,7 +13,11 @@ ToolCatalog::ToolCatalog():
                 {ItemType::GREEN_ONION_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
                 {ItemType::PUMPKIN_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
                 {ItemType::CHEST, {PlayerAction::USE_TOOL, ToolKind::PLACE_CHEST, true}},
-        }) {}
+        }) {
+    for (const DecorationData& deco: all_decorations()) {
+        tools[deco.item] = {PlayerAction::USE_TOOL, ToolKind::PLACE_DECORATION, true};
+    }
+}
 
 std::optional<ToolSpec> ToolCatalog::find(ItemType type) const {
     const auto it = tools.find(type);

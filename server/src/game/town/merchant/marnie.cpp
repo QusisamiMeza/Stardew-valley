@@ -113,7 +113,7 @@ std::string Marnie::handle_buy(Player& player, const std::string& arguments) {
         return UNKNOWN_ANIMAL;
     }
 
-    if (static_cast<std::size_t>(request->quantity) > farm.animal_capacity(animal->type)) {
+    if (!farm.can_add_animals(animal->type, request->quantity)) {
         return "No tenes espacio en la granja para esa cantidad de animales.";
     }
 

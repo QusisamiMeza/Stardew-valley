@@ -10,11 +10,13 @@
 
 #include "game/farm/chest_system.h"
 #include "game/farm/farm.h"
+#include "game/housing/bed_manager.h"
 #include "game/player.h"
 #include "game/player_registry.h"
 #include "game/utils/item_container.h"
 #include "game/utils/position.h"
 #include "game/utils/tile_pos.h"
+#include "game/world.h"
 #include "map/map.h"
 #include "map/map_parser.h"
 
@@ -47,11 +49,12 @@ bool is_free(const Zone& zone, uint16_t x, uint16_t y) {
            zone.find_entity_at(EntityKind::BED, x, y) == nullptr;
 }
 
-// Una celda libre con otra libre a su derecha, para el cofre y el jugador.
-std::optional<TilePos> find_free_pair(const Zone& zone) {
+// Una celda libre (y no protegida) con otra libre a su derecha, para el cofre y el jugador.
+std::optional<TilePos> find_free_pair(const Farm& farm, const Zone& zone) {
     for (uint16_t y = 1; y + 1 < zone.height(); ++y) {
         for (uint16_t x = 1; x + 2 < zone.width(); ++x) {
-            if (is_free(zone, x, y) && is_free(zone, x + 1, y)) {
+            if (is_free(zone, x, y) && !farm.is_protected_cell(zone, TilePos{x, y}) &&
+                is_free(zone, x + 1, y)) {
                 return TilePos{x, y};
             }
         }
@@ -100,7 +103,11 @@ protected:
     void SetUp() override {
         house = map.find_zone(default_map::ZONE_HOUSE);
         ASSERT_NE(house, nullptr);
-        const std::optional<TilePos> pair = find_free_pair(*house);
+        BedManager bed_manager;
+        bed_manager.initialize(house);
+        farm.configure_house_zone(*house);
+        farm.configure_protected_tiles(map, bed_manager);
+        const std::optional<TilePos> pair = find_free_pair(farm, *house);
         ASSERT_TRUE(pair.has_value()) << "La casa no tiene dos celdas libres juntas";
         chest_tile = *pair;
 
@@ -209,14 +216,14 @@ TEST_F(ChestSystemTest, ARejectedPlacementKeepsTheChestAndTheEnergy) {
     ASSERT_TRUE(bed.has_value());
     Zone* farm_zone = map.find_zone(default_map::ZONE_FARM);
     ASSERT_NE(farm_zone, nullptr);
-    const std::optional<TilePos> free_in_farm = find_free_pair(*farm_zone);
+    const std::optional<TilePos> free_in_farm = find_free_pair(farm, *farm_zone);
     ASSERT_TRUE(free_in_farm.has_value());
 
     hero().add_item(ItemType::CHEST, 1);
     const uint16_t energy_before = hero().get_energy();
 
     // Celdas de la casa donde no se puede apoyar un cofre. La misma regla
-    // (can_hold_chest) la usa restore_chests, asi que esto cubre los dos.
+    // (ChestSystem::can_place) la usa World::restore_chests.
     const std::array<std::pair<const char*, TilePos>, 4> illegal = {{
             {"celda solida", *solid},
             {"portal de salida", *portal},
@@ -281,4 +288,40 @@ TEST_F(ChestSystemTest, DepositMovesOnlyWhatFitsInTheChestAndNeverATool) {
     ASSERT_EQ(hero().get_slot(hoe_slot).type, ItemType::HOE);
     EXPECT_FALSE(chests.deposit(farm, hero(), *house, chest_tile, hoe_slot));
     EXPECT_EQ(hero().count_item(ItemType::HOE), 1u);
+}
+
+TEST_F(ChestSystemTest, RestoreChestsRejectsInvalidEntries) {
+    const std::optional<TilePos> solid = find_solid(*house);
+    const std::optional<TilePos> portal = find_entity(*house, EntityKind::PORTAL);
+    const std::optional<TilePos> bed = find_entity(*house, EntityKind::BED);
+    ASSERT_TRUE(solid.has_value());
+    ASSERT_TRUE(portal.has_value());
+    ASSERT_TRUE(bed.has_value());
+
+    Zone* farm_zone = map.find_zone(default_map::ZONE_FARM);
+    ASSERT_NE(farm_zone, nullptr);
+    const std::optional<TilePos> free_in_farm = find_free_pair(farm, *farm_zone);
+    ASSERT_TRUE(free_in_farm.has_value());
+
+    World world(map);
+    const std::vector<InventorySlot> valid_slots = {{ItemType::GOLD, 5, 0}};
+    const std::vector<InventorySlot> duplicate_slots = {{ItemType::COAL, 9, 0}};
+
+    const std::vector<ChestSave> saved = {
+            ChestSave{house->id(), solid->x, solid->y, {}},
+            ChestSave{house->id(), portal->x, portal->y, {}},
+            ChestSave{house->id(), bed->x, bed->y, {}},
+            ChestSave{farm_zone->id(), free_in_farm->x, free_in_farm->y, {}},
+            ChestSave{999, 2, 2, {}},
+            ChestSave{house->id(), chest_tile.x, chest_tile.y, valid_slots},
+            ChestSave{house->id(), chest_tile.x, chest_tile.y, duplicate_slots},
+    };
+
+    world.restore_chests(saved);
+
+    ASSERT_EQ(world.get_farm().chests().size(), 1u);
+    const Chest* restored = world.get_farm().chest_at(house->id(), chest_tile);
+    ASSERT_NE(restored, nullptr);
+    EXPECT_EQ(restored->get_items().count_item(ItemType::GOLD), 5u);
+    EXPECT_EQ(restored->get_items().count_item(ItemType::COAL), 0u);
 }
