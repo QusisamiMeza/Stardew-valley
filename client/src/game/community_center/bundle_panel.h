@@ -29,6 +29,10 @@ public:
     const std::map<ItemType, uint32_t>& amounts() const;
     void clear_amounts();
 
+    void append_gold(const std::string& typed);
+    void erase_gold();
+    std::optional<uint32_t> take_gold();
+
 private:
     struct Row {
         std::string text;
@@ -51,6 +55,7 @@ private:
     std::map<ItemType, uint32_t> selected;
     std::vector<ItemControl> controls;
     SDL2pp::Rect donate_button;
+    std::string gold_draft;
 
     std::vector<Row> rows_of(const BundleStatus& bundle) const;
     void draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& bundle,

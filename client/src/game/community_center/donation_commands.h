@@ -12,6 +12,7 @@ class DonationCommands {
 public:
     std::vector<std::string> for_items(BundleType bundle,
                                        const std::map<ItemType, uint32_t>& amounts) const;
+    std::string for_gold(uint32_t amount) const;
 };
 
 #endif  // DONATION_COMMANDS_H

@@ -2,6 +2,7 @@
 
 namespace {
 const char COMMAND[] = "/donar";
+const char GOLD_ALIAS[] = "dinero";
 
 const std::map<BundleType, std::string> BUNDLE_ALIAS = {
         {BundleType::CROPS, "cultivos"},
@@ -29,4 +30,8 @@ std::vector<std::string> DonationCommands::for_items(
                            ITEM_ALIAS.at(item) + " " + std::to_string(amount));
     }
     return commands;
+}
+
+std::string DonationCommands::for_gold(uint32_t amount) const {
+    return std::string(COMMAND) + " " + GOLD_ALIAS + " " + std::to_string(amount);
 }

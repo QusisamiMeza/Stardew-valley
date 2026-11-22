@@ -1,6 +1,7 @@
 #include "bundle_panel.h"
 
 #include <algorithm>
+#include <cctype>
 #include <map>
 
 #include "../../constants.h"
@@ -23,6 +24,9 @@ constexpr int BUTTON_GAP = 12;
 constexpr int SLOT_CORNER = 1;
 constexpr int SLOT_STRETCH = 14;
 constexpr int SLOT_SCALE = 3;
+
+constexpr int FIELD_W = 220;
+constexpr std::size_t MAX_GOLD_DIGITS = 5;
 
 const std::map<BundleType, std::string> TITLE = {
         {BundleType::CROPS, "Mision de cultivos"},
@@ -71,6 +75,7 @@ BundlePanel::BundlePanel(SDL2pp::Texture& panel, SDL2pp::Texture& slot_frame,
 void BundlePanel::open(BundleType type) {
     opened = type;
     selected.clear();
+    gold_draft.clear();
 }
 
 void BundlePanel::close() {
@@ -78,6 +83,7 @@ void BundlePanel::close() {
     selected.clear();
     controls.clear();
     donate_button = SDL2pp::Rect();
+    gold_draft.clear();
 }
 
 std::optional<BundleType> BundlePanel::current() const { return opened; }
@@ -121,15 +127,23 @@ void BundlePanel::draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& 
         return;
     }
 
-    const bool can_donate =
+    const bool accepts_gold = bundle->remaining_gold > 0;
+    const bool accepts_items =
             std::any_of(bundle->items.begin(), bundle->items.end(),
                         [](const BundleItemStatus& item) { return item.remaining_quantity > 0; });
+    const bool can_donate = accepts_gold || accepts_items;
 
     const std::vector<Row> rows = rows_of(*bundle);
     int height = 2 * PADDING + TITLE_GAP + (static_cast<int>(rows.size()) + 1) * ROW_H;
+
+    if (accepts_gold) {
+        height += BUTTON_GAP + BUTTON_H;
+    }
+
     if (can_donate) {
         height += BUTTON_GAP + BUTTON_H;
     }
+
     const SDL2pp::Point view = renderer.GetOutputSize();
     const SDL2pp::Rect area((view.x - PANEL_W) / 2, (view.y - height) / 2, PANEL_W, height);
     frame.draw(renderer, area);
@@ -150,10 +164,23 @@ void BundlePanel::draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& 
     draw_controls(renderer, *bundle, area, first_row_y);
 
     const std::string state = bundle->is_completed ? "Completado" : "Pendiente";
+    text.draw(state, area.x + (area.w - text.width_of(state)) / 2, y,
+              bundle->is_completed ? GREEN : BROWN);
+    int bottom = y + ROW_H;
+
+    if (accepts_gold) {
+        const SDL2pp::Rect field(area.x + (area.w - FIELD_W) / 2, bottom + BUTTON_GAP, FIELD_W,
+                                 BUTTON_H);
+        button_frame.draw(renderer, field);
+        const std::string shown = gold_draft + "_";  // "_" hace de cursor
+        text.draw(shown, field.x + (FIELD_W - text.width_of(shown)) / 2,
+                  field.y + (BUTTON_H - text.height()) / 2, BROWN);
+        bottom = field.y + BUTTON_H;
+    }
 
     donate_button = SDL2pp::Rect();
     if (can_donate) {
-        donate_button = SDL2pp::Rect(area.x + (area.w - BUTTON_W) / 2, y + ROW_H + BUTTON_GAP,
+        donate_button = SDL2pp::Rect(area.x + (area.w - BUTTON_W) / 2, bottom + BUTTON_GAP,
                                      BUTTON_W, BUTTON_H);
         button_frame.draw(renderer, donate_button);
         const std::string label = "Donar";
@@ -206,4 +233,27 @@ void BundlePanel::draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& 
         }
         y += ROW_H;
     }
+}
+
+void BundlePanel::append_gold(const std::string& typed) {
+    for (const char c: typed) {
+        if (std::isdigit(static_cast<unsigned char>(c)) && gold_draft.size() < MAX_GOLD_DIGITS) {
+            gold_draft += c;
+        }
+    }
+}
+
+void BundlePanel::erase_gold() {
+    if (!gold_draft.empty()) {
+        gold_draft.pop_back();
+    }
+}
+
+std::optional<uint32_t> BundlePanel::take_gold() {
+    const std::string typed = gold_draft;
+    gold_draft.clear();
+    if (typed.empty() || std::stoul(typed) == 0) {
+        return std::nullopt;
+    }
+    return static_cast<uint32_t>(std::stoul(typed));
 }

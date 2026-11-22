@@ -1,6 +1,9 @@
 #ifndef BUNDLE_INPUT_H
 #define BUNDLE_INPUT_H
 
+#include <functional>
+#include <map>
+
 #include "../../network/client_network.h"
 #include "../community_center/bundle_panel.h"
 #include "../community_center/donation_commands.h"
@@ -23,10 +26,12 @@ private:
     const WorldSnapshot& snapshot;
     BundlePanel& panel;
     DonationCommands commands;
+    std::map<SDL_Keycode, std::function<void()>> key_handlers;
 
     bool try_open(const SDL_Event& event);
     bool handle_open(const SDL_Event& event);
     void donate();
+    void close_panel();
 };
 
 #endif  // BUNDLE_INPUT_H
