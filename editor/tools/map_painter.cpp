@@ -26,10 +26,11 @@ void MapPainter::paint_cell(int row, int col) {
     if (tile.layer == TileLayer::DECORATION || tile.layer == TileLayer::FOREGROUND) {
         const bool cell_collision = info.collision == Collision::CELL;
         tile.footprint_w = cell_collision ? 1 : footprint_cells(asset.pixmap.width());
-        tile.footprint_h = info.collision == Collision::FULL ?
-                                   std::min(footprint_cells(asset.pixmap.height()),
-                                            MAX_FULL_COLLISION_HEIGHT) :
-                                   1;
+        const int sprite_rows = footprint_cells(asset.pixmap.height());
+        tile.footprint_h =
+                info.collision == Collision::FULL ?
+                        uint8_t(std::clamp(sprite_rows - 1, 1, int(MAX_FULL_COLLISION_HEIGHT))) :
+                        1;
 
         row -= tile.footprint_h - 1;
         col -= (tile.footprint_w - 1) / 2;

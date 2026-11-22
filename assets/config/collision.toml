@@ -19,7 +19,6 @@ base_collision = [
     "town/objects/small_bench.png",
     "town/objects/statue.png",
     "town/objects/tickets_sign.png",
-    "town/objects/tree.png",
     "community_center/objects/object14.png",
     "community_center/objects/object15.png",
     "community_center/objects/object16.png",
@@ -32,10 +31,13 @@ base_collision = [
     "community_center/objects/object28.png",
     "community_center/objects/object31.png",
     "community_center/objects/object35.png",
-    "community_center/objects/object36.png"
+    "community_center/objects/object36.png",
+    "community_center/bundles/combat.png",
+    "community_center/bundles/metals.png",
+    "community_center/bundles/money.png"
 ]
 
-# Colisionan con todo el sprite
+# Colisionan con todo el sprite menos la fila de arriba (hasta 5 celdas de alto)
 full_collision = [
     "town/objects/fountain.png",
     "town/objects/left_bench.png",
@@ -50,4 +52,5 @@ full_collision = [
     "community_center/objects/object7.png",
     "community_center/objects/object30.png",
     "community_center/objects/object32.png",
+    "community_center/bundles/crops.png"
 ]

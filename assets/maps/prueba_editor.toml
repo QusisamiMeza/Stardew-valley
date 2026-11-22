@@ -75,7 +75,7 @@ solid = true
 [[palette]]
 asset_path = 'town/buildings/cinema.png'
 char = 'aP'
-footprint_h = 10
+footprint_h = 5
 footprint_w = 12
 id = 'town/buildings/cinema.png'
 layer = 'object'
@@ -107,7 +107,7 @@ solid = false
 [[palette]]
 asset_path = 'town/objects/fountain.png'
 char = 'aT'
-footprint_h = 5
+footprint_h = 4
 footprint_w = 5
 id = 'town/objects/fountain.png'
 layer = 'object'
@@ -116,7 +116,7 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/statue.png'
 char = 'aU'
-footprint_w = 5
+footprint_w = 4
 id = 'town/objects/statue.png'
 layer = 'object'
 solid = true
@@ -138,7 +138,7 @@ solid = false
 [[palette]]
 asset_path = 'town/objects/right_bench.png'
 char = 'aX'
-footprint_h = 3
+footprint_h = 2
 id = 'town/objects/right_bench.png'
 layer = 'object'
 solid = true
@@ -164,7 +164,7 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/decoration_3.png'
 char = 'a0'
-footprint_h = 3
+footprint_h = 2
 footprint_w = 3
 id = 'town/objects/decoration_3.png'
 layer = 'object'
@@ -180,7 +180,6 @@ solid = false
 [[palette]]
 asset_path = 'town/objects/tree.png'
 char = 'a2'
-footprint_w = 4
 id = 'town/objects/tree.png'
 layer = 'object'
 solid = true
@@ -1288,7 +1287,7 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object32.png'
 char = 'cy'
-footprint_h = 3
+footprint_h = 2
 footprint_w = 5
 id = 'community_center/objects/object32.png'
 layer = 'object'
@@ -1297,7 +1296,7 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object7.png'
 char = 'cz'
-footprint_h = 3
+footprint_h = 2
 footprint_w = 3
 id = 'community_center/objects/object7.png'
 layer = 'object'
@@ -1349,7 +1348,6 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object6.png'
 char = 'cG'
-footprint_h = 3
 footprint_w = 3
 id = 'community_center/objects/object6.png'
 layer = 'object'
@@ -1358,7 +1356,6 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object3.png'
 char = 'cH'
-footprint_h = 2
 footprint_w = 3
 id = 'community_center/objects/object3.png'
 layer = 'object'
@@ -1374,7 +1371,6 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object5.png'
 char = 'cJ'
-footprint_h = 3
 footprint_w = 3
 id = 'community_center/objects/object5.png'
 layer = 'object'
@@ -1486,6 +1482,30 @@ char = 'cY'
 id = 'community_center/objects/object22.png'
 layer = 'object'
 solid = true
+
+[[palette]]
+asset_path = 'community_center/decoration/crops_deco.png'
+char = 'cZ'
+footprint_w = 4
+id = 'community_center/decoration/crops_deco.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/combat_deco.png'
+char = 'c0'
+footprint_w = 2
+id = 'community_center/decoration/combat_deco.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/minerals.png'
+char = 'c1'
+footprint_w = 2
+id = 'community_center/decoration/minerals.png'
+layer = 'decoration'
+solid = false
 
 [[zones]]
 decorations = [
@@ -2031,7 +2051,7 @@ objects = [
     '      aO                              aR                        ',
     '                                                                ',
     '                                                                ',
-    '                          aU                                    ',
+    '                            aU                                  ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
@@ -2041,19 +2061,19 @@ objects = [
     '                                                  aZ            ',
     '        aY                                                      ',
     '                                                                ',
-    '  aN                                    a2                      ',
+    '  aN                                        a2                  ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
-    '  a0                                                            ',
-    '          bBbA      bAbC                        aT              ',
+    '                                                                ',
+    '  a0      bBbA      bAbC                                        ',
+    '                                                aT              ',
     '                                                            aX  ',
     '                                                                ',
-    '  a0                                                            ',
-    '          bDbA      bAbE                                        ',
+    '  a0      bDbA      bAbE                                        ',
     '                          bVbV    bVbV                          '
 ]
 type = 'town'
@@ -2425,26 +2445,6 @@ width = 32
     y = 21.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 4.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 26.5
-    target_y = 28.5
-    target_zone = 7
-    x = 20.5
-    y = 28.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 29.5
@@ -2467,6 +2467,26 @@ width = 32
     label = 'enemy_spawn'
     x = 25.5
     y = 12.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 4.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 26.5
+    target_y = 28.5
+    target_zone = 7
+    x = 20.5
+    y = 28.5
 
 [[zones]]
 decorations = [
@@ -2619,26 +2639,6 @@ width = 32
     y = 20.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 26.5
-    y = 27.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 8.5
-    target_y = 4.5
-    target_zone = 8
-    x = 21.5
-    y = 21.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 0.5
@@ -2661,6 +2661,26 @@ width = 32
     label = 'enemy_spawn'
     x = 14.5
     y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 26.5
+    y = 27.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 8.5
+    target_y = 4.5
+    target_zone = 8
+    x = 21.5
+    y = 21.5
 
 [[zones]]
 decorations = [
@@ -2749,26 +2769,6 @@ width = 16
     y = 14.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 3.5
-    target_y = 4.5
-    target_zone = 9
-    x = 8.5
-    y = 14.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 8.5
-    y = 3.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 14.5
@@ -2791,6 +2791,26 @@ width = 16
     label = 'enemy_spawn'
     x = 10.5
     y = 10.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 3.5
+    target_y = 4.5
+    target_zone = 9
+    x = 8.5
+    y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 8.5
+    y = 3.5
 
 [[zones]]
 decorations = [
@@ -2879,26 +2899,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 3.5
-    target_y = 4.5
-    target_zone = 10
-    x = 11.5
-    y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 3.5
-    y = 3.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -2921,6 +2921,26 @@ width = 16
     label = 'enemy_spawn'
     x = 5.5
     y = 9.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 3.5
+    target_y = 4.5
+    target_zone = 10
+    x = 11.5
+    y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 3.5
+    y = 3.5
 
 [[zones]]
 decorations = [
@@ -3009,26 +3029,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 6.5
-    target_y = 4.5
-    target_zone = 11
-    x = 12.5
-    y = 13.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 3.5
-    y = 3.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3051,6 +3051,26 @@ width = 16
     label = 'enemy_spawn'
     x = 1.5
     y = 7.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 6.5
+    target_y = 4.5
+    target_zone = 11
+    x = 12.5
+    y = 13.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 3.5
+    y = 3.5
 
 [[zones]]
 decorations = [
@@ -3139,26 +3159,6 @@ width = 16
     y = 12.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 6.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 7.5
-    target_y = 4.5
-    target_zone = 12
-    x = 12.5
-    y = 12.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 14.5
@@ -3181,6 +3181,26 @@ width = 16
     label = 'enemy_spawn'
     x = 8.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 6.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 7.5
+    target_y = 4.5
+    target_zone = 12
+    x = 12.5
+    y = 12.5
 
 [[zones]]
 decorations = [
@@ -3269,26 +3289,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 7.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 4.5
-    target_y = 4.5
-    target_zone = 13
-    x = 9.5
-    y = 14.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3311,6 +3311,26 @@ width = 16
     label = 'enemy_spawn'
     x = 10.5
     y = 6.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 7.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 4.5
+    target_y = 4.5
+    target_zone = 13
+    x = 9.5
+    y = 14.5
 
 [[zones]]
 decorations = [
@@ -3399,26 +3419,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 4.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 4.5
-    target_y = 4.5
-    target_zone = 14
-    x = 10.5
-    y = 13.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3441,6 +3441,26 @@ width = 16
     label = 'enemy_spawn'
     x = 4.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 4.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 4.5
+    target_y = 4.5
+    target_zone = 14
+    x = 10.5
+    y = 13.5
 
 [[zones]]
 decorations = [
@@ -3529,26 +3549,6 @@ width = 16
     y = 10.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 4.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 13.5
-    target_y = 4.5
-    target_zone = 15
-    x = 10.5
-    y = 13.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 1.5
@@ -3571,6 +3571,26 @@ width = 16
     label = 'enemy_spawn'
     x = 4.5
     y = 14.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 4.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 13.5
+    target_y = 4.5
+    target_zone = 15
+    x = 10.5
+    y = 13.5
 
 [[zones]]
 decorations = [
@@ -3730,26 +3750,6 @@ width = 32
     y = 18.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 13.5
-    y = 3.5
-
-    [[zones.entities]]
-    asset_path = 'dungeon/portals/next.png'
-    kind = 'portal'
-    label = 'next'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 15.5
-    y = 30.5
-
-    [[zones.entities]]
     kind = 'spawn'
     label = 'enemy_spawn'
     x = 23.5
@@ -3773,11 +3773,31 @@ width = 32
     x = 16.5
     y = 11.5
 
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/exit.png'
+    kind = 'portal'
+    label = 'exit'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 13.5
+    y = 3.5
+
+    [[zones.entities]]
+    asset_path = 'dungeon/portals/next.png'
+    kind = 'portal'
+    label = 'next'
+    target_x = 7.5
+    target_y = 7.5
+    target_zone = 5
+    x = 15.5
+    y = 30.5
+
 [[zones]]
 decorations = [
     '                                                                                                ',
     '                                                                                                ',
-    '                                                                                                ',
+    '                          c0                            cZ        cZ            c1    c1        ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
@@ -3804,7 +3824,7 @@ ground = [
     '................................................................................................',
     '................................................................................................',
     '................................................................................................',
-    '................................................................................................',
+    '......................................................................................cq........',
     '..cocqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
     '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
     '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
@@ -3833,7 +3853,7 @@ objects = [
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
-    '                                    cN            cN                                            ',
+    '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
@@ -3841,15 +3861,15 @@ objects = [
     '      cL              cE                      cF                    cT  cYcT                    ',
     '                                                                                                ',
     '                                                                                                ',
-    '              cz                          cH    cH                                        cM    ',
-    '            cA      cC                                                                          ',
-    '            cA      cC                    cG    cG                        cy                    ',
-    '                cD                                                                        cV    ',
+    '                cB                                                                        cM    ',
+    '            cAcz    cC                    cH    cH                                              ',
+    '                                                                                                ',
+    '                cD                                                          cy            cV    ',
+    '                                          cG    cG                                              ',
     '                                                                                                ',
     '                                                                                                ',
-    '          cJ                                                                                    ',
     '                                                                                                ',
-    '      cI                                                                                        ',
+    '      cI  cJ                                                                                    ',
     '                                                                                          cM    ',
     '                                                                                                ',
     '                                                                                                '
@@ -3884,34 +3904,6 @@ walls = [
 width = 48
 
     [[zones.entities]]
-    asset_path = 'community_center/bundles/combat.png'
-    kind = 'bundle'
-    label = 'combat'
-    x = 13.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'community_center/bundles/crops.png'
-    kind = 'bundle'
-    label = 'crops'
-    x = 21.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'community_center/bundles/money.png'
-    kind = 'bundle'
-    label = 'money'
-    x = 42.5
-    y = 2.5
-
-    [[zones.entities]]
-    asset_path = 'community_center/bundles/metals.png'
-    kind = 'bundle'
-    label = 'metals'
-    x = 32.5
-    y = 2.5
-
-    [[zones.entities]]
     kind = 'portal'
     target_x = 24.5
     target_y = 10.5
@@ -3928,8 +3920,36 @@ width = 48
     y = 22.5
 
     [[zones.entities]]
+    asset_path = 'community_center/bundles/combat.png'
+    kind = 'bundle'
+    label = 'combat'
+    x = 13.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/crops.png'
+    kind = 'bundle'
+    label = 'crops'
+    x = 32.5
+    y = 5.5
+
+    [[zones.entities]]
     asset_path = 'community_center/bundles/animal_products.png'
     kind = 'bundle'
     label = 'animal_products'
     x = 5.5
-    y = 2.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/metals.png'
+    kind = 'bundle'
+    label = 'metals'
+    x = 42.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/money.png'
+    kind = 'bundle'
+    label = 'money'
+    x = 22.5
+    y = 5.5
