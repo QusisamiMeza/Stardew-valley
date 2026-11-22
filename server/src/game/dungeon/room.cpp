@@ -8,6 +8,7 @@
 #include "enemy/skeleton.h"
 #include "enemy/skull.h"
 #include "enemy/vampire.h"
+#include "map/trap_rules.h"
 
 namespace {
 // La sala es la unica que decide que aparece, asi que el switch por tipo vive
@@ -44,6 +45,22 @@ TilePos tile_of(const Enemy& enemy) {
     const Position pos = enemy.position();
     return TilePos{tile_coord(pos.x), tile_coord(pos.y)};
 }
+
+Direction direction_from_delta(int dx, int dy) {
+    if (dy < 0) {
+        return Direction::UP;
+    }
+    if (dy > 0) {
+        return Direction::DOWN;
+    }
+    if (dx < 0) {
+        return Direction::LEFT;
+    }
+    if (dx > 0) {
+        return Direction::RIGHT;
+    }
+    return Direction::NONE;
+}
 }  // namespace
 
 Room::Room(uint16_t zone_id, uint8_t room_level, const CombatConfig& config):
@@ -64,11 +81,14 @@ uint32_t Room::take_enemy_id() { return next_enemy_id++; }
 
 uint32_t Room::take_group_id() { return next_spawn_group_id++; }
 
-void Room::load_editor_hints(const Zone& zone) {
+void Room::load_editor_hints(const Map& map, const Zone& zone) {
     enemy_spawn_hints.clear();
     chests.clear();
     traps.clear();
     next_trap_id = 1;
+
+    const TrapRules trap_rules(map, zone);
+    std::set<TilePos> used_trap_origins;
 
     for (const auto& entity: zone.entities()) {
         const TilePos pos{tile_coord(entity.x), tile_coord(entity.y)};
@@ -77,17 +97,34 @@ void Room::load_editor_hints(const Zone& zone) {
         } else if (entity.kind == EntityKind::CHEST || entity.label == CHEST_LABEL) {
             chests.push_back(DungeonChest{pos, 100, false});
         } else if (entity.kind == EntityKind::TRAP && room_level != DUNGEON_ENTRANCE_LEVEL) {
+            if (used_trap_origins.contains(pos)) {
+                continue;
+            }
             if (entity.label == TRAP_SPIKES_LABEL) {
+                if (!zone.in_bounds(pos.x, pos.y) || zone.is_solid_at(pos.x, pos.y) ||
+                    trap_rules.is_reserved(pos.x, pos.y)) {
+                    continue;
+                }
+                used_trap_origins.insert(pos);
                 Trap trap(next_trap_id++, TrapType::SPIKES, pos, Direction::NONE);
                 trap.time_left = random_initial_delay();
                 traps.push_back(trap);
-            } else if (entity.label == TRAP_FLAMETHROWER_LABEL) {
-                if (const auto setup = resolve_flamethrower(zone, pos); setup.has_value()) {
-                    Trap trap(next_trap_id++, TrapType::FLAMETHROWER, setup->damage_tile,
-                              setup->facing);
-                    trap.time_left = random_initial_delay();
-                    traps.push_back(trap);
+            } else if (const auto target = trap_rules.flame_target(pos.x, pos.y, entity.label);
+                       target.has_value()) {
+                if (!zone.in_bounds(pos.x, pos.y) ||
+                    !zone.has_tile_at(pos.x, pos.y, TileLayer::WALL) ||
+                    !trap_rules.is_valid_flame_target(target->first, target->second)) {
+                    continue;
                 }
+                const TilePos damage_tile{static_cast<uint16_t>(target->first),
+                                          static_cast<uint16_t>(target->second)};
+                const Direction facing =
+                        direction_from_delta(target->first - static_cast<int>(pos.x),
+                                             target->second - static_cast<int>(pos.y));
+                used_trap_origins.insert(pos);
+                Trap trap(next_trap_id++, TrapType::FLAMETHROWER, damage_tile, facing);
+                trap.time_left = random_initial_delay();
+                traps.push_back(trap);
             }
         }
     }
@@ -567,26 +604,6 @@ bool Room::has_trap_at(TilePos tile) const {
 float Room::random_initial_delay() {
     std::uniform_real_distribution<float> dist(0.0f, config.trap_inactive_duration);
     return dist(gen);
-}
-
-std::optional<FlameSetup> Room::resolve_flamethrower(const Zone& zone, TilePos wall_tile) const {
-    if (wall_tile.y + 1 < zone.height() && !zone.is_solid_at(wall_tile.x, wall_tile.y + 1)) {
-        return FlameSetup{TilePos{wall_tile.x, static_cast<uint16_t>(wall_tile.y + 1)},
-                          Direction::DOWN};
-    }
-    if (wall_tile.y > 0 && !zone.is_solid_at(wall_tile.x, wall_tile.y - 1)) {
-        return FlameSetup{TilePos{wall_tile.x, static_cast<uint16_t>(wall_tile.y - 1)},
-                          Direction::UP};
-    }
-    if (wall_tile.x + 1 < zone.width() && !zone.is_solid_at(wall_tile.x + 1, wall_tile.y)) {
-        return FlameSetup{TilePos{static_cast<uint16_t>(wall_tile.x + 1), wall_tile.y},
-                          Direction::RIGHT};
-    }
-    if (wall_tile.x > 0 && !zone.is_solid_at(wall_tile.x - 1, wall_tile.y)) {
-        return FlameSetup{TilePos{static_cast<uint16_t>(wall_tile.x - 1), wall_tile.y},
-                          Direction::LEFT};
-    }
-    return std::nullopt;
 }
 
 void Room::reset_traps() {

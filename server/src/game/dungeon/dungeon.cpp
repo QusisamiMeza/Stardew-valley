@@ -14,7 +14,7 @@ void Dungeon::initialize(Map& world_map) {
         }
 
         Room room(zone.id(), zone.dungeon_level());
-        room.load_editor_hints(zone);
+        room.load_editor_hints(world_map, zone);
         const std::set<TilePos> reserved = reserved_spawn_tiles(zone, world_map);
         room.spawn_minerals(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
         room.spawn_enemies(zone);

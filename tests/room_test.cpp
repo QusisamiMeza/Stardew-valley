@@ -149,7 +149,7 @@ TEST(RoomSpawnTest, SpawnRespectsRoomRules) {
         }
         const uint8_t level = zone.dungeon_level();
         Room room(zone.id(), level);
-        room.load_editor_hints(zone);
+        room.load_editor_hints(map, zone);
 
         for (int run = 0; run < SPAWN_RUNS; ++run) {
             room.spawn_minerals(zone, catalog, 5);
@@ -539,39 +539,126 @@ TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
 // TRAMPAS DEL EDITOR
 // ============================================================
 
-TEST(RoomTrapTest, LoadEditorHintsLoadsSpikesAndFlamethrowers) {
+TEST(RoomTrapTest, LoadEditorHintsLoadsSpikesAndDirectionalFlamethrowers) {
+    Zone zone(10, ZoneType::DUNGEON, 1, 7, 7);
+    std::vector<Tile> palette = {
+            Tile{"floor", TileLayer::BACKGROUND, false, "", ".."},
+            Tile{"wall", TileLayer::WALL, true, "", "WW"},
+    };
+    zone.set_palette(palette);
+    // Paredes finas (con piso a ambos lados) para verificar que la dirección sale del label.
+    zone.set_tile(2, 1, TileLayer::WALL, 1);  // dispara DOWN -> (2, 2)
+    zone.set_tile(4, 3, TileLayer::WALL, 1);  // dispara UP -> (4, 2)
+    zone.set_tile(1, 4, TileLayer::WALL, 1);  // dispara RIGHT -> (2, 4)
+    zone.set_tile(5, 4, TileLayer::WALL, 1);  // dispara LEFT -> (4, 4)
+
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 3.5f, 5.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 2.5f, 1.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_DOWN_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 4.5f, 3.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_UP_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 1.5f, 4.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_RIGHT_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 5.5f, 4.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_LEFT_LABEL, ""});
+
+    Map map("test");
+    map.set_palette(palette);
+    map.add_zone(std::move(zone));
+    const Zone* added = map.find_zone(10);
+    ASSERT_NE(added, nullptr);
+
+    Room room(added->id(), added->dungeon_level());
+    room.load_editor_hints(map, *added);
+
+    ASSERT_EQ(room.get_traps().size(), 5u);
+
+    EXPECT_EQ(room.get_traps()[0].type, TrapType::SPIKES);
+    EXPECT_EQ(room.get_traps()[0].tile, TilePos(3, 5));
+    EXPECT_EQ(room.get_traps()[0].facing, Direction::NONE);
+
+    EXPECT_EQ(room.get_traps()[1].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(room.get_traps()[1].tile, TilePos(2, 2));
+    EXPECT_EQ(room.get_traps()[1].facing, Direction::DOWN);
+
+    EXPECT_EQ(room.get_traps()[2].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(room.get_traps()[2].tile, TilePos(4, 2));
+    EXPECT_EQ(room.get_traps()[2].facing, Direction::UP);
+
+    EXPECT_EQ(room.get_traps()[3].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(room.get_traps()[3].tile, TilePos(2, 4));
+    EXPECT_EQ(room.get_traps()[3].facing, Direction::RIGHT);
+
+    EXPECT_EQ(room.get_traps()[4].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(room.get_traps()[4].tile, TilePos(4, 4));
+    EXPECT_EQ(room.get_traps()[4].facing, Direction::LEFT);
+}
+
+TEST(RoomTrapTest, LoadEditorHintsRejectsInvalidOrReservedTraps) {
     Zone zone(10, ZoneType::DUNGEON, 1, 6, 6);
     std::vector<Tile> palette = {
             Tile{"floor", TileLayer::BACKGROUND, false, "", ".."},
             Tile{"wall", TileLayer::WALL, true, "", "WW"},
     };
     zone.set_palette(palette);
-    // Pared norte en (2, 0) con piso debajo en (2, 1) -> dispara hacia DOWN.
-    zone.set_tile(2, 0, TileLayer::WALL, 1);
-    // Pared encerrada en (0, 0) sin vecinos transitables -> se descarta.
     zone.set_tile(0, 0, TileLayer::WALL, 1);
     zone.set_tile(1, 0, TileLayer::WALL, 1);
     zone.set_tile(0, 1, TileLayer::WALL, 1);
+    zone.set_tile(3, 0, TileLayer::WALL, 1);
 
+    // Portal next en (5, 5): reserva (5, 5), (4, 5) y (5, 4).
     zone.add_entity(
-            EntitySpawn{EntityKind::TRAP, 4.5f, 3.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+            EntitySpawn{EntityKind::PORTAL, 5.5f, 5.5f, 11, 1.5f, 1.5f, PORTAL_NEXT_LABEL, ""});
+    // Cofre en (3, 1): bloquea la llama del lanzallamas en (3, 0) hacia DOWN.
+    zone.add_entity(EntitySpawn{EntityKind::CHEST, 3.5f, 1.5f, 0, 0.0f, 0.0f, CHEST_LABEL, ""});
+
+    // Pinches en celda reservada (vecina de portal next) -> descartado.
     zone.add_entity(
-            EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+            EntitySpawn{EntityKind::TRAP, 4.5f, 5.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    // Lanzallamas en (0, 0) apuntando RIGHT hacia pared (1, 0) -> descartado.
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 0.5f, 0.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_RIGHT_LABEL, ""});
+    // Lanzallamas sin dirección -> descartado.
     zone.add_entity(
-            EntitySpawn{EntityKind::TRAP, 0.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+            EntitySpawn{EntityKind::TRAP, 1.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+    // Lanzallamas en (3, 0) disparando sobre cofre en (3, 1) -> descartado.
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 3.5f, 0.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_DOWN_LABEL, ""});
+    // Dos pinches en la misma celda (1, 1) -> solo queda uno.
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 1.5f, 1.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    zone.add_entity(
+            EntitySpawn{EntityKind::TRAP, 1.5f, 1.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+    // Dos lanzallamas en la misma pared (1, 0) -> solo queda uno; además pega en (1, 1) junto con
+    // los pinches.
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 1.5f, 0.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_DOWN_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 1.5f, 0.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_DOWN_LABEL, ""});
+    // Segundo lanzallamas en la esquina (0, 1) apuntando RIGHT a la misma celda (1, 1) ->
+    // permitido.
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 0.5f, 1.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_RIGHT_LABEL, ""});
 
-    Room room(zone.id(), zone.dungeon_level());
-    room.load_editor_hints(zone);
+    Map map("test");
+    map.set_palette(palette);
+    map.add_zone(std::move(zone));
+    const Zone* added = map.find_zone(10);
+    ASSERT_NE(added, nullptr);
 
-    ASSERT_EQ(room.get_traps().size(), 2u);
+    Room room(added->id(), added->dungeon_level());
+    room.load_editor_hints(map, *added);
 
+    ASSERT_EQ(room.get_traps().size(), 3u);
     EXPECT_EQ(room.get_traps()[0].type, TrapType::SPIKES);
-    EXPECT_EQ(room.get_traps()[0].tile, TilePos(4, 3));
-    EXPECT_EQ(room.get_traps()[0].facing, Direction::NONE);
-
+    EXPECT_EQ(room.get_traps()[0].tile, TilePos(1, 1));
     EXPECT_EQ(room.get_traps()[1].type, TrapType::FLAMETHROWER);
-    EXPECT_EQ(room.get_traps()[1].tile, TilePos(2, 1));
+    EXPECT_EQ(room.get_traps()[1].tile, TilePos(1, 1));
     EXPECT_EQ(room.get_traps()[1].facing, Direction::DOWN);
+    EXPECT_EQ(room.get_traps()[2].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(room.get_traps()[2].tile, TilePos(1, 1));
+    EXPECT_EQ(room.get_traps()[2].facing, Direction::RIGHT);
 }
 
 TEST(RoomTrapTest, ResetKeepsEditorTrapsAndClearsDynamicState) {
@@ -585,34 +672,40 @@ TEST(RoomTrapTest, ResetKeepsEditorTrapsAndClearsDynamicState) {
 
     zone.add_entity(
             EntitySpawn{EntityKind::TRAP, 4.5f, 3.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
-    zone.add_entity(
-            EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_DOWN_LABEL, ""});
+
+    Map map("test");
+    map.set_palette(palette);
+    map.add_zone(std::move(zone));
+    Zone* added = map.find_zone(10);
+    ASSERT_NE(added, nullptr);
 
     CombatConfig config;
     config.trap_inactive_duration = 0.2f;
     config.trap_active_duration = 2.0f;
     config.trap_damage_interval = 1.0f;
 
-    Room room(zone.id(), zone.dungeon_level(), config);
-    room.load_editor_hints(zone);
+    Room room(added->id(), added->dungeon_level(), config);
+    room.load_editor_hints(map, *added);
     ASSERT_EQ(room.get_traps().size(), 2u);
 
     const std::vector<Trap> initial_traps = room.get_traps();
 
     PlayerRegistry players;
-    players.add(Player(HERO_ID, "hero", PlayerAppearance{}, zone.id(), center_of(TilePos(4, 3))));
+    players.add(Player(HERO_ID, "hero", PlayerAppearance{}, added->id(), center_of(TilePos(4, 3))));
     MovementSystem movement;
     std::vector<const Body*> obstacles;
 
     // Avanza lo suficiente para activar los pinches y registrar cooldown de daño al jugador.
     for (int i = 0; i < 10; ++i) {
-        room.update(TICK_SECONDS, zone, players, obstacles, movement);
+        room.update(TICK_SECONDS, *added, players, obstacles, movement);
     }
     EXPECT_TRUE(room.get_traps()[0].active);
     EXPECT_FALSE(room.get_traps()[0].player_cooldowns.empty());
 
     MineralCatalog catalog;
-    room.reset(zone, catalog, 3);
+    room.reset(*added, catalog, 3);
 
     ASSERT_EQ(room.get_traps().size(), initial_traps.size());
     for (std::size_t i = 0; i < initial_traps.size(); ++i) {
@@ -636,11 +729,17 @@ TEST(RoomTrapTest, MineralsAndEnemiesAvoidTrapDamageTiles) {
 
     zone.add_entity(
             EntitySpawn{EntityKind::TRAP, 1.5f, 1.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
-    zone.add_entity(
-            EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+    zone.add_entity(EntitySpawn{EntityKind::TRAP, 2.5f, 0.5f, 0, 0.0f, 0.0f,
+                                TRAP_FLAMETHROWER_DOWN_LABEL, ""});
 
-    Room room(zone.id(), zone.dungeon_level());
-    room.load_editor_hints(zone);
+    Map map("test");
+    map.set_palette(palette);
+    map.add_zone(std::move(zone));
+    Zone* added = map.find_zone(10);
+    ASSERT_NE(added, nullptr);
+
+    Room room(added->id(), added->dungeon_level());
+    room.load_editor_hints(map, *added);
 
     std::set<TilePos> trap_tiles;
     for (const Trap& trap: room.get_traps()) {
@@ -650,13 +749,13 @@ TEST(RoomTrapTest, MineralsAndEnemiesAvoidTrapDamageTiles) {
 
     MineralCatalog catalog;
     for (int i = 0; i < 20; ++i) {
-        room.spawn_minerals(zone, catalog, 25);
+        room.spawn_minerals(*added, catalog, 25);
         for (const MineralRock& rock: room.get_rocks()) {
             EXPECT_EQ(trap_tiles.count(rock.get_position()), 0u);
         }
-        room.clear_minerals(zone);
+        room.clear_minerals(*added);
 
-        room.spawn_enemies(zone);
+        room.spawn_enemies(*added);
         for (const auto& enemy: room.get_enemies()) {
             EXPECT_EQ(trap_tiles.count(tile_of(enemy->position())), 0u);
         }

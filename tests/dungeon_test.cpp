@@ -14,8 +14,6 @@
 
 #include "default_map_zones.h"
 
-#include "default_map_zones.h"
-
 namespace {
 
 Map load_test_map() {
@@ -34,6 +32,7 @@ Player make_test_player() {
 
 const Zone* find_dungeon_zone(const Map& map, uint8_t level) {
     for (const Zone& zone: map.zones()) {
+        // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == level) {
             return &zone;
         }
@@ -54,6 +53,7 @@ TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
     for (uint8_t lvl = 0; lvl <= 10; ++lvl) {
         bool found = false;
         for (const auto& room: dungeon.get_rooms()) {
+            // cppcheck-suppress useStlAlgorithm
             if (room.get_level() == lvl) {
                 found = true;
                 break;
@@ -134,7 +134,7 @@ TEST(DungeonTest, ChestInteractionAwardsGoldOnce) {
                              static_cast<uint16_t>(chest_entity->y)};
 
     Room room(dungeon_zone->id(), dungeon_zone->dungeon_level());
-    room.load_editor_hints(*dungeon_zone);
+    room.load_editor_hints(map, *dungeon_zone);
 
     ASSERT_EQ(room.get_chests().size(), 1u);
     EXPECT_FALSE(room.get_chests()[0].opened);

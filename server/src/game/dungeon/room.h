@@ -16,6 +16,7 @@
 #include "../utils/interaction.h"
 #include "../utils/tile_pos.h"
 #include "enemy/enemy.h"
+#include "map/map.h"
 #include "map/zone.h"
 
 #include "mineral_catalog.h"
@@ -46,7 +47,7 @@ public:
     uint8_t get_level() const;
 
     // Carga los hints del editor (cofres, puntos de spawn de enemigos y trampas) desde la zona
-    void load_editor_hints(const Zone& zone);
+    void load_editor_hints(const Map& map, const Zone& zone);
 
     // Spawnea rocas minerales en celdas transitables de la zona
     void spawn_minerals(Zone& zone, const MineralCatalog& catalog, uint8_t count,
@@ -119,7 +120,6 @@ private:
     std::vector<Trap> traps;
     MineralRock* find_rock_at(TilePos tile);
     DungeonChest* find_chest_at(TilePos tile);
-    std::optional<FlameSetup> resolve_flamethrower(const Zone& zone, TilePos wall_tile) const;
     std::unordered_set<uint32_t> damaged_players;
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;
     std::vector<TilePos> collect_walkable_tiles(const Zone& zone,
