@@ -11,6 +11,7 @@
 #include "game/input/animal_input.h"
 #include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
+#include "game/input/crop_input.h"
 #include "game/input/gift_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
@@ -54,6 +55,7 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<SlotInput>(network, game_renderer, last_inventory));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<AnimalInput>(network, game_renderer, last_snapshot));
+        router.add_layer(std::make_unique<CropInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
         while (is_running) {
