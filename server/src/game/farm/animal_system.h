@@ -4,6 +4,7 @@
 #include <cstdint>
 
 #include "../../../../common/map/map.h"
+#include "../game_event_log.h"
 #include "../player.h"
 #include "../utils/tile_pos.h"
 
@@ -15,7 +16,7 @@ class AnimalSystem {
 public:
     // Recolecta del animal de UNA celda
     bool collect_one(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                     uint16_t energy_cost) const;
+                     uint16_t energy_cost, GameEventLog& events) const;
 };
 
 #endif  // ANIMAL_SYSTEM_H

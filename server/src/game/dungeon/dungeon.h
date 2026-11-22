@@ -5,6 +5,7 @@
 #include <set>
 #include <vector>
 
+#include "../game_event_log.h"
 #include "../player.h"
 #include "../utils/tile_pos.h"
 #include "map/map.h"
@@ -27,7 +28,8 @@ public:
     Room* find_room(uint16_t zone_id);
 
     // Procesa el picado de una roca en la zona dada
-    bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost = 2);
+    bool handle_pickaxe(Player& player, Zone& zone, TilePos tile, GameEventLog& events,
+                        uint16_t energy_cost = 2);
 
     HitEnemyResult handle_sword(Player& player, const Zone& zone, TilePos tile,
                                 uint16_t energy_cost = 2);

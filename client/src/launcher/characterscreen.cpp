@@ -1,7 +1,5 @@
 #include "characterscreen.h"
 
-#include <QPainter>
-
 #include "ui_characterscreen.h"
 
 namespace {
@@ -10,20 +8,10 @@ constexpr int kHairCount = 63;
 constexpr int kShirtCount = 128;
 constexpr int kPantsCount = 16;
 
-constexpr int kCanvasWidth = 20;
-constexpr int kCanvasHeight = 36;
-constexpr QPoint kBody(2, 4);
 constexpr int kScale = 8;
 }  // namespace
 
-CharacterScreen::CharacterScreen(QWidget* parent):
-        QWidget(parent),
-        ui(new Ui::CharacterScreen),
-        baseSheet(":/images/farmer_base.png"),
-        hatSheet(":/images/hats.png"),
-        hairSheet(":/images/hairstyles.png"),
-        shirtSheet(":/images/shirts.png"),
-        pantsSheet(":/images/pants.png") {
+CharacterScreen::CharacterScreen(QWidget* parent): QWidget(parent), ui(new Ui::CharacterScreen) {
     ui->setupUi(this);
     setAttribute(Qt::WA_StyledBackground, true);
 
@@ -61,25 +49,9 @@ void CharacterScreen::cycle(int& index, int step, int count) {
 }
 
 void CharacterScreen::updatePreview() {
-    QPixmap canvas(kCanvasWidth, kCanvasHeight);
-    canvas.fill(Qt::transparent);
-
-    QPainter painter(&canvas);
-    painter.drawPixmap(kBody, baseSheet, QRect(0, 672, 16, 32));
-    painter.drawPixmap(kBody, pantsSheet,
-                       QRect((pantsIndex % 10) * 192, (pantsIndex / 10) * 688, 16, 32));
-    painter.drawPixmap(kBody + QPoint(4, 16), shirtSheet,
-                       QRect((shirtIndex % 16) * 8, (shirtIndex / 16) * 32, 8, 8));
-    painter.drawPixmap(kBody, baseSheet, QRect(96, 672, 16, 32));  // brazos
-    painter.drawPixmap(kBody + QPoint(0, 1), hairSheet,
-                       QRect((hairIndex % 16) * 16, (hairIndex / 16) * 96, 16, 32));
-    if (hatIndex > 0) {
-        const int hat = hatIndex - 1;
-        painter.drawPixmap(kBody + QPoint(-2, -4), hatSheet,
-                           QRect((hat % 12) * 20, (hat / 12) * 80, 20, 20));
-    }
-    painter.end();
-
+    const PlayerAppearance look{static_cast<uint8_t>(hatIndex), static_cast<uint8_t>(hairIndex),
+                                static_cast<uint8_t>(shirtIndex), static_cast<uint8_t>(pantsIndex)};
+    const QPixmap canvas = portrait.render(look);
     ui->characterPreview->setPixmap(
             canvas.scaled(canvas.size() * kScale, Qt::KeepAspectRatio, Qt::FastTransformation));
 }

@@ -29,6 +29,13 @@ struct CropDef {
     int frames;
 };
 
+struct EnemyActionDef {
+    std::string path;
+    int frame_w;
+    int frame_h;
+    int frames;
+};
+
 class SpriteCatalog {
 public:
     explicit SpriteCatalog(TextureManager& textures);
@@ -43,12 +50,16 @@ public:
     Layer crop_frame(CropType type, uint8_t growth_percent) const;
     Sheet animal_sheet(AnimalType type) const;
 
+    const EnemyActionDef& enemy_def(EnemyType type, EnemyAction action) const;
+    Sheet enemy_sheet(EnemyType type, EnemyAction action) const;
+
 private:
     TextureManager& textures;
     std::unordered_map<std::string, SpriteDef> defs;
     std::unordered_map<std::string, SheetDef> sheets;
     std::unordered_map<CropType, CropDef> crops;
     std::unordered_map<AnimalType, std::string> animal_sheets;
+    std::unordered_map<EnemyType, std::unordered_map<EnemyAction, EnemyActionDef>> enemies;
 
     Drawable make_drawable(const Layer& layer, float feet_x, float feet_y,
                            const Camera& camera) const;

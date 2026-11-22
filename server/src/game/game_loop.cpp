@@ -13,6 +13,7 @@
 #include "game/social/chat_manager.h"
 #include "persistence/save_repository.h"
 
+#include "game/town/community_center_status_mapper.h"
 #include "game_limits.h"
 
 constexpr auto TICK = std::chrono::milliseconds(62);
@@ -28,12 +29,14 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         match_code(std::move(match_code)),
         delegate(delegate),
         current_tick(0),
-        world(std::move(world_map), config),
+        event_log(),
+        world(std::move(world_map), event_log, config),
+        cc_status_mapper(),
         chat_manager(world, delegate),
         cheat_manager(world),
-        gift_manager(world, delegate),
+        gift_manager(world, delegate, event_log),
         victory_notifier(chat_manager),
-        victory_manager(world.get_town().get_community_center(), victory_notifier) {
+        victory_manager(world.get_town().get_community_center(), victory_notifier, event_log) {
 
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
@@ -78,13 +81,19 @@ void GameLoop::run() {
             break;
         }
 
-        const WorldUpdateResult result = world.update(delta_seconds);
+        WorldUpdateResult result = world.update(delta_seconds);
         gift_manager.update_distances();
 
         victory_manager.check_victory();
 
+        if (result.combat_bundle_updated) {
+            broadcast_community_center_status();
+        }
+
         if (result.day_ended) {
             const WorldDayReport report = world.advance_day();
+            // Evento global: no ocurre en una celda ni lo causa un jugador.
+            event_log.record(GameEvent{.type = GameEventType::DAY_STARTED});
             if (report.animals.ready_cows > 0) {
                 chat_manager.broadcast_system_info("Hay vacas listas para dar leche.");
             }
@@ -107,6 +116,7 @@ void GameLoop::run() {
         world.fill_snapshot(snapshot);
 
         delegate.broadcast(snapshot);
+        broadcast_events();
 
         next_tick += TICK;
         if (next_tick < std::chrono::steady_clock::now()) {
@@ -116,6 +126,18 @@ void GameLoop::run() {
     }
 
     persistence.persist(metadata, world, pending_players, match_code);
+}
+
+void GameLoop::broadcast_events() {
+    std::vector<GameEvent> tick_events = event_log.take();
+    if (tick_events.empty()) {
+        return;
+    }
+
+    GameEvents events;
+    events.tick = current_tick;
+    events.events = std::move(tick_events);
+    delegate.broadcast_events(events);
 }
 
 void GameLoop::dispatch_command(const GameCommand& command) {
@@ -189,6 +211,10 @@ void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float targ
 
 void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
     cheat_manager.handle(client_id, payload);
+    if (payload.type == CheatType::COMPLETE_BUNDLE ||
+        payload.type == CheatType::COMPLETE_ALL_BUNDLES) {
+        broadcast_community_center_status();
+    }
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
@@ -210,6 +236,10 @@ void GameLoop::handle_payload(uint32_t client_id, const ChatMessage& payload) {
     // semillas), asi que el inventario se reenvia despues de procesarlos.
     if (payload.type == ChatMessageType::NPC_COMMAND) {
         send_inventory_to(client_id);
+    }
+    if (payload.type == ChatMessageType::PUBLIC && payload.message.rfind("/donar", 0) == 0) {
+        send_inventory_to(client_id);
+        broadcast_community_center_status();
     }
 }
 
@@ -277,6 +307,7 @@ void GameLoop::admit_player(uint32_t client_id, const std::string& username,
 
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, username);
     send_inventory_to(client_id);
+    send_community_center_status_to(client_id);
     victory_manager.notify_late_joiner(client_id);
     persistence.persist(metadata, world, pending_players, match_code);
 }
@@ -288,4 +319,16 @@ void GameLoop::send_inventory_to(uint32_t client_id) {
     }
 
     delegate.send_inventory(client_id, player->to_inventory());
+}
+
+void GameLoop::send_community_center_status_to(uint32_t client_id) {
+    const CommunityCenterStatus status =
+            cc_status_mapper.map(world.get_town().get_community_center());
+    delegate.send_community_center_status(client_id, status);
+}
+
+void GameLoop::broadcast_community_center_status() {
+    const CommunityCenterStatus status =
+            cc_status_mapper.map(world.get_town().get_community_center());
+    delegate.broadcast_community_center_status(status);
 }

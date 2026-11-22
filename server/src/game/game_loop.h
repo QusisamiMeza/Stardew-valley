@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
@@ -23,7 +24,9 @@
 #include "victory/victory_manager.h"
 
 #include "cheat_manager.h"
+#include "game_event_log.h"
 #include "game_loop_delegate.h"
+#include "town/community_center_status_mapper.h"
 #include "world.h"
 
 // Hilo encargado de actualizar el estado del juego y procesar comandos periódicamente.
@@ -91,11 +94,22 @@ private:
 
     void send_chest_contents_to(uint32_t client_id, float target_x, float target_y);
 
+    // Envia los eventos registrados durante el tick, si hubo alguno.
+    void broadcast_events();
+
+    // Serializa el estado del centro comunitario y lo envia a un cliente.
+    void send_community_center_status_to(uint32_t client_id);
+
+    // Serializa el estado del centro comunitario y lo difunde a todos los jugadores.
+    void broadcast_community_center_status();
+
     Queue<GameCommand>& input_queue;
     std::string match_code;
     GameLoopDelegate& delegate;
     uint32_t current_tick;
+    GameEventLog event_log;
     World world;
+    CommunityCenterStatusMapper cc_status_mapper;
     ChatManager chat_manager;
     CheatManager cheat_manager;
     GiftManager gift_manager;

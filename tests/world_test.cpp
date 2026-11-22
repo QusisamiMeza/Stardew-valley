@@ -67,12 +67,15 @@ public:
     std::vector<ChatMessage> broadcasted;
 
     void broadcast(const WorldSnapshot&) override {}
+    void broadcast_events(const GameEvents&) override {}
     void respond_join(uint32_t, JoinStatus, const std::string&, const std::string&) override {}
     void send_inventory(uint32_t, const Inventory&) override {}
     void deliver_chat(uint32_t, const ChatMessage& message) override {
         delivered.push_back(message);
     }
     void broadcast_chat(const ChatMessage& message) override { broadcasted.push_back(message); }
+    void broadcast_community_center_status(const CommunityCenterStatus&) override {}
+    void send_community_center_status(uint32_t, const CommunityCenterStatus&) override {}
     bool enable_multiplayer(uint32_t) override { return false; }
     void on_tick() override {}
     void send_chest_contents(uint32_t, const ChestContents&) override {}
@@ -81,12 +84,14 @@ public:
 
 class WorldTest: public ::testing::Test {
 protected:
+    // Vive mas que cada World del test: World guarda una referencia.
+    GameEventLog event_log;
     MapParser parser;
 
     Map load_default_map() { return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"); }
 
     World make_world() {
-        World world(load_default_map());
+        World world(load_default_map(), event_log);
         world.add_player(1, "ana");
         return std::move(world);
     }
@@ -284,7 +289,7 @@ TEST_F(WorldTest, SetMapIsIgnoredWithPlayersInside) {
 }
 
 TEST_F(WorldTest, SetMapReplacesEmptyWorldMap) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
     Map other("otro");
     other.add_zone(Zone(0, ZoneType::FARM, 0, 4, 4));
 
@@ -371,6 +376,63 @@ TEST_F(WorldTest, HoeTillsTheTileInFront) {
 }
 
 // Arar cansa. Con 100 de energia y 2 por golpe queda en 98%.
+TEST_F(WorldTest, TillingRecordsSoilTilledEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    event_log.take();
+    start_use_tool(world, 1);
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    ASSERT_EQ(recorded.size(), 1u);
+    const GameEvent& event = recorded[0];
+    EXPECT_EQ(event.type, GameEventType::SOIL_TILLED);
+    EXPECT_EQ(event.actor_id, 1u);
+    EXPECT_EQ(event.zone_id, default_map::ZONE_FARM);
+    EXPECT_EQ(event.tile_x, 8u);
+    EXPECT_EQ(event.tile_y, 9u);
+}
+
+TEST_F(WorldTest, TillingTheSameTileTwiceRecordsOnlyOneEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    use_tool(world, 1);
+
+    event_log.take();
+    start_use_tool(world, 1);
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    EXPECT_TRUE(recorded.empty());
+}
+
+TEST_F(WorldTest, TillingASolidTileRecordsNoEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    walk(world, 1, 0.0f, -1.0f, 5.0f);
+
+    event_log.take();
+    start_use_tool(world, 1);
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    EXPECT_TRUE(recorded.empty());
+}
+
+TEST_F(WorldTest, TillingOutsideTheFarmRecordsNoEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    walk(world, 1, 0.0f, 1.0f, 4.0f);
+    ASSERT_EQ(world.player(1)->zone_id(), default_map::ZONE_TOWN);
+
+    event_log.take();
+    start_use_tool(world, 1);
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    EXPECT_TRUE(recorded.empty());
+}
+
 TEST_F(WorldTest, TillingSpendsEnergy) {
     World world = make_world();
     equip(world, 1, 2);
@@ -488,6 +550,62 @@ TEST_F(WorldTest, UnconsciousPlayerDoesNotSetAction) {
               static_cast<uint8_t>(PlayerAction::NONE));
 }
 
+TEST_F(WorldTest, LosingAllHealthRecordsPlayerFaintedEventOnce) {
+    World world = make_world();
+    event_log.take();
+    const Position position = world.player(1)->position();
+
+    world.player(1)->take_damage(world.player(1)->get_max_health());
+    world.player(1)->take_damage(1);
+
+    const std::vector<GameEvent> recorded = event_log.take();
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].type, GameEventType::PLAYER_FAINTED);
+    EXPECT_EQ(recorded[0].actor_id, 1u);
+    EXPECT_EQ(recorded[0].zone_id, world.player(1)->zone_id());
+    EXPECT_EQ(recorded[0].tile_x, tile_coord(position.x));
+    EXPECT_EQ(recorded[0].tile_y, tile_coord(position.y));
+}
+
+TEST_F(WorldTest, LosingAllEnergyRecordsPlayerFaintedEvent) {
+    World world = make_world();
+    event_log.take();
+
+    world.player(1)->spend_energy(world.player(1)->get_max_energy());
+
+    const std::vector<GameEvent> recorded = event_log.take();
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].type, GameEventType::PLAYER_FAINTED);
+}
+
+TEST_F(WorldTest, DamageThatDoesNotKnockOutRecordsNoEvent) {
+    World world = make_world();
+    event_log.take();
+
+    world.player(1)->take_damage(1);
+
+    EXPECT_TRUE(event_log.take().empty());
+}
+
+TEST_F(WorldTest, PlayerLoadedFromSaveAlsoRecordsFainting) {
+    World world(load_default_map(), event_log);
+    PlayerSave save;
+    save.name = "pelusito";
+    save.zone_id = default_map::ZONE_FARM;
+    save.health_current = 10;
+    save.health_max = 10;
+    save.energy_current = 10;
+    save.energy_max = 10;
+    ASSERT_TRUE(world.add_player_from_save(2, save));
+    event_log.take();
+
+    world.player(2)->take_damage(10);
+
+    const std::vector<GameEvent> recorded = event_log.take();
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].actor_id, 2u);
+}
+
 // El efecto NO se aplica antes del trigger (mitad de la animación).
 TEST_F(WorldTest, UseToolEffectNotImmediate) {
     World world = make_world();
@@ -575,6 +693,26 @@ TEST_F(WorldTest, WateringCanWetsTilledSoil) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
+TEST_F(WorldTest, WateringTilledSoilRecordsSoilWateredEvent) {
+    World world = make_world();
+    equip(world, 1, HOE_SLOT);
+    use_tool(world, 1);
+    equip(world, 1, 1);
+
+    event_log.take();
+    start_use_tool(world, 1);
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    ASSERT_EQ(recorded.size(), 1u);
+    const GameEvent& event = recorded[0];
+    EXPECT_EQ(event.type, GameEventType::SOIL_WATERED);
+    EXPECT_EQ(event.actor_id, 1u);
+    EXPECT_EQ(event.zone_id, default_map::ZONE_FARM);
+    EXPECT_EQ(event.tile_x, 8u);
+    EXPECT_EQ(event.tile_y, 9u);
+}
+
 // Regar el pasto no existe: sin arar antes, no pasa nada y no se cobra.
 TEST_F(WorldTest, WateringCanDoesNothingOnUntilledGround) {
     World world = make_world();
@@ -584,6 +722,18 @@ TEST_F(WorldTest, WateringCanDoesNothingOnUntilledGround) {
 
     EXPECT_TRUE(tiles_of(world).empty());
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 100u);
+}
+
+TEST_F(WorldTest, WateringUntilledGroundRecordsNoEvent) {
+    World world = make_world();
+    equip(world, 1, 1);
+
+    event_log.take();
+    start_use_tool(world, 1);
+    world.update(TOOL_ACTION_DURATION_SECONDS + 0.01f);
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    EXPECT_TRUE(recorded.empty());
 }
 
 // Regar dos veces la misma celda no vuelve a cansar.
@@ -804,6 +954,53 @@ TEST_F(WorldTest, InteractCollectsReadyHenEggs) {
     EXPECT_FALSE(world.get_farm().get_animals()[0].is_ready());
 }
 
+TEST_F(WorldTest, CollectingMilkRecordsMilkCollectedEvent) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
+    event_log.take();
+
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    ASSERT_EQ(recorded.size(), 1u);
+    const GameEvent& event = recorded[0];
+    EXPECT_EQ(event.type, GameEventType::MILK_COLLECTED);
+    EXPECT_EQ(event.actor_id, 1u);
+    EXPECT_EQ(event.zone_id, default_map::ZONE_BARN);
+    EXPECT_EQ(event.tile_x, FIRST_COW_TILE.x);
+    EXPECT_EQ(event.tile_y, FIRST_COW_TILE.y);
+}
+
+TEST_F(WorldTest, CollectingEggsRecordsEggCollectedEvent) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::HEN, 1, 2.0f, 3.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 3.5f));
+    event_log.take();
+
+    world.apply_action(1, interact_action(FIRST_HEN_TILE));
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].type, GameEventType::EGG_COLLECTED);
+}
+
+TEST_F(WorldTest, CollectingWithAFullInventoryRecordsNoEvent) {
+    World world = make_world();
+    world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
+    world.player(1)->set_zone_id(default_map::ZONE_BARN);
+    world.player(1)->set_position(Position(2.5f, 2.5f));
+    ASSERT_EQ(world.player(1)->add_item(ItemType::GOLD, 1), 0u);
+    event_log.take();
+
+    world.apply_action(1, interact_action(FIRST_COW_TILE));
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    EXPECT_TRUE(recorded.empty());
+}
+
 TEST_F(WorldTest, InteractDoesNotCollectWhenInventoryIsFull) {
     World world = make_world();
     world.restore_animals({AnimalSave{AnimalType::COW, 2, 2.0f, 2.0f, default_map::ZONE_BARN}});
@@ -890,7 +1087,7 @@ TEST_F(WorldTest, RestoreAnimalsIgnoresNonBarnOrInvalidPositions) {
 
 
 TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
     // Pierre vive en el pueblo: Pierre esta en (3.5, 7.5)
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.player(1)->set_zone_id(default_map::ZONE_TOWN);
@@ -914,7 +1111,7 @@ TEST_F(WorldTest, FindNpcInReachChecksDistanceAndZone) {
 TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
     GameConfig config;
     config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
-    World world(load_default_map(), config);
+    World world(load_default_map(), event_log, config);
     TestChatDelegate delegate;
     ChatManager chat(world, delegate);
 
@@ -952,7 +1149,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
 TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
     GameConfig config;
     config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
-    World world(load_default_map(), config);
+    World world(load_default_map(), event_log, config);
     TestChatDelegate delegate;
     ChatManager chat(world, delegate);
 
@@ -979,7 +1176,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
 TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
     GameConfig config;
     config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
-    World world(load_default_map(), config);
+    World world(load_default_map(), event_log, config);
     TestChatDelegate delegate;
     ChatManager chat(world, delegate);
 
@@ -1003,7 +1200,7 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {
 }
 
 TEST_F(WorldTest, FindMerchantAtUsesClickedTileNotClosest) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 8.5f});
@@ -1018,7 +1215,7 @@ TEST_F(WorldTest, FindMerchantAtUsesClickedTileNotClosest) {
 }
 
 TEST_F(WorldTest, InteractionReachRejectsFarTile) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
     ASSERT_TRUE(world.add_player(1, "alice"));
     world.player(1)->set_zone_id(default_map::ZONE_TOWN);
     world.player(1)->set_position(Position{3.5f, 7.0f});
@@ -1030,7 +1227,7 @@ TEST_F(WorldTest, InteractionReachRejectsFarTile) {
 
 
 TEST_F(WorldTest, FindMerchantInReachProvidesGreeting) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
     ASSERT_TRUE(world.add_player(1, "alice"));
 
     // Jugador en el pueblo (ZONE_TOWN) al lado de Pierre (3.5, 7.5)
@@ -1053,7 +1250,7 @@ TEST_F(WorldTest, TownHasMarnie) {
 }
 
 TEST_F(WorldTest, PlayerAddedWithCustomAppearanceReflectsInSnapshot) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
     PlayerAppearance appearance{
             .hat = 10,
             .hair = 3,
@@ -1177,6 +1374,39 @@ TEST_F(WorldTest, InteractHarvestsAReadyCropWithItsQuality) {
     // La frutilla rebrota: la celda sigue sembrada pero ya no esta lista.
     EXPECT_FALSE(world.get_farm().is_ready_to_harvest(tile));
     EXPECT_EQ(world.get_farm().crop_at(tile), CropType::STRAWBERRY);
+}
+
+TEST_F(WorldTest, HarvestingARipeCropRecordsCropHarvestedEvent) {
+    World world = make_world();
+    const TilePos tile{8, 9};
+    grow_a_ready_strawberry(world, 1, tile);
+    event_log.take();
+
+    world.apply_action(1, interact_action(tile));
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    ASSERT_EQ(recorded.size(), 1u);
+    const GameEvent& event = recorded[0];
+    EXPECT_EQ(event.type, GameEventType::CROP_HARVESTED);
+    EXPECT_EQ(event.actor_id, 1u);
+    EXPECT_EQ(event.zone_id, default_map::ZONE_FARM);
+    EXPECT_EQ(event.tile_x, tile.x);
+    EXPECT_EQ(event.tile_y, tile.y);
+}
+
+TEST_F(WorldTest, InteractingWithAnUnripeCropRecordsNoEvent) {
+    World world = make_world();
+    const TilePos tile{8, 9};
+    equip(world, 1, HOE_SLOT);
+    use_tool(world, 1, tile);
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1, tile);
+    event_log.take();
+
+    world.apply_action(1, interact_action(tile));
+    const std::vector<GameEvent> recorded = event_log.take();
+
+    EXPECT_TRUE(recorded.empty());
 }
 
 // La calidad que llega al inventario es la que la celda tenia para dar, no un
@@ -1311,7 +1541,7 @@ TEST_F(WorldTest, UnconsciousPlayerDiscardsPreviousMoveInput) {
 }
 
 TEST_F(WorldTest, EmptyWorldDoesNotEndDayEarly) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
 
     EXPECT_FALSE(world.update(0.5f).day_ended);
 }
@@ -1371,7 +1601,7 @@ TEST_F(WorldTest, PlayerMovementIsBlockedByAnimalObstacle) {
 }
 
 TEST_F(WorldTest, LoadingUnconsciousPlayerStaysUnconsciousUntilDayEnds) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
 
     PlayerSave save;
     save.name = "pelusito";
@@ -1411,7 +1641,7 @@ TEST_F(WorldTest, LoadingUnconsciousPlayerStaysUnconsciousUntilDayEnds) {
 }
 
 TEST_F(WorldTest, LoadingUnconsciousPlayerWithConsciousTeammateDoesNotEndDayEarly) {
-    World world(load_default_map());
+    World world(load_default_map(), event_log);
 
     PlayerSave save;
     save.name = "pelusito";
@@ -1493,6 +1723,7 @@ TEST_F(WorldTest, PickaxeDestroysSpawnedDungeonMineral) {
 
     bool destroyed = false;
     for (const MineralRock& rock: room->get_rocks()) {
+        // cppcheck-suppress useStlAlgorithm
         if (rock.get_position() == rock_tile) {
             destroyed = rock.is_destroyed();
             break;

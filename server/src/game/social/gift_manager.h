@@ -10,6 +10,7 @@
 
 #include "../../../../common/protocol/messages/chat_message.h"
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../game_event_log.h"
 #include "../game_loop_delegate.h"
 #include "../world.h"
 
@@ -22,7 +23,7 @@ struct PendingGift {
 
 class GiftManager {
 public:
-    explicit GiftManager(World& world, GameLoopDelegate& delegate);
+    GiftManager(World& world, GameLoopDelegate& delegate, GameEventLog& event_log);
 
     ~GiftManager() = default;
 
@@ -47,6 +48,7 @@ public:
 private:
     World& world;
     GameLoopDelegate& delegate;
+    GameEventLog& event_log;
     std::unordered_map<std::string, std::function<void(uint32_t)>> command_handlers;
     std::unordered_map<uint32_t, PendingGift> pending_by_receiver;
 

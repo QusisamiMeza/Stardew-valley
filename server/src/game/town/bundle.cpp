@@ -28,6 +28,7 @@ bool Bundle::apply_reward(CommunityRewardContext& context) {
     }
     reward_applied = true;
     execute_reward(context);
+    context.events.record(GameEvent{.type = GameEventType::BUNDLE_COMPLETED});
     return true;
 }
 
@@ -90,6 +91,7 @@ bool ItemBundle::is_completed() const {
     if (Bundle::is_completed()) {
         return true;
     }
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& pair: requirements) {
         const ItemRequirement& requirement = pair.second;
         if (requirement.donated_quantity < requirement.required_quantity) {

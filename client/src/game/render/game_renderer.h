@@ -7,6 +7,8 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
+#include "../community_center/bundle_panel.h"
+#include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
@@ -17,22 +19,32 @@
 #include "animal_renderer.h"
 #include "camera.h"
 #include "crop_renderer.h"
+#include "day_night_overlay.h"
 #include "drawable.h"
+#include "enemy_renderer.h"
 #include "inventory_bar.h"
 #include "map_renderer.h"
 #include "mineral_renderer.h"
+#include "projectile_renderer.h"
 #include "text_renderer.h"
 
 class GameRenderer {
 public:
     explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
 
-    void render(const WorldSnapshot& snapshot, const Inventory& inventory);
+    void render(const WorldSnapshot& snapshot, const Inventory& inventory,
+                const CommunityCenterStatus& community);
     const Camera& get_camera() const;
     ChatBox& chat();
     SettingsMenu& settings();
+    BundlePanel& bundles();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    std::optional<BundleType> bundle_at(const WorldSnapshot& snapshot,
+                                        const WorldPoint& point) const;
+    GiftPrompt& gift();
+    std::optional<uint32_t> player_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    std::optional<uint8_t> inventory_slot_at(const Inventory& inventory, int x, int y) const;
 
 private:
     SDL2pp::Renderer& renderer;
@@ -40,6 +52,8 @@ private:
     SpriteCatalog sprites;
     AnimalRenderer animal_renderer;
     CropRenderer crop_renderer;
+    EnemyRenderer enemy_renderer;
+    ProjectileRenderer projectile_renderer;
     MineralRenderer mineral_renderer;
     TextRenderer text;
     ChatBox chat_box;
@@ -47,10 +61,13 @@ private:
     Hud hud;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
+    DayNightOverlay day_night;
     uint32_t local_player_id;
     Camera camera;
     const Map& map;
     SettingsMenu settings_menu;
+    BundlePanel bundle_panel;
+    GiftPrompt gift_prompt;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

@@ -67,6 +67,9 @@ void ServerProtocol::send_enemy_snapshot(const EnemySnapshot& enemy) {
     uint8_t dir = static_cast<uint8_t>(enemy.direction);
     socket.sendall(&dir, sizeof(dir));
 
+    uint8_t action = static_cast<uint8_t>(enemy.action);
+    socket.sendall(&action, sizeof(action));
+
     uint8_t state = static_cast<uint8_t>(enemy.state);
     socket.sendall(&state, sizeof(state));
 }
@@ -164,6 +167,73 @@ void ServerProtocol::send_inventory_slot(const InventorySlot& slot) {
     socket.sendall(&type, sizeof(type));
     socket.sendall(&slot.quantity, sizeof(slot.quantity));
     socket.sendall(&slot.quality, sizeof(slot.quality));
+}
+
+void ServerProtocol::send_bundle_item_status(const BundleItemStatus& status) {
+    uint8_t item_type_raw = static_cast<uint8_t>(status.item_type);
+    socket.sendall(&item_type_raw, sizeof(item_type_raw));
+
+    uint8_t quality_raw = static_cast<uint8_t>(status.minimum_quality);
+    socket.sendall(&quality_raw, sizeof(quality_raw));
+
+    uint32_t required_quantity_net = htonl(status.required_quantity);
+    socket.sendall(&required_quantity_net, sizeof(required_quantity_net));
+
+    uint32_t donated_quantity_net = htonl(status.donated_quantity);
+    socket.sendall(&donated_quantity_net, sizeof(donated_quantity_net));
+
+    uint32_t remaining_quantity_net = htonl(status.remaining_quantity);
+    socket.sendall(&remaining_quantity_net, sizeof(remaining_quantity_net));
+}
+
+void ServerProtocol::send_combat_requirement_status(const CombatRequirementStatus& status) {
+    uint8_t enemy_type_raw = static_cast<uint8_t>(status.enemy_type);
+    socket.sendall(&enemy_type_raw, sizeof(enemy_type_raw));
+
+    uint8_t completed_raw = status.is_completed ? 1 : 0;
+    socket.sendall(&completed_raw, sizeof(completed_raw));
+}
+
+void ServerProtocol::send_bundle_status(const BundleStatus& status) {
+    uint8_t type_raw = static_cast<uint8_t>(status.type);
+    socket.sendall(&type_raw, sizeof(type_raw));
+
+    uint8_t completed_raw = status.is_completed ? 1 : 0;
+    socket.sendall(&completed_raw, sizeof(completed_raw));
+
+    send_vector(status.items, [this](const BundleItemStatus& item) {
+        send_bundle_item_status(item);
+    });
+
+    uint32_t required_gold_net = htonl(status.required_gold);
+    socket.sendall(&required_gold_net, sizeof(required_gold_net));
+
+    uint32_t donated_gold_net = htonl(status.donated_gold);
+    socket.sendall(&donated_gold_net, sizeof(donated_gold_net));
+
+    uint32_t remaining_gold_net = htonl(status.remaining_gold);
+    socket.sendall(&remaining_gold_net, sizeof(remaining_gold_net));
+
+    send_vector(status.combat_requirements, [this](const CombatRequirementStatus& combat) {
+        send_combat_requirement_status(combat);
+    });
+}
+
+void ServerProtocol::send_game_event(const GameEvent& event) {
+    uint8_t type = static_cast<uint8_t>(event.type);
+    socket.sendall(&type, sizeof(type));
+
+    uint32_t actor_id_net = htonl(event.actor_id);
+    socket.sendall(&actor_id_net, sizeof(actor_id_net));
+
+    uint16_t zone_id_net = htons(event.zone_id);
+    socket.sendall(&zone_id_net, sizeof(zone_id_net));
+
+    uint16_t tile_x_net = htons(event.tile_x);
+    socket.sendall(&tile_x_net, sizeof(tile_x_net));
+
+    uint16_t tile_y_net = htons(event.tile_y);
+    socket.sendall(&tile_y_net, sizeof(tile_y_net));
 }
 
 // Metodos de recepciones (c->s)
@@ -330,6 +400,16 @@ void ServerProtocol::send_inventory(const Inventory& dto) {
     send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
 }
 
+void ServerProtocol::send_game_events(const GameEvents& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::GAME_EVENTS);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint32_t tick_net = htonl(dto.tick);
+    socket.sendall(&tick_net, sizeof(tick_net));
+
+    send_vector(dto.events, [this](const GameEvent& event) { send_game_event(event); });
+}
+
 void ServerProtocol::send_world_info(const WorldInfo& info) {
     send_string(info.map_id);
     send_string(info.display_name);
@@ -374,4 +454,16 @@ void ServerProtocol::send_multiplayer_status(const MultiplayerStatus& dto) {
     socket.sendall(&status_raw, sizeof(status_raw));
 
     send_string(dto.invite_code);
+}
+
+void ServerProtocol::send_community_center_status(const CommunityCenterStatus& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::COMMUNITY_CENTER_STATUS);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint8_t completed_raw = dto.is_completed ? 1 : 0;
+    socket.sendall(&completed_raw, sizeof(completed_raw));
+
+    send_vector(dto.bundles, [this](const BundleStatus& bundle) {
+        send_bundle_status(bundle);
+    });
 }

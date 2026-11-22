@@ -86,6 +86,10 @@ EnemySnapshot ClientProtocol::receive_enemy_snapshot() {
     socket.recvall(&dir_raw, sizeof(dir_raw));
     enemy.direction = static_cast<Direction>(dir_raw);
 
+    uint8_t action_raw;
+    socket.recvall(&action_raw, sizeof(action_raw));
+    enemy.action = static_cast<EnemyAction>(action_raw);
+
     uint8_t state_raw;
     socket.recvall(&state_raw, sizeof(state_raw));
     enemy.state = static_cast<EnemyState>(state_raw);
@@ -235,6 +239,104 @@ InventorySlot ClientProtocol::receive_inventory_slot() {
     socket.recvall(&slot.quality, sizeof(slot.quality));
 
     return slot;
+}
+
+BundleItemStatus ClientProtocol::receive_bundle_item_status() {
+    BundleItemStatus status;
+
+    uint8_t item_type_raw;
+    socket.recvall(&item_type_raw, sizeof(item_type_raw));
+    status.item_type = static_cast<ItemType>(item_type_raw);
+
+    uint8_t quality_raw;
+    socket.recvall(&quality_raw, sizeof(quality_raw));
+    status.minimum_quality = static_cast<Quality>(quality_raw);
+
+    uint32_t required_quantity_net;
+    socket.recvall(&required_quantity_net, sizeof(required_quantity_net));
+    status.required_quantity = ntohl(required_quantity_net);
+
+    uint32_t donated_quantity_net;
+    socket.recvall(&donated_quantity_net, sizeof(donated_quantity_net));
+    status.donated_quantity = ntohl(donated_quantity_net);
+
+    uint32_t remaining_quantity_net;
+    socket.recvall(&remaining_quantity_net, sizeof(remaining_quantity_net));
+    status.remaining_quantity = ntohl(remaining_quantity_net);
+
+    return status;
+}
+
+CombatRequirementStatus ClientProtocol::receive_combat_requirement_status() {
+    CombatRequirementStatus status;
+
+    uint8_t enemy_type_raw;
+    socket.recvall(&enemy_type_raw, sizeof(enemy_type_raw));
+    status.enemy_type = static_cast<EnemyType>(enemy_type_raw);
+
+    uint8_t completed_raw;
+    socket.recvall(&completed_raw, sizeof(completed_raw));
+    status.is_completed = (completed_raw != 0);
+
+    return status;
+}
+
+BundleStatus ClientProtocol::receive_bundle_status() {
+    BundleStatus status;
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    status.type = static_cast<BundleType>(type_raw);
+
+    uint8_t completed_raw;
+    socket.recvall(&completed_raw, sizeof(completed_raw));
+    status.is_completed = (completed_raw != 0);
+
+    status.items = receive_vector<BundleItemStatus>(
+            [this]() { return receive_bundle_item_status(); });
+
+    uint32_t required_gold_net;
+    socket.recvall(&required_gold_net, sizeof(required_gold_net));
+    status.required_gold = ntohl(required_gold_net);
+
+    uint32_t donated_gold_net;
+    socket.recvall(&donated_gold_net, sizeof(donated_gold_net));
+    status.donated_gold = ntohl(donated_gold_net);
+
+    uint32_t remaining_gold_net;
+    socket.recvall(&remaining_gold_net, sizeof(remaining_gold_net));
+    status.remaining_gold = ntohl(remaining_gold_net);
+
+    status.combat_requirements = receive_vector<CombatRequirementStatus>(
+            [this]() { return receive_combat_requirement_status(); });
+
+    return status;
+}
+
+GameEvent ClientProtocol::receive_game_event() {
+    GameEvent event;
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    event.type = static_cast<GameEventType>(type_raw);
+
+    uint32_t actor_id_net;
+    socket.recvall(&actor_id_net, sizeof(actor_id_net));
+    event.actor_id = ntohl(actor_id_net);
+
+    uint16_t zone_id_net;
+    socket.recvall(&zone_id_net, sizeof(zone_id_net));
+    event.zone_id = ntohs(zone_id_net);
+
+    uint16_t tile_x_net;
+    socket.recvall(&tile_x_net, sizeof(tile_x_net));
+    event.tile_x = ntohs(tile_x_net);
+
+    uint16_t tile_y_net;
+    socket.recvall(&tile_y_net, sizeof(tile_y_net));
+    event.tile_y = ntohs(tile_y_net);
+
+    return event;
 }
 
 // Metodos de envio (c->s)
@@ -416,6 +518,18 @@ Inventory ClientProtocol::receive_inventory() {
     return dto;
 }
 
+GameEvents ClientProtocol::receive_game_events() {
+    GameEvents dto;
+
+    uint32_t tick_net;
+    socket.recvall(&tick_net, sizeof(tick_net));
+    dto.tick = ntohl(tick_net);
+
+    dto.events = receive_vector<GameEvent>([this]() { return receive_game_event(); });
+
+    return dto;
+}
+
 WorldInfo ClientProtocol::receive_world_info() {
     std::string map_id = receive_string();
     std::string display_name = receive_string();
@@ -447,5 +561,17 @@ MultiplayerStatus ClientProtocol::receive_multiplayer_status() {
     socket.recvall(&status_raw, sizeof(status_raw));
     dto.status = static_cast<JoinStatus>(status_raw);
     dto.invite_code = receive_string();
+    return dto;
+}
+
+CommunityCenterStatus ClientProtocol::receive_community_center_status() {
+    CommunityCenterStatus dto;
+
+    uint8_t completed_raw;
+    socket.recvall(&completed_raw, sizeof(completed_raw));
+    dto.is_completed = (completed_raw != 0);
+
+    dto.bundles = receive_vector<BundleStatus>([this]() { return receive_bundle_status(); });
+
     return dto;
 }

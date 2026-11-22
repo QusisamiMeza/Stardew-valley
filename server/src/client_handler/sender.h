@@ -30,11 +30,13 @@ private:
     void send_payload(const WorldSnapshot& snapshot);
     void send_payload(const JoinResponse& response);
     void send_payload(const Inventory& inventory);
+    void send_payload(const GameEvents& events);
     void send_payload(const ChestContents& /*contents*/);
     void send_payload(const ChatMessage& message);
     void send_payload(const WorldList& payload);
     void send_payload(const GameList& payload);
     void send_payload(const MultiplayerStatus& status);
+    void send_payload(const CommunityCenterStatus& status);
 };
 
 #endif  // SERVER_SENDER_H

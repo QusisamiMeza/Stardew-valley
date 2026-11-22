@@ -1,3 +1,6 @@
+#include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <memory>
 #include <optional>
 #include <thread>
@@ -48,7 +51,9 @@ protected:
 
     EnemySnapshot make_enemy(uint32_t id = 99, EnemyType type = EnemyType::SKELETON,
                              float x = 50.0f, float y = 75.0f, uint8_t hp = 60,
-                             Direction dir = Direction::LEFT, EnemyState state = EnemyState::NONE) {
+                             Direction dir = Direction::LEFT,
+                             EnemyAction action = EnemyAction::NONE,
+                             EnemyState state = EnemyState::NONE) {
         return EnemySnapshot{.enemy_id = id,
                              .zone_id = 4,
                              .type = type,
@@ -56,6 +61,7 @@ protected:
                              .pos_y = y,
                              .health_percent = hp,
                              .direction = dir,
+                             .action = action,
                              .state = state};
     }
 
@@ -95,6 +101,14 @@ protected:
         EXPECT_EQ(actual.current_action, expected.current_action);
         EXPECT_EQ(actual.equipped_item_id, expected.equipped_item_id);
         EXPECT_EQ(actual.gold, expected.gold);
+    }
+
+    void expect_game_event_eq(const GameEvent& actual, const GameEvent& expected) {
+        EXPECT_EQ(actual.type, expected.type);
+        EXPECT_EQ(actual.actor_id, expected.actor_id);
+        EXPECT_EQ(actual.zone_id, expected.zone_id);
+        EXPECT_EQ(actual.tile_x, expected.tile_x);
+        EXPECT_EQ(actual.tile_y, expected.tile_y);
     }
 };
 
@@ -493,6 +507,78 @@ TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
 }
 
 // ============================================================
+// GAME EVENTS (servidor -> cliente)
+// ============================================================
+
+TEST_F(ProtocolTest, GameEvents_MultipleEventsRoundTrip) {
+    GameEvents sent{
+            .tick = 12345,
+            .events =
+                    {
+                            {.type = GameEventType::SOIL_TILLED,
+                             .actor_id = 7,
+                             .zone_id = 2,
+                             .tile_x = 10,
+                             .tile_y = 11},
+                            {.type = GameEventType::ROCK_BROKEN,
+                             .actor_id = 8,
+                             .zone_id = 5,
+                             .tile_x = 20,
+                             .tile_y = 21},
+                            {.type = GameEventType::ENEMY_KILLED,
+                             .actor_id = 9,
+                             .zone_id = 6,
+                             .tile_x = 30,
+                             .tile_y = 31},
+                    },
+    };
+
+    server_proto->send_game_events(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::GAME_EVENTS);
+
+    GameEvents received = client_proto->receive_game_events();
+    EXPECT_EQ(received.tick, sent.tick);
+    ASSERT_EQ(received.events.size(), sent.events.size());
+
+    for (std::size_t index = 0; index < sent.events.size(); ++index) {
+        expect_game_event_eq(received.events[index], sent.events[index]);
+    }
+}
+
+TEST_F(ProtocolTest, GameEvents_EmptyRoundTrip) {
+    GameEvents sent{.tick = 999, .events = {}};
+
+    server_proto->send_game_events(sent);
+    client_proto->receive_event_type();
+
+    GameEvents received = client_proto->receive_game_events();
+    EXPECT_EQ(received.tick, 999u);
+    EXPECT_TRUE(received.events.empty());
+}
+
+TEST_F(ProtocolTest, GameEvents_ExtremeValuesRoundTrip) {
+    GameEvents sent{
+            .tick = std::numeric_limits<uint32_t>::max(),
+            .events =
+                    {
+                            {.type = GameEventType::ROCK_HIT,
+                             .actor_id = std::numeric_limits<uint32_t>::max(),
+                             .zone_id = std::numeric_limits<uint16_t>::max(),
+                             .tile_x = std::numeric_limits<uint16_t>::max(),
+                             .tile_y = std::numeric_limits<uint16_t>::max()},
+                    },
+    };
+
+    server_proto->send_game_events(sent);
+    client_proto->receive_event_type();
+
+    GameEvents received = client_proto->receive_game_events();
+    EXPECT_EQ(received.tick, sent.tick);
+    ASSERT_EQ(received.events.size(), 1u);
+    expect_game_event_eq(received.events[0], sent.events[0]);
+}
+
+// ============================================================
 // JOIN RESPONSE (servidor -> cliente)
 // ============================================================
 
@@ -691,7 +777,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     WorldSnapshot sent{
             .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
     sent.enemies.push_back(make_enemy(99, EnemyType::MALE_VAMPIRE, 50.0f, 75.0f, 60,
-                                      Direction::LEFT, EnemyState::RAGE));
+                                      Direction::LEFT, EnemyAction::ATTACK, EnemyState::RAGE));
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
@@ -704,6 +790,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EnemyRoundTrip) {
     EXPECT_FLOAT_EQ(received.enemies[0].pos_x, 50.0f);
     EXPECT_EQ(received.enemies[0].health_percent, 60u);
     EXPECT_EQ(received.enemies[0].direction, Direction::LEFT);
+    EXPECT_EQ(received.enemies[0].action, EnemyAction::ATTACK);
     EXPECT_EQ(received.enemies[0].state, EnemyState::RAGE);
 }
 
@@ -934,4 +1021,115 @@ TEST_F(ProtocolTest, MultiplayerStatus_AllFieldsRoundTrip) {
     MultiplayerStatus received = client_proto->receive_multiplayer_status();
     EXPECT_EQ(received.status, sent.status);
     EXPECT_EQ(received.invite_code, sent.invite_code);
+}
+
+// ============================================================
+// COMMUNITY CENTER STATUS (servidor -> cliente)
+// ============================================================
+
+TEST_F(ProtocolTest, CommunityCenterStatus_EmptyRoundTrip) {
+    CommunityCenterStatus sent{.is_completed = false, .bundles = {}};
+
+    server_proto->send_community_center_status(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+
+    CommunityCenterStatus received = client_proto->receive_community_center_status();
+    EXPECT_FALSE(received.is_completed);
+    EXPECT_TRUE(received.bundles.empty());
+}
+
+TEST_F(ProtocolTest, CommunityCenterStatus_FullRoundTrip) {
+    BundleItemStatus strawberry_item{
+            .item_type = ItemType::STRAWBERRY,
+            .minimum_quality = Quality::GOOD,
+            .required_quantity = 5,
+            .donated_quantity = 2,
+            .remaining_quantity = 3,
+    };
+    BundleItemStatus egg_item{
+            .item_type = ItemType::EGG,
+            .minimum_quality = Quality::BASE,
+            .required_quantity = 10,
+            .donated_quantity = 10,
+            .remaining_quantity = 0,
+    };
+
+    BundleStatus crops_bundle{
+            .type = BundleType::CROPS,
+            .is_completed = false,
+            .items = {strawberry_item, egg_item},
+            .required_gold = 0,
+            .donated_gold = 0,
+            .remaining_gold = 0,
+            .combat_requirements = {},
+    };
+
+    BundleStatus money_bundle{
+            .type = BundleType::MONEY,
+            .is_completed = true,
+            .items = {},
+            .required_gold = 2500,
+            .donated_gold = 2500,
+            .remaining_gold = 0,
+            .combat_requirements = {},
+    };
+
+    CombatRequirementStatus skeleton_combat{
+            .enemy_type = EnemyType::SKELETON,
+            .is_completed = true,
+    };
+    CombatRequirementStatus vampire_combat{
+            .enemy_type = EnemyType::MALE_VAMPIRE,
+            .is_completed = false,
+    };
+
+    BundleStatus combat_bundle{
+            .type = BundleType::COMBAT,
+            .is_completed = false,
+            .items = {},
+            .required_gold = 0,
+            .donated_gold = 0,
+            .remaining_gold = 0,
+            .combat_requirements = {skeleton_combat, vampire_combat},
+    };
+
+    CommunityCenterStatus sent{
+            .is_completed = false,
+            .bundles = {crops_bundle, money_bundle, combat_bundle},
+    };
+
+    server_proto->send_community_center_status(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+
+    CommunityCenterStatus received = client_proto->receive_community_center_status();
+    EXPECT_FALSE(received.is_completed);
+    ASSERT_EQ(received.bundles.size(), 3u);
+
+    EXPECT_EQ(received.bundles[0].type, BundleType::CROPS);
+    EXPECT_FALSE(received.bundles[0].is_completed);
+    ASSERT_EQ(received.bundles[0].items.size(), 2u);
+    EXPECT_EQ(received.bundles[0].items[0].item_type, ItemType::STRAWBERRY);
+    EXPECT_EQ(received.bundles[0].items[0].minimum_quality, Quality::GOOD);
+    EXPECT_EQ(received.bundles[0].items[0].required_quantity, 5u);
+    EXPECT_EQ(received.bundles[0].items[0].donated_quantity, 2u);
+    EXPECT_EQ(received.bundles[0].items[0].remaining_quantity, 3u);
+    EXPECT_EQ(received.bundles[0].items[1].item_type, ItemType::EGG);
+    EXPECT_EQ(received.bundles[0].items[1].minimum_quality, Quality::BASE);
+    EXPECT_EQ(received.bundles[0].items[1].required_quantity, 10u);
+    EXPECT_EQ(received.bundles[0].items[1].donated_quantity, 10u);
+    EXPECT_EQ(received.bundles[0].items[1].remaining_quantity, 0u);
+
+    EXPECT_EQ(received.bundles[1].type, BundleType::MONEY);
+    EXPECT_TRUE(received.bundles[1].is_completed);
+    EXPECT_EQ(received.bundles[1].required_gold, 2500u);
+    EXPECT_EQ(received.bundles[1].donated_gold, 2500u);
+    EXPECT_EQ(received.bundles[1].remaining_gold, 0u);
+
+    EXPECT_EQ(received.bundles[2].type, BundleType::COMBAT);
+    EXPECT_FALSE(received.bundles[2].is_completed);
+    ASSERT_EQ(received.bundles[2].combat_requirements.size(), 2u);
+    EXPECT_EQ(received.bundles[2].combat_requirements[0].enemy_type, EnemyType::SKELETON);
+    EXPECT_TRUE(received.bundles[2].combat_requirements[0].is_completed);
+    EXPECT_EQ(received.bundles[2].combat_requirements[1].enemy_type, EnemyType::MALE_VAMPIRE);
+    EXPECT_FALSE(received.bundles[2].combat_requirements[1].is_completed);
 }

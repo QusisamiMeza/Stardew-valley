@@ -12,6 +12,7 @@
 
 #include "config/combat_config.h"
 #include "game/dungeon/mineral_catalog.h"
+#include "game/game_event_log.h"
 #include "game/movement_system.h"
 #include "game/player.h"
 #include "game/player_registry.h"
@@ -109,14 +110,14 @@ protected:
         for (float elapsed = 0.0f; elapsed < seconds; elapsed += TICK_SECONDS) {
             std::vector<const Body*> obstacles;
             players.collect_bodies(obstacles);
-            room.collect_bodies(obstacles);
-            room.update(TICK_SECONDS, *zone, players, obstacles, movement);
+            room.collect_enemy_bodies(obstacles);
+            room.advance_simulation(TICK_SECONDS, *zone, players, obstacles, movement);
         }
     }
 
     // Golpea con la espada hasta matar, sin gastar energia.
     void kill_with_sword(Room& room, Player& hero, TilePos tile) {
-        while (room.hit_enemy(hero, tile, 0)) {}
+        while (room.hit_enemy(hero, tile, 0).hit_occurred) {}
     }
 };
 
@@ -310,7 +311,7 @@ TEST_F(RoomTest, SwordOnEmptyTileMissesAndCostsNothing) {
     Player& hero = add_player(HERO_ID, right_of(start, 1));
     const uint16_t energy = hero.get_energy();
 
-    EXPECT_FALSE(room.hit_enemy(hero, start, 2));
+    EXPECT_FALSE(room.hit_enemy(hero, start, 2).hit_occurred);
     EXPECT_EQ(hero.get_energy(), energy);
 }
 
@@ -321,7 +322,7 @@ TEST_F(RoomTest, SwordHurtsEnemyAndCostsEnergy) {
     const uint16_t energy = hero.get_energy();
     const uint16_t life = CombatConfig().for_type(EnemyType::SKELETON).life;
 
-    EXPECT_TRUE(room.hit_enemy(hero, start, 2));
+    EXPECT_TRUE(room.hit_enemy(hero, start, 2).hit_occurred);
 
     EXPECT_EQ(skeleton->health_percent(), 100u - (hero.get_damage() * 100u / life));
     EXPECT_EQ(hero.get_energy(), energy - 2);
@@ -349,7 +350,7 @@ TEST_F(RoomTest, DeadEnemyCannotBeHitAgain) {
 
     kill_with_sword(room, hero, start);
 
-    EXPECT_FALSE(room.hit_enemy(hero, start, 0));
+    EXPECT_FALSE(room.hit_enemy(hero, start, 0).hit_occurred);
 }
 
 TEST_F(RoomTest, SwordDoesNotHurtSkull) {
@@ -357,7 +358,7 @@ TEST_F(RoomTest, SwordDoesNotHurtSkull) {
     const Enemy* skull = room.place_enemy(*zone, EnemyType::SKULL, start);
     Player& hero = add_player(HERO_ID, right_of(start, 1));
 
-    EXPECT_TRUE(room.hit_enemy(hero, start, 0));
+    EXPECT_TRUE(room.hit_enemy(hero, start, 0).hit_occurred);
     EXPECT_TRUE(skull->is_alive());
     EXPECT_EQ(skull->health_percent(), 100u);
 }
@@ -480,7 +481,7 @@ TEST_F(RoomTest, SnapshotHasEnemiesAndFlamesOfTheRoom) {
     run(room, TICK_SECONDS);
 
     WorldSnapshot out;
-    room.fill_snapshot(out);
+    room.append_entities_to_snapshot(out);
 
     ASSERT_EQ(out.enemies.size(), 2u);
     EXPECT_NE(out.enemies[0].enemy_id, out.enemies[1].enemy_id);
@@ -503,7 +504,7 @@ TEST_F(RoomTest, ResetReplacesEnemiesAndClearsFlames) {
     run(room, TICK_SECONDS);
     ASSERT_FALSE(room.get_projectiles().empty());
 
-    room.reset(*zone, catalog, 5);
+    room.reset_room_contents(*zone, catalog, 5);
 
     EXPECT_TRUE(room.get_projectiles().empty());
     int in_pile = 0;
@@ -520,7 +521,7 @@ TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
     room.spawn_minerals(*zone, catalog, 3);
 
     WorldSnapshot out;
-    room.fill_snapshot(out);
+    room.append_entities_to_snapshot(out);
     EXPECT_EQ(out.minerals.size(), 3u);
     for (std::size_t index = 0; index < out.minerals.size(); ++index) {
         EXPECT_EQ(out.minerals[index].zone_id, zone->id());
@@ -528,10 +529,11 @@ TEST_F(RoomTest, SnapshotIncludesMineralsAndExcludesDestroyedRocks) {
 
     const TilePos rock_position = room.get_rocks()[0].get_position();
     Player& hero = add_player(HERO_ID, start);
-    while (room.hit_rock(hero, *zone, rock_position, catalog, 0)) {}
+    GameEventLog events;
+    while (room.hit_rock(hero, *zone, rock_position, catalog, events, 0)) {}
 
     WorldSnapshot out_after_destruction;
-    room.fill_snapshot(out_after_destruction);
+    room.append_entities_to_snapshot(out_after_destruction);
     EXPECT_EQ(out_after_destruction.minerals.size(), 2u);
 }
 
@@ -699,13 +701,13 @@ TEST(RoomTrapTest, ResetKeepsEditorTrapsAndClearsDynamicState) {
 
     // Avanza lo suficiente para activar los pinches y registrar cooldown de daño al jugador.
     for (int i = 0; i < 10; ++i) {
-        room.update(TICK_SECONDS, *added, players, obstacles, movement);
+        room.advance_simulation(TICK_SECONDS, *added, players, obstacles, movement);
     }
     EXPECT_TRUE(room.get_traps()[0].active);
     EXPECT_FALSE(room.get_traps()[0].player_cooldowns.empty());
 
     MineralCatalog catalog;
-    room.reset(*added, catalog, 3);
+    room.reset_room_contents(*added, catalog, 3);
 
     ASSERT_EQ(room.get_traps().size(), initial_traps.size());
     for (std::size_t i = 0; i < initial_traps.size(); ++i) {
@@ -760,4 +762,90 @@ TEST(RoomTrapTest, MineralsAndEnemiesAvoidTrapDamageTiles) {
             EXPECT_EQ(trap_tiles.count(tile_of(enemy->position())), 0u);
         }
     }
+}
+
+TEST_F(RoomTest, HittingARockRecordsRockHitEvent) {
+    Room room = make_room();
+    MineralCatalog catalog;
+    room.spawn_minerals(*zone, catalog, 20);
+
+    std::size_t rock_index = room.get_rocks().size();
+    for (std::size_t index = 0; index < room.get_rocks().size(); ++index) {
+        if (room.get_rocks()[index].get_hits_remaining() > 1) {
+            rock_index = index;
+            break;
+        }
+    }
+    ASSERT_LT(rock_index, room.get_rocks().size());
+
+    const MineralRock& rock = room.get_rocks()[rock_index];
+    Player& hero = add_player(HERO_ID, start);
+    GameEventLog events;
+
+    ASSERT_TRUE(room.hit_rock(hero, *zone, rock.get_position(), catalog, events, 0));
+    const std::vector<GameEvent> recorded = events.take();
+
+    ASSERT_EQ(recorded.size(), 1u);
+    EXPECT_EQ(recorded[0].type, GameEventType::ROCK_HIT);
+    EXPECT_EQ(recorded[0].actor_id, HERO_ID);
+    EXPECT_EQ(recorded[0].zone_id, zone->id());
+    EXPECT_EQ(recorded[0].tile_x, rock.get_position().x);
+    EXPECT_EQ(recorded[0].tile_y, rock.get_position().y);
+}
+
+TEST_F(RoomTest, BreakingARockRecordsRockBrokenEvent) {
+    Room room = make_room();
+    MineralCatalog catalog;
+    room.spawn_minerals(*zone, catalog, 1);
+    ASSERT_FALSE(room.get_rocks().empty());
+
+    const TilePos rock_position = room.get_rocks()[0].get_position();
+    Player& hero = add_player(HERO_ID, start);
+    GameEventLog events;
+
+    while (room.hit_rock(hero, *zone, rock_position, catalog, events, 0)) {
+        const std::vector<GameEvent> recorded = events.take();
+        ASSERT_EQ(recorded.size(), 1u);
+
+        if (room.get_rocks()[0].is_destroyed()) {
+            EXPECT_EQ(recorded[0].type, GameEventType::ROCK_BROKEN);
+            break;
+        }
+        EXPECT_EQ(recorded[0].type, GameEventType::ROCK_HIT);
+    }
+
+    EXPECT_TRUE(room.get_rocks()[0].is_destroyed());
+}
+
+TEST_F(RoomTest, HittingAnEmptyTileRecordsNoEvent) {
+    Room room = make_room();
+    MineralCatalog catalog;
+    room.spawn_minerals(*zone, catalog, 1);
+
+    TilePos empty_tile{0, 0};
+    bool found_empty_tile = false;
+    for (uint16_t y = 0; y < zone->height() && !found_empty_tile; ++y) {
+        for (uint16_t x = 0; x < zone->width() && !found_empty_tile; ++x) {
+            bool has_rock = false;
+            // cppcheck-suppress useStlAlgorithm
+            for (const MineralRock& rock: room.get_rocks()) {
+                // cppcheck-suppress useStlAlgorithm
+                if (!rock.is_destroyed() && rock.get_position() == TilePos{x, y}) {
+                    has_rock = true;
+                    break;
+                }
+            }
+            if (!has_rock) {
+                empty_tile = TilePos{x, y};
+                found_empty_tile = true;
+            }
+        }
+    }
+    ASSERT_TRUE(found_empty_tile);
+
+    Player& hero = add_player(HERO_ID, start);
+    GameEventLog events;
+
+    EXPECT_FALSE(room.hit_rock(hero, *zone, empty_tile, catalog, events, 0));
+    EXPECT_TRUE(events.take().empty());
 }

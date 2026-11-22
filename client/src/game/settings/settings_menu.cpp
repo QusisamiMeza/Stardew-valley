@@ -31,44 +31,37 @@ constexpr int SLOT_SCALE = 3;
 const std::unordered_map<JoinStatus, std::string> STATUS_TEXT = {
         {JoinStatus::NOT_AUTHORIZED, "Solo el creador puede hacerlo"},
 };
-
-void draw_nine_slice(SDL2pp::Renderer& renderer, SDL2pp::Texture& texture, const SDL2pp::Rect& area,
-                     int corner, int stretch, int scale) {
-    const int c = corner * scale;
-    const int src_x[3] = {0, corner, corner + stretch};
-    const int src_w[3] = {corner, stretch, corner};
-    const int dst_x[3] = {area.x, area.x + c, area.x + area.w - c};
-    const int dst_w[3] = {c, area.w - 2 * c, c};
-
-    const int src_y[3] = {0, corner, corner + stretch};
-    const int src_h[3] = {corner, stretch, corner};
-    const int dst_y[3] = {area.y, area.y + c, area.y + area.h - c};
-    const int dst_h[3] = {c, area.h - 2 * c, c};
-
-    for (int row = 0; row < 3; ++row) {
-        for (int col = 0; col < 3; ++col) {
-            renderer.Copy(texture, SDL2pp::Rect(src_x[col], src_y[row], src_w[col], src_h[row]),
-                          SDL2pp::Rect(dst_x[col], dst_y[row], dst_w[col], dst_h[row]));
-        }
-    }
-}
 }  // namespace
 
 SettingsMenu::SettingsMenu(SDL2pp::Texture& panel, SDL2pp::Texture& gear_icon,
                            SDL2pp::Texture& minus_icon, SDL2pp::Texture& plus_icon,
-                           SDL2pp::Texture& slot_frame, TextRenderer& text):
+                           SDL2pp::Texture& slot_frame, SDL2pp::Texture& close_icon,
+                           TextRenderer& text):
         panel(panel),
         gear_icon(gear_icon),
         text(text),
         minus_icon(minus_icon),
         plus_icon(plus_icon),
-        slot_frame(slot_frame) {
+        slot_frame(slot_frame),
+        panel_frame(panel, CORNER, STRETCH, SCALE),
+        button_frame(slot_frame, SLOT_CORNER, SLOT_STRETCH, SLOT_SCALE),
+        close_button(close_icon) {
     minus_icon.SetColorMod(BROWN.r, BROWN.g, BROWN.b);
     plus_icon.SetColorMod(BROWN.r, BROWN.g, BROWN.b);
 }
 
-void SettingsMenu::toggle() { opened = !opened; }
-void SettingsMenu::close() { opened = false; }
+void SettingsMenu::toggle() {
+    opened = !opened;
+    if (!opened) {
+        close_button.hide();
+    }
+}
+
+void SettingsMenu::close() {
+    opened = false;
+    close_button.hide();
+}
+
 bool SettingsMenu::is_open() const { return opened; }
 
 bool SettingsMenu::hit_multiplayer_button(int x, int y) const {
@@ -98,8 +91,9 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     const SDL2pp::Rect area((view.x - PANEL_W) / 2, (view.y - PANEL_H) / 2, PANEL_W, PANEL_H);
     button = SDL2pp::Rect(area.x + (PANEL_W - BUTTON_W) / 2, area.y + 70, BUTTON_W, BUTTON_H);
 
-    draw_nine_slice(renderer, panel, area, CORNER, STRETCH, SCALE);
-    draw_nine_slice(renderer, slot_frame, button, SLOT_CORNER, SLOT_STRETCH, SLOT_SCALE);
+    panel_frame.draw(renderer, area);
+    close_button.draw(renderer, area);
+    button_frame.draw(renderer, button);
 
     const std::string title = "Codigo multijugador:";
     text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + 28, BROWN);
@@ -134,3 +128,5 @@ bool SettingsMenu::hit_music_up(int x, int y) const {
     return opened && x >= music_up.x && x < music_up.x + music_up.w && y >= music_up.y &&
            y < music_up.y + music_up.h;
 }
+
+bool SettingsMenu::hit_close(int x, int y) const { return close_button.hit(x, y); }

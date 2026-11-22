@@ -32,6 +32,7 @@
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
+#include "game_event_log.h"
 #include "movement_system.h"
 #include "player.h"
 #include "player_registry.h"
@@ -49,13 +50,14 @@ struct WorldDayReport {
 struct WorldUpdateResult {
     bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
+    bool combat_bundle_updated = false;
 };
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
 // colisiones y transiciones de los jugadores.
 class World {
 public:
-    explicit World(Map world_map, GameConfig game_config = {});
+    explicit World(Map world_map, GameEventLog& event_log, GameConfig game_config = {});
 
     // Metodos de persistencia
 
@@ -201,10 +203,16 @@ private:
     PlayerSpawnService player_spawn_service;
     NpcInteractionService npc_interaction_service;
     ToolCatalog tool_catalog;
+    GameEventLog& event_log;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
     Rng rng;
+
+    // Se activa dentro del tick si register_enemy_kill o register_skull_survived
+    // reportan un cambio de estado en el bundle de combate. Se lee en update() y
+    // se resetea al principio de cada tick.
+    bool combat_bundle_changed = false;
 
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;
@@ -247,6 +255,8 @@ private:
     std::map<ToolKind, ToolHandler> tool_handlers;
 
     void register_tool_handlers();
+    // Hace que el desmayo del jugador quede registrado como PLAYER_FAINTED.
+    void record_faints_of(Player& player);
 
     // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
     // cliente, ya validada. No aplica nada al mundo.

@@ -86,6 +86,10 @@ void Match::broadcast(const WorldSnapshot& snapshot) {
     clients.broadcast_to_playing(ServerMessage(snapshot));
 }
 
+void Match::broadcast_events(const GameEvents& events) {
+    clients.broadcast_to_playing(ServerMessage(events));
+}
+
 std::size_t Match::client_count() const { return clients.client_count(); }
 
 void Match::on_tick() {
@@ -127,6 +131,15 @@ void Match::deliver_chat(uint32_t client_id, const ChatMessage& message) {
 
 void Match::broadcast_chat(const ChatMessage& message) {
     clients.broadcast_to_playing(ServerMessage(message));
+}
+
+void Match::broadcast_community_center_status(const CommunityCenterStatus& status) {
+    clients.broadcast_to_playing(ServerMessage(status));
+}
+
+void Match::send_community_center_status(uint32_t client_id,
+                                         const CommunityCenterStatus& status) {
+    clients.send(client_id, ServerMessage(status));
 }
 
 bool Match::enable_multiplayer(uint32_t client_id) {

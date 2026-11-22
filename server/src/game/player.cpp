@@ -268,11 +268,31 @@ std::optional<PendingToolUse> Player::update_action(float delta_seconds) {
 
 bool Player::is_action_in_progress() const { return current_action != PlayerAction::NONE; }
 
-void Player::spend_energy(uint16_t amount) { vitals.spend_energy(amount); }
+void Player::spend_energy(uint16_t amount) {
+    const bool was_conscious = !is_unconscious();
+    vitals.spend_energy(amount);
+    if (was_conscious && is_unconscious()) {
+        notify_fainted();
+    }
+}
 
-void Player::take_damage(uint16_t amount) { vitals.take_damage(amount); }
+void Player::take_damage(uint16_t amount) {
+    const bool was_conscious = !is_unconscious();
+    vitals.take_damage(amount);
+    if (was_conscious && is_unconscious()) {
+        notify_fainted();
+    }
+}
 
 bool Player::is_unconscious() const { return vitals.is_unconscious(); }
+
+void Player::on_faint(FaintCallback callback) { faint_callback = std::move(callback); }
+
+void Player::notify_fainted() const {
+    if (faint_callback) {
+        faint_callback(*this);
+    }
+}
 
 uint8_t Player::get_health_percent() const { return vitals.health_percent(); }
 

@@ -27,6 +27,8 @@ void Sender::send_payload(const JoinResponse& response) { protocol.send_join_res
 
 void Sender::send_payload(const Inventory& inventory) { protocol.send_inventory(inventory); }
 
+void Sender::send_payload(const GameEvents& events) { protocol.send_game_events(events); }
+
 void Sender::send_payload(const ChestContents& /*contents*/) {}
 
 void Sender::send_payload(const ChatMessage& message) { protocol.send_chat_message(message); }
@@ -37,4 +39,8 @@ void Sender::send_payload(const GameList& payload) { protocol.send_game_list(pay
 
 void Sender::send_payload(const MultiplayerStatus& status) {
     protocol.send_multiplayer_status(status);
+}
+
+void Sender::send_payload(const CommunityCenterStatus& status) {
+    protocol.send_community_center_status(status);
 }
