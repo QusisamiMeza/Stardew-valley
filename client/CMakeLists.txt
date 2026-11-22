@@ -84,6 +84,9 @@ add_executable(client
       src/game/community_center/donation_commands.cpp
       src/game/render/close_button.cpp
 
+      src/game/input/gift_input.cpp
+      src/game/gift/gift_prompt.cpp
+      src/game/input/slot_picker.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

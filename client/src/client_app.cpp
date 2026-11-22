@@ -11,6 +11,7 @@
 #include "game/input/animal_input.h"
 #include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
+#include "game/input/gift_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
 #include "game/input/settings_input.h"
@@ -48,7 +49,9 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
-        router.add_layer(std::make_unique<SlotInput>(network));
+        router.add_layer(
+                std::make_unique<GiftInput>(network, game_renderer, last_snapshot, last_inventory));
+        router.add_layer(std::make_unique<SlotInput>(network, game_renderer, last_inventory));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<AnimalInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
@@ -91,7 +94,7 @@ int ClientApp::run(const LauncherResult& result) {
                 audio.play_sound_effects_for(events);
             }
 
-            SDL_Delay(16);  // aprox 60FPS
+            SDL_Delay(16);
         }
         network.stop();
 

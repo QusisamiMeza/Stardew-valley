@@ -8,6 +8,7 @@
 
 #include "../chat/chat_box.h"
 #include "../community_center/bundle_panel.h"
+#include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
@@ -41,6 +42,9 @@ public:
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     std::optional<BundleType> bundle_at(const WorldSnapshot& snapshot,
                                         const WorldPoint& point) const;
+    GiftPrompt& gift();
+    std::optional<uint32_t> player_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    std::optional<uint8_t> inventory_slot_at(const Inventory& inventory, int x, int y) const;
 
 private:
     SDL2pp::Renderer& renderer;
@@ -63,6 +67,7 @@ private:
     const Map& map;
     SettingsMenu settings_menu;
     BundlePanel bundle_panel;
+    GiftPrompt gift_prompt;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

@@ -1,6 +1,7 @@
 #include "game_renderer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -24,6 +25,9 @@ void draw(SDL2pp::Renderer& renderer, const Drawable& d) {
         layer.texture->SetColorMod(255, 255, 255);
     }
 }
+
+constexpr float PLAYER_HALF_WIDTH = 0.5f;
+constexpr float PLAYER_HEIGHT = 2.0f;
 
 }  // namespace
 
@@ -80,6 +84,11 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
     const uint16_t zone_id = player_current ? player_current->zone_id : 0;
 
+    if (gift_prompt.close_if_target_left(snapshot.players, zone_id)) {
+        chat_box.add(ChatMessage{ChatMessageType::SYSTEM_INFO, "Regalo", "",
+                                 "Regalo cancelado: el jugador ya no esta."});
+    }
+
     map_renderer.draw_background(zone_id, camera);
 
     std::vector<Drawable> drawables;
@@ -89,6 +98,10 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
             continue;
         }
         drawables.push_back(player_sprite.make_drawable(camera, player, now));
+        if (gift_prompt.target() == player.player_id) {
+            overlays.push_back(sprites.make_static("emote_gift", player.pos_x,
+                                                   player.pos_y - PLAYER_HEIGHT, camera));
+        }
     }
 
     map_renderer.collect_objects(zone_id, camera, drawables);
@@ -126,7 +139,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
 
-    inventory_bar.draw(renderer, inventory);
+    inventory_bar.draw(renderer, inventory, gift_prompt.is_active());
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
@@ -164,6 +177,26 @@ bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint&
            animal_renderer.is_animal_at(snapshot.animals, point);
 }
 
+GiftPrompt& GameRenderer::gift() { return gift_prompt; }
+
+std::optional<uint32_t> GameRenderer::player_at(const WorldSnapshot& snapshot,
+                                                const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> me = local_player(snapshot);
+    if (!me) {
+        return std::nullopt;
+    }
+    for (const PlayerSnapshot& other: snapshot.players) {
+        if (other.player_id == local_player_id || other.zone_id != me->zone_id) {
+            continue;
+        }
+        if (std::abs(point.x - other.pos_x) <= PLAYER_HALF_WIDTH &&
+            point.y >= other.pos_y - PLAYER_HEIGHT && point.y <= other.pos_y) {
+            return other.player_id;
+        }
+    }
+    return std::nullopt;
+}
+
 std::optional<BundleType> GameRenderer::bundle_at(const WorldSnapshot& snapshot,
                                                   const WorldPoint& point) const {
     const std::optional<PlayerSnapshot> player = local_player(snapshot);
@@ -171,4 +204,10 @@ std::optional<BundleType> GameRenderer::bundle_at(const WorldSnapshot& snapshot,
         return std::nullopt;
     }
     return map_renderer.bundle_at(player->zone_id, point.x, point.y);
+}
+
+std::optional<uint8_t> GameRenderer::inventory_slot_at(const Inventory& inventory, int x,
+                                                       int y) const {
+    return inventory_bar.slot_at(renderer.GetOutputSize(), static_cast<int>(inventory.slots.size()),
+                                 x, y);
 }
