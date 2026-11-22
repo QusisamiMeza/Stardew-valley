@@ -292,8 +292,8 @@ BundleStatus ClientProtocol::receive_bundle_status() {
     socket.recvall(&completed_raw, sizeof(completed_raw));
     status.is_completed = (completed_raw != 0);
 
-    status.items = receive_vector<BundleItemStatus>(
-            [this]() { return receive_bundle_item_status(); });
+    status.items =
+            receive_vector<BundleItemStatus>([this]() { return receive_bundle_item_status(); });
 
     uint32_t required_gold_net;
     socket.recvall(&required_gold_net, sizeof(required_gold_net));
@@ -435,7 +435,7 @@ void ClientProtocol::send_enable_multiplayer() {
 // Metodos de recepcion (s->c)
 
 ServerEventType ClientProtocol::receive_event_type() {
-    uint8_t opcode;
+    uint8_t opcode = 0;
     socket.recvall(&opcode, sizeof(opcode));
 
     return static_cast<ServerEventType>(opcode);
@@ -574,4 +574,8 @@ CommunityCenterStatus ClientProtocol::receive_community_center_status() {
     dto.bundles = receive_vector<BundleStatus>([this]() { return receive_bundle_status(); });
 
     return dto;
+}
+
+bool ClientProtocol::is_connection_closed() const {
+    return socket.is_stream_send_closed() || socket.is_stream_recv_closed();
 }

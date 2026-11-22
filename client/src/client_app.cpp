@@ -61,6 +61,11 @@ int ClientApp::run(const LauncherResult& result) {
                 is_running = false;
             }
 
+            if (!network.is_connected()) {
+                std::cerr << "Se perdio la conexion con el servidor\n";
+                is_running = false;
+            }
+
             WorldSnapshot snapshot;
             while (network.try_pop_game_state(snapshot)) {
                 last_snapshot = std::move(snapshot);

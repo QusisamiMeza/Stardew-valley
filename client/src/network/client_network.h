@@ -29,6 +29,7 @@ public:
 
     void start();
     void stop();
+    bool is_connected() const;
 
     WorldList list_worlds();
     GameList list_games(const std::string& username);
