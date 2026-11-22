@@ -17,6 +17,7 @@ add_executable(run_tests
     farm_test.cpp
     cheat_test.cpp
     chest_test.cpp
+    furniture_test.cpp
     clock_test.cpp
     persistence_test.cpp
     save_repository_test.cpp

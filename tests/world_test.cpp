@@ -1755,3 +1755,42 @@ TEST_F(WorldTest, UnconsciousPlayerCannotMine) {
     EXPECT_FALSE(room->get_rocks()[0].is_destroyed());
     EXPECT_TRUE(zone->is_solid_at(rock_tile.x, rock_tile.y));
 }
+
+TEST_F(WorldTest, ChestContentsForIncludesZoneId) {
+    World world = make_world();
+    const TilePos chest_tile(2, 2);
+    ASSERT_TRUE(world.get_farm().place_chest(chest_tile, default_map::ZONE_HOUSE));
+
+    Chest* chest = world.get_farm().chest_at(default_map::ZONE_HOUSE, chest_tile);
+    ASSERT_NE(chest, nullptr);
+    chest->get_items().add_item(ItemType::STRAWBERRY, 5, 2);
+
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(default_map::ZONE_HOUSE);
+    player->set_position(Position(2.5f, 2.5f));
+
+    const std::optional<ChestContents> contents = world.chest_contents_for(1, 2.5f, 2.5f);
+
+    ASSERT_TRUE(contents.has_value());
+    EXPECT_EQ(contents->zone_id, default_map::ZONE_HOUSE);
+    EXPECT_EQ(contents->tile_x, chest_tile.x);
+    EXPECT_EQ(contents->tile_y, chest_tile.y);
+    ASSERT_FALSE(contents->slots.empty());
+    EXPECT_EQ(contents->slots[0].type, ItemType::STRAWBERRY);
+    EXPECT_EQ(contents->slots[0].quantity, 5u);
+    EXPECT_EQ(contents->slots[0].quality, 2);
+}
+
+TEST_F(WorldTest, ChestContentsForRejectsNonHouseZone) {
+    World world = make_world();
+    const TilePos chest_tile(2, 2);
+    ASSERT_TRUE(world.get_farm().place_chest(chest_tile, default_map::ZONE_FARM));
+
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->set_zone_id(default_map::ZONE_FARM);
+    player->set_position(Position(2.5f, 2.5f));
+
+    EXPECT_FALSE(world.chest_contents_for(1, 2.5f, 2.5f).has_value());
+}

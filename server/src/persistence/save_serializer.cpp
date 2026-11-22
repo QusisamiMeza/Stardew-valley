@@ -82,34 +82,14 @@ AnimalType parse_animal_type(int64_t val) {
 }
 
 ItemType parse_item_type(int64_t val) {
-    switch (val) {
-        case static_cast<int64_t>(ItemType::NONE):
-            return ItemType::NONE;
-        case static_cast<int64_t>(ItemType::PICKAXE):
-            return ItemType::PICKAXE;
-        case static_cast<int64_t>(ItemType::WATERING_CAN):
-            return ItemType::WATERING_CAN;
-        case static_cast<int64_t>(ItemType::HOE):
-            return ItemType::HOE;
-        case static_cast<int64_t>(ItemType::SWORD):
-            return ItemType::SWORD;
-        case static_cast<int64_t>(ItemType::COAL):
-            return ItemType::COAL;
-        case static_cast<int64_t>(ItemType::LAPIS):
-            return ItemType::LAPIS;
-        case static_cast<int64_t>(ItemType::SILVER):
-            return ItemType::SILVER;
-        case static_cast<int64_t>(ItemType::GOLD):
-            return ItemType::GOLD;
-        case static_cast<int64_t>(ItemType::MILK):
-            return ItemType::MILK;
-        case static_cast<int64_t>(ItemType::EGG):
-            return ItemType::EGG;
-        case static_cast<int64_t>(ItemType::CHEST):
-            return ItemType::CHEST;
-        default:
-            return ItemType::NONE;
+    // Los ItemType son contiguos: write_slots guarda el valor numerico y aca
+    // hay que aceptar todos (semillas, productos y muebles incluidos), no solo
+    // los que existian cuando se escribio este parser.
+    if (val < static_cast<int64_t>(ItemType::NONE) ||
+        val > static_cast<int64_t>(ItemType::FURNITURE_STATUE)) {
+        return ItemType::NONE;
     }
+    return static_cast<ItemType>(val);
 }
 
 // Los slots de un inventario o un cofre, en el mismo formato para los dos.
@@ -237,6 +217,17 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     }
     tbl.insert_or_assign("chests", std::move(chests_arr));
 
+    toml::array furniture_arr;
+    for (const auto& piece: save.furniture) {
+        toml::table f_tbl;
+        f_tbl.insert_or_assign("zone_id", static_cast<int64_t>(piece.zone_id));
+        f_tbl.insert_or_assign("tile_x", static_cast<int64_t>(piece.tile_x));
+        f_tbl.insert_or_assign("tile_y", static_cast<int64_t>(piece.tile_y));
+        f_tbl.insert_or_assign("type", static_cast<int64_t>(piece.type));
+        furniture_arr.push_back(std::move(f_tbl));
+    }
+    tbl.insert_or_assign("furniture", std::move(furniture_arr));
+
     std::ostringstream ss;
     ss << tbl;
     return ss.str();
@@ -362,6 +353,22 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                 chest.slots = parse_slots(*slots_arr);
             }
             save.chests.push_back(std::move(chest));
+        }
+    }
+
+    if (const auto* furniture_arr = tbl["furniture"].as_array()) {
+        for (const auto& node: *furniture_arr) {
+            const auto* f_tbl = node.as_table();
+            if (!f_tbl)
+                continue;
+            FurnitureSave piece;
+            piece.zone_id = parse_uint16((*f_tbl)["zone_id"].value_or<int64_t>(0));
+            piece.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
+            piece.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
+            piece.type = parse_item_type((*f_tbl)["type"].value_or<int64_t>(0));
+            if (piece.type == ItemType::NONE)
+                continue;
+            save.furniture.push_back(std::move(piece));
         }
     }
 

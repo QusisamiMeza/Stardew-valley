@@ -180,6 +180,10 @@ WorldObjectSnapshot ClientProtocol::receive_world_object_snapshot() {
     socket.recvall(&type_raw, sizeof(type_raw));
     obj.type = static_cast<ObjectType>(type_raw);
 
+    uint8_t item_type_raw;
+    socket.recvall(&item_type_raw, sizeof(item_type_raw));
+    obj.item_type = static_cast<ItemType>(item_type_raw);
+
     socket.recvall(&obj.pos_x, sizeof(obj.pos_x));
     socket.recvall(&obj.pos_y, sizeof(obj.pos_y));
 
@@ -440,6 +444,26 @@ Inventory ClientProtocol::receive_inventory() {
     dto.player_id = ntohl(player_id_net);
 
     socket.recvall(&dto.equipped_slot, sizeof(dto.equipped_slot));
+
+    dto.slots = receive_vector<InventorySlot>([this]() { return receive_inventory_slot(); });
+
+    return dto;
+}
+
+ChestContents ClientProtocol::receive_chest_contents() {
+    ChestContents dto;
+
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    dto.zone_id = ntohs(zone_net);
+
+    uint16_t tile_x_net;
+    socket.recvall(&tile_x_net, sizeof(tile_x_net));
+    dto.tile_x = ntohs(tile_x_net);
+
+    uint16_t tile_y_net;
+    socket.recvall(&tile_y_net, sizeof(tile_y_net));
+    dto.tile_y = ntohs(tile_y_net);
 
     dto.slots = receive_vector<InventorySlot>([this]() { return receive_inventory_slot(); });
 

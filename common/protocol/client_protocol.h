@@ -50,6 +50,7 @@ public:
     WorldSnapshot receive_world_snapshot();
     ChatMessage receive_chat_message();
     Inventory receive_inventory();
+    ChestContents receive_chest_contents();
     GameEvents receive_game_events();
     WorldList receive_world_list();
     GameList receive_game_list();

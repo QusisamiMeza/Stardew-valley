@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cctype>
 #include <optional>
+#include <string>
+#include <utility>
 
 #include "../game_limits.h"
 
@@ -66,17 +68,21 @@ void ChatManager::handle(uint32_t sender_id, const ChatMessage& message) {
         return;
     }
 
+    // /donar se acepta tanto desde NPC_COMMAND (cliente real) como desde PUBLIC
+    // (tests y mensajes de consola). Se intercepta antes del handler para que no
+    // dependa de que haya un comerciante cerca.
+    if ((message.type == ChatMessageType::PUBLIC || message.type == ChatMessageType::NPC_COMMAND) &&
+        message.message.rfind("/donar", 0) == 0) {
+        const std::string arguments = split_command(message.message).second;
+        const std::string result = community_center_command.execute(sender_id, arguments);
+        send_system_info(sender_id, result);
+        return;
+    }
+
     it->second(sender_id, *sender, message);
 }
 
 void ChatManager::handle_public(const Player& sender, const ChatMessage& message) {
-    if (message.message.rfind("/donar", 0) == 0) {
-        const auto [command_name, arguments] = split_command(message.message);
-        const std::string result = community_center_command.execute(sender.get_id(), arguments);
-        send_system_info(sender.get_id(), result);
-        return;
-    }
-
     ChatMessage out{ChatMessageType::PUBLIC, sender.name(), "", message.message};
     delegate.broadcast_chat(out);
 }

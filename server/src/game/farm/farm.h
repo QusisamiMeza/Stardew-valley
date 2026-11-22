@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <utility>
 #include <vector>
 
 #include "../../../../common/protocol/messages/world_snapshot.h"
@@ -17,6 +18,7 @@
 
 #include "animal.h"
 #include "chest.h"
+#include "furniture.h"
 #include "soil_tile.h"
 
 struct AnimalDayReport {
@@ -132,6 +134,22 @@ public:
 
     void restore_chests(const std::vector<ChestSave>& saved_chests);
 
+    // Pone una decoracion en esa celda. False si ya habia otra (o un cofre).
+    bool place_furniture(TilePos tile, uint16_t zone_id, ItemType type);
+
+    Furniture* furniture_at(uint16_t zone_id, TilePos tile);
+    const Furniture* furniture_at(uint16_t zone_id, TilePos tile) const;
+
+    const std::vector<Furniture>& furniture() const;
+
+    // Las zonas donde se pueden colocar muebles se cachean al armar el mapa,
+    // igual que las celdas libres de la casa para los cofres.
+    void clear_furniture_zones();
+    void configure_furniture_zone(const Zone& zone);
+
+    std::vector<FurnitureSave> furniture_to_save() const;
+    void restore_furniture(const std::vector<FurnitureSave>& saved_furniture);
+
 private:
     Animal* animal_at(TilePos tile);
     const Animal* animal_at(TilePos tile) const;
@@ -144,9 +162,12 @@ private:
     std::map<TilePos, SoilTile> tilled_soil;
     std::vector<Animal> animals;
     std::vector<Chest> placed_chests;
+    std::vector<Furniture> placed_furniture;
     // Vacio si el mapa no tiene casa. No se usa 0 como marca: es un id valido.
     std::optional<uint16_t> house_zone_id;
     std::set<TilePos> house_chest_tiles;
+    // Celdas validas de casa y granja, para restaurar muebles guardados.
+    std::set<std::pair<uint16_t, TilePos>> furniture_tiles;
     uint16_t barn_zone_id = 0;
     TilePos cow_spawn_base{2, 2};
     TilePos hen_spawn_base{2, 3};

@@ -8,7 +8,7 @@
 #include "../../../../common/game_types.h"
 #include "../../../../common/protocol/protocol_enums.h"
 
-enum class ToolKind : uint8_t { TILL, WATER, PLANT, PICKAXE, SWORD, PLACE_CHEST };
+enum class ToolKind : uint8_t { TILL, WATER, PLANT, PICKAXE, SWORD, PLACE_CHEST, PLACE_FURNITURE };
 
 struct ToolSpec {
     PlayerAction action = PlayerAction::NONE;

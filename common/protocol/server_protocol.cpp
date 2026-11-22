@@ -130,6 +130,9 @@ void ServerProtocol::send_world_object_snapshot(const WorldObjectSnapshot& obj) 
     uint8_t type = static_cast<uint8_t>(obj.type);
     socket.sendall(&type, sizeof(type));
 
+    uint8_t item_type = static_cast<uint8_t>(obj.item_type);
+    socket.sendall(&item_type, sizeof(item_type));
+
     socket.sendall(&obj.pos_x, sizeof(obj.pos_x));
     socket.sendall(&obj.pos_y, sizeof(obj.pos_y));
 }
@@ -346,6 +349,20 @@ void ServerProtocol::send_inventory(const Inventory& dto) {
     socket.sendall(&player_id_net, sizeof(player_id_net));
 
     socket.sendall(&dto.equipped_slot, sizeof(dto.equipped_slot));
+
+    send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
+}
+
+void ServerProtocol::send_chest_contents(const ChestContents& dto) {
+    uint8_t opcode = static_cast<uint8_t>(ServerEventType::CHEST_CONTENTS);
+    socket.sendall(&opcode, sizeof(opcode));
+
+    uint16_t zone_net = htons(dto.zone_id);
+    uint16_t tile_x_net = htons(dto.tile_x);
+    uint16_t tile_y_net = htons(dto.tile_y);
+    socket.sendall(&zone_net, sizeof(zone_net));
+    socket.sendall(&tile_x_net, sizeof(tile_x_net));
+    socket.sendall(&tile_y_net, sizeof(tile_y_net));
 
     send_vector(dto.slots, [this](const InventorySlot& slot) { send_inventory_slot(slot); });
 }

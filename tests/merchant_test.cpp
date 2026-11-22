@@ -9,6 +9,7 @@
 #include "game/town/merchant/clint.h"
 #include "game/town/merchant/marnie.h"
 #include "game/town/merchant/pierre.h"
+#include "game/town/merchant/robin.h"
 #include "game/utils/position.h"
 
 namespace {
@@ -302,4 +303,204 @@ TEST(ClintTest, SellRejectsUnknownItemOrInsufficientQuantity) {
               "No tenes suficientes unidades de ese mineral en tu inventario.");
     EXPECT_EQ(player.count_item(ItemType::COAL), 2u);
     EXPECT_EQ(player.get_gold(), 0u);
+}
+
+// =============================================================================
+// RobinTest
+// =============================================================================
+
+namespace {
+
+EconomyConfig empty_economy() { return EconomyConfig{}; }
+
+}  // namespace
+
+// --- Catalogo ---
+
+TEST(RobinTest, CatalogShowsExactlySevenProducts) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+
+    const std::string catalog = robin.handle_command(player, "/consultar_catalogo", "");
+
+    // Contamos lineas con " -> /comprar" como proxy de cada entrada del catalogo.
+    std::size_t count = 0;
+    std::size_t pos = 0;
+    while ((pos = catalog.find("-> /comprar", pos)) != std::string::npos) {
+        ++count;
+        ++pos;
+    }
+    EXPECT_EQ(count, 7u);
+}
+
+TEST(RobinTest, CatalogPageAContainsCofre) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+
+    const std::string catalog = robin.handle_command(player, "/consultar_catalogo", "");
+
+    EXPECT_NE(catalog.find("cofre"), std::string::npos);
+    EXPECT_NE(catalog.find("/comprar cofre <cantidad>"), std::string::npos);
+}
+
+TEST(RobinTest, CatalogChangeAfterAdvanceDay) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+
+    const std::string page_a = robin.handle_command(player, "/consultar_catalogo", "");
+    robin.advance_day();
+    const std::string page_b = robin.handle_command(player, "/consultar_catalogo", "");
+
+    // La pagina A tiene "cofre"; la pagina B no.
+    EXPECT_NE(page_a.find("cofre"), std::string::npos);
+    EXPECT_EQ(page_b.find("cofre"), std::string::npos);
+
+    // La pagina B tiene "florero"; la pagina A no.
+    EXPECT_EQ(page_a.find("florero"), std::string::npos);
+    EXPECT_NE(page_b.find("florero"), std::string::npos);
+}
+
+TEST(RobinTest, CatalogRotatesBackAfterTwoDays) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+
+    const std::string page_a_first = robin.handle_command(player, "/consultar_catalogo", "");
+    robin.advance_day();
+    robin.advance_day();
+    const std::string page_a_second = robin.handle_command(player, "/consultar_catalogo", "");
+
+    EXPECT_EQ(page_a_first, page_a_second);
+}
+
+// --- Compra ---
+
+TEST(RobinTest, BuyChestAddsItemAndChargesGold) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(100);
+
+    const std::string result = robin.handle_buy(player, "cofre 1");
+
+    EXPECT_NE(result.find("Compraste 1"), std::string::npos);
+    EXPECT_NE(result.find("de oro"), std::string::npos);
+    EXPECT_EQ(count_item(player, ItemType::CHEST), 1u);
+    EXPECT_LT(player.get_gold(), 100u);
+}
+
+TEST(RobinTest, BuyFurnitureAddsCorrectItemType) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(200);
+
+    robin.handle_buy(player, "mesa 1");
+    EXPECT_EQ(count_item(player, ItemType::FURNITURE_TABLE), 1u);
+}
+
+TEST(RobinTest, BuyUsesBasePriceWhenConfigIsEmpty) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(50);  // precio base del cofre es exactamente 50
+
+    robin.handle_buy(player, "cofre 1");
+
+    EXPECT_EQ(player.get_gold(), 0u);
+    EXPECT_EQ(count_item(player, ItemType::CHEST), 1u);
+}
+
+TEST(RobinTest, BuyUsesConfigPriceWhenPresent) {
+    EconomyConfig economy;
+    economy.prices[ItemType::CHEST] = ItemPrices{.buy = 10, .sell = 0};
+    Robin robin(economy);
+    Player player = make_player();
+    player.add_gold(100);
+
+    robin.handle_buy(player, "cofre 1");
+
+    EXPECT_EQ(player.get_gold(), 90u);  // 100 - 10 (config), no 50 (base)
+}
+
+TEST(RobinTest, BuyRejectsProductFromOtherPage) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(500);
+
+    // Pagina A activa: "florero" es de pagina B, no debe encontrarse.
+    const std::string result = robin.handle_buy(player, "florero 1");
+
+    EXPECT_NE(result.find("no esta en mi catalogo de hoy"), std::string::npos);
+    EXPECT_EQ(count_item(player, ItemType::FURNITURE_VASE), 0u);
+    EXPECT_EQ(player.get_gold(), 500u);
+}
+
+TEST(RobinTest, BuyRejectsWhenNotEnoughGold) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    // Sin gold: precio base del cofre es 50, no alcanza.
+
+    const std::string result = robin.handle_buy(player, "cofre 1");
+
+    EXPECT_NE(result.find("No tenes suficiente oro"), std::string::npos);
+    EXPECT_EQ(count_item(player, ItemType::CHEST), 0u);
+}
+
+TEST(RobinTest, BuyRejectsWhenNoInventorySpace) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(10000);
+    // Llenamos el inventario con gold (400 unidades, ocupa todos los slots libres).
+    player.add_item(ItemType::GOLD, 400);
+
+    const std::string result = robin.handle_buy(player, "cofre 51");
+
+    EXPECT_NE(result.find("No tenes suficiente espacio"), std::string::npos);
+    EXPECT_EQ(count_item(player, ItemType::CHEST), 0u);
+}
+
+TEST(RobinTest, BuyRejectsMalformedQuantity) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(1000);
+
+    const std::string usage = "Uso: /comprar <producto> <cantidad>";
+    EXPECT_EQ(robin.handle_buy(player, "cofre 0"), usage);
+    EXPECT_EQ(robin.handle_buy(player, "cofre -1"), usage);
+    EXPECT_EQ(robin.handle_buy(player, "cofre 3abc"), usage);
+    EXPECT_EQ(robin.handle_buy(player, "cofre 999999999999999999999"), usage);
+    EXPECT_EQ(player.get_gold(), 1000u);
+}
+
+TEST(RobinTest, BuyRejectsEmptyAlias) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(1000);
+
+    EXPECT_EQ(robin.handle_buy(player, ""), "Uso: /comprar <producto> <cantidad>");
+    EXPECT_EQ(player.get_gold(), 1000u);
+}
+
+// --- Greeting y routing ---
+
+TEST(RobinTest, GreetingMentionsCommandsAndName) {
+    Robin robin(empty_economy());
+
+    EXPECT_NE(robin.greeting().find("Robin"), std::string::npos);
+    EXPECT_NE(robin.greeting().find("/consultar_catalogo"), std::string::npos);
+    EXPECT_NE(robin.greeting().find("/comprar"), std::string::npos);
+}
+
+TEST(RobinTest, HandleCommandRoutesToCatalogAndBuy) {
+    Robin robin(empty_economy());
+    Player player = make_player();
+    player.add_gold(500);
+
+    EXPECT_NE(robin.handle_command(player, "/consultar_catalogo", "").find("cofre"),
+              std::string::npos);
+    EXPECT_NE(robin.handle_command(player, "/comprar", "cofre 1").find("Compraste"),
+              std::string::npos);
+    EXPECT_NE(robin.handle_command(player, "/regalar", "").find("No reconozco"), std::string::npos);
+}
+
+TEST(RobinTest, GetNameReturnsRobin) {
+    Robin robin(empty_economy());
+    EXPECT_EQ(robin.get_name(), "Robin");
 }

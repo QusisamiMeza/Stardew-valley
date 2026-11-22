@@ -21,6 +21,7 @@
 #include "farm/chest_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
+#include "farm/furniture_system.h"
 #include "housing/bed_manager.h"
 #include "housing/player_wake_service.h"
 #include "interaction/npc_interaction_service.h"
@@ -68,6 +69,8 @@ public:
     void restore_animals(const std::vector<AnimalSave>& animals);
     std::vector<ChestSave> save_chests() const;
     void restore_chests(const std::vector<ChestSave>& chests);
+    std::vector<FurnitureSave> save_furniture() const;
+    void restore_furniture(const std::vector<FurnitureSave>& furniture);
 
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
@@ -197,6 +200,7 @@ private:
     FarmingSystem farming_system;
     AnimalSystem animal_system;
     ChestSystem chest_system;
+    FurnitureSystem furniture_system;
     BedManager bed_manager;
     PlayerWakeService player_wake_service;
     PlayerSpawnService player_spawn_service;
@@ -266,5 +270,6 @@ private:
     void swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void place_furniture(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H
