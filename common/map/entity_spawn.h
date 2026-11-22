@@ -21,8 +21,13 @@ const char PORTAL_EXIT_LABEL[] = "exit";  // a la entrada
 const char CHEST_LABEL[] = "chest";
 const char PLAYER_SPAWN_LABEL[] = "player";
 const char ENEMY_SPAWN_LABEL[] = "enemy_spawn";  // punto donde el servidor respawnea enemigos
-const char TRAP_SPIKES_LABEL[] = "spikes";       // pinches, sobre el suelo
-const char TRAP_FLAMETHROWER_LABEL[] = "flamethrower";  // lanzallamas, sobre una pared
+const char TRAP_SPIKES_LABEL[] = "spikes";
+const char TRAP_FLAMETHROWER_LABEL[] =
+        "flamethrower";  // TODO: borrar luego de que se adapte el server
+const char TRAP_FLAMETHROWER_UP_LABEL[] = "flamethrower_up";
+const char TRAP_FLAMETHROWER_DOWN_LABEL[] = "flamethrower_down";
+const char TRAP_FLAMETHROWER_LEFT_LABEL[] = "flamethrower_left";
+const char TRAP_FLAMETHROWER_RIGHT_LABEL[] = "flamethrower_right";
 const char BUNDLE_CROPS_LABEL[] = "crops";
 const char BUNDLE_METALS_LABEL[] = "metals";
 const char BUNDLE_ANIMAL_PRODUCTS_LABEL[] = "animal_products";

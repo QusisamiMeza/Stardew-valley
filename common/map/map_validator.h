@@ -6,7 +6,8 @@
 
 #include "map.h"
 
-// Validador de reglas y consistencia para mapas.
+class TrapRules;
+
 class MapValidator {
 public:
     MapValidator();
@@ -74,6 +75,12 @@ private:
     // una celda no sólida, los lanzallamas sobre una pared, y entre MIN_TRAPS_PER_TYPE_PER_LEVEL y
     // MAX_TRAPS_PER_TYPE_PER_LEVEL de cada tipo por nivel.
     void check_dungeon_traps(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que el lanzallamas esté sobre una pared y dispare hacia una celda transitable, libre
+    // y no reservada
+    void check_flamethrower(const Zone& zone, const TrapRules& rules,
+                            const EntitySpawn& flamethrower,
+                            std::vector<std::string>& errors) const;
 
     // Verifica la cantidad de trampas de un tipo en un nivel
     void check_trap_count(const Zone& zone, const std::string& label, std::size_t count,

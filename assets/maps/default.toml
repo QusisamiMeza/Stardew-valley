@@ -560,25 +560,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -673,25 +677,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -786,25 +794,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -899,25 +911,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -1012,25 +1028,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -1125,25 +1145,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -1238,25 +1262,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -1351,25 +1379,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -1464,25 +1496,29 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5
 
@@ -1577,24 +1613,28 @@ y = 1.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 2.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
-label = "flamethrower"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
 x = 5.5
 y = 0.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 6.5
 y = 3.5
 
 [[zones.entities]]
 kind = "trap"
 label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
 x = 1.5
 y = 4.5

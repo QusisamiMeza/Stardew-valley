@@ -229,6 +229,8 @@ bool MapEditor::has_enemy_spawn(int row, int col) const {
     return spawn != nullptr && spawn->label == ENEMY_SPAWN_LABEL;
 }
 
+TrapRules MapEditor::trap_rules() const { return TrapRules(edited_map, current_zone()); }
+
 bool MapEditor::has_wall(int row, int col) const {
     return current_zone().has_tile_at(uint16_t(col), uint16_t(row), TileLayer::WALL);
 }
@@ -261,7 +263,7 @@ bool MapEditor::is_dungeon_level() const {
 void MapEditor::remove_trap(int row, int col, const std::string& label) {
     const EntitySpawn* trap =
             current_zone().find_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
-    if (trap == nullptr || trap->label != label) {
+    if (trap == nullptr || !trap->label.starts_with(label)) {
         return;
     }
 

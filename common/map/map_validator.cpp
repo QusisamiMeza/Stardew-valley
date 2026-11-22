@@ -8,7 +8,10 @@
 #include <set>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
+
+#include "trap_rules.h"
 
 // Nombres de cada tipo de zona, para los mensajes de error.
 const std::map<ZoneType, std::string> ZONE_TYPE_LABELS = {
@@ -258,6 +261,7 @@ void MapValidator::check_dungeon_enemy_spawns(const Map& map,
 
 void MapValidator::check_dungeon_traps(const Map& map, std::vector<std::string>& errors) const {
     for (const Zone& zone: map.zones()) {
+        const TrapRules rules(map, zone);
         std::size_t spikes = 0;
         std::size_t flamethrowers = 0;
         for (const EntitySpawn& entity: zone.entities()) {
@@ -273,13 +277,14 @@ void MapValidator::check_dungeon_traps(const Map& map, std::vector<std::string>&
                 if (zone.is_solid_at(x, y)) {
                     errors.push_back(zone_label(zone) + ": los pinches" + cell +
                                      " están sobre una celda sólida");
+                } else if (rules.is_reserved(x, y)) {
+                    errors.push_back(zone_label(zone) + ": los pinches" + cell +
+                                     " están sobre la llegada de un portal o la salida al nivel "
+                                     "siguiente");
                 }
-            } else if (entity.label == TRAP_FLAMETHROWER_LABEL) {
+            } else if (entity.label.starts_with(TRAP_FLAMETHROWER_LABEL)) {
                 ++flamethrowers;
-                if (!zone.in_bounds(x, y) || !zone.has_tile_at(x, y, TileLayer::WALL)) {
-                    errors.push_back(zone_label(zone) + ": el lanzallamas" + cell +
-                                     " no está sobre una pared");
-                }
+                check_flamethrower(zone, rules, entity, errors);
             } else {
                 errors.push_back(zone_label(zone) + ": la trampa '" + entity.label + "'" + cell +
                                  " no es un tipo de trampa conocido");
@@ -298,6 +303,35 @@ void MapValidator::check_dungeon_traps(const Map& map, std::vector<std::string>&
 
         check_trap_count(zone, TRAP_SPIKES_LABEL, spikes, errors);
         check_trap_count(zone, TRAP_FLAMETHROWER_LABEL, flamethrowers, errors);
+    }
+}
+
+void MapValidator::check_flamethrower(const Zone& zone, const TrapRules& rules,
+                                      const EntitySpawn& flamethrower,
+                                      std::vector<std::string>& errors) const {
+    const int x = static_cast<int>(std::floor(flamethrower.x));
+    const int y = static_cast<int>(std::floor(flamethrower.y));
+    const std::string label = zone_label(zone) + ": el lanzallamas en (" + std::to_string(x) +
+                              ", " + std::to_string(y) + ")";
+
+    if (!zone.in_bounds(uint16_t(x), uint16_t(y)) ||
+        !zone.has_tile_at(uint16_t(x), uint16_t(y), TileLayer::WALL)) {
+        errors.push_back(label + " no está sobre una pared");
+    }
+
+    const std::optional<std::pair<int, int>> flame = rules.flame_target(x, y, flamethrower.label);
+    if (!flame) {
+        errors.push_back(label + " no indica hacia dónde dispara ('" + flamethrower.label + "')");
+        return;
+    }
+
+    const auto [flame_x, flame_y] = *flame;
+    if (flame_x < 0 || flame_y < 0 || !zone.in_bounds(uint16_t(flame_x), uint16_t(flame_y)) ||
+        zone.is_solid_at(uint16_t(flame_x), uint16_t(flame_y))) {
+        errors.push_back(label + " no tiene hacia dónde disparar");
+    } else if (!rules.is_valid_flame_target(flame_x, flame_y)) {
+        errors.push_back(label + " dispara sobre una celda protegida u ocupada (" +
+                         std::to_string(flame_x) + ", " + std::to_string(flame_y) + ")");
     }
 }
 
