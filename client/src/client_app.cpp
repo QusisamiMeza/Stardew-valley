@@ -40,6 +40,7 @@ int ClientApp::run(const LauncherResult& result) {
 
         WorldSnapshot last_snapshot{};
         Inventory last_inventory{};
+        CommunityCenterStatus last_community{};
 
         InputRouter router(network);
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
@@ -62,6 +63,11 @@ int ClientApp::run(const LauncherResult& result) {
             Inventory inventory;
             while (network.try_pop_inventory(inventory)) {
                 last_inventory = std::move(inventory);
+            }
+
+            CommunityCenterStatus community;
+            while (network.try_pop_community_status(community)) {
+                last_community = std::move(community);
             }
 
             ChatMessage chat;

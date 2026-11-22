@@ -19,6 +19,7 @@ private:
     Queue<MultiplayerStatus> multiplayer_queue;
     Queue<ChatMessage> chat_queue;
     Queue<GameEvents> events_queue;
+    Queue<CommunityCenterStatus> community_queue;
 
     SenderThread sender;
     ReceiverThread receiver;
@@ -45,6 +46,7 @@ public:
     void send_chat(const ChatMessage& message);
     bool try_pop_chat(ChatMessage& message);
     bool try_pop_game_events(GameEvents& events);
+    bool try_pop_community_status(CommunityCenterStatus& status);
 };
 
 #endif
