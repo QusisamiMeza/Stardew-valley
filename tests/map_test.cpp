@@ -109,7 +109,8 @@ protected:
 
         for (uint8_t level = 1; level <= 10; ++level) {
             const uint16_t next_zone = level < 10 ? level_id(level + 1) : ZONE_DUNGEON_ENTRANCE;
-            Zone dungeon(level_id(level), ZoneType::DUNGEON, level, 4, 4);
+            // 4x6: las dos filas de abajo dejan lugar a los lanzallamas
+            Zone dungeon(level_id(level), ZoneType::DUNGEON, level, 4, 6);
             dungeon.add_entity(EntitySpawn{EntityKind::PORTAL, 1.5f, 1.5f, ZONE_DUNGEON_ENTRANCE,
                                            1.5f, 1.5f, PORTAL_EXIT_LABEL, ""});
             dungeon.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, next_zone, 1.5f, 2.5f,
@@ -122,7 +123,26 @@ protected:
                 dungeon.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, x, y, 0, 0.0f, 0.0f,
                                                ENEMY_SPAWN_LABEL, ""});
             }
+            // MIN_TRAPS_PER_TYPE_PER_LEVEL (2) de cada tipo: lanzallamas sobre las paredes de
+            // (0, 5) y (1, 5) disparando hacia arriba, a (0, 4) y (1, 4), y pinches en celdas
+            // libres
+            for (float x: {0.5f, 1.5f}) {
+                dungeon.add_entity(EntitySpawn{EntityKind::TRAP, x, 5.5f, 0, 0.0f, 0.0f,
+                                               TRAP_FLAMETHROWER_UP_LABEL, ""});
+            }
+            for (const auto& [x, y]: {std::pair{0.5f, 2.5f}, std::pair{3.5f, 3.5f}}) {
+                dungeon.add_entity(
+                        EntitySpawn{EntityKind::TRAP, x, y, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+            }
             map.add_zone(dungeon);
+        }
+
+        // Las paredes de los lanzallamas (la zona tiene la paleta del mapa recién al agregarla)
+        const uint16_t wall = map.add_tile(Tile{"dungeon_wall", TileLayer::WALL, true, "", "DW"});
+        for (uint8_t level = 1; level <= 10; ++level) {
+            Zone& dungeon = *map.find_zone(level_id(level));
+            dungeon.set_tile(0, 5, TileLayer::WALL, wall);
+            dungeon.set_tile(1, 5, TileLayer::WALL, wall);
         }
         return map;
     }
@@ -170,7 +190,7 @@ TEST_F(MapTest, PaletteDeclaresEveryTile) {
     const Map map = parser.load(default_map_path());
 
     const std::vector<Tile>& palette = map.palette();
-    ASSERT_EQ(palette.size(), 10u);
+    ASSERT_EQ(palette.size(), 11u);
 
     EXPECT_EQ(map.tile_index_of("grass"), 0);
     EXPECT_EQ(map.tile_index_of("water"), 4);
@@ -1355,4 +1375,94 @@ TEST_F(MapTest, EnemySpawnOnSolidCellIsInvalid) {
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "spawn de enemigos en (3, 0) está sobre una celda"));
+}
+
+TEST_F(MapTest, SpikesOnSolidCellIsInvalid) {
+    Map map = make_minimal_valid_map();
+    const uint16_t rock = map.add_tile(Tile{"rock", TileLayer::FOREGROUND, true, "", "rk"});
+    map.zones()[level_id(1)].set_tile(0, 2, TileLayer::FOREGROUND, rock);  // celda de pinches
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "los pinches en (0, 2) están sobre una celda sólida"));
+}
+
+TEST_F(MapTest, FlamethrowerWithoutWallIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[level_id(1)].clear_tile(0, 5, TileLayer::WALL);  // pared de un lanzallamas
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "el lanzallamas en (0, 5) no está sobre una pared"));
+}
+
+TEST_F(MapTest, TrapInTownIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[ZONE_TOWN].add_entity(
+            EntitySpawn{EntityKind::TRAP, 3.5f, 3.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "pueblo 3: las trampas solo van en los niveles"));
+}
+
+TEST_F(MapTest, DungeonLevelWithTooFewTrapsIsInvalid) {
+    Map map = make_minimal_valid_map();
+    Zone& level1 = map.zones()[level_id(1)];
+    level1.remove_entity_at(EntityKind::TRAP, 0, 2);  // queda 1 pinche
+    level1.remove_entity_at(EntityKind::TRAP, 0, 5);  // queda 1 lanzallamas
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 1: tiene 1 trampas 'spikes'"));
+    EXPECT_TRUE(has_error_containing(errors, "mazmorra nivel 1: tiene 1 trampas 'flamethrower'"));
+}
+
+TEST_F(MapTest, UnknownTrapLabelIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[level_id(1)].add_entity(
+            EntitySpawn{EntityKind::TRAP, 3.5f, 2.5f, 0, 0.0f, 0.0f, "arrows", ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "la trampa 'arrows' en (3, 2) no es un tipo"));
+}
+
+// Sin una celda transitable del lado al que dispara, el lanzallamas no tiene hacia dónde disparar
+TEST_F(MapTest, FlamethrowerWithNowhereToShootIsInvalid) {
+    Map map = make_minimal_valid_map();
+    const uint16_t wall = map.add_tile(Tile{"dungeon_wall", TileLayer::WALL, true, "", "DW"});
+    map.zones()[level_id(1)].set_tile(0, 4, TileLayer::WALL, wall);  // donde pega el de (0, 5)
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "el lanzallamas en (0, 5) no tiene hacia dónde"));
+}
+
+// La celda de llegada de un portal ((1, 2) en cada nivel) no puede recibir el fuego
+TEST_F(MapTest, FlamethrowerShootingAPortalArrivalIsInvalid) {
+    Map map = make_minimal_valid_map();
+    const uint16_t wall = map.add_tile(Tile{"dungeon_wall", TileLayer::WALL, true, "", "DW"});
+    Zone& level1 = map.zones()[level_id(1)];
+    level1.set_tile(1, 3, TileLayer::WALL, wall);
+    level1.add_entity(EntitySpawn{EntityKind::TRAP, 1.5f, 3.5f, 0, 0.0f, 0.0f,
+                                  TRAP_FLAMETHROWER_UP_LABEL, ""});  // pega en (1, 2)
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "el lanzallamas en (1, 3) dispara sobre una celda"));
+}
+
+TEST_F(MapTest, SpikesOnAPortalArrivalAreInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[level_id(1)].add_entity(
+            EntitySpawn{EntityKind::TRAP, 1.5f, 2.5f, 0, 0.0f, 0.0f, TRAP_SPIKES_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "los pinches en (1, 2) están sobre la llegada"));
+}
+
+TEST_F(MapTest, FlamethrowerWithoutDirectionIsInvalid) {
+    Map map = make_minimal_valid_map();
+    const uint16_t wall = map.add_tile(Tile{"dungeon_wall", TileLayer::WALL, true, "", "DW"});
+    Zone& level1 = map.zones()[level_id(1)];
+    level1.set_tile(2, 5, TileLayer::WALL, wall);
+    level1.add_entity(
+            EntitySpawn{EntityKind::TRAP, 2.5f, 5.5f, 0, 0.0f, 0.0f, TRAP_FLAMETHROWER_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "el lanzallamas en (2, 5) no indica hacia dónde"));
 }

@@ -78,6 +78,12 @@ add_executable(client
       src/game/render/enemy_renderer.cpp
       src/game/render/projectile_renderer.cpp
       src/game/render/day_night_overlay.cpp
+      src/game/input/bundle_input.cpp
+      src/game/render/nine_slice.cpp
+      src/game/community_center/bundle_panel.cpp
+      src/game/community_center/donation_commands.cpp
+      src/game/render/close_button.cpp
+
       src/game/input/gift_input.cpp
       src/game/gift/gift_prompt.cpp
       src/game/input/slot_picker.cpp

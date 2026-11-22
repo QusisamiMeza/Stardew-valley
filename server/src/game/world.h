@@ -51,6 +51,7 @@ struct WorldDayReport {
 struct WorldUpdateResult {
     bool day_ended = false;
     std::vector<uint32_t> inventory_changed_players;
+    bool combat_bundle_updated = false;
 };
 
 // Representa el estado del mundo de una partida y gestiona el movimiento,
@@ -211,6 +212,11 @@ private:
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
     Rng rng;
+
+    // Se activa dentro del tick si register_enemy_kill o register_skull_survived
+    // reportan un cambio de estado en el bundle de combate. Se lee en update() y
+    // se resetea al principio de cada tick.
+    bool combat_bundle_changed = false;
 
     // Retorna la zona donde se encuentra un jugador.
     const Zone* zone_of(const Player& player_ref) const;

@@ -164,37 +164,52 @@ bool CommunityCenter::donate_gold(uint32_t amount, CommunityRewardContext& conte
     return true;
 }
 
-void CommunityCenter::register_enemy_kill(const DeathEvent& death,
+bool CommunityCenter::register_enemy_kill(const DeathEvent& death,
                                           CommunityRewardContext& context) {
     Bundle* bundle = find_bundle(BundleType::COMBAT);
     CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(bundle);
     if (combat_bundle == nullptr || combat_bundle->is_completed()) {
-        return;
+        return false;
     }
 
     const auto handler_it = kill_handlers.find(death.type);
     if (handler_it == kill_handlers.end()) {
-        return;
+        return false;
     }
+
+    const bool skeletons_before = combat_bundle->has_skeletons_completed();
+    const bool vampires_before = combat_bundle->has_vampires_completed();
+    const bool orcs_before = combat_bundle->has_orcs_completed();
+    const bool skull_before = combat_bundle->has_skull_completed();
 
     handler_it->second(*combat_bundle, death);
     if (combat_bundle->is_completed()) {
         combat_bundle->apply_reward(context);
+        return true;
     }
+
+    return skeletons_before != combat_bundle->has_skeletons_completed() ||
+           vampires_before != combat_bundle->has_vampires_completed() ||
+           orcs_before != combat_bundle->has_orcs_completed() ||
+           skull_before != combat_bundle->has_skull_completed();
 }
 
-void CommunityCenter::register_skull_survived(uint32_t player_id,
+bool CommunityCenter::register_skull_survived(uint32_t player_id,
                                               CommunityRewardContext& context) {
     Bundle* bundle = find_bundle(BundleType::COMBAT);
     CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(bundle);
     if (combat_bundle == nullptr || combat_bundle->is_completed()) {
-        return;
+        return false;
     }
 
+    const bool skull_before = combat_bundle->has_skull_completed();
     combat_bundle->register_skull_survived(player_id);
     if (combat_bundle->is_completed()) {
         combat_bundle->apply_reward(context);
+        return true;
     }
+
+    return skull_before != combat_bundle->has_skull_completed();
 }
 
 void CommunityCenter::complete_bundle(BundleType bundle_type, CommunityRewardContext& context) {

@@ -14,6 +14,7 @@
 #include "game/social/chat_manager.h"
 #include "persistence/save_repository.h"
 
+#include "game/town/community_center_status_mapper.h"
 #include "game_limits.h"
 
 constexpr auto TICK = std::chrono::milliseconds(62);
@@ -31,6 +32,7 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         current_tick(0),
         event_log(),
         world(std::move(world_map), event_log, config),
+        cc_status_mapper(),
         chat_manager(world, delegate),
         cheat_manager(world),
         gift_manager(world, delegate, event_log),
@@ -88,6 +90,10 @@ void GameLoop::run() {
         gift_manager.update_distances();
 
         victory_manager.check_victory();
+
+        if (result.combat_bundle_updated) {
+            broadcast_community_center_status();
+        }
 
         if (result.day_ended) {
             const WorldDayReport report = world.advance_day();
@@ -229,6 +235,10 @@ void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float targ
 
 void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
     cheat_manager.handle(client_id, payload);
+    if (payload.type == CheatType::COMPLETE_BUNDLE ||
+        payload.type == CheatType::COMPLETE_ALL_BUNDLES) {
+        broadcast_community_center_status();
+    }
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
@@ -250,6 +260,10 @@ void GameLoop::handle_payload(uint32_t client_id, const ChatMessage& payload) {
     // semillas), asi que el inventario se reenvia despues de procesarlos.
     if (payload.type == ChatMessageType::NPC_COMMAND) {
         send_inventory_to(client_id);
+    }
+    if (payload.type == ChatMessageType::PUBLIC && payload.message.rfind("/donar", 0) == 0) {
+        send_inventory_to(client_id);
+        broadcast_community_center_status();
     }
 }
 
@@ -317,6 +331,7 @@ void GameLoop::admit_player(uint32_t client_id, const std::string& username,
 
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, username);
     send_inventory_to(client_id);
+    send_community_center_status_to(client_id);
     victory_manager.notify_late_joiner(client_id);
     persistence.persist(metadata, world, pending_players, match_code);
 }
@@ -328,4 +343,16 @@ void GameLoop::send_inventory_to(uint32_t client_id) {
     }
 
     delegate.send_inventory(client_id, player->to_inventory());
+}
+
+void GameLoop::send_community_center_status_to(uint32_t client_id) {
+    const CommunityCenterStatus status =
+            cc_status_mapper.map(world.get_town().get_community_center());
+    delegate.send_community_center_status(client_id, status);
+}
+
+void GameLoop::broadcast_community_center_status() {
+    const CommunityCenterStatus status =
+            cc_status_mapper.map(world.get_town().get_community_center());
+    delegate.broadcast_community_center_status(status);
 }

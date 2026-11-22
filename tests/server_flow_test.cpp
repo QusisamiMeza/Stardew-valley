@@ -94,6 +94,10 @@ protected:
             return false;
         }
         client.receive_inventory();
+        if (client.receive_event_type() != ServerEventType::COMMUNITY_CENTER_STATUS) {
+            return false;
+        }
+        client.receive_community_center_status();
         return true;
     }
 
@@ -192,6 +196,8 @@ protected:
                 client.receive_world_snapshot();
             } else if (type == ServerEventType::JOIN_RESPONSE) {
                 client.receive_join_response();
+            } else if (type == ServerEventType::COMMUNITY_CENTER_STATUS) {
+                client.receive_community_center_status();
             } else if (type == ServerEventType::INVENTORY_UPDATE) {
                 return client.receive_inventory();
             } else {
@@ -210,6 +216,8 @@ protected:
                 client.receive_world_snapshot();
             } else if (type == ServerEventType::JOIN_RESPONSE) {
                 client.receive_join_response();
+            } else if (type == ServerEventType::COMMUNITY_CENTER_STATUS) {
+                client.receive_community_center_status();
             } else if (type == ServerEventType::CHAT_BROADCAST) {
                 return client.receive_chat_message();
             } else {
@@ -233,6 +241,8 @@ protected:
                 client.receive_world_snapshot();
             } else if (type == ServerEventType::JOIN_RESPONSE) {
                 client.receive_join_response();
+            } else if (type == ServerEventType::COMMUNITY_CENTER_STATUS) {
+                client.receive_community_center_status();
             } else if (type == ServerEventType::CHAT_BROADCAST) {
                 const ChatMessage chat = client.receive_chat_message();
                 chats.push_back(chat);

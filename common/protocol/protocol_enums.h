@@ -32,6 +32,7 @@ enum class ServerEventType : uint8_t {
     MULTIPLAYER_STATUS = 0x09,
     GAME_EVENTS = 0x0A,
     CHEST_CONTENTS = 0x0C
+    COMMUNITY_CENTER_STATUS = 0x0B
 };
 
 enum class GameEventType : uint8_t {

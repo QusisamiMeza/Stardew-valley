@@ -40,3 +40,7 @@ void Sender::send_payload(const GameList& payload) { protocol.send_game_list(pay
 void Sender::send_payload(const MultiplayerStatus& status) {
     protocol.send_multiplayer_status(status);
 }
+
+void Sender::send_payload(const CommunityCenterStatus& status) {
+    protocol.send_community_center_status(status);
+}

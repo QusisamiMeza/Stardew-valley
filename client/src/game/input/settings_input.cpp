@@ -37,6 +37,12 @@ bool SettingsInput::handle_open(const SDL_Event& event) {
     }
 
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
+        menu.hit_close(event.button.x, event.button.y)) {
+        menu.close();
+        return true;
+    }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
         menu.hit_gear(event.button.x, event.button.y)) {
         menu.toggle();
         return true;
@@ -45,6 +51,14 @@ bool SettingsInput::handle_open(const SDL_Event& event) {
     if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
         menu.hit_multiplayer_button(event.button.x, event.button.y)) {
         network.enable_multiplayer();
+        return true;
+    }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
+        menu.hit_exit(event.button.x, event.button.y)) {
+        SDL_Event quit{};
+        quit.type = SDL_QUIT;
+        SDL_PushEvent(&quit);
         return true;
     }
 

@@ -5,6 +5,7 @@
 #include <map>
 
 #include "messages/chat_message.h"
+#include "messages/community_center_status.h"
 #include "messages/game_events.h"
 #include "messages/inventory.h"
 #include "messages/multiplayer_status.h"
@@ -21,6 +22,7 @@ private:
     Queue<MultiplayerStatus>& multiplayer_queue;
     Queue<ChatMessage>& chat_queue;
     Queue<GameEvents>& events_queue;
+    Queue<CommunityCenterStatus>& community_queue;
     ClientProtocol& protocol;
 
     std::map<ServerEventType, std::function<void()>> handlers;
@@ -29,7 +31,8 @@ private:
 public:
     ReceiverThread(Queue<WorldSnapshot>& receive_queue, Queue<Inventory>& inventory_queue,
                    Queue<MultiplayerStatus>& multiplayer_queue, Queue<ChatMessage>& chat_queue,
-                   Queue<GameEvents>& events_queue, ClientProtocol& protocol);
+                   Queue<GameEvents>& events_queue, Queue<CommunityCenterStatus>& community_queue,
+                   ClientProtocol& protocol);
 
     void run() override;
 };

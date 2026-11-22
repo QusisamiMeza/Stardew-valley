@@ -23,6 +23,9 @@ private:
     ProjectileSnapshot receive_projectile_snapshot();
     MineralSnapshot receive_mineral_snapshot();
     InventorySlot receive_inventory_slot();
+    BundleItemStatus receive_bundle_item_status();
+    CombatRequirementStatus receive_combat_requirement_status();
+    BundleStatus receive_bundle_status();
     GameEvent receive_game_event();
     WorldInfo receive_world_info();
     GameInfo receive_game_info();
@@ -43,6 +46,10 @@ public:
     void send_list_games(const std::string& username = "");
     void send_enable_multiplayer();
 
+    // true si el stream de envio o de recepcion fue cerrado, ya sea por un
+    // shutdown propio o porque el peer cerro la conexion.
+    bool is_connection_closed() const;
+
     // Recepciones (s->c)
 
     ServerEventType receive_event_type();
@@ -55,6 +62,7 @@ public:
     WorldList receive_world_list();
     GameList receive_game_list();
     MultiplayerStatus receive_multiplayer_status();
+    CommunityCenterStatus receive_community_center_status();
 
     ClientProtocol(const ClientProtocol&) = delete;
     ClientProtocol& operator=(const ClientProtocol&) = delete;

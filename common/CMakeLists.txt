@@ -9,6 +9,7 @@ add_library(common_map STATIC
     map/map_parser.cpp
     map/map_validator.cpp
     map/map_writer.cpp
+    map/trap_rules.cpp
 )
 
 target_include_directories(common_map PUBLIC

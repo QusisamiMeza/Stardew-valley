@@ -12,7 +12,7 @@ ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
         events_queue(),
         sender(send_queue, protocol),
         receiver(receive_queue, inventory_queue, multiplayer_queue, chat_queue, events_queue,
-                 protocol) {}
+                 community_queue, protocol) {}
 
 void ClientNetwork::start() {
     sender.start();
@@ -26,6 +26,7 @@ void ClientNetwork::stop() {
     multiplayer_queue.close();
     chat_queue.close();
     events_queue.close();
+    community_queue.close();
     protocol.close();
 
     sender.stop();
@@ -96,3 +97,9 @@ bool ClientNetwork::try_pop_chat(ChatMessage& message) { return chat_queue.try_p
 bool ClientNetwork::try_pop_game_events(GameEvents& events) { return events_queue.try_pop(events); }
 
 void ClientNetwork::send_cheat(const Cheat& cheat) { send_queue.push(cheat); }
+
+bool ClientNetwork::try_pop_community_status(CommunityCenterStatus& status) {
+    return community_queue.try_pop(status);
+}
+
+bool ClientNetwork::is_connected() const { return receiver.is_alive(); }

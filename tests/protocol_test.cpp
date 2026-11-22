@@ -1086,3 +1086,114 @@ TEST_F(ProtocolTest, MultiplayerStatus_AllFieldsRoundTrip) {
     EXPECT_EQ(received.status, sent.status);
     EXPECT_EQ(received.invite_code, sent.invite_code);
 }
+
+// ============================================================
+// COMMUNITY CENTER STATUS (servidor -> cliente)
+// ============================================================
+
+TEST_F(ProtocolTest, CommunityCenterStatus_EmptyRoundTrip) {
+    CommunityCenterStatus sent{.is_completed = false, .bundles = {}};
+
+    server_proto->send_community_center_status(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+
+    CommunityCenterStatus received = client_proto->receive_community_center_status();
+    EXPECT_FALSE(received.is_completed);
+    EXPECT_TRUE(received.bundles.empty());
+}
+
+TEST_F(ProtocolTest, CommunityCenterStatus_FullRoundTrip) {
+    BundleItemStatus strawberry_item{
+            .item_type = ItemType::STRAWBERRY,
+            .minimum_quality = Quality::GOOD,
+            .required_quantity = 5,
+            .donated_quantity = 2,
+            .remaining_quantity = 3,
+    };
+    BundleItemStatus egg_item{
+            .item_type = ItemType::EGG,
+            .minimum_quality = Quality::BASE,
+            .required_quantity = 10,
+            .donated_quantity = 10,
+            .remaining_quantity = 0,
+    };
+
+    BundleStatus crops_bundle{
+            .type = BundleType::CROPS,
+            .is_completed = false,
+            .items = {strawberry_item, egg_item},
+            .required_gold = 0,
+            .donated_gold = 0,
+            .remaining_gold = 0,
+            .combat_requirements = {},
+    };
+
+    BundleStatus money_bundle{
+            .type = BundleType::MONEY,
+            .is_completed = true,
+            .items = {},
+            .required_gold = 2500,
+            .donated_gold = 2500,
+            .remaining_gold = 0,
+            .combat_requirements = {},
+    };
+
+    CombatRequirementStatus skeleton_combat{
+            .enemy_type = EnemyType::SKELETON,
+            .is_completed = true,
+    };
+    CombatRequirementStatus vampire_combat{
+            .enemy_type = EnemyType::MALE_VAMPIRE,
+            .is_completed = false,
+    };
+
+    BundleStatus combat_bundle{
+            .type = BundleType::COMBAT,
+            .is_completed = false,
+            .items = {},
+            .required_gold = 0,
+            .donated_gold = 0,
+            .remaining_gold = 0,
+            .combat_requirements = {skeleton_combat, vampire_combat},
+    };
+
+    CommunityCenterStatus sent{
+            .is_completed = false,
+            .bundles = {crops_bundle, money_bundle, combat_bundle},
+    };
+
+    server_proto->send_community_center_status(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::COMMUNITY_CENTER_STATUS);
+
+    CommunityCenterStatus received = client_proto->receive_community_center_status();
+    EXPECT_FALSE(received.is_completed);
+    ASSERT_EQ(received.bundles.size(), 3u);
+
+    EXPECT_EQ(received.bundles[0].type, BundleType::CROPS);
+    EXPECT_FALSE(received.bundles[0].is_completed);
+    ASSERT_EQ(received.bundles[0].items.size(), 2u);
+    EXPECT_EQ(received.bundles[0].items[0].item_type, ItemType::STRAWBERRY);
+    EXPECT_EQ(received.bundles[0].items[0].minimum_quality, Quality::GOOD);
+    EXPECT_EQ(received.bundles[0].items[0].required_quantity, 5u);
+    EXPECT_EQ(received.bundles[0].items[0].donated_quantity, 2u);
+    EXPECT_EQ(received.bundles[0].items[0].remaining_quantity, 3u);
+    EXPECT_EQ(received.bundles[0].items[1].item_type, ItemType::EGG);
+    EXPECT_EQ(received.bundles[0].items[1].minimum_quality, Quality::BASE);
+    EXPECT_EQ(received.bundles[0].items[1].required_quantity, 10u);
+    EXPECT_EQ(received.bundles[0].items[1].donated_quantity, 10u);
+    EXPECT_EQ(received.bundles[0].items[1].remaining_quantity, 0u);
+
+    EXPECT_EQ(received.bundles[1].type, BundleType::MONEY);
+    EXPECT_TRUE(received.bundles[1].is_completed);
+    EXPECT_EQ(received.bundles[1].required_gold, 2500u);
+    EXPECT_EQ(received.bundles[1].donated_gold, 2500u);
+    EXPECT_EQ(received.bundles[1].remaining_gold, 0u);
+
+    EXPECT_EQ(received.bundles[2].type, BundleType::COMBAT);
+    EXPECT_FALSE(received.bundles[2].is_completed);
+    ASSERT_EQ(received.bundles[2].combat_requirements.size(), 2u);
+    EXPECT_EQ(received.bundles[2].combat_requirements[0].enemy_type, EnemyType::SKELETON);
+    EXPECT_TRUE(received.bundles[2].combat_requirements[0].is_completed);
+    EXPECT_EQ(received.bundles[2].combat_requirements[1].enemy_type, EnemyType::MALE_VAMPIRE);
+    EXPECT_FALSE(received.bundles[2].combat_requirements[1].is_completed);
+}

@@ -96,7 +96,8 @@ void AssetsSet::load_assets() {
             }
 
             if (asset_info.entity && (asset_info.entity->kind == EntityKind::PORTAL ||
-                                      asset_info.entity->kind == EntityKind::BUNDLE)) {
+                                      asset_info.entity->kind == EntityKind::BUNDLE ||
+                                      asset_info.entity->kind == EntityKind::TRAP)) {
                 asset_info.entity->label = label_from_file_name(id);
             }
 

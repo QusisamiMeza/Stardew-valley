@@ -21,6 +21,9 @@ private:
     void send_projectile_snapshot(const ProjectileSnapshot& proj);
     void send_mineral_snapshot(const MineralSnapshot& mineral);
     void send_inventory_slot(const InventorySlot& slot);
+    void send_bundle_item_status(const BundleItemStatus& status);
+    void send_combat_requirement_status(const CombatRequirementStatus& status);
+    void send_bundle_status(const BundleStatus& status);
     void send_game_event(const GameEvent& event);
     void send_world_info(const WorldInfo& info);
     void send_game_info(const GameInfo& info);
@@ -57,6 +60,7 @@ public:
     void send_day_ended();
     void send_game_over();
     void send_multiplayer_status(const MultiplayerStatus& dto);
+    void send_community_center_status(const CommunityCenterStatus& dto);
 
     ServerProtocol(const ServerProtocol&) = delete;
     ServerProtocol& operator=(const ServerProtocol&) = delete;

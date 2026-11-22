@@ -12,11 +12,6 @@ enum class TrapType : uint8_t {
     FLAMETHROWER,
 };
 
-struct FlameSetup {
-    TilePos damage_tile;
-    Direction facing = Direction::NONE;
-};
-
 struct Trap {
     uint32_t id = 0;
     TrapType type = TrapType::SPIKES;

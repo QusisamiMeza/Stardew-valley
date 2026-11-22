@@ -1,5 +1,7 @@
 #include "tools/entity_placer.h"
 
+#include <string>
+
 #include "model/map_editor.h"
 #include "ui/editor_dialogs.h"
 
@@ -17,6 +19,67 @@ void EntityPlacer::place_entity(int row, int col) {
         return;
     }
 
+    if (asset.info.entity->kind == EntityKind::TRAP) {
+        place_trap(row, col);
+        return;
+    }
+
+    add_selected_entity(row, col);
+}
+
+void EntityPlacer::place_trap(int row, int col) {
+    if (!editor.can_place_traps()) {
+        dialogs.show_warning("Trampa",
+                             "Las trampas solo van en los niveles 1 a 10 de la mazmorra.");
+        return;
+    }
+
+    const std::string label = editor.selected_asset()->info.entity->label.toStdString();
+    if (label == TRAP_SPIKES_LABEL) {
+        place_spikes(row, col);
+    } else if (label.starts_with(TRAP_FLAMETHROWER_LABEL)) {
+        place_flamethrower(row, col, label);
+    }
+}
+
+void EntityPlacer::place_spikes(int row, int col) {
+    if (!editor.is_walkable(row, col) || is_occupied(row, col) ||
+        editor.trap_rules().is_reserved(col, row)) {
+        dialogs.show_warning("Trampa", "Los pinches tienen que ir en una celda transitable y sin "
+                                       "otra entidad, que no sea la llegada de un portal ni el "
+                                       "acceso al nivel siguiente.");
+        return;
+    }
+
+    add_selected_entity(row, col);
+}
+
+void EntityPlacer::place_flamethrower(int row, int col, const std::string& label) {
+    if (!editor.has_wall(row, col) || is_occupied(row, col)) {
+        dialogs.show_warning("Trampa", "El lanzallamas tiene que ir sobre una pared, sin otra "
+                                       "entidad.");
+        return;
+    }
+
+    const TrapRules rules = editor.trap_rules();
+    const auto flame = rules.flame_target(col, row, label);
+    if (!flame || !rules.is_valid_flame_target(flame->first, flame->second)) {
+        dialogs.show_warning("Trampa", "El lanzallamas no puede disparar hacia ese lado: la celda "
+                                       "tiene que ser transitable y libre, y no puede ser la "
+                                       "llegada de un portal ni el acceso al siguiente nivel.");
+        return;
+    }
+
+    add_selected_entity(row, col);
+}
+
+bool EntityPlacer::is_occupied(int row, int col) const {
+    return editor.has_portal(row, col) ||
+           (editor.entity_at(row, col) != nullptr && !editor.has_enemy_spawn(row, col));
+}
+
+void EntityPlacer::add_selected_entity(int row, int col) {
+    const MapEditor::SelectedAsset& asset = *editor.selected_asset();
     EntitySpawn entity;
     entity.kind = asset.info.entity->kind;
     entity.x = col + 0.5f;
