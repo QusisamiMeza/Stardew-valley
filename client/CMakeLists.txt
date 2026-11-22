@@ -82,6 +82,7 @@ add_executable(client
       src/game/render/nine_slice.cpp
       src/game/render/nine_slice.cpp
       src/game/community_center/bundle_panel.cpp
+      src/game/community_center/donation_commands.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

@@ -46,7 +46,7 @@ int ClientApp::run(const LauncherResult& result) {
         InputRouter router(network);
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
-        router.add_layer(std::make_unique<BundleInput>(game_renderer, last_snapshot,
+        router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));

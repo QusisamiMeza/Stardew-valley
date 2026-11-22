@@ -1,6 +1,7 @@
 #include "bundle_input.h"
 
 #include <optional>
+#include <string>
 #include <unordered_set>
 
 namespace {
@@ -8,9 +9,9 @@ const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTIN
                                               SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
 }  // namespace
 
-BundleInput::BundleInput(const GameRenderer& renderer, const WorldSnapshot& snapshot,
-                         BundlePanel& panel):
-        renderer(renderer), snapshot(snapshot), panel(panel) {}
+BundleInput::BundleInput(ClientNetwork& network, const GameRenderer& renderer,
+                         const WorldSnapshot& snapshot, BundlePanel& panel):
+        network(network), renderer(renderer), snapshot(snapshot), panel(panel), commands() {}
 
 bool BundleInput::handle_event(const SDL_Event& event) {
     return panel.is_open() ? handle_open(event) : try_open(event);
@@ -36,5 +37,27 @@ bool BundleInput::handle_open(const SDL_Event& event) {
         panel.close();
         return true;
     }
+
+    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
+        if (panel.adjust_amount(event.button.x, event.button.y)) {
+            return true;
+        }
+        if (panel.hit_donate(event.button.x, event.button.y)) {
+            donate();
+            return true;
+        }
+    }
+
     return SWALLOWED.count(event.type) > 0;
+}
+
+void BundleInput::donate() {
+    const std::optional<BundleType> bundle = panel.current();
+    if (!bundle) {
+        return;
+    }
+    for (const std::string& command: commands.for_items(*bundle, panel.amounts())) {
+        network.send_chat(ChatMessage{ChatMessageType::PUBLIC, "", "", command});
+    }
+    panel.clear_amounts();
 }

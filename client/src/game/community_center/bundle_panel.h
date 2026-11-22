@@ -1,6 +1,7 @@
 #ifndef BUNDLE_PANEL_H
 #define BUNDLE_PANEL_H
 
+#include <map>
 #include <optional>
 #include <string>
 #include <vector>
@@ -13,13 +14,20 @@
 
 class BundlePanel {
 public:
-    BundlePanel(SDL2pp::Texture& panel, TextRenderer& text);
+    BundlePanel(SDL2pp::Texture& panel, SDL2pp::Texture& slot_frame, SDL2pp::Texture& minus_icon,
+                SDL2pp::Texture& plus_icon, TextRenderer& text);
 
     void open(BundleType type);
     void close();
     bool is_open() const;
+    std::optional<BundleType> current() const;
 
-    void draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& status) const;
+    void draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& status);
+
+    bool adjust_amount(int x, int y);  // true si el click cayó en un + o un -
+    bool hit_donate(int x, int y) const;
+    const std::map<ItemType, uint32_t>& amounts() const;
+    void clear_amounts();
 
 private:
     struct Row {
@@ -27,11 +35,26 @@ private:
         bool done;
     };
 
+    struct ItemControl {
+        ItemType item;
+        uint32_t remaining;
+        SDL2pp::Rect minus;
+        SDL2pp::Rect plus;
+    };
+
     NineSlice frame;
+    NineSlice button_frame;
+    SDL2pp::Texture& minus_icon;
+    SDL2pp::Texture& plus_icon;
     TextRenderer& text;
     std::optional<BundleType> opened;
+    std::map<ItemType, uint32_t> selected;
+    std::vector<ItemControl> controls;
+    SDL2pp::Rect donate_button;
 
     std::vector<Row> rows_of(const BundleStatus& bundle) const;
+    void draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& bundle,
+                       const SDL2pp::Rect& area, int first_row_y);
 };
 
 #endif  // BUNDLE_PANEL_H
