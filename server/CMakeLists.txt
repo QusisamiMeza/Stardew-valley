@@ -12,6 +12,7 @@ add_library(server_core STATIC
     src/game/cheat_manager.cpp
     src/game/clients_monitor.cpp
     src/game/game_clock.cpp
+    src/game/game_event_log.cpp
     src/game/game_loop.cpp
     src/game/dungeon/enemy/enemy.cpp
     src/game/dungeon/enemy/orc.cpp
@@ -19,6 +20,11 @@ add_library(server_core STATIC
     src/game/dungeon/enemy/skull.cpp
     src/game/dungeon/enemy/vampire.cpp
     src/game/dungeon/dungeon.cpp
+    src/game/dungeon/mineral_manager.cpp
+    src/game/dungeon/enemy_manager.cpp
+    src/game/dungeon/player_damage_manager.cpp
+    src/game/dungeon/projectile_manager.cpp
+    src/game/dungeon/trap_manager.cpp
     src/game/dungeon/room.cpp
     src/game/dungeon/mineral_catalog.cpp
     src/game/dungeon/mineral_rock.cpp

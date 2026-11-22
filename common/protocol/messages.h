@@ -10,6 +10,7 @@
 #include "messages/dropped_item_snapshot.h"
 #include "messages/enable_multiplayer.h"
 #include "messages/enemy_snapshot.h"
+#include "messages/game_events.h"
 #include "messages/game_info.h"
 #include "messages/inventory.h"
 #include "messages/join_game.h"

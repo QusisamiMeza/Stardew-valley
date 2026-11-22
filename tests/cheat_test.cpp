@@ -10,12 +10,14 @@
 
 class CheatTest: public ::testing::Test {
 protected:
+    // Vive mas que cada World del test: World guarda una referencia.
+    GameEventLog event_log;
     MapParser parser;
 
     Map load_default_map() { return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"); }
 
     World make_world() {
-        World world(load_default_map());
+        World world(load_default_map(), event_log);
         world.add_player(1, "ana");
         return world;
     }

@@ -303,7 +303,8 @@ TEST_F(ChestSystemTest, RestoreChestsRejectsInvalidEntries) {
     const std::optional<TilePos> free_in_farm = find_free_pair(farm, *farm_zone);
     ASSERT_TRUE(free_in_farm.has_value());
 
-    World world(map);
+    GameEventLog event_log;
+    World world(map, event_log);
     const std::vector<InventorySlot> valid_slots = {{ItemType::GOLD, 5, 0}};
     const std::vector<InventorySlot> duplicate_slots = {{ItemType::COAL, 9, 0}};
 

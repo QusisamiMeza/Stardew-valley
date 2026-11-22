@@ -10,6 +10,7 @@
 #include "game/audio/audio_manager.h"
 #include "game/input/animal_input.h"
 #include "game/input/chat_input.h"
+#include "game/input/gift_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
 #include "game/input/settings_input.h"
@@ -44,7 +45,9 @@ int ClientApp::run(const LauncherResult& result) {
         InputRouter router(network);
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
-        router.add_layer(std::make_unique<SlotInput>(network));
+        router.add_layer(
+                std::make_unique<GiftInput>(network, game_renderer, last_snapshot, last_inventory));
+        router.add_layer(std::make_unique<SlotInput>(network, game_renderer, last_inventory));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<AnimalInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
@@ -76,6 +79,12 @@ int ClientApp::run(const LauncherResult& result) {
 
             game_renderer.render(last_snapshot, last_inventory);
             audio.update(last_snapshot);
+
+            GameEvents events;
+            while (network.try_pop_game_events(events)) {
+                audio.play_sound_effects_for(events);
+            }
+
             SDL_Delay(16);  // aprox 60FPS
         }
         network.stop();

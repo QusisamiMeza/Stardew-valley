@@ -9,8 +9,10 @@ ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
         inventory_queue(),
         multiplayer_queue(),
         chat_queue(),
+        events_queue(),
         sender(send_queue, protocol),
-        receiver(receive_queue, inventory_queue, multiplayer_queue, chat_queue, protocol) {}
+        receiver(receive_queue, inventory_queue, multiplayer_queue, chat_queue, events_queue,
+                 protocol) {}
 
 void ClientNetwork::start() {
     sender.start();
@@ -23,6 +25,7 @@ void ClientNetwork::stop() {
     inventory_queue.close();
     multiplayer_queue.close();
     chat_queue.close();
+    events_queue.close();
     protocol.close();
 
     sender.stop();
@@ -89,5 +92,7 @@ bool ClientNetwork::try_pop_multiplayer_status(MultiplayerStatus& status) {
 void ClientNetwork::send_chat(const ChatMessage& message) { send_queue.push(message); }
 
 bool ClientNetwork::try_pop_chat(ChatMessage& message) { return chat_queue.try_pop(message); }
+
+bool ClientNetwork::try_pop_game_events(GameEvents& events) { return events_queue.try_pop(events); }
 
 void ClientNetwork::send_cheat(const Cheat& cheat) { send_queue.push(cheat); }

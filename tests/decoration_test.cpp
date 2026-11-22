@@ -364,7 +364,8 @@ TEST(DecorationTest, SaveSerializerAndRestoreValidateProtectedCells) {
     const GameSave restored = serializer.deserialize(serializer.serialize(save));
     ASSERT_EQ(restored.decorations.size(), 2u);
 
-    World restored_world(map);
+    GameEventLog event_log;
+    World restored_world(map, event_log);
     restored_world.restore_chests(restored.chests);
     restored_world.restore_decorations(restored.decorations);
 

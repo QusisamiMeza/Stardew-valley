@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <utility>
@@ -182,6 +183,11 @@ public:
     // puede actuar: su dia termino.
     bool is_unconscious() const;
 
+    // Se llama una vez, en el momento en que el jugador pasa de consciente a
+    // inconsciente (sin vida o sin energia).
+    using FaintCallback = std::function<void(const Player&)>;
+    void on_faint(FaintCallback callback);
+
     // Vida en porcentaje (0 a 100), la misma que va al snapshot.
     uint8_t get_health_percent() const;
 
@@ -233,7 +239,10 @@ private:
     float tool_trigger_time_left = 0.0f;
     std::optional<PendingToolUse> pending_tool_use;
 
+    FaintCallback faint_callback;
+
     bool is_moving() const;
+    void notify_fainted() const;
     bool is_tool(ItemType type) const;
 
     float sign_of_axis(float axis_value) const;

@@ -33,6 +33,7 @@
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
+#include "game_event_log.h"
 #include "movement_system.h"
 #include "player.h"
 #include "player_registry.h"
@@ -56,7 +57,7 @@ struct WorldUpdateResult {
 // colisiones y transiciones de los jugadores.
 class World {
 public:
-    explicit World(Map world_map, GameConfig game_config = {});
+    explicit World(Map world_map, GameEventLog& event_log, GameConfig game_config = {});
 
     // Metodos de persistencia
 
@@ -205,6 +206,7 @@ private:
     PlayerSpawnService player_spawn_service;
     NpcInteractionService npc_interaction_service;
     ToolCatalog tool_catalog;
+    GameEventLog& event_log;
 
     // El azar de la partida, que sale de la semilla del config. Lo consume la
     // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
@@ -253,6 +255,8 @@ private:
     std::map<ZoneType, PickaxeHandler> pickaxe_handlers;
 
     void register_tool_handlers();
+    // Hace que el desmayo del jugador quede registrado como PLAYER_FAINTED.
+    void record_faints_of(Player& player);
 
     // Inicia la animación y agenda el PendingToolUse sobre la celda que pidio el
     // cliente, ya validada. No aplica nada al mundo.

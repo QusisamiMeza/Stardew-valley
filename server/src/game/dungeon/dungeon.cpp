@@ -25,8 +25,8 @@ void Dungeon::initialize(Map& world_map) {
 }
 
 Room* Dungeon::find_room(uint16_t zone_id) {
-    // cppcheck-suppress useStlAlgorithm
     for (auto& room: rooms) {
+        // cppcheck-suppress useStlAlgorithm
         if (room.get_zone_id() == zone_id) {
             return &room;
         }
@@ -34,13 +34,14 @@ Room* Dungeon::find_room(uint16_t zone_id) {
     return nullptr;
 }
 
-bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, uint16_t energy_cost) {
+bool Dungeon::handle_pickaxe(Player& player, Zone& zone, TilePos tile, GameEventLog& events,
+                             uint16_t energy_cost) {
     Room* room = find_room(zone.id());
     if (room == nullptr) {
         return false;
     }
 
-    return room->hit_rock(player, zone, tile, mineral_catalog, energy_cost);
+    return room->hit_rock(player, zone, tile, mineral_catalog, events, energy_cost);
 }
 
 HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos tile,
@@ -56,7 +57,7 @@ HitEnemyResult Dungeon::handle_sword(Player& player, const Zone& zone, TilePos t
 bool Dungeon::is_skull_room(uint16_t zone_id) const {
     for (std::size_t index = 0; index < rooms.size(); ++index) {
         if (rooms[index].get_zone_id() == zone_id) {
-            return rooms[index].has_skull();
+            return rooms[index].contains_skull_enemy();
         }
     }
     return false;
@@ -65,7 +66,7 @@ bool Dungeon::is_skull_room(uint16_t zone_id) const {
 bool Dungeon::player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) const {
     for (std::size_t index = 0; index < rooms.size(); ++index) {
         if (rooms[index].get_zone_id() == zone_id) {
-            return rooms[index].player_took_damage(player_id);
+            return rooms[index].player_received_damage(player_id);
         }
     }
     return false;
@@ -74,7 +75,7 @@ bool Dungeon::player_took_damage_in_room(uint16_t zone_id, uint32_t player_id) c
 void Dungeon::clear_player_damage_in_room(uint16_t zone_id, uint32_t player_id) {
     Room* room = find_room(zone_id);
     if (room != nullptr) {
-        room->clear_player_damage_status(player_id);
+        room->clear_player_damage_record(player_id);
     }
 }
 
@@ -105,7 +106,7 @@ void Dungeon::reset_room(Zone& zone, const Map& world_map) {
     }
 
     const std::set<TilePos> reserved = reserved_spawn_tiles(zone, world_map);
-    room->reset(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
+    room->reset_room_contents(zone, mineral_catalog, DEFAULT_MINERALS_PER_ROOM, reserved);
 }
 
 std::set<TilePos> Dungeon::reserved_spawn_tiles(const Zone& zone, const Map& world_map) const {
@@ -183,6 +184,7 @@ bool Dungeon::change_level(Player& player, const Map& world_map, int32_t levels_
     const uint8_t target_level_u8 = static_cast<uint8_t>(target_level);
     const Zone* destination_zone = nullptr;
     for (const Zone& zone: world_map.zones()) {
+        // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == target_level_u8) {
             destination_zone = &zone;
             break;
@@ -211,7 +213,7 @@ const MineralCatalog& Dungeon::get_catalog() const { return mineral_catalog; }
 
 void Dungeon::collect_bodies(std::vector<const Body*>& out) const {
     for (const auto& room: rooms) {
-        room.collect_bodies(out);
+        room.collect_enemy_bodies(out);
     }
 }
 
@@ -223,7 +225,7 @@ void Dungeon::update(float delta_time, const Map& map, PlayerRegistry& players,
             continue;
         }
         if (const Zone* zone = map.find_zone(room.get_zone_id()); zone != nullptr) {
-            room.update(delta_time, *zone, players, obstacles, movement);
+            room.advance_simulation(delta_time, *zone, players, obstacles, movement);
         }
     }
 }
@@ -233,6 +235,6 @@ void Dungeon::fill_snapshot(WorldSnapshot& out, const std::set<uint16_t>& occupi
         if (!occupied_zones.contains(room.get_zone_id())) {
             continue;
         }
-        room.fill_snapshot(out);
+        room.append_entities_to_snapshot(out);
     }
 }

@@ -6,6 +6,7 @@
 #include <memory>
 #include <string>
 #include <utility>
+#include <vector>
 
 #include "../../../common/game_types.h"
 #include "../../../common/protocol/messages/world_snapshot.h"
@@ -23,6 +24,7 @@
 #include "victory/victory_manager.h"
 
 #include "cheat_manager.h"
+#include "game_event_log.h"
 #include "game_loop_delegate.h"
 #include "world.h"
 
@@ -91,10 +93,14 @@ private:
 
     void send_chest_contents_to(uint32_t client_id, float target_x, float target_y);
 
+    // Envia los eventos registrados durante el tick, si hubo alguno.
+    void broadcast_events();
+
     Queue<GameCommand>& input_queue;
     std::string match_code;
     GameLoopDelegate& delegate;
     uint32_t current_tick;
+    GameEventLog event_log;
     World world;
     ChatManager chat_manager;
     CheatManager cheat_manager;
