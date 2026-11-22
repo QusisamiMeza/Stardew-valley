@@ -19,4 +19,7 @@
 #define HUD_BAR_SCALE 0.18f
 #define HUD_CLOCK_SCALE 3.0f
 
+// Duplica INVENTORY_SIZE del server (server/game/player.h), sacar a un common/
+#define INVENTORY_SLOTS 9
+
 #endif
