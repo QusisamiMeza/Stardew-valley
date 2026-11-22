@@ -149,3 +149,12 @@ bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint&
     return zone != nullptr && zone->type() == ZoneType::BARN &&
            animal_renderer.is_animal_at(snapshot.animals, point);
 }
+
+std::optional<BundleType> GameRenderer::bundle_at(const WorldSnapshot& snapshot,
+                                                  const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return std::nullopt;
+    }
+    return map_renderer.bundle_at(player->zone_id, point.x, point.y);
+}

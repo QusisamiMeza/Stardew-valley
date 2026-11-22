@@ -3,14 +3,36 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <map>
+#include <string>
 #include <utility>
 
 #include "../../constants.h"
+#include "map/entity_spawn.h"
+
+#include "protocol_enums.h"
 
 namespace {
 constexpr float NPC_HALF_WIDTH = 0.5f;
 constexpr float NPC_ABOVE_CENTER = 1.5f;
 constexpr float NPC_BELOW_CENTER = 0.5f;
+
+constexpr float EMOTE_HEIGHT = 2.0f;
+constexpr float EMOTE_HALF_SIZE = 0.5f;
+
+const std::map<EntityKind, std::string> EMOTE_OF_KIND = {
+        {EntityKind::NPC, "emote_npc"},
+        {EntityKind::BUNDLE, "emote_bundle"},
+};
+
+const std::map<std::string, BundleType> BUNDLE_OF_LABEL = {
+        {BUNDLE_CROPS_LABEL, BundleType::CROPS},
+        {BUNDLE_METALS_LABEL, BundleType::METALS},
+        {BUNDLE_ANIMAL_PRODUCTS_LABEL, BundleType::ANIMAL_PRODUCTS},
+        {BUNDLE_COMBAT_LABEL, BundleType::COMBAT},
+        {BUNDLE_MONEY_LABEL, BundleType::MONEY},
+};
+
 }  // namespace
 
 
@@ -135,8 +157,10 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
         drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL;
         out.push_back(drawable);
 
-        if (entity.kind == EntityKind::NPC) {
-            overlays.push_back(sprites.make_static("emote_npc", entity.x, feet_y - 2.0f, camera));
+        const auto emote = EMOTE_OF_KIND.find(entity.kind);
+        if (emote != EMOTE_OF_KIND.end()) {
+            overlays.push_back(
+                    sprites.make_static(emote->second, entity.x, feet_y - EMOTE_HEIGHT, camera));
         }
     }
 }
@@ -152,4 +176,26 @@ bool MapRenderer::is_npc_at(uint16_t zone_id, float x, float y) const {
         return entity.kind == EntityKind::NPC && std::abs(x - entity.x) <= NPC_HALF_WIDTH &&
                y >= entity.y - NPC_ABOVE_CENTER && y <= entity.y + NPC_BELOW_CENTER;
     });
+}
+
+std::optional<BundleType> MapRenderer::bundle_at(uint16_t zone_id, float x, float y) const {
+    const Zone* zone = map.find_zone(zone_id);
+    if (zone == nullptr) {
+        return std::nullopt;
+    }
+
+    for (const EntitySpawn& entity: zone->entities()) {
+        if (entity.kind != EntityKind::BUNDLE) {
+            continue;
+        }
+
+        const float emote_bottom = entity.y + 0.5f - EMOTE_HEIGHT;
+        const bool inside = std::abs(x - entity.x) <= EMOTE_HALF_SIZE &&
+                            y >= emote_bottom - 2 * EMOTE_HALF_SIZE && y <= emote_bottom;
+        const auto bundle = BUNDLE_OF_LABEL.find(entity.label);
+        if (inside && bundle != BUNDLE_OF_LABEL.end()) {
+            return bundle->second;
+        }
+    }
+    return std::nullopt;
 }

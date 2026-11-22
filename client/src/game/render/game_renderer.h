@@ -36,6 +36,8 @@ public:
     SettingsMenu& settings();
     bool is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     bool is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    std::optional<BundleType> bundle_at(const WorldSnapshot& snapshot,
+                                        const WorldPoint& point) const;
 
 private:
     SDL2pp::Renderer& renderer;

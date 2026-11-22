@@ -30,6 +30,7 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"icon_sword", {"sprites/items/sword_tool_sheet.png", 16, 16, 5, 0}},
                 {"emote_water", {"sprites/emotes/emote_water.png"}},
                 {"emote_npc", {"sprites/emotes/emote_npc.png"}},
+                {"emote_bundle", {"sprites/emotes/emote_bundle.png"}},
                 {"product_egg", {"sprites/animals/egg.png"}},
                 {"product_milk", {"sprites/animals/milk.png"}},
                 {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},

@@ -9,6 +9,7 @@
 
 #include "game/audio/audio_manager.h"
 #include "game/input/animal_input.h"
+#include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
@@ -47,6 +48,7 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(std::make_unique<SlotInput>(network));
         router.add_layer(std::make_unique<NpcInput>(network, game_renderer, last_snapshot));
+        router.add_layer(std::make_unique<BundleInput>(game_renderer, last_snapshot));
         router.add_layer(std::make_unique<AnimalInput>(network, game_renderer, last_snapshot));
         router.add_layer(std::make_unique<WorldInput>(network, game_renderer.get_camera()));
 
