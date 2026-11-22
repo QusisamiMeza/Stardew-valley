@@ -12,10 +12,10 @@ struct EconomyConfig {
 
     EconomyConfig() {
         // Semillas (compra en Pierre)
-        prices[ItemType::STRAWBERRY_SEED] = {.buy = 15, .sell = 0};
-        prices[ItemType::GREEN_ONION_SEED] = {.buy = 5, .sell = 0};
-        prices[ItemType::POTATO_SEED] = {.buy = 10, .sell = 0};
-        prices[ItemType::PUMPKIN_SEED] = {.buy = 25, .sell = 0};
+        prices[ItemType::STRAWBERRY_SEED] = {.buy = 5, .sell = 0};
+        prices[ItemType::GREEN_ONION_SEED] = {.buy = 2, .sell = 0};
+        prices[ItemType::POTATO_SEED] = {.buy = 8, .sell = 0};
+        prices[ItemType::PUMPKIN_SEED] = {.buy = 2, .sell = 0};
         // Cultivos (precio base de venta en Pierre, del enunciado)
         prices[ItemType::STRAWBERRY] = {.buy = 0, .sell = 25};
         prices[ItemType::GREEN_ONION] = {.buy = 0, .sell = 12};
