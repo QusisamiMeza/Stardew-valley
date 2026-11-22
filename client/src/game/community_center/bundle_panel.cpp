@@ -14,8 +14,9 @@ constexpr int TITLE_GAP = 44;
 constexpr int ROW_H = 28;
 constexpr SDL_Color BROWN{60, 30, 10, 255};
 constexpr SDL_Color GREEN{30, 110, 30, 255};
+constexpr SDL_Color FAINT_BROWN{150, 120, 90, 255};  // estado "Pendiente"
 
-constexpr int PANEL_W = 600;  // más ancho para que entren los +/- al lado del texto
+constexpr int PANEL_W = 600;
 constexpr int ICON_SIZE = 24;
 constexpr int AMOUNT_W = 40;
 constexpr int BUTTON_W = 160;
@@ -136,7 +137,7 @@ void BundlePanel::draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& 
     const bool can_donate = accepts_gold || accepts_items;
 
     const std::vector<Row> rows = rows_of(*bundle);
-    int height = 2 * PADDING + TITLE_GAP + (static_cast<int>(rows.size()) + 1) * ROW_H;
+    int height = 2 * PADDING + TITLE_GAP + static_cast<int>(rows.size()) * ROW_H;
 
     if (accepts_gold) {
         height += BUTTON_GAP + BUTTON_H;
@@ -167,9 +168,9 @@ void BundlePanel::draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& 
     draw_controls(renderer, *bundle, area, first_row_y);
 
     const std::string state = bundle->is_completed ? "Completado" : "Pendiente";
-    text.draw(state, area.x + (area.w - text.width_of(state)) / 2, y,
-              bundle->is_completed ? GREEN : BROWN);
-    int bottom = y + ROW_H;
+    text.draw(state, area.x + PADDING, area.y + PADDING,
+              bundle->is_completed ? GREEN : FAINT_BROWN);
+    int bottom = y;
 
     if (accepts_gold) {
         const SDL2pp::Rect field(area.x + (area.w - FIELD_W) / 2, bottom + BUTTON_GAP, FIELD_W,
