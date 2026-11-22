@@ -47,6 +47,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_chests(metadata.chests);
     }
 
+    if (!metadata.decorations.empty()) {
+        world.restore_decorations(metadata.decorations);
+    }
+
     for (auto& player_save: metadata.players) {
         pending_players.emplace(player_save.name, std::move(player_save));
     }

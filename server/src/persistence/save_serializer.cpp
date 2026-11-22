@@ -10,6 +10,8 @@
 
 #include <toml++/toml.hpp>
 
+#include "../game/farm/decoration.h"
+
 namespace {
 
 uint8_t parse_uint8(int64_t val, uint8_t default_val = 0) {
@@ -107,8 +109,15 @@ ItemType parse_item_type(int64_t val) {
             return ItemType::EGG;
         case static_cast<int64_t>(ItemType::CHEST):
             return ItemType::CHEST;
-        default:
+        default: {
+            if (val >= 0 && val <= 255) {
+                const ItemType candidate = static_cast<ItemType>(val);
+                if (is_decoration(candidate)) {
+                    return candidate;
+                }
+            }
             return ItemType::NONE;
+        }
     }
 }
 
@@ -237,6 +246,17 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     }
     tbl.insert_or_assign("chests", std::move(chests_arr));
 
+    toml::array decorations_arr;
+    for (const auto& deco: save.decorations) {
+        toml::table d_tbl;
+        d_tbl.insert_or_assign("zone_id", static_cast<int64_t>(deco.zone_id));
+        d_tbl.insert_or_assign("tile_x", static_cast<int64_t>(deco.tile_x));
+        d_tbl.insert_or_assign("tile_y", static_cast<int64_t>(deco.tile_y));
+        d_tbl.insert_or_assign("item", static_cast<int64_t>(deco.item));
+        decorations_arr.push_back(std::move(d_tbl));
+    }
+    tbl.insert_or_assign("decorations", std::move(decorations_arr));
+
     std::ostringstream ss;
     ss << tbl;
     return ss.str();
@@ -362,6 +382,23 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                 chest.slots = parse_slots(*slots_arr);
             }
             save.chests.push_back(std::move(chest));
+        }
+    }
+
+    if (const auto* decorations_arr = tbl["decorations"].as_array()) {
+        for (const auto& node: *decorations_arr) {
+            const auto* d_tbl = node.as_table();
+            if (!d_tbl)
+                continue;
+            DecorationSave deco;
+            deco.zone_id = parse_uint16((*d_tbl)["zone_id"].value_or<int64_t>(0));
+            deco.tile_x = parse_uint16((*d_tbl)["tile_x"].value_or<int64_t>(0));
+            deco.tile_y = parse_uint16((*d_tbl)["tile_y"].value_or<int64_t>(0));
+            deco.item = parse_item_type((*d_tbl)["item"].value_or<int64_t>(0));
+            if (!is_decoration(deco.item)) {
+                continue;
+            }
+            save.decorations.push_back(deco);
         }
     }
 
