@@ -12,23 +12,93 @@
 
 namespace {
 
-uint8_t parse_uint8(int64_t val, uint8_t default_val = 0) {
+[[noreturn]] void missing_key(const char* key) {
+    throw std::runtime_error(std::string("SaveSerializer: falta la clave '") + key + "'");
+}
+
+// Todo lo que serialize escribe es obligatorio al leer. No hay compatibilidad
+// con saves viejos: si falta una clave, el save se descarta.
+template <typename Node>
+int64_t require_int(const Node& node, const char* key) {
+    const auto value = node[key].template value<int64_t>();
+    if (!value) {
+        missing_key(key);
+    }
+    return *value;
+}
+
+template <typename Node>
+double require_double(const Node& node, const char* key) {
+    const auto value = node[key].template value<double>();
+    if (!value) {
+        missing_key(key);
+    }
+    return *value;
+}
+
+template <typename Node>
+std::string require_string(const Node& node, const char* key) {
+    const auto value = node[key].template value<std::string>();
+    if (!value) {
+        missing_key(key);
+    }
+    return *value;
+}
+
+template <typename Node>
+bool require_bool(const Node& node, const char* key) {
+    const auto value = node[key].template value<bool>();
+    if (!value) {
+        missing_key(key);
+    }
+    return *value;
+}
+
+template <typename Node>
+const toml::table& require_table(const Node& node, const char* key) {
+    const auto* table = node[key].as_table();
+    if (!table) {
+        missing_key(key);
+    }
+    return *table;
+}
+
+template <typename Node>
+const toml::array& require_array(const Node& node, const char* key) {
+    const auto* array = node[key].as_array();
+    if (!array) {
+        missing_key(key);
+    }
+    return *array;
+}
+
+const toml::table& require_element_table(const toml::node& node) {
+    const auto* table = node.as_table();
+    if (!table) {
+        throw std::runtime_error("SaveSerializer: elemento de array no es una tabla");
+    }
+    return *table;
+}
+
+// El fallback se usa solo si el numero esta fuera de rango (save corrupto),
+// nunca para una clave ausente: esas las exigen los require_*.
+uint8_t parse_uint8(int64_t val, uint8_t fallback = 0) {
     if (val < 0 || val > 255) {
-        return default_val;
+        return fallback;
     }
     return static_cast<uint8_t>(val);
 }
 
-uint16_t parse_uint16(int64_t val, uint16_t default_val = 0) {
+uint16_t parse_uint16(int64_t val, uint16_t fallback = 0) {
     if (val < 0 || val > 65535) {
-        return default_val;
+        return fallback;
     }
     return static_cast<uint16_t>(val);
 }
 
-uint32_t parse_uint32(int64_t val, uint32_t default_val = 0) {
+uint32_t parse_uint32(int64_t val, uint32_t fallback = 0) {
     if (val < 0 || static_cast<uint64_t>(val) > 4294967295ULL) {
-        return default_val;
+        return fallback;
     }
     return static_cast<uint32_t>(val);
 }
@@ -115,13 +185,11 @@ toml::array write_slots(const std::vector<InventorySlot>& slots) {
 std::vector<InventorySlot> parse_slots(const toml::array& arr) {
     std::vector<InventorySlot> slots;
     for (const auto& node: arr) {
-        const auto* s_tbl = node.as_table();
-        if (!s_tbl)
-            continue;
+        const toml::table& s_tbl = require_element_table(node);
         InventorySlot slot;
-        slot.type = parse_item_type((*s_tbl)["type"].value_or<int64_t>(0));
-        slot.quantity = parse_uint8((*s_tbl)["quantity"].value_or<int64_t>(0));
-        slot.quality = parse_uint8((*s_tbl)["quality"].value_or<int64_t>(0));
+        slot.type = parse_item_type(require_int(s_tbl, "type"));
+        slot.quantity = parse_uint8(require_int(s_tbl, "quantity"));
+        slot.quality = parse_uint8(require_int(s_tbl, "quality"));
         if (slot.quantity == 0 || slot.type == ItemType::NONE) {
             slot.type = ItemType::NONE;
             slot.quantity = 0;
@@ -143,6 +211,10 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     tbl.insert_or_assign("owner_username", save.owner_username);
     tbl.insert_or_assign("owner_name", save.owner_name);
     tbl.insert_or_assign("multiplayer", save.multiplayer);
+    tbl.insert_or_assign("current_day", static_cast<int64_t>(save.current_day));
+    tbl.insert_or_assign("robin_page", static_cast<int64_t>(save.robin_page));
+    tbl.insert_or_assign("market_bonus_active", save.market_bonus_active);
+    tbl.insert_or_assign("market_bonus_pending", save.market_bonus_pending);
 
     toml::table owner_app;
     owner_app.insert_or_assign("hat", save.owner_appearance.hat);
@@ -244,142 +316,113 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
 GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
     toml::table tbl = toml::parse(toml_content);
 
-    int64_t version = tbl["version"].value_or<int64_t>(0);
+    const int64_t version = require_int(tbl, "version");
     if (version != 1) {
         throw std::runtime_error("SaveSerializer: version de save incompatible o desconocida");
     }
 
     GameSave save;
     save.version = static_cast<uint32_t>(version);
-    save.game_name = tbl["game_name"].value_or("");
-    save.invite_code = tbl["invite_code"].value_or("");
-    save.map_id = tbl["map_id"].value_or("");
-    save.owner_username = tbl["owner_username"].value_or("");
-    save.owner_name = tbl["owner_name"].value_or("");
-    save.multiplayer = tbl["multiplayer"].value_or(false);
+    save.game_name = require_string(tbl, "game_name");
+    save.invite_code = require_string(tbl, "invite_code");
+    save.map_id = require_string(tbl, "map_id");
+    save.owner_username = require_string(tbl, "owner_username");
+    save.owner_name = require_string(tbl, "owner_name");
+    save.multiplayer = require_bool(tbl, "multiplayer");
+    save.current_day = std::max<uint8_t>(1, parse_uint8(require_int(tbl, "current_day"), 1));
+    save.robin_page = parse_uint8(require_int(tbl, "robin_page"), 0);
+    save.market_bonus_active = require_bool(tbl, "market_bonus_active");
+    save.market_bonus_pending = require_bool(tbl, "market_bonus_pending");
 
-    if (const auto* owner_app = tbl["owner_appearance"].as_table()) {
-        save.owner_appearance.hat = parse_uint8((*owner_app)["hat"].value_or<int64_t>(0));
-        save.owner_appearance.hair = parse_uint8((*owner_app)["hair"].value_or<int64_t>(0));
-        save.owner_appearance.shirt = parse_uint8((*owner_app)["shirt"].value_or<int64_t>(0));
-        save.owner_appearance.pants = parse_uint8((*owner_app)["pants"].value_or<int64_t>(0));
+    const toml::table& owner_app = require_table(tbl, "owner_appearance");
+    save.owner_appearance.hat = parse_uint8(require_int(owner_app, "hat"));
+    save.owner_appearance.hair = parse_uint8(require_int(owner_app, "hair"));
+    save.owner_appearance.shirt = parse_uint8(require_int(owner_app, "shirt"));
+    save.owner_appearance.pants = parse_uint8(require_int(owner_app, "pants"));
+
+    for (const auto& node: require_array(tbl, "players")) {
+        const toml::table& p_tbl = require_element_table(node);
+        PlayerSave p;
+        p.username = require_string(p_tbl, "username");
+        p.name = require_string(p_tbl, "name");
+        p.pos_x = static_cast<float>(require_double(p_tbl, "pos_x"));
+        p.pos_y = static_cast<float>(require_double(p_tbl, "pos_y"));
+        p.zone_id = parse_uint16(require_int(p_tbl, "zone_id"));
+        p.facing = parse_direction(require_int(p_tbl, "facing"));
+        p.health_max = std::max<uint16_t>(1, parse_uint16(require_int(p_tbl, "health_max"), 100));
+        p.health_current = std::min(
+                p.health_max, parse_uint16(require_int(p_tbl, "health_current"), p.health_max));
+        p.energy_max = std::max<uint16_t>(1, parse_uint16(require_int(p_tbl, "energy_max"), 100));
+        p.energy_current = std::min(
+                p.energy_max, parse_uint16(require_int(p_tbl, "energy_current"), p.energy_max));
+        p.gold = parse_gold(require_int(p_tbl, "gold"));
+        p.equipped_slot = parse_uint8(require_int(p_tbl, "equipped_slot"));
+        const int64_t raw_bed_slot = require_int(p_tbl, "bed_slot");
+        if (raw_bed_slot >= 0) {
+            p.bed_slot = static_cast<uint16_t>(raw_bed_slot);
+        } else {
+            p.bed_slot = std::nullopt;
+        }
+
+        const toml::table& app = require_table(p_tbl, "appearance");
+        p.appearance.hat = parse_uint8(require_int(app, "hat"));
+        p.appearance.hair = parse_uint8(require_int(app, "hair"));
+        p.appearance.shirt = parse_uint8(require_int(app, "shirt"));
+        p.appearance.pants = parse_uint8(require_int(app, "pants"));
+
+        p.inventory = parse_slots(require_array(p_tbl, "inventory"));
+        save.players.push_back(std::move(p));
     }
 
-    if (const auto* players_arr = tbl["players"].as_array()) {
-        for (const auto& node: *players_arr) {
-            const auto* p_tbl = node.as_table();
-            if (!p_tbl)
-                continue;
-            PlayerSave p;
-            p.username = (*p_tbl)["username"].value_or("");
-            p.name = (*p_tbl)["name"].value_or("");
-            p.pos_x = static_cast<float>((*p_tbl)["pos_x"].value_or<double>(0.0));
-            p.pos_y = static_cast<float>((*p_tbl)["pos_y"].value_or<double>(0.0));
-            p.zone_id = parse_uint16((*p_tbl)["zone_id"].value_or<int64_t>(0));
-            p.facing = parse_direction((*p_tbl)["facing"].value_or<int64_t>(0));
-            p.health_max = std::max<uint16_t>(
-                    1, parse_uint16((*p_tbl)["health_max"].value_or<int64_t>(100), 100));
-            p.health_current = std::min(
-                    p.health_max,
-                    parse_uint16((*p_tbl)["health_current"].value_or<int64_t>(p.health_max),
-                                 p.health_max));
-            p.energy_max = std::max<uint16_t>(
-                    1, parse_uint16((*p_tbl)["energy_max"].value_or<int64_t>(100), 100));
-            p.energy_current = std::min(
-                    p.energy_max,
-                    parse_uint16((*p_tbl)["energy_current"].value_or<int64_t>(p.energy_max),
-                                 p.energy_max));
-            p.gold = parse_gold((*p_tbl)["gold"].value_or<int64_t>(0));
-            p.equipped_slot = parse_uint8((*p_tbl)["equipped_slot"].value_or<int64_t>(0));
-            const int64_t raw_bed_slot = (*p_tbl)["bed_slot"].value_or<int64_t>(-1);
-            if (raw_bed_slot >= 0) {
-                p.bed_slot = static_cast<uint16_t>(raw_bed_slot);
-            } else {
-                p.bed_slot = std::nullopt;
-            }
-
-            if (const auto* app = (*p_tbl)["appearance"].as_table()) {
-                p.appearance.hat = parse_uint8((*app)["hat"].value_or<int64_t>(0));
-                p.appearance.hair = parse_uint8((*app)["hair"].value_or<int64_t>(0));
-                p.appearance.shirt = parse_uint8((*app)["shirt"].value_or<int64_t>(0));
-                p.appearance.pants = parse_uint8((*app)["pants"].value_or<int64_t>(0));
-            }
-
-            if (const auto* inv_arr = (*p_tbl)["inventory"].as_array()) {
-                p.inventory = parse_slots(*inv_arr);
-            }
-            save.players.push_back(std::move(p));
-        }
+    for (const auto& node: require_array(tbl, "farm_tiles")) {
+        const toml::table& f_tbl = require_element_table(node);
+        FarmTileSave tile;
+        tile.tile_x = parse_uint16(require_int(f_tbl, "tile_x"));
+        tile.tile_y = parse_uint16(require_int(f_tbl, "tile_y"));
+        tile.waterings_today = parse_uint8(require_int(f_tbl, "waterings_today"));
+        tile.crop = parse_crop_type(require_int(f_tbl, "crop"));
+        tile.days_growing = parse_uint8(require_int(f_tbl, "days_growing"));
+        tile.late_waterings = parse_uint8(require_int(f_tbl, "late_waterings"));
+        tile.days_ready = parse_uint8(require_int(f_tbl, "days_ready"));
+        save.farm_tiles.push_back(tile);
     }
 
-    if (const auto* farm_arr = tbl["farm_tiles"].as_array()) {
-        for (const auto& node: *farm_arr) {
-            const auto* f_tbl = node.as_table();
-            if (!f_tbl)
-                continue;
-            FarmTileSave tile;
-            tile.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
-            tile.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
-            tile.waterings_today = parse_uint8((*f_tbl)["waterings_today"].value_or<int64_t>(0));
-            tile.crop = parse_crop_type((*f_tbl)["crop"].value_or<int64_t>(0));
-            tile.days_growing = parse_uint8((*f_tbl)["days_growing"].value_or<int64_t>(0));
-            tile.late_waterings = parse_uint8((*f_tbl)["late_waterings"].value_or<int64_t>(0));
-            tile.days_ready = parse_uint8((*f_tbl)["days_ready"].value_or<int64_t>(0));
-            save.farm_tiles.push_back(tile);
+    for (const auto& node: require_array(tbl, "animals")) {
+        const toml::table& a_tbl = require_element_table(node);
+        AnimalSave animal;
+        animal.type = parse_animal_type(require_int(a_tbl, "type"));
+        animal.days_since_product = parse_uint8(require_int(a_tbl, "days_since_product"));
+        animal.pos_x = static_cast<float>(require_double(a_tbl, "pos_x"));
+        animal.pos_y = static_cast<float>(require_double(a_tbl, "pos_y"));
+        animal.zone_id = parse_uint16(require_int(a_tbl, "zone_id"));
+        if (animal.type == AnimalType::NONE) {
+            continue;
         }
+        save.animals.push_back(animal);
     }
 
-    if (const auto* animals_arr = tbl["animals"].as_array()) {
-        for (const auto& node: *animals_arr) {
-            const auto* a_tbl = node.as_table();
-            if (!a_tbl)
-                continue;
-            AnimalSave animal;
-            animal.type = parse_animal_type((*a_tbl)["type"].value_or<int64_t>(0));
-            animal.days_since_product =
-                    parse_uint8((*a_tbl)["days_since_product"].value_or<int64_t>(0));
-            animal.pos_x = static_cast<float>((*a_tbl)["pos_x"].value_or<double>(0.0));
-            animal.pos_y = static_cast<float>((*a_tbl)["pos_y"].value_or<double>(0.0));
-            animal.zone_id = parse_uint16((*a_tbl)["zone_id"].value_or<int64_t>(0));
-            if (animal.type == AnimalType::NONE) {
-                continue;
-            }
-            save.animals.push_back(animal);
-        }
+    for (const auto& node: require_array(tbl, "chests")) {
+        const toml::table& c_tbl = require_element_table(node);
+        ChestSave chest;
+        chest.zone_id = parse_uint16(require_int(c_tbl, "zone_id"));
+        chest.tile_x = parse_uint16(require_int(c_tbl, "tile_x"));
+        chest.tile_y = parse_uint16(require_int(c_tbl, "tile_y"));
+        chest.object_id = parse_uint32(require_int(c_tbl, "object_id"));
+        chest.slots = parse_slots(require_array(c_tbl, "slots"));
+        save.chests.push_back(std::move(chest));
     }
 
-    if (const auto* chests_arr = tbl["chests"].as_array()) {
-        for (const auto& node: *chests_arr) {
-            const auto* c_tbl = node.as_table();
-            if (!c_tbl)
-                continue;
-            ChestSave chest;
-            chest.zone_id = parse_uint16((*c_tbl)["zone_id"].value_or<int64_t>(0));
-            chest.tile_x = parse_uint16((*c_tbl)["tile_x"].value_or<int64_t>(0));
-            chest.tile_y = parse_uint16((*c_tbl)["tile_y"].value_or<int64_t>(0));
-            chest.object_id = parse_uint32((*c_tbl)["object_id"].value_or<int64_t>(0));
-            if (const auto* slots_arr = (*c_tbl)["slots"].as_array()) {
-                chest.slots = parse_slots(*slots_arr);
-            }
-            save.chests.push_back(std::move(chest));
-        }
-    }
-
-    if (const auto* furniture_arr = tbl["furniture"].as_array()) {
-        for (const auto& node: *furniture_arr) {
-            const auto* f_tbl = node.as_table();
-            if (!f_tbl)
-                continue;
-            FurnitureSave piece;
-            piece.zone_id = parse_uint16((*f_tbl)["zone_id"].value_or<int64_t>(0));
-            piece.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
-            piece.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
-            piece.object_id = parse_uint32((*f_tbl)["object_id"].value_or<int64_t>(0));
-            piece.type = parse_item_type((*f_tbl)["type"].value_or<int64_t>(0));
-            if (piece.type == ItemType::NONE)
-                continue;
-            save.furniture.push_back(std::move(piece));
-        }
+    for (const auto& node: require_array(tbl, "furniture")) {
+        const toml::table& f_tbl = require_element_table(node);
+        FurnitureSave piece;
+        piece.zone_id = parse_uint16(require_int(f_tbl, "zone_id"));
+        piece.tile_x = parse_uint16(require_int(f_tbl, "tile_x"));
+        piece.tile_y = parse_uint16(require_int(f_tbl, "tile_y"));
+        piece.object_id = parse_uint32(require_int(f_tbl, "object_id"));
+        piece.type = parse_item_type(require_int(f_tbl, "type"));
+        if (piece.type == ItemType::NONE)
+            continue;
+        save.furniture.push_back(std::move(piece));
     }
 
     return save;

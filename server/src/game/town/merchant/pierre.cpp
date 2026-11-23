@@ -52,7 +52,8 @@ void Pierre::register_sell_aliases() {
 }
 
 void Pierre::register_handlers() {
-    command_handlers["/consultar_catalogo"] = [this](Player& player, const std::string& arguments) {
+    command_handlers["/consultar_catalogo"] = [this](const Player& player,
+                                                     const std::string& arguments) {
         return handle_catalog_query(player, arguments);
     };
     command_handlers["/comprar"] = [this](Player& player, const std::string& arguments) {
@@ -82,7 +83,8 @@ std::string Pierre::handle_command(Player& player, const std::string& command_na
     return iterator->second(player, arguments);
 }
 
-std::string Pierre::handle_catalog_query(Player& player, const std::string& arguments) {
+std::string Pierre::handle_catalog_query(const Player& /*player*/,
+                                         const std::string& /*arguments*/) {
     return generate_catalog_text();
 }
 
@@ -240,7 +242,7 @@ std::string Pierre::handle_sell(Player& player, const std::string& arguments) {
         uint32_t unit_price = get_farm_product_base_price(*item_type);
         if (is_crop(*item_type)) {
             const Quality quality_level = static_cast<Quality>(taken.quality);
-            unit_price = (unit_price * quality::price_permille(quality_level)) / 100;
+            unit_price = (unit_price * quality::price_multiplier_percent(quality_level)) / 100;
         }
 
         const uint32_t final_unit_price = pricing()->sell_price(unit_price);

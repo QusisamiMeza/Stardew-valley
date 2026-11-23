@@ -58,6 +58,8 @@ void GameClock::start_new_day() {
     }
 }
 
+void GameClock::set_day(uint8_t day) { current_day = day == 0 ? 1 : day; }
+
 uint8_t GameClock::day() const { return current_day; }
 
 uint16_t GameClock::minute_of_day() const {

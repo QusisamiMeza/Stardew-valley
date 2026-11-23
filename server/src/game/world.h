@@ -73,6 +73,11 @@ public:
     std::vector<FurnitureSave> save_furniture() const;
     void restore_furniture(const std::vector<FurnitureSave>& furniture);
 
+    // Restaura el estado de la partida que no vive en el mapa ni en los jugadores.
+    void restore_day(uint8_t day);
+    void restore_robin_page(uint8_t page);
+    void restore_market_bonus_state(bool active, bool pending);
+
     // Reemplaza el mapa activo. Retorna false si hay jugadores presentes.
     bool set_map(const Map& new_map);
 

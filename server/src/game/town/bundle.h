@@ -14,6 +14,10 @@ class Farm;
 class Town;
 
 struct CommunityRewardContext {
+    CommunityRewardContext(PlayerRegistry& players_ref, Farm& farm_ref, Town& town_ref,
+                           GameEventLog& events_ref):
+            players(players_ref), farm(farm_ref), town(town_ref), events(events_ref) {}
+
     PlayerRegistry& players;
     Farm& farm;
     Town& town;

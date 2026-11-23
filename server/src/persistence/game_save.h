@@ -71,6 +71,10 @@ struct GameSave {
     std::string owner_name;
     PlayerAppearance owner_appearance;
     bool multiplayer = false;
+    uint8_t current_day = 1;
+    uint8_t robin_page = 0;
+    bool market_bonus_active = false;
+    bool market_bonus_pending = false;
     std::vector<PlayerSave> players;
     std::vector<FarmTileSave> farm_tiles;
     std::vector<AnimalSave> animals;

@@ -47,7 +47,7 @@ private:
     std::optional<ItemType> find_seed(const std::string& alias) const;
     std::optional<ItemType> find_sell_item(const std::string& alias) const;
 
-    std::string handle_catalog_query(Player& player, const std::string& arguments);
+    std::string handle_catalog_query(const Player& player, const std::string& arguments);
     std::string generate_catalog_text() const;
 
     uint32_t get_seed_price(ItemType seed_type) const;

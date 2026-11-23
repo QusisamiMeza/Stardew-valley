@@ -38,6 +38,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         gift_manager(world, delegate, event_log),
         victory_manager(world.get_town().get_community_center(), event_log) {
 
+    world.restore_day(metadata.current_day);
+    world.restore_robin_page(metadata.robin_page);
+    world.restore_market_bonus_state(metadata.market_bonus_active, metadata.market_bonus_pending);
+
     if (!metadata.farm_tiles.empty()) {
         world.restore_farm(metadata.farm_tiles);
     }
@@ -55,6 +59,7 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
     }
 
     for (auto& player_save: metadata.players) {
+        // cppcheck-suppress useStlAlgorithm
         pending_players.emplace(player_save.name, std::move(player_save));
     }
 }

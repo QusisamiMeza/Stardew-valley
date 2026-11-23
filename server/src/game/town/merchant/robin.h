@@ -24,6 +24,9 @@ public:
                                const std::string& arguments) override;
     void advance_day() override;
 
+    std::uint8_t page() const;
+    void set_page(std::uint8_t new_page);
+
     Robin(const Robin&) = delete;
     Robin& operator=(const Robin&) = delete;
 
@@ -44,7 +47,7 @@ private:
     static constexpr std::size_t PRODUCTS_PER_PAGE = 7;
 
     // Indice de pagina actual (0 o 1). Avanza con advance_day().
-    std::uint8_t page = 0;
+    std::uint8_t current_page = 0;
 
     void register_handlers();
     void build_catalog();

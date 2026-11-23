@@ -14,7 +14,7 @@ Robin::Robin(const EconomyConfig& economy, MarketPricingPtr pricing):
         products(),
         command_handlers(),
         prices(economy.prices),
-        page(0) {
+        current_page(0) {
     build_catalog();
     register_handlers();
 }
@@ -76,13 +76,17 @@ std::string Robin::handle_command(Player& player, const std::string& command_nam
 }
 
 // Rota la pagina al avanzar el dia: 0 -> 1 -> 0 -> ...
-void Robin::advance_day() {
+void Robin::advance_day() { set_page(static_cast<std::uint8_t>(current_page + 1)); }
+
+std::uint8_t Robin::page() const { return current_page; }
+
+void Robin::set_page(std::uint8_t new_page) {
     if (products.empty()) {
-        page = 0;
+        current_page = 0;
         return;
     }
     const std::size_t page_count = (products.size() + PRODUCTS_PER_PAGE - 1) / PRODUCTS_PER_PAGE;
-    page = static_cast<std::uint8_t>((page + 1) % page_count);
+    current_page = static_cast<std::uint8_t>(new_page % page_count);
 }
 
 // ---------------------------------------------------------------------------
@@ -92,13 +96,15 @@ void Robin::advance_day() {
 // El vector `products` tiene 14 entradas. page_start() y page_end() devuelven
 // el subrango visible hoy sin copiar nada.
 //
-//   page == 0  ->  indices 0..6   (pagina A)
-//   page == 1  ->  indices 7..13  (pagina B)
+//   current_page == 0  ->  indices 0..6   (pagina A)
+//   current_page == 1  ->  indices 7..13  (pagina B)
 //
 // Si en el futuro se agrega un 15º producto, page_end() devuelve min(15, 14)
 // = 14, asi que no hay que tocar nada mas.
 
-std::size_t Robin::page_start() const { return static_cast<std::size_t>(page) * PRODUCTS_PER_PAGE; }
+std::size_t Robin::page_start() const {
+    return static_cast<std::size_t>(current_page) * PRODUCTS_PER_PAGE;
+}
 
 std::size_t Robin::page_end() const {
     return std::min(page_start() + PRODUCTS_PER_PAGE, products.size());
@@ -141,7 +147,7 @@ std::string Robin::handle_catalog_query(Player& /*player*/, const std::string& /
 
 std::string Robin::generate_catalog_text() const {
     std::ostringstream stream;
-    stream << "Catalogo de Robin (pagina " << (page + 1) << "):\n";
+    stream << "Catalogo de Robin (pagina " << (current_page + 1) << "):\n";
     for (std::size_t i = page_start(); i < page_end(); ++i) {
         const Product& p = products[i];
         stream << "- " << p.alias << " (" << p.name << "): " << price_for(p.type) << " oro"

@@ -87,6 +87,14 @@ void World::restore_furniture(const std::vector<FurnitureSave>& furniture) {
     farm.restore_furniture(furniture);
 }
 
+void World::restore_day(uint8_t day) { clock.set_day(day); }
+
+void World::restore_robin_page(uint8_t page) { town.set_robin_page(page); }
+
+void World::restore_market_bonus_state(bool active, bool pending) {
+    town.set_market_bonus_state(active, pending);
+}
+
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
         return false;
