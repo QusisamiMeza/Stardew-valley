@@ -215,4 +215,14 @@ std::optional<uint8_t> GameRenderer::inventory_slot_at(const Inventory& inventor
                                  x, y);
 }
 
+bool GameRenderer::is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return false;
+    }
+    const Zone* zone = map.find_zone(player->zone_id);
+    return zone != nullptr && zone->type() == ZoneType::FARM &&
+           crop_renderer.is_ready_crop_at(snapshot.modified_tiles, point);
+}
+
 VictoryScreen& GameRenderer::victory() { return victory_screen; }

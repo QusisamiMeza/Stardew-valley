@@ -87,6 +87,7 @@ add_executable(client
       src/game/input/gift_input.cpp
       src/game/gift/gift_prompt.cpp
       src/game/input/slot_picker.cpp
+      src/game/input/crop_input.cpp
       src/game/render/victory_screen.cpp
       src/game/input/victory_input.cpp
   )

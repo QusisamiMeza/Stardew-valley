@@ -22,7 +22,7 @@ constexpr float EMOTE_HALF_SIZE = 0.5f;
 
 const std::map<EntityKind, std::string> EMOTE_OF_KIND = {
         {EntityKind::NPC, "emote_npc"},
-        {EntityKind::BUNDLE, "emote_bundle"},
+        {EntityKind::BUNDLE, "emote_exclamation"},
 };
 
 const std::map<std::string, BundleType> BUNDLE_OF_LABEL = {
