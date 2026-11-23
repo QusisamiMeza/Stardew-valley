@@ -379,7 +379,7 @@ TEST(RobinTest, BuyChestAddsItemAndChargesGold) {
     Player player = make_player();
     player.add_gold(100);
 
-    const std::string result = robin.handle_buy(player, "cofre 1");
+    const std::string result = robin.handle_command(player, "/comprar", "cofre 1");
 
     EXPECT_NE(result.find("Compraste 1"), std::string::npos);
     EXPECT_NE(result.find("de oro"), std::string::npos);
@@ -392,7 +392,7 @@ TEST(RobinTest, BuyFurnitureAddsCorrectItemType) {
     Player player = make_player();
     player.add_gold(200);
 
-    robin.handle_buy(player, "mesa 1");
+    robin.handle_command(player, "/comprar", "mesa 1");
     EXPECT_EQ(count_item(player, ItemType::FURNITURE_TABLE), 1u);
 }
 
@@ -401,7 +401,7 @@ TEST(RobinTest, BuyUsesBasePriceWhenConfigIsEmpty) {
     Player player = make_player();
     player.add_gold(50);  // precio base del cofre es exactamente 50
 
-    robin.handle_buy(player, "cofre 1");
+    robin.handle_command(player, "/comprar", "cofre 1");
 
     EXPECT_EQ(player.get_gold(), 0u);
     EXPECT_EQ(count_item(player, ItemType::CHEST), 1u);
@@ -414,7 +414,7 @@ TEST(RobinTest, BuyUsesConfigPriceWhenPresent) {
     Player player = make_player();
     player.add_gold(100);
 
-    robin.handle_buy(player, "cofre 1");
+    robin.handle_command(player, "/comprar", "cofre 1");
 
     EXPECT_EQ(player.get_gold(), 90u);  // 100 - 10 (config), no 50 (base)
 }
@@ -425,7 +425,7 @@ TEST(RobinTest, BuyRejectsProductFromOtherPage) {
     player.add_gold(500);
 
     // Pagina A activa: "florero" es de pagina B, no debe encontrarse.
-    const std::string result = robin.handle_buy(player, "florero 1");
+    const std::string result = robin.handle_command(player, "/comprar", "florero 1");
 
     EXPECT_NE(result.find("no esta en mi catalogo de hoy"), std::string::npos);
     EXPECT_EQ(count_item(player, ItemType::FURNITURE_VASE), 0u);
@@ -437,7 +437,7 @@ TEST(RobinTest, BuyRejectsWhenNotEnoughGold) {
     Player player = make_player();
     // Sin gold: precio base del cofre es 50, no alcanza.
 
-    const std::string result = robin.handle_buy(player, "cofre 1");
+    const std::string result = robin.handle_command(player, "/comprar", "cofre 1");
 
     EXPECT_NE(result.find("No tenes suficiente oro"), std::string::npos);
     EXPECT_EQ(count_item(player, ItemType::CHEST), 0u);
@@ -450,7 +450,7 @@ TEST(RobinTest, BuyRejectsWhenNoInventorySpace) {
     // Llenamos el inventario con gold (400 unidades, ocupa todos los slots libres).
     player.add_item(ItemType::GOLD, 400);
 
-    const std::string result = robin.handle_buy(player, "cofre 51");
+    const std::string result = robin.handle_command(player, "/comprar", "cofre 51");
 
     EXPECT_NE(result.find("No tenes suficiente espacio"), std::string::npos);
     EXPECT_EQ(count_item(player, ItemType::CHEST), 0u);
@@ -462,10 +462,10 @@ TEST(RobinTest, BuyRejectsMalformedQuantity) {
     player.add_gold(1000);
 
     const std::string usage = "Uso: /comprar <producto> <cantidad>";
-    EXPECT_EQ(robin.handle_buy(player, "cofre 0"), usage);
-    EXPECT_EQ(robin.handle_buy(player, "cofre -1"), usage);
-    EXPECT_EQ(robin.handle_buy(player, "cofre 3abc"), usage);
-    EXPECT_EQ(robin.handle_buy(player, "cofre 999999999999999999999"), usage);
+    EXPECT_EQ(robin.handle_command(player, "/comprar", "cofre 0"), usage);
+    EXPECT_EQ(robin.handle_command(player, "/comprar", "cofre -1"), usage);
+    EXPECT_EQ(robin.handle_command(player, "/comprar", "cofre 3abc"), usage);
+    EXPECT_EQ(robin.handle_command(player, "/comprar", "cofre 999999999999999999999"), usage);
     EXPECT_EQ(player.get_gold(), 1000u);
 }
 
@@ -474,7 +474,7 @@ TEST(RobinTest, BuyRejectsEmptyAlias) {
     Player player = make_player();
     player.add_gold(1000);
 
-    EXPECT_EQ(robin.handle_buy(player, ""), "Uso: /comprar <producto> <cantidad>");
+    EXPECT_EQ(robin.handle_command(player, "/comprar", ""), "Uso: /comprar <producto> <cantidad>");
     EXPECT_EQ(player.get_gold(), 1000u);
 }
 

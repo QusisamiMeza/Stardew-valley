@@ -11,8 +11,6 @@
 
 #include "merchant.h"
 
-const std::vector<std::string> AVAILABLE_COMMANDS = {"/consultar_catalogo"};
-
 class Pierre: public Merchant {
 public:
     explicit Pierre(const EconomyConfig& economy);

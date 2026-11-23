@@ -220,6 +220,7 @@ TEST(SaveSerializerTest, RoundTripPreservesChestsSlotBySlot) {
     chest.zone_id = 1;
     chest.tile_x = 4;
     chest.tile_y = 2;
+    chest.object_id = 17;
     chest.slots.resize(30);
     chest.slots[3] = InventorySlot{ItemType::EGG, 50, 0};
     chest.slots[7] = InventorySlot{ItemType::GOLD, 12, 3};
@@ -233,6 +234,7 @@ TEST(SaveSerializerTest, RoundTripPreservesChestsSlotBySlot) {
     EXPECT_EQ(back.zone_id, 1);
     EXPECT_EQ(back.tile_x, 4);
     EXPECT_EQ(back.tile_y, 2);
+    EXPECT_EQ(back.object_id, 17u);
     ASSERT_EQ(back.slots.size(), 30u);
     EXPECT_EQ(back.slots[3].type, ItemType::EGG);
     EXPECT_EQ(back.slots[3].quantity, 50);
@@ -282,10 +284,16 @@ TEST(SaveSerializerTest, RoundTripPreservesFurniture) {
     save.map_id = "default";
     save.owner_name = "Farmer";
 
-    save.furniture.push_back(FurnitureSave{
-            .zone_id = 1, .tile_x = 3, .tile_y = 4, .type = ItemType::FURNITURE_TABLE});
-    save.furniture.push_back(FurnitureSave{
-            .zone_id = 0, .tile_x = 7, .tile_y = 2, .type = ItemType::FURNITURE_STATUE});
+    save.furniture.push_back(FurnitureSave{.zone_id = 1,
+                                           .tile_x = 3,
+                                           .tile_y = 4,
+                                           .type = ItemType::FURNITURE_TABLE,
+                                           .object_id = 23});
+    save.furniture.push_back(FurnitureSave{.zone_id = 0,
+                                           .tile_x = 7,
+                                           .tile_y = 2,
+                                           .type = ItemType::FURNITURE_STATUE,
+                                           .object_id = 24});
 
     SaveSerializer serializer;
     const GameSave restored = serializer.deserialize(serializer.serialize(save));
@@ -295,10 +303,12 @@ TEST(SaveSerializerTest, RoundTripPreservesFurniture) {
     EXPECT_EQ(restored.furniture[0].tile_x, 3);
     EXPECT_EQ(restored.furniture[0].tile_y, 4);
     EXPECT_EQ(restored.furniture[0].type, ItemType::FURNITURE_TABLE);
+    EXPECT_EQ(restored.furniture[0].object_id, 23u);
     EXPECT_EQ(restored.furniture[1].zone_id, 0);
     EXPECT_EQ(restored.furniture[1].tile_x, 7);
     EXPECT_EQ(restored.furniture[1].tile_y, 2);
     EXPECT_EQ(restored.furniture[1].type, ItemType::FURNITURE_STATUE);
+    EXPECT_EQ(restored.furniture[1].object_id, 24u);
 }
 
 TEST(SaveSerializerTest, ASaveWithoutFurnitureReadsNone) {

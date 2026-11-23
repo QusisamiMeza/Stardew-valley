@@ -20,14 +20,16 @@ inline bool can_hold_furniture(const Zone& zone, TilePos tile) {
 
 class Furniture {
 public:
-    Furniture(TilePos tile, uint16_t zone_id, ItemType type);
+    Furniture(TilePos tile, uint16_t zone_id, ItemType type, uint32_t object_id);
 
     TilePos get_tile() const;
+    uint32_t get_object_id() const;
     uint16_t get_zone_id() const;
     ItemType get_type() const;
 
 private:
     TilePos tile;
+    uint32_t object_id;
     uint16_t zone_id;
     ItemType type;
 };

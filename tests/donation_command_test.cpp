@@ -28,6 +28,8 @@ public:
         delivered.push_back(message);
     }
     void broadcast_chat(const ChatMessage&) override {}
+    void broadcast_community_center_status(const CommunityCenterStatus&) override {}
+    void send_community_center_status(uint32_t, const CommunityCenterStatus&) override {}
     bool enable_multiplayer(uint32_t) override { return false; }
     void on_tick() override {}
 };

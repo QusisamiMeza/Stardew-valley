@@ -120,7 +120,8 @@ public:
     // Pone un cofre vacio en esa celda. False si ya habia uno. La zona es la
     // de la casa y solo hace falta para su cuerpo: dos cuerpos chocan solo si
     // estan en la misma zona.
-    bool place_chest(TilePos tile, uint16_t zone_id);
+    // object_id == 0 significa "asignar uno nuevo".
+    bool place_chest(TilePos tile, uint16_t zone_id, uint32_t object_id = 0);
 
     // El cofre de esa celda, o nullptr si no hay ninguno.
     Chest* chest_at(uint16_t zone_id, TilePos tile);
@@ -135,7 +136,7 @@ public:
     void restore_chests(const std::vector<ChestSave>& saved_chests);
 
     // Pone una decoracion en esa celda. False si ya habia otra (o un cofre).
-    bool place_furniture(TilePos tile, uint16_t zone_id, ItemType type);
+    bool place_furniture(TilePos tile, uint16_t zone_id, ItemType type, uint32_t object_id = 0);
 
     Furniture* furniture_at(uint16_t zone_id, TilePos tile);
     const Furniture* furniture_at(uint16_t zone_id, TilePos tile) const;
@@ -163,6 +164,8 @@ private:
     std::vector<Animal> animals;
     std::vector<Chest> placed_chests;
     std::vector<Furniture> placed_furniture;
+    // Ids estables para los snapshots: no dependen del orden de los vectores.
+    uint32_t next_object_id = 1;
     // Vacio si el mapa no tiene casa. No se usa 0 como marca: es un id valido.
     std::optional<uint16_t> house_zone_id;
     std::set<TilePos> house_chest_tiles;

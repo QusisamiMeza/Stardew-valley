@@ -31,8 +31,8 @@ enum class ServerEventType : uint8_t {
     GAME_LIST = 0x08,
     MULTIPLAYER_STATUS = 0x09,
     GAME_EVENTS = 0x0A,
+    COMMUNITY_CENTER_STATUS = 0x0B,
     CHEST_CONTENTS = 0x0C
-    COMMUNITY_CENTER_STATUS = 0x0B
 };
 
 enum class GameEventType : uint8_t {
@@ -156,7 +156,10 @@ enum class ItemType : uint8_t {
     FURNITURE_SMALL_BENCH = 0x1D,
     FURNITURE_DECORATION = 0x1E,
     FURNITURE_SHRUB = 0x1F,
-    FURNITURE_STATUE = 0x20
+    FURNITURE_STATUE = 0x20,
+
+    // Centinela para validar valores guardados. Actualizar al agregar items.
+    LAST = FURNITURE_STATUE
 };
 
 enum class Quality : uint8_t {

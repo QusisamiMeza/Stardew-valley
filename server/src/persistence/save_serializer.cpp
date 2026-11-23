@@ -26,6 +26,13 @@ uint16_t parse_uint16(int64_t val, uint16_t default_val = 0) {
     return static_cast<uint16_t>(val);
 }
 
+uint32_t parse_uint32(int64_t val, uint32_t default_val = 0) {
+    if (val < 0 || static_cast<uint64_t>(val) > 4294967295ULL) {
+        return default_val;
+    }
+    return static_cast<uint32_t>(val);
+}
+
 uint32_t parse_gold(int64_t val) {
     if (val < 0) {
         return 0;
@@ -85,8 +92,7 @@ ItemType parse_item_type(int64_t val) {
     // Los ItemType son contiguos: write_slots guarda el valor numerico y aca
     // hay que aceptar todos (semillas, productos y muebles incluidos), no solo
     // los que existian cuando se escribio este parser.
-    if (val < static_cast<int64_t>(ItemType::NONE) ||
-        val > static_cast<int64_t>(ItemType::FURNITURE_STATUE)) {
+    if (val < static_cast<int64_t>(ItemType::NONE) || val > static_cast<int64_t>(ItemType::LAST)) {
         return ItemType::NONE;
     }
     return static_cast<ItemType>(val);
@@ -212,6 +218,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         c_tbl.insert_or_assign("zone_id", static_cast<int64_t>(chest.zone_id));
         c_tbl.insert_or_assign("tile_x", static_cast<int64_t>(chest.tile_x));
         c_tbl.insert_or_assign("tile_y", static_cast<int64_t>(chest.tile_y));
+        c_tbl.insert_or_assign("object_id", static_cast<int64_t>(chest.object_id));
         c_tbl.insert_or_assign("slots", write_slots(chest.slots));
         chests_arr.push_back(std::move(c_tbl));
     }
@@ -223,6 +230,7 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         f_tbl.insert_or_assign("zone_id", static_cast<int64_t>(piece.zone_id));
         f_tbl.insert_or_assign("tile_x", static_cast<int64_t>(piece.tile_x));
         f_tbl.insert_or_assign("tile_y", static_cast<int64_t>(piece.tile_y));
+        f_tbl.insert_or_assign("object_id", static_cast<int64_t>(piece.object_id));
         f_tbl.insert_or_assign("type", static_cast<int64_t>(piece.type));
         furniture_arr.push_back(std::move(f_tbl));
     }
@@ -349,6 +357,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             chest.zone_id = parse_uint16((*c_tbl)["zone_id"].value_or<int64_t>(0));
             chest.tile_x = parse_uint16((*c_tbl)["tile_x"].value_or<int64_t>(0));
             chest.tile_y = parse_uint16((*c_tbl)["tile_y"].value_or<int64_t>(0));
+            chest.object_id = parse_uint32((*c_tbl)["object_id"].value_or<int64_t>(0));
             if (const auto* slots_arr = (*c_tbl)["slots"].as_array()) {
                 chest.slots = parse_slots(*slots_arr);
             }
@@ -365,6 +374,7 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
             piece.zone_id = parse_uint16((*f_tbl)["zone_id"].value_or<int64_t>(0));
             piece.tile_x = parse_uint16((*f_tbl)["tile_x"].value_or<int64_t>(0));
             piece.tile_y = parse_uint16((*f_tbl)["tile_y"].value_or<int64_t>(0));
+            piece.object_id = parse_uint32((*f_tbl)["object_id"].value_or<int64_t>(0));
             piece.type = parse_item_type((*f_tbl)["type"].value_or<int64_t>(0));
             if (piece.type == ItemType::NONE)
                 continue;

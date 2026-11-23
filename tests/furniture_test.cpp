@@ -10,6 +10,7 @@
 #include <gtest/gtest.h>
 
 #include "game/farm/farm.h"
+#include "game/farm/farming_system.h"
 #include "game/farm/furniture_system.h"
 #include "game/player.h"
 #include "game/player_registry.h"
@@ -206,6 +207,7 @@ TEST_F(FurnitureSystemTest, PlacedFurnitureSurvivesSaveAndRestore) {
 
     const std::vector<FurnitureSave> saved = farm.furniture_to_save();
     ASSERT_EQ(saved.size(), 1u);
+    ASSERT_NE(saved[0].object_id, 0u);
 
     Farm restored;
     restored.configure_furniture_zone(*house);
@@ -215,4 +217,33 @@ TEST_F(FurnitureSystemTest, PlacedFurnitureSurvivesSaveAndRestore) {
     const Furniture* piece = restored.furniture_at(house->id(), piece_tile);
     ASSERT_NE(piece, nullptr);
     EXPECT_EQ(piece->get_type(), ItemType::FURNITURE_PAINTING);
+    EXPECT_EQ(piece->get_object_id(), saved[0].object_id);
+}
+
+TEST_F(FurnitureSystemTest, CannotPlaceAChestOnAFurnitureTile) {
+    hero().add_item(ItemType::FURNITURE_TABLE, 1);
+    ASSERT_TRUE(furniture.place(farm, hero(), players, *house, piece_tile,
+                                ItemType::FURNITURE_TABLE, ENERGY_COST));
+
+    EXPECT_FALSE(farm.place_chest(piece_tile, house->id()));
+    EXPECT_EQ(farm.chest_at(house->id(), piece_tile), nullptr);
+}
+
+TEST_F(FurnitureSystemTest, CannotTillUnderFurniture) {
+    const std::optional<TilePos> pair = find_free_pair(*farm_zone);
+    ASSERT_TRUE(pair.has_value());
+    const TilePos tile = *pair;
+    players.add(Player(2, "other", PlayerAppearance{}, farm_zone->id(), center_of(right_of(tile))));
+    farm.configure_furniture_zone(*farm_zone);
+    hero().add_item(ItemType::FURNITURE_STATUE, 1);
+    ASSERT_TRUE(furniture.place(farm, hero(), players, *farm_zone, tile, ItemType::FURNITURE_STATUE,
+                                ENERGY_COST));
+
+    FarmingSystem farming_system;
+    GameEventLog events;
+    const uint16_t energy_before = hero().get_energy();
+    farming_system.till(farm, hero(), *farm_zone, tile, ENERGY_COST, events);
+
+    EXPECT_FALSE(farm.is_tilled(tile));
+    EXPECT_EQ(hero().get_energy(), energy_before);
 }

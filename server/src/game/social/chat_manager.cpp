@@ -69,7 +69,7 @@ void ChatManager::handle(uint32_t sender_id, const ChatMessage& message) {
     }
 
     // /donar se acepta tanto desde NPC_COMMAND (cliente real) como desde PUBLIC
-    // (tests y mensajes de consola). Se intercepta antes del handler para que no
+    // (mensajes publicos y de consola). Se intercepta antes del handler para que no
     // dependa de que haya un comerciante cerca.
     if ((message.type == ChatMessageType::PUBLIC || message.type == ChatMessageType::NPC_COMMAND) &&
         message.message.rfind("/donar", 0) == 0) {

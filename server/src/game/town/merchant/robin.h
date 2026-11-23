@@ -1,6 +1,7 @@
 #ifndef ROBIN_H
 #define ROBIN_H
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -22,8 +23,6 @@ public:
                                const std::string& arguments) override;
     void advance_day() override;
 
-    std::string handle_buy(Player& player, const std::string& arguments);
-
     Robin(const Robin&) = delete;
     Robin& operator=(const Robin&) = delete;
 
@@ -40,6 +39,8 @@ private:
     std::vector<Product> products;
     std::unordered_map<std::string, MerchantCommandHandler> command_handlers;
     std::unordered_map<ItemType, ItemPrices> prices;
+
+    static constexpr std::size_t PRODUCTS_PER_PAGE = 7;
 
     // Indice de pagina actual (0 o 1). Avanza con advance_day().
     std::uint8_t page = 0;
@@ -59,6 +60,7 @@ private:
     std::uint32_t price_for(ItemType type) const;
 
     std::string handle_catalog_query(Player& player, const std::string& arguments);
+    std::string handle_buy(Player& player, const std::string& arguments);
     std::string generate_catalog_text() const;
 };
 

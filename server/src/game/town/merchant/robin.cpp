@@ -69,7 +69,11 @@ std::string Robin::handle_command(Player& player, const std::string& command_nam
 
 // Rota la pagina al avanzar el dia: 0 -> 1 -> 0 -> ...
 void Robin::advance_day() {
-    const std::size_t page_count = (products.size() + 6) / 7;
+    if (products.empty()) {
+        page = 0;
+        return;
+    }
+    const std::size_t page_count = (products.size() + PRODUCTS_PER_PAGE - 1) / PRODUCTS_PER_PAGE;
     page = static_cast<std::uint8_t>((page + 1) % page_count);
 }
 
@@ -86,17 +90,21 @@ void Robin::advance_day() {
 // Si en el futuro se agrega un 15º producto, page_end() devuelve min(15, 14)
 // = 14, asi que no hay que tocar nada mas.
 
-std::size_t Robin::page_start() const { return static_cast<std::size_t>(page) * 7; }
+std::size_t Robin::page_start() const { return static_cast<std::size_t>(page) * PRODUCTS_PER_PAGE; }
 
-std::size_t Robin::page_end() const { return std::min(page_start() + 7, products.size()); }
+std::size_t Robin::page_end() const {
+    return std::min(page_start() + PRODUCTS_PER_PAGE, products.size());
+}
 
 std::optional<ItemType> Robin::find_visible_product(const std::string& alias) const {
-    for (std::size_t i = page_start(); i < page_end(); ++i) {
-        if (products[i].alias == alias) {
-            return products[i].type;
-        }
+    const auto begin = products.begin() + page_start();
+    const auto end = products.begin() + page_end();
+    const auto it = std::find_if(
+            begin, end, [&alias](const Product& product) { return product.alias == alias; });
+    if (it == end) {
+        return std::nullopt;
     }
-    return std::nullopt;
+    return it->type;
 }
 
 std::uint32_t Robin::price_for(ItemType type) const {
