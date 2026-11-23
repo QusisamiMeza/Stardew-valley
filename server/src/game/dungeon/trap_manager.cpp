@@ -8,15 +8,36 @@
 #include "../../config/combat_config.h"
 #include "../player.h"
 #include "../utils/interaction.h"
+#include "map/entity_spawn.h"
+#include "map/trap_rules.h"
 
 #include "enemy_manager.h"
 #include "player_damage_manager.h"
 
+namespace {
+// La direccion sale del desplazamiento que da TrapRules::flame_target, asi los labels con
+// direccion viven en un solo lugar.
+Direction direction_from_delta(int dx, int dy) {
+    if (dy < 0) {
+        return Direction::UP;
+    }
+    if (dy > 0) {
+        return Direction::DOWN;
+    }
+    if (dx < 0) {
+        return Direction::LEFT;
+    }
+    if (dx > 0) {
+        return Direction::RIGHT;
+    }
+    return Direction::NONE;
+}
+}  // namespace
+
 TrapManager::TrapManager(): traps(), next_trap_id(1) {}
 
-void TrapManager::spawn(const Zone& zone, uint8_t room_level, const std::set<TilePos>& reserved,
-                        const std::vector<TilePos>& walkable_candidates, const CombatConfig& config,
-                        std::mt19937& gen) {
+void TrapManager::load_from_zone(const Map& map, const Zone& zone, uint8_t room_level,
+                                 const CombatConfig& config, std::mt19937& gen) {
     traps.clear();
     next_trap_id = 1;
 
@@ -24,8 +45,50 @@ void TrapManager::spawn(const Zone& zone, uint8_t room_level, const std::set<Til
         return;
     }
 
-    spawn_spikes(zone, walkable_candidates, config, gen);
-    spawn_flamethrowers(zone, reserved, config, gen);
+    const TrapRules trap_rules(map, zone);
+    std::set<TilePos> used_trap_origins;
+
+    for (const auto& entity: zone.entities()) {
+        if (entity.kind != EntityKind::TRAP) {
+            continue;
+        }
+        const TilePos pos{tile_coord(entity.x), tile_coord(entity.y)};
+        if (used_trap_origins.contains(pos)) {
+            continue;
+        }
+        if (entity.label == TRAP_SPIKES_LABEL) {
+            if (!zone.in_bounds(pos.x, pos.y) || zone.is_solid_at(pos.x, pos.y) ||
+                trap_rules.is_reserved(pos.x, pos.y)) {
+                continue;
+            }
+            used_trap_origins.insert(pos);
+            Trap trap(next_trap_id++, TrapType::SPIKES, pos, Direction::NONE);
+            trap.time_left = generate_initial_delay(gen, config);
+            traps.push_back(trap);
+        } else if (const auto target = trap_rules.flame_target(pos.x, pos.y, entity.label);
+                   target.has_value()) {
+            if (!zone.in_bounds(pos.x, pos.y) || !zone.has_tile_at(pos.x, pos.y, TileLayer::WALL) ||
+                !trap_rules.is_valid_flame_target(target->first, target->second)) {
+                continue;
+            }
+            const TilePos damage_tile{static_cast<uint16_t>(target->first),
+                                      static_cast<uint16_t>(target->second)};
+            const Direction facing = direction_from_delta(target->first - static_cast<int>(pos.x),
+                                                          target->second - static_cast<int>(pos.y));
+            used_trap_origins.insert(pos);
+            Trap trap(next_trap_id++, TrapType::FLAMETHROWER, damage_tile, facing);
+            trap.time_left = generate_initial_delay(gen, config);
+            traps.push_back(trap);
+        }
+    }
+}
+
+void TrapManager::reset(const CombatConfig& config, std::mt19937& gen) {
+    for (auto& trap: traps) {
+        trap.active = false;
+        trap.time_left = generate_initial_delay(gen, config);
+        trap.player_cooldowns.clear();
+    }
 }
 
 void TrapManager::advance(float delta_time, uint16_t zone_id, PlayerRegistry& players,
@@ -81,111 +144,9 @@ bool TrapManager::has_trap_at(TilePos tile) const {
     return false;
 }
 
-bool TrapManager::is_adjacent_to_portal(const Zone& zone, TilePos tile) const {
-    // cppcheck-suppress useStlAlgorithm
-    for (const auto& entity: zone.entities()) {
-        if (entity.kind == EntityKind::PORTAL) {
-            const int dx = std::abs(static_cast<int>(tile.x) - static_cast<int>(entity.x));
-            const int dy = std::abs(static_cast<int>(tile.y) - static_cast<int>(entity.y));
-            if (dx + dy <= 1) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-std::vector<FlameSetup> TrapManager::collect_flamethrower_damage_tiles(
-        const Zone& zone, const std::set<TilePos>& reserved) const {
-    std::vector<FlameSetup> candidates;
-
-    for (uint16_t y = 0; y < zone.height(); ++y) {
-        for (uint16_t x = 0; x < zone.width(); ++x) {
-            if (!zone.is_solid_at(x, y)) {
-                continue;
-            }
-
-            if (y + 1 < zone.height() && !zone.is_solid_at(x, y + 1)) {
-                candidates.push_back({TilePos{x, static_cast<uint16_t>(y + 1)}, Direction::DOWN});
-            }
-
-            if (y > 0 && !zone.is_solid_at(x, y - 1)) {
-                candidates.push_back({TilePos{x, static_cast<uint16_t>(y - 1)}, Direction::UP});
-            }
-
-            if (x + 1 < zone.width() && !zone.is_solid_at(x + 1, y)) {
-                candidates.push_back({TilePos{static_cast<uint16_t>(x + 1), y}, Direction::RIGHT});
-            }
-
-            if (x > 0 && !zone.is_solid_at(x - 1, y)) {
-                candidates.push_back({TilePos{static_cast<uint16_t>(x - 1), y}, Direction::LEFT});
-            }
-        }
-    }
-
-    std::vector<FlameSetup> filtered;
-    for (const auto& setup: candidates) {
-        if (reserved.contains(setup.damage_tile)) {
-            continue;
-        }
-        if (is_adjacent_to_portal(zone, setup.damage_tile)) {
-            continue;
-        }
-        if (has_trap_at(setup.damage_tile)) {
-            continue;
-        }
-        filtered.push_back(setup);
-    }
-
-    return filtered;
-}
+const std::vector<Trap>& TrapManager::get_traps() const { return traps; }
 
 float TrapManager::generate_initial_delay(std::mt19937& gen, const CombatConfig& config) {
     std::uniform_real_distribution<float> dist(0.0f, config.trap_inactive_duration);
     return dist(gen);
-}
-
-void TrapManager::spawn_spikes(const Zone& zone, const std::vector<TilePos>& walkable_candidates,
-                               const CombatConfig& config, std::mt19937& gen) {
-    std::vector<TilePos> candidates;
-    for (const auto& pos: walkable_candidates) {
-        if (!is_adjacent_to_portal(zone, pos)) {
-            // cppcheck-suppress useStlAlgorithm
-            candidates.push_back(pos);
-        }
-    }
-
-    std::shuffle(candidates.begin(), candidates.end(), gen);
-
-    std::uniform_int_distribution<std::size_t> count_dist(config.min_spikes_per_room,
-                                                          config.max_spikes_per_room);
-    const std::size_t count = std::min(count_dist(gen), candidates.size());
-
-    for (std::size_t i = 0; i < count; ++i) {
-        Trap trap(next_trap_id++, TrapType::SPIKES, candidates[i], Direction::NONE);
-        trap.time_left = generate_initial_delay(gen, config);
-        traps.push_back(trap);
-    }
-}
-
-void TrapManager::spawn_flamethrowers(const Zone& zone, const std::set<TilePos>& reserved,
-                                      const CombatConfig& config, std::mt19937& gen) {
-    std::vector<FlameSetup> candidates = collect_flamethrower_damage_tiles(zone, reserved);
-
-    std::shuffle(candidates.begin(), candidates.end(), gen);
-    std::uniform_int_distribution<std::size_t> count_dist(config.min_flamethrowers_per_room,
-                                                          config.max_flamethrowers_per_room);
-    const std::size_t count = count_dist(gen);
-
-    std::size_t placed = 0;
-    for (std::size_t i = 0; i < candidates.size() && placed < count; ++i) {
-        if (has_trap_at(candidates[i].damage_tile)) {
-            continue;
-        }
-        ++placed;
-        Trap trap(next_trap_id++, TrapType::FLAMETHROWER, candidates[i].damage_tile,
-                  candidates[i].facing);
-        trap.time_left = generate_initial_delay(gen, config);
-        traps.push_back(trap);
-    }
 }

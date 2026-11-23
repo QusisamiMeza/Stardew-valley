@@ -10,6 +10,7 @@
 #include <vector>
 
 #include "map/map.h"
+#include "map/trap_rules.h"
 #include "model/assets_info.h"
 #include "model/dungeon_editor.h"
 
@@ -71,13 +72,13 @@ public:
     bool has_portal(int row, int col) const;
     bool has_wall(int row, int col) const;
     bool has_enemy_spawn(int row, int col) const;
+    TrapRules trap_rules() const;
     // Devuelve la Entidad de la celda, sin contar portales ni el spawn del jugador. Si no hay,
     // devuelve nullptr.
     const EntitySpawn* entity_at(int row, int col) const;
-    // En los niveles 1 a 10 los portales solo se crean con los assets next y exit
     bool can_create_portals() const;
-    // La zona actual es un nivel de la mazmorra (1 a 10): solo ahí van los spawns de enemigos
     bool can_place_enemy_spawns() const;
+    bool can_place_traps() const;
 
 signals:
     // Señales que avisan a la escena que algo cambió y debe actualizarse.
@@ -95,6 +96,8 @@ private:
     // Zona actual para modificarla desde los comandos
     Zone& edited_zone();
     void clear_overlapped(int row, int col, const Tile& tile);
+    void remove_trap(int row, int col, const std::string& label);
+    bool is_dungeon_level() const;
     QString map_name_from_file(const QString& path) const;
 };
 

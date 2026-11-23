@@ -29,6 +29,7 @@ const std::map<TileLayer, qreal> LAYER_Z = {
 const QColor EMPTY_MAP_COLOR(210, 210, 210);
 const QColor PORTAL_COLOR(150, 60, 200, 110);
 const QColor ENEMY_SPAWN_COLOR(220, 40, 40, 110);
+const QColor FLAME_COLOR(255, 140, 0, 110);
 
 MapScene::MapScene(uint8_t tile_size, uint16_t rows, uint16_t cols, QObject* parent,
                    bool with_grid):
@@ -43,7 +44,8 @@ MapScene::MapScene(uint8_t tile_size, uint16_t rows, uint16_t cols, QObject* par
               {TileLayer::FOREGROUND, CellItems(rows, cols)}},
         portals(rows, cols),
         entities(rows, cols),
-        enemy_spawns(rows, cols) {
+        enemy_spawns(rows, cols),
+        flames(rows, cols) {
     setSceneRect(0, 0, cols * tile_size, rows * tile_size);
     if (with_grid) {
         setBackgroundBrush(QColor(40, 40, 40));
@@ -98,6 +100,7 @@ void MapScene::resize(uint16_t rows, uint16_t cols) {
     portals.resize(rows, cols);
     entities.resize(rows, cols);
     enemy_spawns.resize(rows, cols);
+    flames.resize(rows, cols);
 
     map_rows = rows;
     map_cols = cols;
@@ -187,6 +190,17 @@ void MapScene::set_enemy_spawn(int row, int col) {
 void MapScene::clear_enemy_spawn(int row, int col) { enemy_spawns.clear(row, col); }
 
 void MapScene::clear_enemy_spawns() { enemy_spawns.clear_all(); }
+
+void MapScene::set_flame(int row, int col, int flame_row, int flame_col) {
+    QGraphicsRectItem* item =
+            addRect(flame_col * map_tile_size, flame_row * map_tile_size, map_tile_size,
+                    map_tile_size, QPen(FLAME_COLOR.darker(), 0), FLAME_COLOR);
+    place(flames, row, col, item, PORTAL_Z);
+}
+
+void MapScene::clear_flame(int row, int col) { flames.clear(row, col); }
+
+void MapScene::clear_flames() { flames.clear_all(); }
 
 
 void MapScene::mousePressEvent(QGraphicsSceneMouseEvent* event) {

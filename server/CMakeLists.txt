@@ -50,12 +50,12 @@ add_library(server_core STATIC
     src/game/world.cpp
     src/game/social/chat_manager.cpp
     src/game/social/gift_manager.cpp
-    src/game/victory/chat_victory_notifier.cpp
     src/game/victory/victory_manager.cpp
     src/game/town/town.cpp
     src/game/town/bundle.cpp
     src/game/town/community_center.cpp
     src/game/town/community_center_command.cpp
+    src/game/town/community_center_status_mapper.cpp
     src/game/town/community_room.cpp
     src/game/town/donation_service.cpp
     src/game/tools/tool_catalog.cpp

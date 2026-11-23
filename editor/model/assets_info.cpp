@@ -32,6 +32,8 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"dungeon/wall", {Collision::CELL, TileLayer::WALL}},
         {"dungeon/portals",
          {Collision::NONE, TileLayer::FOREGROUND, EntityInfo{EntityKind::PORTAL, ""}}},
+        {"dungeon/traps",
+         {Collision::NONE, TileLayer::FOREGROUND, EntityInfo{EntityKind::TRAP, ""}}},
         {"dungeon/chest",
          {Collision::CELL, TileLayer::FOREGROUND,
           EntityInfo{EntityKind::CHEST, QString::fromStdString(CHEST_LABEL)}}},

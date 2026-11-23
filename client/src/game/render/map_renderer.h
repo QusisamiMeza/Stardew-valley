@@ -2,6 +2,7 @@
 #define MAP_RENDERER_H
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -15,6 +16,7 @@
 
 #include "camera.h"
 #include "drawable.h"
+#include "protocol_enums.h"
 
 class MapRenderer {
 public:
@@ -25,6 +27,7 @@ public:
     void collect_entities(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out,
                           std::vector<Drawable>& overlays);
     bool is_npc_at(uint16_t zone_id, float x, float y) const;
+    std::optional<BundleType> bundle_at(uint16_t zone_id, float x, float y) const;
 
     MapRenderer(const MapRenderer&) = delete;
     MapRenderer& operator=(const MapRenderer&) = delete;

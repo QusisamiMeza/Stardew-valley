@@ -36,8 +36,8 @@ public:
 
     bool donate_gold(uint32_t amount, CommunityRewardContext& context);
 
-    void register_enemy_kill(const DeathEvent& death, CommunityRewardContext& context);
-    void register_skull_survived(uint32_t player_id, CommunityRewardContext& context);
+    bool register_enemy_kill(const DeathEvent& death, CommunityRewardContext& context);
+    bool register_skull_survived(uint32_t player_id, CommunityRewardContext& context);
 
     void complete_bundle(BundleType bundle_type, CommunityRewardContext& context);
     void complete_all_bundles(CommunityRewardContext& context);

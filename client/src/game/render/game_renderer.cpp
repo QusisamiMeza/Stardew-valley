@@ -51,7 +51,14 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         settings_menu(textures.load("sprites/menu/menu_panel.png"),
                       textures.load("sprites/hud/gear_cream.png"),
                       textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
-                      textures.load("sprites/menu/menu_slot.png"), text) {}
+                      textures.load("sprites/menu/menu_slot.png"),
+                      textures.load("sprites/hud/close.png"), text),
+        bundle_panel(textures.load("sprites/menu/menu_panel.png"),
+                     textures.load("sprites/menu/menu_slot.png"),
+                     textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
+                     textures.load("sprites/hud/close.png"), text),
+        victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
+                       textures.load("sprites/menu/menu_slot.png"), text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
@@ -63,7 +70,8 @@ std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& sn
     return *it;
 }
 
-void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& inventory) {
+void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& inventory,
+                          const CommunityCenterStatus& community) {
     const uint32_t now = SDL_GetTicks();
 
     renderer.SetDrawColor(0, 0, 0, 255);
@@ -137,14 +145,23 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
+
+    if (zone == nullptr || zone->type() != ZoneType::COMMUNITY_CENTER) {
+        bundle_panel.close();
+    }
+    bundle_panel.draw(renderer, community);
+
     chat_box.draw(renderer);
     settings_menu.draw(renderer);
+    victory_screen.draw(renderer);
     renderer.Present();
 }
 
 const Camera& GameRenderer::get_camera() const { return camera; }
 
 ChatBox& GameRenderer::chat() { return chat_box; }
+
+BundlePanel& GameRenderer::bundles() { return bundle_panel; }
 
 SettingsMenu& GameRenderer::settings() { return settings_menu; }
 
@@ -183,8 +200,19 @@ std::optional<uint32_t> GameRenderer::player_at(const WorldSnapshot& snapshot,
     return std::nullopt;
 }
 
+std::optional<BundleType> GameRenderer::bundle_at(const WorldSnapshot& snapshot,
+                                                  const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return std::nullopt;
+    }
+    return map_renderer.bundle_at(player->zone_id, point.x, point.y);
+}
+
 std::optional<uint8_t> GameRenderer::inventory_slot_at(const Inventory& inventory, int x,
                                                        int y) const {
     return inventory_bar.slot_at(renderer.GetOutputSize(), static_cast<int>(inventory.slots.size()),
                                  x, y);
 }
+
+VictoryScreen& GameRenderer::victory() { return victory_screen; }

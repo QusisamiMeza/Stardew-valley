@@ -30,6 +30,9 @@ const std::size_t MIN_CHESTS_PER_LEVEL = 1;
 const std::size_t MAX_CHESTS_PER_LEVEL = 3;
 const std::size_t MIN_ENEMY_SPAWNS_PER_LEVEL = 4;
 const std::size_t MAX_ENEMY_SPAWNS_PER_LEVEL = 64;
+// Trampas por nivel de la mazmorra (niveles 1 a 10), de cada tipo: pinches y lanzallamas
+const std::size_t MIN_TRAPS_PER_TYPE_PER_LEVEL = 2;
+const std::size_t MAX_TRAPS_PER_TYPE_PER_LEVEL = 16;
 
 // Conversiones enum <-> string para el .toml.
 const char* zone_type_name(ZoneType type);

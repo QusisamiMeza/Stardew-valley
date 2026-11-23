@@ -8,6 +8,7 @@
 
 #include "../player_registry.h"
 #include "../utils/tile_pos.h"
+#include "map/map.h"
 #include "map/zone.h"
 
 #include "trap.h"
@@ -25,15 +26,21 @@ public:
     TrapManager(TrapManager&&) noexcept = default;
     TrapManager& operator=(TrapManager&&) noexcept = default;
 
-    void spawn(const Zone& zone, uint8_t room_level, const std::set<TilePos>& reserved,
-               const std::vector<TilePos>& walkable_candidates, const CombatConfig& config,
-               std::mt19937& gen);
+    // Carga las trampas que el editor puso en la zona. El mapa hace falta para conocer las
+    // llegadas de portales desde otras zonas (celdas reservadas).
+    void load_from_zone(const Map& map, const Zone& zone, uint8_t room_level,
+                        const CombatConfig& config, std::mt19937& gen);
+
+    // Vuelve las trampas al estado inicial: inactivas, con demora nueva y sin cooldowns.
+    void reset(const CombatConfig& config, std::mt19937& gen);
 
     void advance(float delta_time, uint16_t zone_id, PlayerRegistry& players,
                  const CombatConfig& config, PlayerDamageManager& damage_manager,
                  EnemyManager& enemies);
 
     bool has_trap_at(TilePos tile) const;
+
+    const std::vector<Trap>& get_traps() const;
 
     TrapManager(const TrapManager&) = delete;
     TrapManager& operator=(const TrapManager&) = delete;
@@ -42,14 +49,7 @@ private:
     std::vector<Trap> traps;
     uint32_t next_trap_id;
 
-    bool is_adjacent_to_portal(const Zone& zone, TilePos tile) const;
-    std::vector<FlameSetup> collect_flamethrower_damage_tiles(
-            const Zone& zone, const std::set<TilePos>& reserved) const;
     float generate_initial_delay(std::mt19937& gen, const CombatConfig& config);
-    void spawn_spikes(const Zone& zone, const std::vector<TilePos>& walkable_candidates,
-                      const CombatConfig& config, std::mt19937& gen);
-    void spawn_flamethrowers(const Zone& zone, const std::set<TilePos>& reserved,
-                             const CombatConfig& config, std::mt19937& gen);
 };
 
 #endif  // TRAP_MANAGER_H
