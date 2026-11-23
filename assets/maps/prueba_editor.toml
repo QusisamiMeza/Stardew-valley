@@ -75,7 +75,7 @@ solid = true
 [[palette]]
 asset_path = 'town/buildings/cinema.png'
 char = 'aP'
-footprint_h = 5
+footprint_h = 10
 footprint_w = 12
 id = 'town/buildings/cinema.png'
 layer = 'object'
@@ -107,7 +107,7 @@ solid = false
 [[palette]]
 asset_path = 'town/objects/fountain.png'
 char = 'aT'
-footprint_h = 4
+footprint_h = 5
 footprint_w = 5
 id = 'town/objects/fountain.png'
 layer = 'object'
@@ -116,7 +116,7 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/statue.png'
 char = 'aU'
-footprint_w = 4
+footprint_w = 5
 id = 'town/objects/statue.png'
 layer = 'object'
 solid = true
@@ -138,7 +138,7 @@ solid = false
 [[palette]]
 asset_path = 'town/objects/right_bench.png'
 char = 'aX'
-footprint_h = 2
+footprint_h = 3
 id = 'town/objects/right_bench.png'
 layer = 'object'
 solid = true
@@ -164,7 +164,7 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/decoration_3.png'
 char = 'a0'
-footprint_h = 2
+footprint_h = 3
 footprint_w = 3
 id = 'town/objects/decoration_3.png'
 layer = 'object'
@@ -180,6 +180,7 @@ solid = false
 [[palette]]
 asset_path = 'town/objects/tree.png'
 char = 'a2'
+footprint_w = 4
 id = 'town/objects/tree.png'
 layer = 'object'
 solid = true
@@ -1287,7 +1288,7 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object32.png'
 char = 'cy'
-footprint_h = 2
+footprint_h = 3
 footprint_w = 5
 id = 'community_center/objects/object32.png'
 layer = 'object'
@@ -1348,7 +1349,6 @@ solid = true
 [[palette]]
 asset_path = 'community_center/objects/object6.png'
 char = 'cG'
-footprint_h = 2
 footprint_w = 3
 id = 'community_center/objects/object6.png'
 layer = 'object'
@@ -1496,6 +1496,137 @@ asset_path = 'dungeon/ground/ground11.png'
 char = 'c0'
 id = 'dungeon/ground/ground11.png'
 layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/crops_deco.png'
+char = 'c1'
+footprint_w = 4
+id = 'community_center/decoration/crops_deco.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/combat_deco.png'
+char = 'c2'
+footprint_w = 2
+id = 'community_center/decoration/combat_deco.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/minerals.png'
+char = 'c3'
+footprint_w = 2
+id = 'community_center/decoration/minerals.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/objects/deco5.png'
+char = 'c4'
+footprint_w = 2
+id = 'community_center/objects/deco5.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/deco77.png'
+char = 'c5'
+id = 'community_center/objects/deco77.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/img117.png'
+char = 'c6'
+id = 'community_center/objects/img117.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/img202.png'
+char = 'c7'
+id = 'community_center/objects/img202.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc11.png'
+char = 'c8'
+id = 'community_center/objects/npc11.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc1.png'
+char = 'c9'
+id = 'community_center/objects/npc1.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc0.png'
+char = 'c_'
+id = 'community_center/objects/npc0.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc10.png'
+char = 'c-'
+id = 'community_center/objects/npc10.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc3.png'
+char = 'c~'
+id = 'community_center/objects/npc3.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc6.png'
+char = 'c^'
+id = 'community_center/objects/npc6.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/npc7.png'
+char = 'c*'
+id = 'community_center/objects/npc7.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/objects/img211.png'
+char = 'c!'
+id = 'community_center/objects/img211.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'community_center/decoration/deco-26.png'
+char = 'c:'
+footprint_w = 2
+id = 'community_center/decoration/deco-26.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_2.png'
+char = 'c;'
+id = 'community_center/decoration/deco_2.png'
+layer = 'decoration'
+solid = false
+
+[[palette]]
+asset_path = 'community_center/decoration/deco_27.png'
+char = 'c+'
+id = 'community_center/decoration/deco_27.png'
+layer = 'decoration'
 solid = false
 
 [[zones]]
@@ -2042,7 +2173,7 @@ objects = [
     '      aO                              aR                        ',
     '                                                                ',
     '                                                                ',
-    '                            aU                                  ',
+    '                          aU                                    ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
@@ -2052,19 +2183,19 @@ objects = [
     '                                                  aZ            ',
     '        aY                                                      ',
     '                                                                ',
-    '  aN                                        a2                  ',
+    '  aN                                    a2                      ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
-    '                                                                ',
-    '  a0      bBbA      bAbC                                        ',
-    '                                                aT              ',
+    '  a0                                                            ',
+    '          bBbA      bAbC                        aT              ',
     '                                                            aX  ',
     '                                                                ',
-    '  a0      bDbA      bAbE                                        ',
+    '  a0                                                            ',
+    '          bDbA      bAbE                                        ',
     '                          bVbV    bVbV                          '
 ]
 type = 'town'
@@ -2436,13 +2567,9 @@ width = 32
     y = 21.5
 
     [[zones.entities]]
-    asset_path = 'dungeon/portals/exit.png'
-    kind = 'portal'
-    label = 'exit'
-    target_x = 7.5
-    target_y = 7.5
-    target_zone = 5
-    x = 4.5
+    kind = 'spawn'
+    label = 'enemy_spawn'
+    x = 29.5
     y = 3.5
 
     [[zones.entities]]
@@ -4421,8 +4548,8 @@ width = 32
 [[zones]]
 decorations = [
     '                                                                                                ',
-    '                                                                                                ',
-    '                          c0                            cZ        cZ            c1    c1        ',
+    '          c;                                                                                    ',
+    '      c+      c+          c2                            c1        c1            c3    c3        ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
@@ -4449,7 +4576,7 @@ ground = [
     '................................................................................................',
     '................................................................................................',
     '................................................................................................',
-    '......................................................................................cq........',
+    '................................................................................................',
     '..cocqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
     '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
     '....cqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqcqco..',
@@ -4478,21 +4605,21 @@ objects = [
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
-    '                                    c6            c6                          c7        c7      ',
+    '    c7          c7                  c6    c5      c5                          c4        c4      ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
     '                                                                                                ',
-    '      cL              cE                      cF        c8          cT  cYcT                    ',
-    '                                                                                                ',
-    '                cB                                                                              ',
-    '              cz                          cH    cH                                        cM    ',
-    '            cA      cC                                                                          ',
-    '                                          cG    cG                        cy                    ',
-    '                cD                                                                        cV    ',
+    '      cL          c*  cE        c!            cF                    cT  cYcT                    ',
     '                                                                                                ',
     '                                                                                                ',
-    '          cJ                                                                                    ',
+    '          cB                                                                              cM    ',
+    '      cAcz    cC                          cH    cH                            c9                ',
+    '                                            c_    c-                      cy                    ',
+    '          cD                                                                              cV    ',
+    '                                          cG    cG                                  c8          ',
+    '      c^    c~                                                                                  ',
+    '                                                                                                ',
     '                                                                                                ',
     '      cI  cJ                                                                                    ',
     '                                                                                          cM    ',
@@ -4545,13 +4672,6 @@ width = 48
     y = 22.5
 
     [[zones.entities]]
-    asset_path = 'community_center/bundles/combat.png'
-    kind = 'bundle'
-    label = 'combat'
-    x = 13.5
-    y = 4.5
-
-    [[zones.entities]]
     asset_path = 'community_center/bundles/crops.png'
     kind = 'bundle'
     label = 'crops'
@@ -4559,10 +4679,10 @@ width = 48
     y = 5.5
 
     [[zones.entities]]
-    asset_path = 'community_center/bundles/animal_products.png'
+    asset_path = 'community_center/bundles/combat.png'
     kind = 'bundle'
-    label = 'animal_products'
-    x = 5.5
+    label = 'combat'
+    x = 13.5
     y = 4.5
 
     [[zones.entities]]
@@ -4573,8 +4693,15 @@ width = 48
     y = 4.5
 
     [[zones.entities]]
+    asset_path = 'community_center/bundles/animal_products.png'
+    kind = 'bundle'
+    label = 'animal_products'
+    x = 5.5
+    y = 4.5
+
+    [[zones.entities]]
     asset_path = 'community_center/bundles/money.png'
     kind = 'bundle'
     label = 'money'
-    x = 22.5
-    y = 5.5
+    x = 23.5
+    y = 4.5
