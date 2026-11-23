@@ -42,11 +42,14 @@ private:
     // Verifica que los identificadores de las zonas sean únicos.
     void check_unique_zone_ids(const Map& map, std::vector<std::string>& errors) const;
 
-    // Verifica la presencia y los componentes requeridos de la granja.
+    // Verifica que el mapa tenga la granja.
     void check_farm(const Map& map, std::vector<std::string>& errors) const;
 
-    // Verifica la presencia y los componentes requeridos del pueblo.
+    // Verifica que el mapa tenga el pueblo, con sus comerciantes.
     void check_town(const Map& map, std::vector<std::string>& errors) const;
+
+    // Verifica que en el pueblo esté cada comerciante una sola vez.
+    void check_merchants(const Zone& town, std::vector<std::string>& errors) const;
 
     // Verifica la estructura y los niveles requeridos de la mazmorra.
     void check_dungeon(const Map& map, std::vector<std::string>& errors) const;
@@ -112,7 +115,8 @@ private:
     // sin sets desconocidos, y que no haya sets fuera de él.
     void check_community_center_bundles(const Map& map, std::vector<std::string>& errors) const;
 
-    // Verifica que la casa tenga la cama del jugador y que no haya camas fuera de ella.
+    // Verifica que la casa tenga la cama del jugador y que no haya camas fuera de ella. El máximo
+    // de camas lo hace cumplir Zone::add_entity.
     void check_beds(const Map& map, std::vector<std::string>& errors) const;
 
     // Verifica que los portales apunten a zonas existentes y celdas transitables, y que se
