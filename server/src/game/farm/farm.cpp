@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <iostream>
+#include <map>
+#include <string>
 #include <vector>
 
 #include "map/zone.h"
@@ -495,9 +497,24 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
         const Chest& chest = placed_chests[i];
         const TilePos tile = chest.get_tile();
         out.objects.push_back(WorldObjectSnapshot{
-                .object_id = static_cast<uint32_t>(i + 1),
+                .object_id = chest.get_object_id(),
                 .zone_id = chest.get_zone_id(),
                 .type = ObjectType::CHEST,
+                .item_type = ItemType::CHEST,
+                .pos_x = static_cast<float>(tile.x),
+                .pos_y = static_cast<float>(tile.y),
+        });
+    }
+
+    out.objects.reserve(out.objects.size() + placed_furniture.size());
+    for (std::size_t i = 0; i < placed_furniture.size(); ++i) {
+        const Furniture& piece = placed_furniture[i];
+        const TilePos tile = piece.get_tile();
+        out.objects.push_back(WorldObjectSnapshot{
+                .object_id = piece.get_object_id(),
+                .zone_id = piece.get_zone_id(),
+                .type = ObjectType::FURNITURE,
+                .item_type = piece.get_type(),
                 .pos_x = static_cast<float>(tile.x),
                 .pos_y = static_cast<float>(tile.y),
         });
@@ -520,11 +537,13 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
 
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }
 
-bool Farm::place_chest(TilePos tile, uint16_t zone_id) {
-    if (chest_at(zone_id, tile) != nullptr) {
+bool Farm::place_chest(TilePos tile, uint16_t zone_id, uint32_t object_id) {
+    if (chest_at(zone_id, tile) != nullptr || furniture_at(zone_id, tile) != nullptr) {
         return false;
     }
-    placed_chests.emplace_back(tile, zone_id);
+    const uint32_t id = object_id == 0 ? next_object_id++ : object_id;
+    next_object_id = std::max(next_object_id, id + 1);
+    placed_chests.emplace_back(tile, zone_id, id);
     return true;
 }
 
@@ -565,7 +584,7 @@ std::vector<ChestSave> Farm::chests_to_save() const {
     for (const Chest& chest: placed_chests) {
         // cppcheck-suppress useStlAlgorithm
         result.push_back(ChestSave{chest.get_zone_id(), chest.get_tile().x, chest.get_tile().y,
-                                   chest.get_items().all()});
+                                   chest.get_items().all(), chest.get_object_id()});
     }
     return result;
 }
@@ -582,7 +601,7 @@ void Farm::restore_chests(const std::vector<ChestSave>& saved_chests) {
     for (const ChestSave& saved: saved_chests) {
         const TilePos tile(saved.tile_x, saved.tile_y);
         if (saved.zone_id != *house_zone_id || !house_chest_tiles.contains(tile) ||
-            !place_chest(tile, *house_zone_id)) {
+            !place_chest(tile, *house_zone_id, saved.object_id)) {
             continue;
         }
 
@@ -590,6 +609,75 @@ void Farm::restore_chests(const std::vector<ChestSave>& saved_chests) {
         const std::size_t count = std::min(saved.slots.size(), items.size());
         for (std::size_t i = 0; i < count; ++i) {
             items.set_slot(i, saved.slots[i]);
+        }
+    }
+}
+
+bool Farm::place_furniture(TilePos tile, uint16_t zone_id, ItemType type, uint32_t object_id) {
+    if (furniture_at(zone_id, tile) != nullptr || chest_at(zone_id, tile) != nullptr) {
+        return false;
+    }
+    const uint32_t id = object_id == 0 ? next_object_id++ : object_id;
+    next_object_id = std::max(next_object_id, id + 1);
+    placed_furniture.emplace_back(tile, zone_id, type, id);
+    return true;
+}
+
+Furniture* Farm::furniture_at(uint16_t zone_id, TilePos tile) {
+    for (Furniture& piece: placed_furniture) {
+        // cppcheck-suppress useStlAlgorithm
+        if (piece.get_zone_id() == zone_id && piece.get_tile() == tile) {
+            return &piece;
+        }
+    }
+    return nullptr;
+}
+
+const Furniture* Farm::furniture_at(uint16_t zone_id, TilePos tile) const {
+    for (const Furniture& piece: placed_furniture) {
+        // cppcheck-suppress useStlAlgorithm
+        if (piece.get_zone_id() == zone_id && piece.get_tile() == tile) {
+            return &piece;
+        }
+    }
+    return nullptr;
+}
+
+const std::vector<Furniture>& Farm::furniture() const { return placed_furniture; }
+
+void Farm::clear_furniture_zones() { furniture_tiles.clear(); }
+
+void Farm::configure_furniture_zone(const Zone& zone) {
+    if (zone.type() != ZoneType::HOUSE && zone.type() != ZoneType::FARM) {
+        return;
+    }
+    for (uint16_t y = 0; y < zone.height(); ++y) {
+        for (uint16_t x = 0; x < zone.width(); ++x) {
+            const TilePos tile(x, y);
+            if (can_hold_furniture(zone, tile)) {
+                furniture_tiles.emplace(zone.id(), tile);
+            }
+        }
+    }
+}
+
+std::vector<FurnitureSave> Farm::furniture_to_save() const {
+    std::vector<FurnitureSave> result;
+    result.reserve(placed_furniture.size());
+    for (const Furniture& piece: placed_furniture) {
+        // cppcheck-suppress useStlAlgorithm
+        result.push_back(FurnitureSave{piece.get_zone_id(), piece.get_tile().x, piece.get_tile().y,
+                                       piece.get_type(), piece.get_object_id()});
+    }
+    return result;
+}
+
+void Farm::restore_furniture(const std::vector<FurnitureSave>& saved_furniture) {
+    placed_furniture.clear();
+    for (const FurnitureSave& saved: saved_furniture) {
+        const TilePos tile(saved.tile_x, saved.tile_y);
+        if (furniture_tiles.contains({saved.zone_id, tile})) {
+            place_furniture(tile, saved.zone_id, saved.type, saved.object_id);
         }
     }
 }

@@ -93,6 +93,10 @@ private:
 
     void send_chest_contents_to(uint32_t client_id, float target_x, float target_y);
 
+    // Tras depositar o retirar, manda el contenido actualizado a todos los
+    // jugadores que esten en la misma zona del cofre.
+    void broadcast_chest_contents_to_zone(uint32_t client_id, float target_x, float target_y);
+
     // Envia los eventos registrados durante el tick, si hubo alguno.
     void broadcast_events();
 

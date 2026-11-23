@@ -1,7 +1,6 @@
 #include "chest_system.h"
 
 #include <algorithm>
-#include <iostream>
 
 #include "../utils/interaction.h"
 
@@ -36,10 +35,6 @@ bool ChestSystem::place(Farm& farm, Player& player_ref, const PlayerRegistry& pl
     // Se cobra al final y solo si se coloco.
     player_ref.consume_equipped();
     player_ref.spend_energy(energy_cost);
-
-    // TODO: print temporal hasta que el cliente dibuje los cofres.
-    std::cout << "Jugador " << player_ref.get_id() << " coloca un cofre en la celda (" << tile.x
-              << ", " << tile.y << ")\n";
     return true;
 }
 

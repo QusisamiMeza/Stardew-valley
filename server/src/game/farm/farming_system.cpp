@@ -19,6 +19,11 @@ void FarmingSystem::till(Farm& farm, Player& player_ref, const Zone& zone, TileP
         return;
     }
 
+    // Los muebles se ponen antes de arar: no se puede labrar debajo de uno.
+    if (farm.furniture_at(zone.id(), tile) != nullptr) {
+        return;
+    }
+
     farm.till(tile);
     // La energia se cobra al final y solo si la accion se hizo.
     player_ref.spend_energy(energy_cost);

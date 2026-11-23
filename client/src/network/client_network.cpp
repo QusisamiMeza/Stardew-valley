@@ -1,5 +1,6 @@
 #include "client_network.h"
 
+#include <string>
 #include <utility>
 
 ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
@@ -10,9 +11,10 @@ ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
         multiplayer_queue(),
         chat_queue(),
         events_queue(),
+        chest_queue(),
         sender(send_queue, protocol),
         receiver(receive_queue, inventory_queue, multiplayer_queue, chat_queue, events_queue,
-                 community_queue, protocol) {}
+                 community_queue, chest_queue, protocol) {}
 
 void ClientNetwork::start() {
     sender.start();
@@ -27,6 +29,7 @@ void ClientNetwork::stop() {
     chat_queue.close();
     events_queue.close();
     community_queue.close();
+    chest_queue.close();
     protocol.close();
 
     sender.stop();
@@ -100,6 +103,10 @@ void ClientNetwork::send_cheat(const Cheat& cheat) { send_queue.push(cheat); }
 
 bool ClientNetwork::try_pop_community_status(CommunityCenterStatus& status) {
     return community_queue.try_pop(status);
+}
+
+bool ClientNetwork::try_pop_chest_contents(ChestContents& contents) {
+    return chest_queue.try_pop(contents);
 }
 
 bool ClientNetwork::is_connected() const { return receiver.is_alive(); }

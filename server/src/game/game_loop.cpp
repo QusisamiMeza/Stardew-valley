@@ -5,6 +5,7 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <string>
 #include <thread>
 #include <utility>
 #include <variant>
@@ -47,6 +48,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
 
     if (!metadata.chests.empty()) {
         world.restore_chests(metadata.chests);
+    }
+
+    if (!metadata.furniture.empty()) {
+        world.restore_furniture(metadata.furniture);
     }
 
     for (auto& player_save: metadata.players) {
@@ -161,9 +166,11 @@ void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
         try_greet_merchant(client_id, payload.target_x, payload.target_y);
     }
 
-    if (payload.type == ActionType::INTERACT || payload.type == ActionType::DEPOSIT_ITEM ||
-        payload.type == ActionType::WITHDRAW_ITEM) {
+    if (payload.type == ActionType::INTERACT) {
         send_chest_contents_to(client_id, payload.target_x, payload.target_y);
+    } else if (payload.type == ActionType::DEPOSIT_ITEM ||
+               payload.type == ActionType::WITHDRAW_ITEM) {
+        broadcast_chest_contents_to_zone(client_id, payload.target_x, payload.target_y);
     }
 
     // USE_TOOL no envía inventario de forma inmediata: si consume una semilla,
@@ -183,6 +190,23 @@ void GameLoop::send_chest_contents_to(uint32_t client_id, float target_x, float 
     }
 
     delegate.send_chest_contents(client_id, *contents);
+}
+
+void GameLoop::broadcast_chest_contents_to_zone(uint32_t client_id, float target_x,
+                                                float target_y) {
+    const std::optional<ChestContents> contents =
+            world.chest_contents_for(client_id, target_x, target_y);
+    if (!contents.has_value()) {
+        return;
+    }
+
+    for (const auto& [id, player]: world.get_players().all()) {
+        // cppcheck-suppress useStlAlgorithm
+        if (player.zone_id() != contents->zone_id) {
+            continue;
+        }
+        delegate.send_chest_contents(id, *contents);
+    }
 }
 
 void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float target_y) {

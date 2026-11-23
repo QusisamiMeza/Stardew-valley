@@ -5,13 +5,14 @@ ReceiverThread::ReceiverThread(Queue<WorldSnapshot>& receive_queue,
                                Queue<MultiplayerStatus>& multiplayer_queue,
                                Queue<ChatMessage>& chat_queue, Queue<GameEvents>& events_queue,
                                Queue<CommunityCenterStatus>& community_queue,
-                               ClientProtocol& protocol):
+                               Queue<ChestContents>& chest_queue, ClientProtocol& protocol):
         receive_queue(receive_queue),
         inventory_queue(inventory_queue),
         multiplayer_queue(multiplayer_queue),
         chat_queue(chat_queue),
         events_queue(events_queue),
         community_queue(community_queue),
+        chest_queue(chest_queue),
         protocol(protocol) {
     register_handlers();
 }
@@ -35,6 +36,9 @@ void ReceiverThread::register_handlers() {
     };
     handlers[ServerEventType::COMMUNITY_CENTER_STATUS] = [this]() {
         community_queue.push(protocol.receive_community_center_status());
+    };
+    handlers[ServerEventType::CHEST_CONTENTS] = [this]() {
+        chest_queue.push(protocol.receive_chest_contents());
     };
 }
 

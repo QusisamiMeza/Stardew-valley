@@ -51,6 +51,15 @@ struct ChestSave {
     uint16_t tile_x = 0;
     uint16_t tile_y = 0;
     std::vector<InventorySlot> slots;
+    uint32_t object_id = 0;
+};
+
+struct FurnitureSave {
+    uint16_t zone_id = 0;
+    uint16_t tile_x = 0;
+    uint16_t tile_y = 0;
+    ItemType type = ItemType::NONE;
+    uint32_t object_id = 0;
 };
 
 struct GameSave {
@@ -66,6 +75,7 @@ struct GameSave {
     std::vector<FarmTileSave> farm_tiles;
     std::vector<AnimalSave> animals;
     std::vector<ChestSave> chests;
+    std::vector<FurnitureSave> furniture;
 };
 
 #endif  // GAME_SAVE_H

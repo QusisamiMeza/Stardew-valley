@@ -1,6 +1,8 @@
 #include "match_persistence_manager.h"
 
 #include <iostream>
+#include <map>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -29,6 +31,7 @@ GameSave MatchPersistenceManager::build_save(
     save.farm_tiles = world.save_farm();
     save.animals = world.save_animals();
     save.chests = world.save_chests();
+    save.furniture = world.save_furniture();
 
     std::vector<PlayerSave> active_players = world.save_players();
     std::map<std::string, PlayerSave> all_players = pending_players;

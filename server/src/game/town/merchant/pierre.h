@@ -1,7 +1,6 @@
 #ifndef PIERRE_H
 #define PIERRE_H
 
-#include <functional>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -11,10 +10,6 @@
 #include "../../player.h"
 
 #include "merchant.h"
-
-const std::vector<std::string> AVAILABLE_COMMANDS = {"/consultar_catalogo"};
-
-using MerchantCommandHandler = std::function<std::string(Player&, const std::string&)>;
 
 class Pierre: public Merchant {
 public:

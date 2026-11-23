@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -25,12 +26,16 @@ World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         bed_manager(),
         event_log(event_log) {
     const Zone* house_zone = nullptr;
+    farm.clear_furniture_zones();
     for (const Zone& zone: this->world_map.zones()) {
         if (zone.type() == ZoneType::BARN) {
             farm.configure_barn_zone(zone);
         } else if (zone.type() == ZoneType::HOUSE) {
             farm.configure_house_zone(zone);
+            farm.configure_furniture_zone(zone);
             house_zone = &zone;
+        } else if (zone.type() == ZoneType::FARM) {
+            farm.configure_furniture_zone(zone);
         }
     }
     bed_manager.initialize(house_zone);
@@ -76,6 +81,12 @@ std::vector<ChestSave> World::save_chests() const { return farm.chests_to_save()
 
 void World::restore_chests(const std::vector<ChestSave>& chests) { farm.restore_chests(chests); }
 
+std::vector<FurnitureSave> World::save_furniture() const { return farm.furniture_to_save(); }
+
+void World::restore_furniture(const std::vector<FurnitureSave>& furniture) {
+    farm.restore_furniture(furniture);
+}
+
 bool World::set_map(const Map& new_map) {
     if (!players.empty()) {
         return false;
@@ -83,12 +94,16 @@ bool World::set_map(const Map& new_map) {
 
     world_map = new_map;
     const Zone* house_zone = nullptr;
+    farm.clear_furniture_zones();
     for (const Zone& zone: world_map.zones()) {
         if (zone.type() == ZoneType::BARN) {
             farm.configure_barn_zone(zone);
         } else if (zone.type() == ZoneType::HOUSE) {
             farm.configure_house_zone(zone);
+            farm.configure_furniture_zone(zone);
             house_zone = &zone;
+        } else if (zone.type() == ZoneType::FARM) {
+            farm.configure_furniture_zone(zone);
         }
     }
     bed_manager.initialize(house_zone);
@@ -307,6 +322,7 @@ std::optional<ChestContents> World::chest_contents_for(uint32_t player_id, float
     }
 
     return ChestContents{
+            .zone_id = actor->zone_id(),
             .tile_x = tile->x,
             .tile_y = tile->y,
             .slots = chest->get_items().all(),
@@ -513,6 +529,7 @@ void World::register_tool_handlers() {
     tool_handlers[ToolKind::PICKAXE] = &World::swing_pickaxe;
     tool_handlers[ToolKind::SWORD] = &World::swing_sword;
     tool_handlers[ToolKind::PLACE_CHEST] = &World::place_chest;
+    tool_handlers[ToolKind::PLACE_FURNITURE] = &World::place_furniture;
 }
 
 void World::use_tool(Player& player_ref, const Zone& zone, TilePos tile) {
@@ -594,6 +611,11 @@ void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, It
 
 void World::place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
     chest_system.place(farm, player_ref, players, zone, tile, config.player.tool_energy_cost);
+}
+
+void World::place_furniture(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
+    furniture_system.place(farm, player_ref, players, zone, tile, item,
+                           config.player.tool_energy_cost);
 }
 
 void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {

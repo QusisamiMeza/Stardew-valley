@@ -3,13 +3,15 @@
 #include <algorithm>
 #include <cctype>
 #include <memory>
+#include <string>
 
 #include "merchant/clint.h"
 #include "merchant/marnie.h"
 #include "merchant/pierre.h"
+#include "merchant/robin.h"
 
-Town::Town(const EconomyConfig& economy, Farm& farm)
-    : merchants(), community_center(), pending_market_bonus(false), active_market_bonus(false) {
+Town::Town(const EconomyConfig& economy, Farm& farm):
+        merchants(), community_center(), pending_market_bonus(false), active_market_bonus(false) {
     initialize_merchants(economy, farm);
 }
 
@@ -17,6 +19,7 @@ void Town::initialize_merchants(const EconomyConfig& economy, Farm& farm) {
     merchants["pierre"] = std::make_unique<Pierre>(economy);
     merchants["marnie"] = std::make_unique<Marnie>(farm);
     merchants["clint"] = std::make_unique<Clint>();
+    merchants["robin"] = std::make_unique<Robin>(economy);
 }
 
 void Town::rebind_farm(Farm& farm) { merchants["marnie"] = std::make_unique<Marnie>(farm); }
@@ -41,4 +44,7 @@ bool Town::is_market_bonus_active() const { return active_market_bonus; }
 void Town::advance_day() {
     active_market_bonus = pending_market_bonus;
     pending_market_bonus = false;
+    for (auto& [name, merchant]: merchants) {
+        merchant->advance_day();
+    }
 }
