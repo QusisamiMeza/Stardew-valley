@@ -6,8 +6,9 @@
 #include <unordered_map>
 
 #include "../../config/economy_config.h"
-#include "community_center.h"
 #include "merchant/merchant.h"
+
+#include "community_center.h"
 
 class Farm;
 
@@ -28,6 +29,8 @@ public:
     bool is_market_bonus_active() const;
     void advance_day();
 
+    const MarketPricingPtr& get_market_pricing() const;
+
     Town(const Town&) = delete;
     Town& operator=(Town&) = delete;
     Town(Town&&) = default;
@@ -38,6 +41,7 @@ private:
     CommunityCenter community_center;
     bool pending_market_bonus = false;
     bool active_market_bonus = false;
+    MarketPricingPtr market_pricing;
 
     void initialize_merchants(const EconomyConfig& economy, Farm& farm);
 };

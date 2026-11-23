@@ -2,10 +2,12 @@
 #define MERCHANT_H
 
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "../../../../../common/protocol/protocol_enums.h"
 #include "../../player.h"
+#include "../market_pricing.h"
 
 struct CatalogItem {
     ItemType type = ItemType::NONE;
@@ -26,15 +28,19 @@ public:
 
     virtual ~Merchant() = default;
 
-    // Avanza el dia (ej. rota el catalogo). Implementacion vacia por defecto
-    // para los comerciantes que no necesitan hacerlo.
     virtual void advance_day() {}
 
     Merchant(const Merchant&) = delete;
     Merchant& operator=(const Merchant&) = delete;
 
 protected:
-    Merchant() = default;
+    Merchant();
+    explicit Merchant(MarketPricingPtr pricing);
+
+    const MarketPricingPtr& pricing() const;
+
+private:
+    MarketPricingPtr market_pricing;
 };
 
-#endif
+#endif  // MERCHANT_H

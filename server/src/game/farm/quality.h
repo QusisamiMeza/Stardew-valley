@@ -30,6 +30,9 @@ bool is_lucky(uint8_t luck_roll);
 
 Quality from_debt(uint16_t debt, uint8_t luck_roll);
 
+// Multiplicador de precio para cultivos en base 100 (100, 125, 200, 400, 800)
+uint32_t price_permille(Quality level);
+
 }  // namespace quality
 
 #endif  // QUALITY_H

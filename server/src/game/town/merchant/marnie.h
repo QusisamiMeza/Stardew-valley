@@ -14,6 +14,7 @@
 class Marnie: public Merchant {
 public:
     explicit Marnie(Farm& farm);
+    Marnie(Farm& farm, MarketPricingPtr pricing);
 
     const std::string& get_name() const override;
 

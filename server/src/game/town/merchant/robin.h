@@ -16,6 +16,7 @@
 class Robin: public Merchant {
 public:
     explicit Robin(const EconomyConfig& economy);
+    Robin(const EconomyConfig& economy, MarketPricingPtr pricing);
 
     const std::string& get_name() const override;
     std::string greeting() const override;

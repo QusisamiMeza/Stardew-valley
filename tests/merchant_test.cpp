@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <memory>
 #include <string>
 
 #include <gtest/gtest.h>
@@ -32,6 +33,8 @@ EconomyConfig economy_with_price(ItemType type, uint32_t buy_price) {
     economy.prices[type] = ItemPrices{.buy = buy_price, .sell = 0};
     return economy;
 }
+
+EconomyConfig empty_economy() { return EconomyConfig{}; }
 
 }  // namespace
 
@@ -112,6 +115,84 @@ TEST(PierreTest, BuyGreenOnionByAlias) {
     EXPECT_EQ(pierre.handle_buy(player, "verdeo 3"), "Compraste 3 semillas por 30 de oro.");
     EXPECT_EQ(player.get_gold(), 70u);
     EXPECT_EQ(count_item(player, ItemType::GREEN_ONION_SEED), 3u);
+}
+
+TEST(PierreTest, GreetingMentionsSell) {
+    Pierre pierre(empty_economy());
+    EXPECT_NE(pierre.greeting().find("/vender"), std::string::npos);
+}
+
+TEST(PierreTest, SellCropAddsGoldAndRemovesItem) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 3, static_cast<uint8_t>(Quality::BASE));
+
+    const std::string result = pierre.handle_sell(player, "frutilla 2");
+    EXPECT_NE(result.find("Vendiste 2 frutilla por 50 de oro."), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 50u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 1u);
+}
+
+TEST(PierreTest, SellCropUsesQualityMultiplier) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 2, static_cast<uint8_t>(Quality::AMAZING));
+
+    const std::string result = pierre.handle_sell(player, "frutilla 2");
+    EXPECT_NE(result.find("Vendiste 2 frutilla por 200 de oro."), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 200u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 0u);
+}
+
+TEST(PierreTest, SellMilkAndEggUseFixedPrices) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::MILK, 2);
+    player.add_item(ItemType::EGG, 5);
+
+    EXPECT_NE(pierre.handle_sell(player, "leche 2").find("60 de oro"), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 60u);
+    EXPECT_EQ(count_item(player, ItemType::MILK), 0u);
+
+    EXPECT_NE(pierre.handle_sell(player, "huevo 5").find("15 de oro"), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 75u);
+    EXPECT_EQ(count_item(player, ItemType::EGG), 0u);
+}
+
+TEST(PierreTest, SellRejectsNonFarmProducts) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::COAL, 10);
+
+    const std::string result = pierre.handle_sell(player, "carbon 2");
+    EXPECT_EQ(result, "No le compro ese producto a vos.");
+    EXPECT_EQ(player.get_gold(), 0u);
+    EXPECT_EQ(count_item(player, ItemType::COAL), 10u);
+}
+
+TEST(PierreTest, SellRejectsMalformedQuantity) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 5);
+
+    const std::string usage = "Uso: /vender <producto> <cantidad>";
+    EXPECT_EQ(pierre.handle_sell(player, "frutilla 0"), usage);
+    EXPECT_EQ(pierre.handle_sell(player, "frutilla -1"), usage);
+    EXPECT_EQ(pierre.handle_sell(player, "frutilla 3abc"), usage);
+    EXPECT_EQ(pierre.handle_sell(player, "frutilla 999999999999999999999"), usage);
+    EXPECT_EQ(player.get_gold(), 0u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 5u);
+}
+
+TEST(PierreTest, SellRejectsWhenPlayerDoesNotHaveEnough) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 2);
+
+    const std::string result = pierre.handle_sell(player, "frutilla 5");
+    EXPECT_EQ(result, "No tenes suficiente cantidad de ese producto para vender.");
+    EXPECT_EQ(player.get_gold(), 0u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 2u);
 }
 
 TEST(MarnieTest, BuyAddsAnimalsAndChargesGold) {
@@ -309,12 +390,6 @@ TEST(ClintTest, SellRejectsUnknownItemOrInsufficientQuantity) {
 // RobinTest
 // =============================================================================
 
-namespace {
-
-EconomyConfig empty_economy() { return EconomyConfig{}; }
-
-}  // namespace
-
 // --- Catalogo ---
 
 TEST(RobinTest, CatalogShowsExactlySevenProducts) {
@@ -503,4 +578,72 @@ TEST(RobinTest, HandleCommandRoutesToCatalogAndBuy) {
 TEST(RobinTest, GetNameReturnsRobin) {
     Robin robin(empty_economy());
     EXPECT_EQ(robin.get_name(), "Robin");
+}
+
+TEST(MerchantMarketBonusTest, PierreSeedBuyDiscountAndCropSellDouble) {
+    std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
+    Pierre pierre(economy_with_price(ItemType::STRAWBERRY_SEED, 20), pricing);
+    Player player = make_player();
+    player.add_gold(100);
+    player.add_item(ItemType::STRAWBERRY, 2, static_cast<uint8_t>(Quality::AMAZING));
+
+    EXPECT_EQ(pierre.handle_buy(player, "frutilla 1"), "Compraste 1 semillas por 20 de oro.");
+    EXPECT_EQ(player.get_gold(), 80u);
+
+    pricing->set_active(true);
+    EXPECT_EQ(pierre.handle_buy(player, "frutilla 1"), "Compraste 1 semillas por 10 de oro.");
+    EXPECT_EQ(player.get_gold(), 70u);
+
+    EXPECT_NE(pierre.handle_sell(player, "frutilla 1").find("200 de oro"), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 270u);
+}
+
+TEST(MerchantMarketBonusTest, RobinBuyDiscount) {
+    std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
+    Robin robin(empty_economy(), pricing);
+    Player player = make_player();
+    player.add_gold(200);
+
+    EXPECT_EQ(robin.handle_command(player, "/comprar", "cofre 1"),
+              "Compraste 1 cofre por 50 de oro.");
+    EXPECT_EQ(player.get_gold(), 150u);
+
+    pricing->set_active(true);
+    EXPECT_EQ(robin.handle_command(player, "/comprar", "cofre 1"),
+              "Compraste 1 cofre por 25 de oro.");
+    EXPECT_EQ(player.get_gold(), 125u);
+}
+
+TEST(MerchantMarketBonusTest, ClintSellDouble) {
+    std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
+    Clint clint(pricing);
+    Player player = make_player();
+    player.add_item(ItemType::COAL, 4);
+
+    EXPECT_NE(clint.handle_command(player, "/vender", "carbon 1").find("10 de oro"),
+              std::string::npos);
+    EXPECT_EQ(player.get_gold(), 10u);
+
+    pricing->set_active(true);
+    EXPECT_NE(clint.handle_command(player, "/vender", "carbon 1").find("20 de oro"),
+              std::string::npos);
+    EXPECT_EQ(player.get_gold(), 30u);
+}
+
+TEST(MerchantMarketBonusTest, MarnieBuyDiscountAndSellDouble) {
+    std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
+    Farm farm;
+    Marnie marnie(farm, pricing);
+    Player player = make_player();
+    player.add_gold(200);
+
+    EXPECT_EQ(marnie.handle_buy(player, "gallina 1"), "Compraste 1 gallina por 20 de oro.");
+    EXPECT_EQ(player.get_gold(), 180u);
+
+    pricing->set_active(true);
+    EXPECT_EQ(marnie.handle_buy(player, "gallina 1"), "Compraste 1 gallina por 10 de oro.");
+    EXPECT_EQ(player.get_gold(), 170u);
+
+    EXPECT_NE(marnie.handle_sell(player, "gallina 1").find("40 de oro"), std::string::npos);
+    EXPECT_EQ(player.get_gold(), 210u);
 }

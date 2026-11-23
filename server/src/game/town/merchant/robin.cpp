@@ -4,9 +4,17 @@
 #include <charconv>
 #include <sstream>
 #include <string>
+#include <utility>
 
-Robin::Robin(const EconomyConfig& economy):
-        merchant_name("Robin"), prices(economy.prices), command_handlers() {
+Robin::Robin(const EconomyConfig& economy): Robin(economy, nullptr) {}
+
+Robin::Robin(const EconomyConfig& economy, MarketPricingPtr pricing):
+        Merchant(std::move(pricing)),
+        merchant_name("Robin"),
+        products(),
+        command_handlers(),
+        prices(economy.prices),
+        page(0) {
     build_catalog();
     register_handlers();
 }
@@ -111,13 +119,13 @@ std::uint32_t Robin::price_for(ItemType type) const {
     // Si la config tiene un precio explicito (aunque sea 0), lo usa.
     const auto it = prices.find(type);
     if (it != prices.end()) {
-        return it->second.buy;
+        return pricing()->buy_price(it->second.buy);
     }
     // Si no, busca el base_price en el catalogo.
     for (const Product& p: products) {
         // cppcheck-suppress useStlAlgorithm
         if (p.type == type) {
-            return p.base_price;
+            return pricing()->buy_price(p.base_price);
         }
     }
     return 0;

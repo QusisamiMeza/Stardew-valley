@@ -11,12 +11,15 @@
 #include "../../../../common/protocol/protocol_enums.h"
 #include "../../dungeon/mineral_catalog.h"
 #include "../../player.h"
+
 #include "merchant.h"
 
 class Clint: public Merchant {
 public:
     Clint();
+    explicit Clint(MarketPricingPtr pricing);
     explicit Clint(MineralCatalog catalog);
+    Clint(MineralCatalog catalog, MarketPricingPtr pricing);
 
     ~Clint() override = default;
 
@@ -24,7 +27,7 @@ public:
     std::string greeting() const override;
     std::string handle_command(Player& player, const std::string& command_name,
                                const std::string& arguments) override;
-    
+
     Clint(const Clint&) = delete;
     Clint& operator=(const Clint&) = delete;
 
@@ -45,4 +48,3 @@ private:
 };
 
 #endif  // CLINT_H
-

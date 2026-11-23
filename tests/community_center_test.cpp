@@ -1,5 +1,8 @@
 #include "game/town/community_center.h"
 
+#include <string>
+#include <vector>
+
 #include <gtest/gtest.h>
 
 #include "game/cheat_manager.h"
@@ -177,6 +180,61 @@ TEST_F(CommunityCenterTest, MoneyBundleDonationsAndNextDayMarketBonus) {
     // After that day passes, bonus expires
     world.advance_day();
     EXPECT_FALSE(town.is_market_bonus_active());
+}
+
+TEST_F(CommunityCenterTest, MarketBonusAffectsAllMerchantsNextDayAndExpires) {
+    World world = make_world_with_players();
+    Town& town = world.get_town();
+    CommunityCenter& center = town.get_community_center();
+    CommunityRewardContext context = world.create_reward_context();
+
+    Player* player = world.player(1);
+    ASSERT_NE(player, nullptr);
+    player->add_gold(15000);
+
+    Merchant* pierre = town.find_merchant("pierre");
+    Merchant* robin = town.find_merchant("robin");
+    Merchant* clint = town.find_merchant("clint");
+    ASSERT_NE(pierre, nullptr);
+    ASSERT_NE(robin, nullptr);
+    ASSERT_NE(clint, nullptr);
+
+    EXPECT_TRUE(center.donate_gold(10000, context));
+    EXPECT_FALSE(town.is_market_bonus_active());
+
+    // Today prices are normal: Clint coal sell price is 10
+    ASSERT_EQ(player->add_item(ItemType::COAL, 1), 0u);
+    EXPECT_NE(clint->handle_command(*player, "/vender", "carbon 1").find("10 de oro"),
+              std::string::npos);
+
+    // Advance to next day: bonus active
+    world.advance_day();
+    EXPECT_TRUE(town.is_market_bonus_active());
+
+    // Clint coal sell price is doubled to 20
+    ASSERT_EQ(player->add_item(ItemType::COAL, 1), 0u);
+    EXPECT_NE(clint->handle_command(*player, "/vender", "carbon 1").find("20 de oro"),
+              std::string::npos);
+
+    // Robin arbusto buy price is halved to 25 (Robin rotates to page 1)
+    EXPECT_NE(robin->handle_command(*player, "/comprar", "arbusto 1").find("25 de oro"),
+              std::string::npos);
+    // La compra ocupa el ultimo slot del inventario; hay que liberarlo antes
+    // de seguir cargando items o los add_item siguientes fallarian en silencio.
+    player->remove_item(ItemType::FURNITURE_SHRUB, 1);
+
+    // Pierre crop sell price is doubled (Base 25 * 2 = 50)
+    ASSERT_EQ(player->add_item(ItemType::STRAWBERRY, 1, static_cast<uint8_t>(Quality::BASE)), 0u);
+    EXPECT_NE(pierre->handle_command(*player, "/vender", "frutilla 1").find("50 de oro"),
+              std::string::npos);
+
+    // Advance another day: bonus expires
+    world.advance_day();
+    EXPECT_FALSE(town.is_market_bonus_active());
+
+    ASSERT_EQ(player->add_item(ItemType::COAL, 1), 0u);
+    EXPECT_NE(clint->handle_command(*player, "/vender", "carbon 1").find("10 de oro"),
+              std::string::npos);
 }
 
 TEST_F(CommunityCenterTest, CombatBundleMultiplayerSharedProgressAndVitalityBoost) {

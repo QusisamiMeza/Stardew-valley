@@ -52,4 +52,9 @@ Quality from_debt(uint16_t debt, uint8_t luck_roll) {
     return is_lucky(luck_roll) ? next_level(earned) : earned;
 }
 
+uint32_t price_permille(Quality level) {
+    const std::array<uint32_t, LEVEL_COUNT> permilles = {{100, 125, 200, 400, 800}};
+    return permilles[index_of(level)];
+}
+
 }  // namespace quality

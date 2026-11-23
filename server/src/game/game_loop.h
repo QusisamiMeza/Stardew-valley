@@ -20,12 +20,12 @@
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
 #include "social/gift_manager.h"
+#include "town/community_center_status_mapper.h"
 #include "victory/victory_manager.h"
 
 #include "cheat_manager.h"
 #include "game_event_log.h"
 #include "game_loop_delegate.h"
-#include "town/community_center_status_mapper.h"
 #include "world.h"
 
 // Hilo encargado de actualizar el estado del juego y procesar comandos periódicamente.
@@ -92,10 +92,6 @@ private:
     void send_inventory_to(uint32_t client_id);
 
     void send_chest_contents_to(uint32_t client_id, float target_x, float target_y);
-
-    // Tras depositar o retirar, manda el contenido actualizado a todos los
-    // jugadores que esten en la misma zona del cofre.
-    void broadcast_chest_contents_to_zone(uint32_t client_id, float target_x, float target_y);
 
     // Envia los eventos registrados durante el tick, si hubo alguno.
     void broadcast_events();

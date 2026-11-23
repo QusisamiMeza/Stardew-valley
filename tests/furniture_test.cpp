@@ -247,3 +247,22 @@ TEST_F(FurnitureSystemTest, CannotTillUnderFurniture) {
     EXPECT_FALSE(farm.is_tilled(tile));
     EXPECT_EQ(hero().get_energy(), energy_before);
 }
+
+TEST_F(FurnitureSystemTest, CannotPlantUnderFurniture) {
+    const std::optional<TilePos> pair = find_free_pair(*farm_zone);
+    ASSERT_TRUE(pair.has_value());
+    const TilePos tile = *pair;
+    farm.configure_furniture_zone(*farm_zone);
+
+    // Estado artificial: un save viejo podria traer suelo labrado y un mueble
+    // en la misma celda. Plantar debajo del mueble debe seguir prohibido.
+    farm.till(tile);
+    ASSERT_TRUE(farm.place_furniture(tile, farm_zone->id(), ItemType::FURNITURE_STATUE));
+
+    FarmingSystem farming_system;
+    const uint16_t energy_before = hero().get_energy();
+    farming_system.plant(farm, hero(), *farm_zone, tile, CropType::STRAWBERRY, ENERGY_COST);
+
+    EXPECT_EQ(farm.crop_at(tile), CropType::NONE);
+    EXPECT_EQ(hero().get_energy(), energy_before);
+}
