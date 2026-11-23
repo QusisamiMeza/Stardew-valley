@@ -16,6 +16,7 @@
 #include "game/input/npc_input.h"
 #include "game/input/settings_input.h"
 #include "game/input/slot_input.h"
+#include "game/input/victory_input.h"
 #include "game/input/world_input.h"
 #include "game/render/game_renderer.h"
 #include "map/map_parser.h"
@@ -45,6 +46,7 @@ int ClientApp::run(const LauncherResult& result) {
         CommunityCenterStatus last_community{};
 
         InputRouter router(network);
+        router.add_layer(std::make_unique<VictoryInput>(game_renderer.victory()));
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
@@ -97,6 +99,11 @@ int ClientApp::run(const LauncherResult& result) {
             GameEvents events;
             while (network.try_pop_game_events(events)) {
                 audio.play_sound_effects_for(events);
+                for (const GameEvent& event: events.events) {
+                    if (event.type == GameEventType::GAME_WON) {
+                        game_renderer.victory().show();
+                    }
+                }
             }
 
             SDL_Delay(16);
