@@ -32,6 +32,25 @@ TEST(ToolCatalogTest, MapsEverySeedToPlant) {
     expect_tool(catalog, ItemType::PUMPKIN_SEED, ToolKind::PLANT, true);
 }
 
+TEST(ToolCatalogTest, MapsChestAndFurnitureToPlacement) {
+    const ToolCatalog catalog;
+
+    expect_tool(catalog, ItemType::CHEST, ToolKind::PLACE_CHEST, true);
+    expect_tool(catalog, ItemType::FURNITURE_TABLE, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_CHAIR, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_LAMP, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_RUG, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_PLANT, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_PAINTING, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_VASE, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_BOX, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_SIGN, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_SMALL_BENCH, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_DECORATION, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_SHRUB, ToolKind::PLACE_FURNITURE, true);
+    expect_tool(catalog, ItemType::FURNITURE_STATUE, ToolKind::PLACE_FURNITURE, true);
+}
+
 TEST(ToolCatalogTest, UnknownItemIsNotATool) {
     const ToolCatalog catalog;
 

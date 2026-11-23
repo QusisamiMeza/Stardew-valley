@@ -3,7 +3,9 @@
 #include <limits>
 #include <memory>
 #include <optional>
+#include <string>
 #include <thread>
+#include <utility>
 
 #include <gtest/gtest.h>
 
@@ -507,6 +509,52 @@ TEST_F(ProtocolTest, Inventory_EmptyRoundTrip) {
 }
 
 // ============================================================
+// CHEST CONTENTS (servidor -> cliente)
+// ============================================================
+
+TEST_F(ProtocolTest, ChestContents_FullRoundTrip) {
+    ChestContents sent{
+            .zone_id = 7,
+            .tile_x = 12,
+            .tile_y = 34,
+            .slots =
+                    {
+                            {.type = ItemType::STRAWBERRY, .quantity = 25, .quality = 2},
+                            {.type = ItemType::GOLD, .quantity = 3, .quality = 0},
+                            {.type = ItemType::NONE, .quantity = 0, .quality = 0},
+                    },
+    };
+
+    server_proto->send_chest_contents(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::CHEST_CONTENTS);
+
+    ChestContents received = client_proto->receive_chest_contents();
+    EXPECT_EQ(received.zone_id, sent.zone_id);
+    EXPECT_EQ(received.tile_x, sent.tile_x);
+    EXPECT_EQ(received.tile_y, sent.tile_y);
+    ASSERT_EQ(received.slots.size(), sent.slots.size());
+
+    for (std::size_t index = 0; index < sent.slots.size(); ++index) {
+        EXPECT_EQ(received.slots[index].type, sent.slots[index].type);
+        EXPECT_EQ(received.slots[index].quantity, sent.slots[index].quantity);
+        EXPECT_EQ(received.slots[index].quality, sent.slots[index].quality);
+    }
+}
+
+TEST_F(ProtocolTest, ChestContents_EmptyRoundTrip) {
+    ChestContents sent{.zone_id = 3, .tile_x = 1, .tile_y = 2, .slots = {}};
+
+    server_proto->send_chest_contents(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::CHEST_CONTENTS);
+
+    ChestContents received = client_proto->receive_chest_contents();
+    EXPECT_EQ(received.zone_id, 3u);
+    EXPECT_EQ(received.tile_x, 1u);
+    EXPECT_EQ(received.tile_y, 2u);
+    EXPECT_TRUE(received.slots.empty());
+}
+
+// ============================================================
 // GAME EVENTS (servidor -> cliente)
 // ============================================================
 
@@ -916,20 +964,36 @@ TEST_F(ProtocolTest, WorldSnapshot_WorldObjectRoundTrip) {
             .object_id = 42,
             .zone_id = 9,
             .type = ObjectType::CHEST,
+            .item_type = ItemType::CHEST,
             .pos_x = 3.5f,
             .pos_y = 2.5f,
+    });
+    sent.objects.push_back(WorldObjectSnapshot{
+            .object_id = 43,
+            .zone_id = 9,
+            .type = ObjectType::FURNITURE,
+            .item_type = ItemType::FURNITURE_TABLE,
+            .pos_x = 7.5f,
+            .pos_y = 4.5f,
     });
 
     server_proto->send_world_snapshot(sent);
     client_proto->receive_event_type();
 
     WorldSnapshot received = client_proto->receive_world_snapshot();
-    ASSERT_EQ(received.objects.size(), 1u);
+    ASSERT_EQ(received.objects.size(), 2u);
     EXPECT_EQ(received.objects[0].object_id, 42u);
     EXPECT_EQ(received.objects[0].zone_id, 9u);
     EXPECT_EQ(received.objects[0].type, ObjectType::CHEST);
+    EXPECT_EQ(received.objects[0].item_type, ItemType::CHEST);
     EXPECT_FLOAT_EQ(received.objects[0].pos_x, 3.5f);
     EXPECT_FLOAT_EQ(received.objects[0].pos_y, 2.5f);
+
+    EXPECT_EQ(received.objects[1].object_id, 43u);
+    EXPECT_EQ(received.objects[1].type, ObjectType::FURNITURE);
+    EXPECT_EQ(received.objects[1].item_type, ItemType::FURNITURE_TABLE);
+    EXPECT_FLOAT_EQ(received.objects[1].pos_x, 7.5f);
+    EXPECT_FLOAT_EQ(received.objects[1].pos_y, 4.5f);
 }
 
 // ============================================================

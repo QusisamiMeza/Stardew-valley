@@ -31,7 +31,8 @@ enum class ServerEventType : uint8_t {
     GAME_LIST = 0x08,
     MULTIPLAYER_STATUS = 0x09,
     GAME_EVENTS = 0x0A,
-    COMMUNITY_CENTER_STATUS = 0x0B
+    COMMUNITY_CENTER_STATUS = 0x0B,
+    CHEST_CONTENTS = 0x0C
 };
 
 enum class GameEventType : uint8_t {
@@ -139,7 +140,26 @@ enum class ItemType : uint8_t {
     PUMPKIN = 0x12,
 
     // Cofre sin colocar: se lleva en el inventario hasta ponerlo en la casa.
-    CHEST = 0x13
+    CHEST = 0x13,
+
+    // Decoraciones que vende Robin. Se llevan en el inventario y se colocan
+    // en la casa o en la granja.
+    FURNITURE_TABLE = 0x14,
+    FURNITURE_CHAIR = 0x15,
+    FURNITURE_LAMP = 0x16,
+    FURNITURE_RUG = 0x17,
+    FURNITURE_PLANT = 0x18,
+    FURNITURE_PAINTING = 0x19,
+    FURNITURE_VASE = 0x1A,
+    FURNITURE_BOX = 0x1B,
+    FURNITURE_SIGN = 0x1C,
+    FURNITURE_SMALL_BENCH = 0x1D,
+    FURNITURE_DECORATION = 0x1E,
+    FURNITURE_SHRUB = 0x1F,
+    FURNITURE_STATUE = 0x20,
+
+    // Centinela para validar valores guardados. Actualizar al agregar items.
+    LAST = FURNITURE_STATUE
 };
 
 enum class Quality : uint8_t {

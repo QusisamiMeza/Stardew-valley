@@ -26,9 +26,11 @@ inline bool can_hold_chest(const Zone& zone, TilePos tile) {
 // se agrega al mapa, asi la Zone sigue siendo el .toml tal cual.
 class Chest {
 public:
-    Chest(TilePos tile, uint16_t zone_id): tile(tile), body(tile_body(tile, zone_id)) {}
+    Chest(TilePos tile, uint16_t zone_id, uint32_t object_id):
+            tile(tile), object_id(object_id), body(tile_body(tile, zone_id)) {}
 
     TilePos get_tile() const { return tile; }
+    uint32_t get_object_id() const { return object_id; }
     uint16_t get_zone_id() const { return body.player_zone_id; }
 
     ItemContainer& get_items() { return items; }
@@ -38,6 +40,7 @@ public:
 
 private:
     TilePos tile;
+    uint32_t object_id;
     ItemContainer items = ItemContainer(CHEST_CAPACITY);
     Body body;
 };

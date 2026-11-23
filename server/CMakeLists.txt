@@ -35,6 +35,8 @@ add_library(server_core STATIC
     src/game/farm/quality.cpp
     src/game/farm/farming_system.cpp
     src/game/farm/chest_system.cpp
+    src/game/farm/furniture.cpp
+    src/game/farm/furniture_system.cpp
     src/game/housing/bed_manager.cpp
     src/game/housing/player_wake_service.cpp
     src/game/interaction/npc_interaction_service.cpp
@@ -50,7 +52,6 @@ add_library(server_core STATIC
     src/game/world.cpp
     src/game/social/chat_manager.cpp
     src/game/social/gift_manager.cpp
-    src/game/victory/chat_victory_notifier.cpp
     src/game/victory/victory_manager.cpp
     src/game/town/town.cpp
     src/game/town/bundle.cpp
@@ -63,6 +64,7 @@ add_library(server_core STATIC
     src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp
     src/game/town/merchant/pierre.cpp
+    src/game/town/merchant/robin.cpp
     src/persistence/match_persistence_manager.cpp
     src/persistence/save_repository.cpp
     src/persistence/save_serializer.cpp

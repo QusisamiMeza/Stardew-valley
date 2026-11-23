@@ -20,7 +20,6 @@
 #include "persistence/save_repository.h"
 #include "social/chat_manager.h"
 #include "social/gift_manager.h"
-#include "victory/chat_victory_notifier.h"
 #include "victory/victory_manager.h"
 
 #include "cheat_manager.h"
@@ -94,6 +93,10 @@ private:
 
     void send_chest_contents_to(uint32_t client_id, float target_x, float target_y);
 
+    // Tras depositar o retirar, manda el contenido actualizado a todos los
+    // jugadores que esten en la misma zona del cofre.
+    void broadcast_chest_contents_to_zone(uint32_t client_id, float target_x, float target_y);
+
     // Envia los eventos registrados durante el tick, si hubo alguno.
     void broadcast_events();
 
@@ -113,7 +116,6 @@ private:
     ChatManager chat_manager;
     CheatManager cheat_manager;
     GiftManager gift_manager;
-    ChatVictoryNotifier victory_notifier;
     VictoryManager victory_manager;
 };
 

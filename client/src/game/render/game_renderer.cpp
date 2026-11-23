@@ -56,7 +56,9 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         bundle_panel(textures.load("sprites/menu/menu_panel.png"),
                      textures.load("sprites/menu/menu_slot.png"),
                      textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
-                     textures.load("sprites/hud/close.png"), text) {}
+                     textures.load("sprites/hud/close.png"), text),
+        victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
+                       textures.load("sprites/menu/menu_slot.png"), text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
@@ -151,6 +153,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     chat_box.draw(renderer);
     settings_menu.draw(renderer);
+    victory_screen.draw(renderer);
     renderer.Present();
 }
 
@@ -221,3 +224,5 @@ bool GameRenderer::is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPo
     return zone != nullptr && zone->type() == ZoneType::FARM &&
            crop_renderer.is_ready_crop_at(snapshot.modified_tiles, point);
 }
+
+VictoryScreen& GameRenderer::victory() { return victory_screen; }

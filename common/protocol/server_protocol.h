@@ -53,6 +53,7 @@ public:
     void send_world_snapshot(const WorldSnapshot& dto);
     void send_chat_message(const ChatMessage& dto);
     void send_inventory(const Inventory& dto);
+    void send_chest_contents(const ChestContents& dto);
     void send_game_events(const GameEvents& dto);
     void send_world_list(const WorldList& dto);
     void send_game_list(const GameList& dto);

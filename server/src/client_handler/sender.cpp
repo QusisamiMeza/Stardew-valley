@@ -29,7 +29,7 @@ void Sender::send_payload(const Inventory& inventory) { protocol.send_inventory(
 
 void Sender::send_payload(const GameEvents& events) { protocol.send_game_events(events); }
 
-void Sender::send_payload(const ChestContents& /*contents*/) {}
+void Sender::send_payload(const ChestContents& contents) { protocol.send_chest_contents(contents); }
 
 void Sender::send_payload(const ChatMessage& message) { protocol.send_chat_message(message); }
 

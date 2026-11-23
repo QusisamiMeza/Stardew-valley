@@ -27,6 +27,7 @@
 #include "mineral_renderer.h"
 #include "projectile_renderer.h"
 #include "text_renderer.h"
+#include "victory_screen.h"
 
 class GameRenderer {
 public:
@@ -46,6 +47,7 @@ public:
     std::optional<uint32_t> player_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     std::optional<uint8_t> inventory_slot_at(const Inventory& inventory, int x, int y) const;
     bool is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
+    VictoryScreen& victory();
 
 private:
     SDL2pp::Renderer& renderer;
@@ -69,6 +71,7 @@ private:
     SettingsMenu settings_menu;
     BundlePanel bundle_panel;
     GiftPrompt gift_prompt;
+    VictoryScreen victory_screen;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };
