@@ -8,6 +8,7 @@ ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& 
         max_players(game_config.session.max_players),
         owner_name_val(initial_save.owner_name),
         owner_user_val(std::move(owner_username)),
+        owner_appearance_val(initial_save.owner_appearance),
         multiplayer_mode(initial_save.multiplayer) {
     if (owner_user_val.empty() && !initial_save.owner_username.empty()) {
         owner_user_val = initial_save.owner_username;
@@ -16,17 +17,20 @@ ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& 
     for (const auto& player: initial_save.players) {
         if (!player.name.empty() && !player.username.empty()) {
             saved_player_users[player.name] = player.username;
+            player_appearances[player.username] = player.appearance;
         }
     }
 
     if (!owner_name_val.empty() && !owner_user_val.empty()) {
         saved_player_users.emplace(owner_name_val, owner_user_val);
+        player_appearances.emplace(owner_user_val, owner_appearance_val);
     }
 }
 
 JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handler,
                                           const std::string& username,
-                                          const std::string& player_name) {
+                                          const std::string& player_name,
+                                          const PlayerAppearance& appearance) {
     std::lock_guard<std::mutex> lock(mtx);
 
     if (!multiplayer_mode && !owner_user_val.empty() && username != owner_user_val) {
@@ -63,7 +67,7 @@ JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handle
     const uint32_t client_id = handler->id();
     handler->enter_game(input_queue);
     clients.emplace(client_id, std::move(handler));
-    pending_joins.emplace(client_id, PendingJoin{username, player_name});
+    pending_joins.emplace(client_id, PendingJoin{username, player_name, appearance});
     return JoinStatus::SUCCESS;
 }
 
@@ -72,6 +76,11 @@ void ClientsMonitor::respond_join(uint32_t client_id, JoinStatus status,
                                   const ServerMessage& response) {
     std::lock_guard<std::mutex> lock(mtx);
 
+    PlayerAppearance appearance{};
+    auto pending_it = pending_joins.find(client_id);
+    if (pending_it != pending_joins.end()) {
+        appearance = pending_it->second.appearance;
+    }
     pending_joins.erase(client_id);
 
     auto it = clients.find(client_id);
@@ -80,14 +89,15 @@ void ClientsMonitor::respond_join(uint32_t client_id, JoinStatus status,
     }
 
     if (status == JoinStatus::SUCCESS) {
-        confirm_join_locked(client_id, username, player_name);
+        confirm_join_locked(client_id, username, player_name, appearance);
     }
 
     it->second->push_event(response);
 }
 
 void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& username,
-                                         const std::string& player_name) {
+                                         const std::string& player_name,
+                                         const PlayerAppearance& appearance) {
     playing_clients.insert(client_id);
     joined_names.insert(player_name);
     name_by_client[client_id] = player_name;
@@ -96,6 +106,10 @@ void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& 
         joined_users.insert(username);
         user_by_client[client_id] = username;
         saved_player_users[player_name] = username;
+        if (player_appearances.count(username) == 0) {
+            // cppcheck-suppress stlFindInsert
+            player_appearances[username] = appearance;
+        }
     }
 
     if (owner_user_val.empty() && player_name == owner_name_val && !username.empty()) {
@@ -243,6 +257,29 @@ std::string ClientsMonitor::player_name_for_user(const std::string& username) co
     }
 
     return "";
+}
+
+PlayerAppearance ClientsMonitor::player_appearance_for_user(const std::string& username) const {
+    std::lock_guard<std::mutex> lock(mtx);
+
+    for (const auto& [player_name, user]: saved_player_users) {
+        if (user == username) {
+            auto it = player_appearances.find(username);
+            if (it != player_appearances.end()) {
+                return it->second;
+            }
+        }
+    }
+
+    if (!owner_user_val.empty() && owner_user_val == username) {
+        auto it = player_appearances.find(username);
+        if (it != player_appearances.end()) {
+            return it->second;
+        }
+        return owner_appearance_val;
+    }
+
+    return PlayerAppearance{};
 }
 
 bool ClientsMonitor::is_user_connected(const std::string& username) const {
