@@ -36,6 +36,12 @@ const char BUNDLE_MONEY_LABEL[] = "money";
 const std::vector<std::string> BUNDLE_LABELS = {BUNDLE_CROPS_LABEL, BUNDLE_METALS_LABEL,
                                                 BUNDLE_ANIMAL_PRODUCTS_LABEL, BUNDLE_COMBAT_LABEL,
                                                 BUNDLE_MONEY_LABEL};
+const char MERCHANT_PIERRE_LABEL[] = "pierre";
+const char MERCHANT_MARNIE_LABEL[] = "marnie";
+const char MERCHANT_CLINT_LABEL[] = "clint";
+const char MERCHANT_ROBIN_LABEL[] = "robin";
+const std::vector<std::string> MERCHANT_LABELS = {MERCHANT_PIERRE_LABEL, MERCHANT_MARNIE_LABEL,
+                                                  MERCHANT_CLINT_LABEL, MERCHANT_ROBIN_LABEL};
 
 struct EntitySpawn {
     EntityKind kind = EntityKind::BED;

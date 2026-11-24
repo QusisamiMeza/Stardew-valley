@@ -1,7 +1,6 @@
 #include "farm.h"
 
 #include <algorithm>
-#include <iostream>
 #include <map>
 #include <string>
 #include <vector>
@@ -13,16 +12,8 @@
 std::vector<FarmTileSave> Farm::to_save() const {
     std::vector<FarmTileSave> result;
     result.reserve(tilled_soil.size());
-    for (const auto& [pos, soil]: tilled_soil) {
-        FarmTileSave tile;
-        tile.tile_x = pos.x;
-        tile.tile_y = pos.y;
-        tile.waterings_today = soil.waterings_today;
-        tile.crop = soil.crop;
-        tile.days_growing = soil.days_growing;
-        tile.late_waterings = soil.late_waterings;
-        tile.days_ready = soil.days_ready;
-        result.push_back(tile);
+    for (const auto& [pos, plot]: tilled_soil) {
+        result.push_back(plot.to_save(pos));
     }
     return result;
 }
@@ -30,14 +21,8 @@ std::vector<FarmTileSave> Farm::to_save() const {
 void Farm::restore(const std::vector<FarmTileSave>& tiles) {
     tilled_soil.clear();
     for (const auto& tile: tiles) {
-        TilePos pos(tile.tile_x, tile.tile_y);
-        SoilTile soil;
-        soil.crop = tile.crop;
-        soil.days_growing = tile.days_growing;
-        soil.waterings_today = tile.waterings_today;
-        soil.late_waterings = tile.late_waterings;
-        soil.days_ready = tile.days_ready;
-        tilled_soil[pos] = soil;
+        const TilePos pos(tile.tile_x, tile.tile_y);
+        tilled_soil[pos] = SoilTile::from_save(tile);
     }
 }
 
@@ -105,6 +90,7 @@ void Farm::configure_barn_zone(const Zone& barn_zone) {
     }
 
     const auto candidate_exists = [this](TilePos tile) {
+        // cppcheck-suppress useStlAlgorithm
         for (const TilePos& candidate: barn_spawn_candidates) {
             if (candidate == tile) {
                 return true;
@@ -204,6 +190,7 @@ std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
 }
 
 bool Farm::is_barn_walkable_tile(TilePos tile) const {
+    // cppcheck-suppress useStlAlgorithm
     for (const TilePos& candidate: barn_walkable_tiles) {
         if (candidate == tile) {
             return true;
@@ -295,10 +282,12 @@ const std::vector<Animal>& Farm::get_animals() const { return animals; }
 
 void Farm::collect_bodies(std::vector<const Body*>& out) const {
     for (const Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
         out.push_back(&animal.get_body());
     }
 
     for (const Chest& chest: placed_chests) {
+        // cppcheck-suppress useStlAlgorithm
         out.push_back(&chest.get_body());
     }
 }
@@ -320,12 +309,7 @@ AnimalDayReport Farm::advance_animals_day() {
 }
 
 bool Farm::has_animal_at(uint16_t zone_id, TilePos tile) const {
-    for (const Animal& animal: animals) {
-        if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
-            return true;
-        }
-    }
-    return false;
+    return animal_at(zone_id, tile) != nullptr;
 }
 
 const Animal* Farm::animal_at(TilePos tile) const {
@@ -350,6 +334,7 @@ Animal* Farm::animal_at(TilePos tile) {
 
 const Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) const {
     for (const Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
         if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
             return &animal;
         }
@@ -359,6 +344,7 @@ const Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) const {
 
 Animal* Farm::animal_at(uint16_t zone_id, TilePos tile) {
     for (Animal& animal: animals) {
+        // cppcheck-suppress useStlAlgorithm
         if (animal.get_zone_id() == zone_id && animal.get_position() == tile) {
             return &animal;
         }
@@ -393,8 +379,7 @@ bool Farm::is_ready_to_harvest(TilePos tile) const {
     if (it == tilled_soil.end()) {
         return false;
     }
-    const CropData* data = crop_data(it->second.crop);
-    return it->second.is_ready(data);
+    return it->second.is_ready();
 }
 
 bool Farm::water(TilePos tile, uint16_t elapsed_minutes) {
@@ -403,22 +388,12 @@ bool Farm::water(TilePos tile, uint16_t elapsed_minutes) {
         return false;
     }
 
-    return it->second.water(crop_data(it->second.crop), elapsed_minutes);
+    return it->second.water(elapsed_minutes);
 }
 
 void Farm::water_all() {
-    for (auto& entry: tilled_soil) {
-        const CropData* data = crop_data(entry.second.crop);
-        if (data == nullptr) {
-            entry.second.waterings_today = 1;
-            continue;
-        }
-
-        if (data->is_ready(entry.second.days_growing)) {
-            continue;
-        }
-
-        entry.second.waterings_today = data->waterings_per_day;
+    for (auto& [pos, plot]: tilled_soil) {
+        plot.water_fully();
     }
 }
 
@@ -427,15 +402,15 @@ CropType Farm::crop_at(TilePos tile) const {
     if (it == tilled_soil.end()) {
         return CropType::NONE;
     }
-    return it->second.crop;
+    return it->second.crop_type();
 }
 
-void Farm::plant(TilePos tile, CropType crop) {
+void Farm::plant(TilePos tile, CropType crop, uint16_t elapsed_minutes) {
     auto it = tilled_soil.find(tile);
-    if (it == tilled_soil.end() || it->second.crop != CropType::NONE) {
+    if (it == tilled_soil.end() || it->second.has_crop()) {
         return;
     }
-    it->second.plant(crop);
+    it->second.plant(crop, elapsed_minutes);
 }
 
 void Farm::harvest(TilePos tile) {
@@ -443,7 +418,7 @@ void Farm::harvest(TilePos tile) {
     if (it == tilled_soil.end()) {
         return;
     }
-    it->second.harvest(crop_data(it->second.crop));
+    it->second.harvest();
 }
 
 Quality Farm::product_quality_at(TilePos tile, uint8_t luck_roll) const {
@@ -455,23 +430,8 @@ Quality Farm::product_quality_at(TilePos tile, uint8_t luck_roll) const {
 }
 
 void Farm::advance_day() {
-    for (auto& [pos, soil]: tilled_soil) {
-        const CropData* data = crop_data(soil.crop);
-        if (!soil.advance_day(data) || data == nullptr) {
-            continue;
-        }
-
-        // TODO: print temporal para seguir el crecimiento desde la consola del
-        // server, hasta que el cliente dibuje las fases del cultivo. Se va
-        // junto con el crop_name.
-        std::cout << "La " << crop_name(soil.crop) << " de la celda (" << pos.x << ", " << pos.y
-                  << ") crece: dia " << static_cast<int>(soil.days_growing) << "/"
-                  << static_cast<int>(data->days_to_harvest) << " ("
-                  << static_cast<int>(data->growth_percent(soil.days_growing)) << "%)";
-        if (data->is_ready(soil.days_growing)) {
-            std::cout << " - lista para cosechar";
-        }
-        std::cout << "\n";
+    for (auto& [pos, plot]: tilled_soil) {
+        plot.advance_day();
     }
 }
 
@@ -522,15 +482,14 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
 
     out.modified_tiles.reserve(tilled_soil.size());
     for (const auto& [tile, plot]: tilled_soil) {
-        const CropData* data = crop_data(plot.crop);
         out.modified_tiles.push_back(TileCropSnapshot{
                 .tile_x = tile.x,
                 .tile_y = tile.y,
-                .crop_type = plot.crop,
-                .growth_percent = plot.growth_percent(data),
+                .crop_type = plot.crop_type(),
+                .growth_percent = plot.growth_percent(),
                 .is_tilled = true,
                 .is_watered = plot.is_watered(),
-                .needs_water = data != nullptr && plot.needs_water(data, elapsed_minutes),
+                .needs_water = plot.has_crop() && plot.needs_water(elapsed_minutes),
         });
     }
 }

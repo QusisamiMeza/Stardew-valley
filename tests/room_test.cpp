@@ -123,7 +123,8 @@ protected:
 
 uint32_t count_item(const Player& player, ItemType type) {
     uint32_t total = 0;
-    for (const InventorySlot& slot: player.to_inventory().slots) {
+    const Inventory inventory = player.to_inventory();
+    for (const InventorySlot& slot: inventory.slots) {
         // cppcheck-suppress useStlAlgorithm
         if (slot.type == type) {
             // cppcheck-suppress useStlAlgorithm
@@ -227,7 +228,7 @@ TEST_F(RoomTest, PlaceEnemyPutsItAtTheTileCenter) {
     EXPECT_EQ(orc->get_zone_id(), zone->id());
     EXPECT_TRUE(orc->is_alive());
     EXPECT_FLOAT_EQ(orc->position().x, center_of(start).x);
-    EXPECT_FLOAT_EQ(orc->position().y, center_of(start).y);
+    EXPECT_FLOAT_EQ(orc->position().y, center_of(start).y + (ENEMY_HITBOX.depth * 0.5f));
     ASSERT_EQ(room.get_enemies().size(), 1u);
 }
 

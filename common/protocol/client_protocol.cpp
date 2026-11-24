@@ -567,12 +567,13 @@ WorldList ClientProtocol::receive_world_list() {
 GameInfo ClientProtocol::receive_game_info() {
     std::string game_name = receive_string();
     std::string owner_name = receive_string();
-    PlayerAppearance appearance = receive_player_appearance();
+    PlayerAppearance owner_appearance = receive_player_appearance();
     uint8_t multiplayer_raw = 0;
     socket.recvall(&multiplayer_raw, sizeof(multiplayer_raw));
     std::string player_name = receive_string();
-    return GameInfo{std::move(game_name), std::move(owner_name), appearance, multiplayer_raw != 0,
-                    std::move(player_name)};
+    PlayerAppearance player_appearance = receive_player_appearance();
+    return GameInfo{std::move(game_name), std::move(owner_name),  owner_appearance,
+                    multiplayer_raw != 0, std::move(player_name), player_appearance};
 }
 
 GameList ClientProtocol::receive_game_list() {

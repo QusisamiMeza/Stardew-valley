@@ -36,7 +36,7 @@ const std::unordered_map<Direction, SDL2pp::Point> TOOL_OFFSET{
         {Direction::UP, {-3, 5}},
 };
 
-const std::unordered_map<Direction, SDL2pp::Point> SEED_OFFSET{
+const std::unordered_map<Direction, SDL2pp::Point> ITEM_OFFSET{
         {Direction::DOWN, {9, 16}},
         {Direction::RIGHT, {10, 16}},
         {Direction::LEFT, {10, 16}},
@@ -44,7 +44,7 @@ const std::unordered_map<Direction, SDL2pp::Point> SEED_OFFSET{
 };
 
 constexpr float TOOL_SCALE = 0.60f;
-constexpr float SEED_SCALE = 0.50f;
+constexpr float ITEM_SCALE = 0.50f;
 
 const SDL2pp::Point ACTION_BODY_ORIGIN(0, 0);
 const SDL2pp::Point ACTION_ARMS_ORIGIN(96, 0);
@@ -151,11 +151,22 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
               {ItemType::PICKAXE, sprites.sheet("tool_pickaxe")},
               {ItemType::WATERING_CAN, sprites.sheet("tool_watering_can")},
               {ItemType::SWORD, sprites.sheet("tool_sword")}},
-        held_seeds{
+        held_items{
                 {ItemType::STRAWBERRY_SEED, sprites.frame("strawberry_seed")},
                 {ItemType::GREEN_ONION_SEED, sprites.frame("green_onion_seed")},
                 {ItemType::POTATO_SEED, sprites.frame("potato_seed")},
                 {ItemType::PUMPKIN_SEED, sprites.frame("pumpkin_seed")},
+                {ItemType::STRAWBERRY, sprites.frame("strawberry_base")},
+                {ItemType::GREEN_ONION, sprites.frame("green_onion_base")},
+                {ItemType::POTATO, sprites.frame("potato_base")},
+                {ItemType::PUMPKIN, sprites.frame("pumpkin_base")},
+                {ItemType::COAL, sprites.frame("mineral_coal")},
+                {ItemType::LAPIS, sprites.frame("mineral_lapis")},
+                {ItemType::SILVER, sprites.frame("mineral_silver")},
+                {ItemType::GOLD, sprites.frame("mineral_gold")},
+                {ItemType::MILK, sprites.frame("product_milk")},
+                {ItemType::EGG, sprites.frame("product_egg")},
+                {ItemType::CHEST, sprites.frame("item_chest")},
         },
         animations{
                 {"idle", Animation({0}, 1000)},
@@ -265,12 +276,15 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
         d.layers.push_back(*held_tool);
     }
 
-    const auto seed = held_seeds.find(item);
-    if (seed != held_seeds.end() && !acting) {
-        const SDL2pp::Point seed_hand = SEED_OFFSET.at(dir);
-        Layer held = seed->second;
-        held.offset = SDL2pp::Point(seed_hand.x, seed_hand.y + bob);
-        held.scale = SEED_SCALE;
+    const auto held_item = held_items.find(item);
+    if (held_item != held_items.end() && !acting) {
+        const SDL2pp::Point hand = ITEM_OFFSET.at(dir);
+        Layer held = held_item->second;
+        // centrado en la mano: no todos los sprites miden un tile
+        const int margin_x = static_cast<int>((TILE_SIZE - held.src.w) * ITEM_SCALE / 2);
+        const int margin_y = static_cast<int>((TILE_SIZE - held.src.h) * ITEM_SCALE / 2);
+        held.offset = SDL2pp::Point(hand.x + margin_x, hand.y + bob + margin_y);
+        held.scale = ITEM_SCALE;
         d.layers.push_back(held);
     }
 

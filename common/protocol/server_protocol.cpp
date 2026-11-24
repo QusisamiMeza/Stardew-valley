@@ -204,9 +204,8 @@ void ServerProtocol::send_bundle_status(const BundleStatus& status) {
     uint8_t completed_raw = status.is_completed ? 1 : 0;
     socket.sendall(&completed_raw, sizeof(completed_raw));
 
-    send_vector(status.items, [this](const BundleItemStatus& item) {
-        send_bundle_item_status(item);
-    });
+    send_vector(status.items,
+                [this](const BundleItemStatus& item) { send_bundle_item_status(item); });
 
     uint32_t required_gold_net = htonl(status.required_gold);
     socket.sendall(&required_gold_net, sizeof(required_gold_net));
@@ -445,6 +444,7 @@ void ServerProtocol::send_game_info(const GameInfo& info) {
     uint8_t mp_raw = info.multiplayer ? 1 : 0;
     socket.sendall(&mp_raw, sizeof(mp_raw));
     send_string(info.player_name);
+    send_player_appearance(info.player_appearance);
 }
 
 void ServerProtocol::send_game_list(const GameList& dto) {
@@ -480,7 +480,5 @@ void ServerProtocol::send_community_center_status(const CommunityCenterStatus& d
     uint8_t completed_raw = dto.is_completed ? 1 : 0;
     socket.sendall(&completed_raw, sizeof(completed_raw));
 
-    send_vector(dto.bundles, [this](const BundleStatus& bundle) {
-        send_bundle_status(bundle);
-    });
+    send_vector(dto.bundles, [this](const BundleStatus& bundle) { send_bundle_status(bundle); });
 }

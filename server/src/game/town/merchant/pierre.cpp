@@ -50,10 +50,12 @@ Pierre::Pierre(const EconomyConfig& economy, MarketPricingPtr pricing):
         seed_catalog(),
         sell_aliases(),
         default_crop_prices(),
+        default_seed_prices(),
         prices(economy.prices),
         command_handlers() {
     initialize_seed_catalog();
     initialize_crop_prices();
+    initialize_seed_prices();
     register_sell_aliases();
     register_handlers();
 }
@@ -74,6 +76,13 @@ void Pierre::initialize_crop_prices() {
     default_crop_prices[ItemType::PUMPKIN] = 50;
     default_crop_prices[ItemType::MILK] = 30;
     default_crop_prices[ItemType::EGG] = 3;
+}
+
+void Pierre::initialize_seed_prices() {
+    default_seed_prices[ItemType::STRAWBERRY_SEED] = 10;
+    default_seed_prices[ItemType::GREEN_ONION_SEED] = 5;
+    default_seed_prices[ItemType::POTATO_SEED] = 8;
+    default_seed_prices[ItemType::PUMPKIN_SEED] = 20;
 }
 
 void Pierre::register_sell_aliases() {
@@ -128,8 +137,13 @@ std::string Pierre::handle_catalog_query(const Player& /*player*/,
 
 uint32_t Pierre::get_seed_price(ItemType seed_type) const {
     const auto iterator = prices.find(seed_type);
-    if (iterator != prices.end()) {
+    if (iterator != prices.end() && iterator->second.buy > 0) {
         return pricing()->buy_price(iterator->second.buy);
+    }
+
+    const auto default_it = default_seed_prices.find(seed_type);
+    if (default_it != default_seed_prices.end()) {
+        return pricing()->buy_price(default_it->second);
     }
     return 0;
 }
@@ -176,8 +190,8 @@ std::string Pierre::generate_catalog_text() const {
 
     for (const CatalogItem& item: seed_catalog) {
         stream << "- " << item.command_alias << " (" << item.name
-               << "): " << get_seed_price(item.type) << " oro" << "  -> /comprar "
-               << item.command_alias << " <cantidad>\n";
+               << "): " << get_seed_price(item.type) << " oro"
+               << "  -> /comprar " << item.command_alias << " <cantidad>\n";
     }
 
     stream << "\nCompra de productos:\n";

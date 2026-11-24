@@ -261,7 +261,7 @@ TEST_F(FurnitureSystemTest, CannotPlantUnderFurniture) {
 
     FarmingSystem farming_system;
     const uint16_t energy_before = hero().get_energy();
-    farming_system.plant(farm, hero(), *farm_zone, tile, CropType::STRAWBERRY, ENERGY_COST);
+    farming_system.plant(farm, hero(), *farm_zone, tile, CropType::STRAWBERRY, ENERGY_COST, 0);
 
     EXPECT_EQ(farm.crop_at(tile), CropType::NONE);
     EXPECT_EQ(hero().get_energy(), energy_before);

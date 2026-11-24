@@ -32,3 +32,20 @@ std::string GameSave::player_name_for(const std::string& username) const {
     }
     return "";
 }
+
+PlayerAppearance GameSave::player_appearance_for(const std::string& username) const {
+    if (username.empty()) {
+        return PlayerAppearance{};
+    }
+    // cppcheck-suppress useStlAlgorithm
+    for (const auto& player: players) {
+        // cppcheck-suppress useStlAlgorithm
+        if (player.username == username) {
+            return player.appearance;
+        }
+    }
+    if (!owner_username.empty() && owner_username == username) {
+        return owner_appearance;
+    }
+    return PlayerAppearance{};
+}

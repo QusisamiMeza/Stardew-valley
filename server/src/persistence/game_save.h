@@ -103,6 +103,7 @@ struct GameSave {
 
     bool has_user(const std::string& username) const;
     std::string player_name_for(const std::string& username) const;
+    PlayerAppearance player_appearance_for(const std::string& username) const;
 };
 
 #endif  // GAME_SAVE_H

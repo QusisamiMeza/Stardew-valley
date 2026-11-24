@@ -329,6 +329,7 @@ GameInfo LobbyManager::build_game_info(const GameSave& save, const std::string& 
     info.owner_appearance = save.owner_appearance;
     info.multiplayer = save.multiplayer;
     info.player_name = save.player_name_for(username);
+    info.player_appearance = save.player_appearance_for(username);
     return info;
 }
 

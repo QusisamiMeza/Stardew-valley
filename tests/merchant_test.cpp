@@ -117,6 +117,28 @@ TEST(PierreTest, BuyGreenOnionByAlias) {
     EXPECT_EQ(count_item(player, ItemType::GREEN_ONION_SEED), 3u);
 }
 
+TEST(PierreTest, BuyUsesBasePriceWhenConfigIsEmpty) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_gold(100);
+
+    EXPECT_EQ(pierre.handle_buy(player, "frutilla 5"), "Compraste 5 semillas por 50 de oro.");
+    EXPECT_EQ(player.get_gold(), 50u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY_SEED), 5u);
+
+    EXPECT_EQ(pierre.handle_buy(player, "verdeo 2"), "Compraste 2 semillas por 10 de oro.");
+    EXPECT_EQ(player.get_gold(), 40u);
+    EXPECT_EQ(count_item(player, ItemType::GREEN_ONION_SEED), 2u);
+
+    EXPECT_EQ(pierre.handle_buy(player, "papa 1"), "Compraste 1 semillas por 8 de oro.");
+    EXPECT_EQ(player.get_gold(), 32u);
+    EXPECT_EQ(count_item(player, ItemType::POTATO_SEED), 1u);
+
+    EXPECT_EQ(pierre.handle_buy(player, "calabaza 1"), "Compraste 1 semillas por 20 de oro.");
+    EXPECT_EQ(player.get_gold(), 12u);
+    EXPECT_EQ(count_item(player, ItemType::PUMPKIN_SEED), 1u);
+}
+
 TEST(PierreTest, GreetingMentionsSell) {
     Pierre pierre(empty_economy());
     EXPECT_NE(pierre.greeting().find("/vender"), std::string::npos);
@@ -679,6 +701,18 @@ TEST(PierreQualitySellTest, RejectsAnUnknownQuality) {
     EXPECT_EQ(pierre.handle_sell(player, "frutilla 1 dorada"),
               "Calidad invalida. Opciones: base, buena, excelente, increible, perfecta.");
     EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 1u);
+}
+
+TEST(PierreCatalogTest, ShowsDefaultSeedPricesWhenConfigIsEmpty) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+
+    const std::string catalog = pierre.handle_command(player, "/consultar_catalogo", "");
+
+    EXPECT_NE(catalog.find("- frutilla (Semilla de Frutilla): 10 oro"), std::string::npos);
+    EXPECT_NE(catalog.find("- verdeo (Semilla de Cebolla de verdeo): 5 oro"), std::string::npos);
+    EXPECT_NE(catalog.find("- papa (Semilla de Papa): 8 oro"), std::string::npos);
+    EXPECT_NE(catalog.find("- calabaza (Semilla de Calabaza): 20 oro"), std::string::npos);
 }
 
 TEST(PierreCatalogTest, ShowsWhatPierreBuysAndAllQualityPrices) {

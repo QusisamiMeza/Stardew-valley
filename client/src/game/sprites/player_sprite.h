@@ -39,7 +39,7 @@ private:
     std::unordered_map<std::string, Sheet> action_bodies;
     std::unordered_map<std::string, Sheet> action_pants;
     std::unordered_map<ItemType, Sheet> tools;
-    std::unordered_map<ItemType, Layer> held_seeds;
+    std::unordered_map<ItemType, Layer> held_items;
     AnimationSet animations;
     std::unordered_map<uint32_t, AnimState> states;  // por player_id
 

@@ -120,6 +120,21 @@ const Zone* Map::farm_zone() const {
     return it != zone_list.end() ? &*it : nullptr;
 }
 
+std::size_t Map::max_players() const {
+    std::size_t beds = 0;
+    for (const Zone& zone: zone_list) {
+        if (zone.type() != ZoneType::HOUSE) {
+            continue;
+        }
+        const std::vector<EntitySpawn>& entities = zone.entities();
+        beds += std::size_t(std::count_if(entities.begin(), entities.end(), [](const auto& entity) {
+            return entity.kind == EntityKind::BED;
+        }));
+    }
+
+    return beds;
+}
+
 void Map::sync_zone_palettes() {
     for (Zone& zone: zone_list) {
         zone.set_palette_ref(palette_ref);

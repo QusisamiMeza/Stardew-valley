@@ -26,7 +26,8 @@ public:
 
     // Valida e incorpora un cliente a la partida reservando su nombre y lugar.
     JoinStatus reserve_client(std::unique_ptr<ClientHandler>& handler, const std::string& username,
-                              const std::string& player_name);
+                              const std::string& player_name,
+                              const PlayerAppearance& appearance = {});
 
     // Confirma o libera la reserva de join y responde al cliente.
     void respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
@@ -57,6 +58,10 @@ public:
 
     std::string player_name_for_user(const std::string& username);
 
+    PlayerAppearance player_appearance_for_user(const std::string& username);
+
+    bool is_user_connected(const std::string& username);
+
     bool is_multiplayer();
 
     bool is_owner(uint32_t client_id);
@@ -74,10 +79,11 @@ private:
     struct PendingJoin {
         std::string username;
         std::string player_name;
+        PlayerAppearance appearance{};
     };
 
     void confirm_join_locked(uint32_t client_id, const std::string& username,
-                             const std::string& player_name);
+                             const std::string& player_name, const PlayerAppearance& appearance);
 
     Queue<GameCommand>& input_queue;
 
@@ -94,6 +100,8 @@ private:
     std::size_t max_players;
     std::string owner_name_val;
     std::string owner_user_val;
+    PlayerAppearance owner_appearance_val;
+    std::map<std::string, PlayerAppearance> player_appearances;
     bool multiplayer_mode;
 };
 

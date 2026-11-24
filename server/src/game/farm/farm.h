@@ -98,7 +98,7 @@ public:
 
     // Planta en la celda. No hace nada si la celda no esta arada o si ya tiene
     // algo creciendo: una semilla no reemplaza al cultivo de otro.
-    void plant(TilePos tile, CropType crop);
+    void plant(TilePos tile, CropType crop, uint16_t elapsed_minutes);
 
     // Levanta la cosecha de la celda: la deja vacia o lista para rebrotar. No
     // valida que este lista, eso lo pregunta is_ready_to_harvest.

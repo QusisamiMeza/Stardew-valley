@@ -75,7 +75,8 @@ JoinStatus MatchesMonitor::transfer_client_to_match_locked(uint32_t client_id, M
     auto handler = std::move(it_client->second);
     lobby_clients.erase(it_client);
 
-    JoinStatus status = match.reserve_client(handler, payload.username, payload.player_name);
+    JoinStatus status = match.reserve_client(handler, payload.username, payload.player_name,
+                                             payload.appearance);
     if (status == JoinStatus::SUCCESS) {
         match.enqueue(GameCommand{
                 client_id,
@@ -181,6 +182,7 @@ std::vector<GameInfo> MatchesMonitor::list_active_games(const std::string& usern
 
         GameInfo info = match->get_game_info();
         info.player_name = match->player_name_for_user(username);
+        info.player_appearance = match->player_appearance_for_user(username);
         user_games.push_back(std::move(info));
     }
 

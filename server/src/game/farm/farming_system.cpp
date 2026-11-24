@@ -1,6 +1,6 @@
 #include "farming_system.h"
 
-#include <iostream>
+#include "quality.h"
 
 void FarmingSystem::till(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
                          uint16_t energy_cost, GameEventLog& events) const {
@@ -33,9 +33,6 @@ void FarmingSystem::till(Farm& farm, Player& player_ref, const Zone& zone, TileP
                             .zone_id = zone.id(),
                             .tile_x = tile.x,
                             .tile_y = tile.y});
-
-    std::cout << "Jugador " << player_ref.get_id() << " ara la celda (" << tile.x << ", " << tile.y
-              << ")\n";
 }
 
 void FarmingSystem::water(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
@@ -62,21 +59,10 @@ void FarmingSystem::water(Farm& farm, Player& player_ref, const Zone& zone, Tile
                             .zone_id = zone.id(),
                             .tile_x = tile.x,
                             .tile_y = tile.y});
-
-    // Regar tierra arada sin nada plantado es valido, asi que el mensaje
-    // cambia segun si hay algo creciendo ahi.
-    const CropType planted = farm.crop_at(tile);
-    if (planted == CropType::NONE) {
-        std::cout << "Jugador " << player_ref.get_id() << " riega la celda vacia (" << tile.x
-                  << ", " << tile.y << ")\n";
-    } else {
-        std::cout << "Jugador " << player_ref.get_id() << " riega la " << crop_name(planted)
-                  << " de la celda (" << tile.x << ", " << tile.y << ")\n";
-    }
 }
 
 void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                          CropType crop, uint16_t energy_cost) const {
+                          CropType crop, uint16_t energy_cost, uint16_t elapsed_minutes) const {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -104,12 +90,9 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
         return;
     }
 
-    farm.plant(tile, crop);
+    farm.plant(tile, crop, elapsed_minutes);
     player_ref.consume_equipped();
     player_ref.spend_energy(energy_cost);
-
-    std::cout << "Jugador " << player_ref.get_id() << " planta " << crop_name(crop)
-              << " en la celda (" << tile.x << ", " << tile.y << ")\n";
 }
 
 
@@ -146,8 +129,4 @@ void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, Ti
                             .zone_id = zone.id(),
                             .tile_x = tile.x,
                             .tile_y = tile.y});
-
-    std::cout << "Jugador " << player_ref.get_id() << " cosecha " << crop_name(data->type)
-              << " de calidad " << quality::name_of(level) << " en la celda (" << tile.x << ", "
-              << tile.y << ")\n";
 }

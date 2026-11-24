@@ -48,6 +48,13 @@ std::string Match::player_name_for_user(const std::string& username) {
     return clients.player_name_for_user(username);
 }
 
+PlayerAppearance Match::player_appearance_for_user(const std::string& username) {
+    return clients.player_appearance_for_user(username);
+}
+
+bool Match::is_user_connected(const std::string& username) {
+    return clients.is_user_connected(username);
+}
 void Match::start() { game_loop.start(); }
 
 void Match::stop() {
@@ -73,8 +80,9 @@ void Match::join() {
 }
 
 JoinStatus Match::reserve_client(std::unique_ptr<ClientHandler>& handler,
-                                 const std::string& username, const std::string& player_name) {
-    return clients.reserve_client(handler, username, player_name);
+                                 const std::string& username, const std::string& player_name,
+                                 const PlayerAppearance& appearance) {
+    return clients.reserve_client(handler, username, player_name, appearance);
 }
 
 void Match::enqueue(const GameCommand& command) { input_queue.push(command); }

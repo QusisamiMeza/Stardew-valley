@@ -612,7 +612,7 @@ void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemT
 
 void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
     farming_system.plant(farm, player_ref, zone, tile, crop_from_seed(item),
-                         config.player.tool_energy_cost);
+                         config.player.tool_energy_cost, clock.elapsed());
 }
 
 void World::swing_pickaxe(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {

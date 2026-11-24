@@ -5,7 +5,7 @@
 # Colisionan con toda la base: el ancho del sprite
 base_collision = [
     "farm/objects/well.png",
-    "barn/objects/bebedero",
+    "barn/objects/bebedero.png",
     "town/objects/bench.png",
     "town/objects/fence_1.png",
     "town/objects/fence_2.png",

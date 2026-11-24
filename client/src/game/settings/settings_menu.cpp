@@ -11,7 +11,7 @@ constexpr int STRETCH = 16;
 constexpr int SCALE = SPRITE_SCALE;
 
 constexpr int PANEL_W = 360;
-constexpr int PANEL_H = 310;
+constexpr int PANEL_H = 360;
 constexpr int BUTTON_W = 280;
 constexpr int BUTTON_H = 48;
 constexpr int BUTTON_SCALE = 2;
@@ -22,13 +22,14 @@ constexpr int GEAR_MARGIN = 12;
 
 constexpr int ICON_SIZE = 32;
 constexpr int MUSIC_ROW_Y = 170;
-constexpr int MUSIC_ROW_MARGIN = 60;
+constexpr int SOUND_EFFECTS_ROW_Y = 220;
+constexpr int VOLUME_ROW_MARGIN = 60;
 
 constexpr int SLOT_CORNER = 1;
 constexpr int SLOT_STRETCH = 14;
 constexpr int SLOT_SCALE = 3;
 
-constexpr int EXIT_ROW_Y = 230;
+constexpr int EXIT_ROW_Y = 280;
 
 const std::unordered_map<JoinStatus, std::string> STATUS_TEXT = {
         {JoinStatus::NOT_AUTHORIZED, "Solo el creador puede hacerlo"},
@@ -103,14 +104,12 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
     text.draw(button_text, button.x + (button.w - text.width_of(button_text)) / 2,
               button.y + (button.h - text.height()) / 2, BROWN);
 
-    const int row_y = area.y + MUSIC_ROW_Y;
-    music_down = SDL2pp::Rect(area.x + MUSIC_ROW_MARGIN, row_y, ICON_SIZE, ICON_SIZE);
-    music_up = SDL2pp::Rect(area.x + area.w - MUSIC_ROW_MARGIN - ICON_SIZE, row_y, ICON_SIZE,
-                            ICON_SIZE);
-    renderer.Copy(minus_icon, SDL2pp::NullOpt, music_down);
-    renderer.Copy(plus_icon, SDL2pp::NullOpt, music_up);
+    draw_volume_row(renderer, area, area.y + MUSIC_ROW_Y, "Musica: " + std::to_string(music_level),
+                    music_down, music_up);
+    draw_volume_row(renderer, area, area.y + SOUND_EFFECTS_ROW_Y,
+                    "Efectos: " + std::to_string(sound_effects_level), sound_effects_down,
+                    sound_effects_up);
 
-    const std::string label = "Musica: " + std::to_string(music_level);
     exit_button = SDL2pp::Rect(area.x + (PANEL_W - BUTTON_W) / 2, area.y + EXIT_ROW_Y, BUTTON_W,
                                BUTTON_H);
     button_frame.draw(renderer, exit_button);
@@ -118,6 +117,14 @@ void SettingsMenu::draw(SDL2pp::Renderer& renderer) {
 
     text.draw(exit_text, exit_button.x + (exit_button.w - text.width_of(exit_text)) / 2,
               exit_button.y + (exit_button.h - text.height()) / 2, BROWN);
+}
+
+void SettingsMenu::draw_volume_row(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int row_y,
+                                   const std::string& label, SDL2pp::Rect& down, SDL2pp::Rect& up) {
+    down = SDL2pp::Rect(area.x + VOLUME_ROW_MARGIN, row_y, ICON_SIZE, ICON_SIZE);
+    up = SDL2pp::Rect(area.x + area.w - VOLUME_ROW_MARGIN - ICON_SIZE, row_y, ICON_SIZE, ICON_SIZE);
+    renderer.Copy(minus_icon, SDL2pp::NullOpt, down);
+    renderer.Copy(plus_icon, SDL2pp::NullOpt, up);
     text.draw(label, area.x + (area.w - text.width_of(label)) / 2,
               row_y + (ICON_SIZE - text.height()) / 2, BROWN);
 }
@@ -136,6 +143,18 @@ bool SettingsMenu::hit_music_down(int x, int y) const {
 bool SettingsMenu::hit_music_up(int x, int y) const {
     return opened && x >= music_up.x && x < music_up.x + music_up.w && y >= music_up.y &&
            y < music_up.y + music_up.h;
+}
+
+void SettingsMenu::set_sound_effects_level(int level) { sound_effects_level = level; }
+
+bool SettingsMenu::hit_sound_effects_down(int x, int y) const {
+    return opened && x >= sound_effects_down.x && x < sound_effects_down.x + sound_effects_down.w &&
+           y >= sound_effects_down.y && y < sound_effects_down.y + sound_effects_down.h;
+}
+
+bool SettingsMenu::hit_sound_effects_up(int x, int y) const {
+    return opened && x >= sound_effects_up.x && x < sound_effects_up.x + sound_effects_up.w &&
+           y >= sound_effects_up.y && y < sound_effects_up.y + sound_effects_up.h;
 }
 
 bool SettingsMenu::hit_close(int x, int y) const { return close_button.hit(x, y); }
