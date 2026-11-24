@@ -62,6 +62,25 @@ struct FurnitureSave {
     uint32_t object_id = 0;
 };
 
+struct BundleRequirementSave {
+    ItemType item_type = ItemType::NONE;
+    uint32_t donated = 0;
+};
+
+struct BundleSave {
+    BundleType type = BundleType::CROPS;
+    bool completed = false;
+    bool reward_applied = false;
+    uint32_t donated_gold = 0;
+    std::vector<BundleRequirementSave> requirements;
+
+    // Progreso del set de pelea. Son banderas globales del bundle.
+    bool skeletons_completed = false;
+    bool vampires_completed = false;
+    bool orcs_completed = false;
+    bool skull_completed = false;
+};
+
 struct GameSave {
     uint32_t version = 1;
     std::string game_name;
@@ -80,6 +99,7 @@ struct GameSave {
     std::vector<AnimalSave> animals;
     std::vector<ChestSave> chests;
     std::vector<FurnitureSave> furniture;
+    std::vector<BundleSave> bundles;
 };
 
 #endif  // GAME_SAVE_H

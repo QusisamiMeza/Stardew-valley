@@ -10,6 +10,7 @@ struct PlayerConfig {
     float speed = 3.5f;
     uint16_t tool_energy_cost = 2;
     uint16_t animal_energy_cost = 2;
+    uint16_t merchant_energy_cost = 2;
     uint16_t sword_damage = 4;
 };
 

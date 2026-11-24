@@ -193,3 +193,26 @@ TEST(PlayerInventoryTest, RemoveItemWithAMinimumQualityIgnoresTheWorseStacks) {
     EXPECT_EQ(total_of(player, ItemType::STRAWBERRY, static_cast<uint8_t>(Quality::AMAZING)), 1);
     EXPECT_EQ(total_of(player, ItemType::STRAWBERRY, static_cast<uint8_t>(Quality::BASE)), 5);
 }
+
+// El enunciado pide media velocidad con energia al 10%, y el dano reducido
+// solo cuando la vida esta al 20%.
+TEST(PlayerVitalsTest, LowEnergyHalvesSpeedButKeepsDamage) {
+    Player rested = make_player();
+    rested.set_move_input(MoveInput{1, 0});
+    const float full_step = rested.next_position(1.0f).x - rested.position().x;
+
+    Player tired = make_player();
+    tired.set_energy(10);
+    tired.set_move_input(MoveInput{1, 0});
+    const float tired_step = tired.next_position(1.0f).x - tired.position().x;
+
+    EXPECT_FLOAT_EQ(tired_step, full_step / 2.0f);
+    EXPECT_EQ(tired.get_damage(), 4u);
+}
+
+TEST(PlayerVitalsTest, BadlyHurtHalvesDamage) {
+    Player player = make_player();
+    player.set_health(20);
+
+    EXPECT_EQ(player.get_damage(), 2u);
+}

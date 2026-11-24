@@ -6,8 +6,6 @@
 #include <string>
 #include <utility>
 
-Robin::Robin(const EconomyConfig& economy): Robin(economy, nullptr) {}
-
 Robin::Robin(const EconomyConfig& economy, MarketPricingPtr pricing):
         Merchant(std::move(pricing)),
         merchant_name("Robin"),
@@ -46,10 +44,10 @@ void Robin::build_catalog() {
 
 void Robin::register_handlers() {
     command_handlers["/consultar_catalogo"] = [this](Player& player, const std::string& arguments) {
-        return handle_catalog_query(player, arguments);
+        return MerchantResult{true, handle_catalog_query(player, arguments)};
     };
     command_handlers["/comprar"] = [this](Player& player, const std::string& arguments) {
-        return handle_buy(player, arguments);
+        return buy(player, arguments);
     };
 }
 
@@ -65,12 +63,14 @@ std::string Robin::greeting() const {
            "Comandos disponibles: /consultar_catalogo, /comprar <producto> <cantidad>";
 }
 
-std::string Robin::handle_command(Player& player, const std::string& command_name,
+MerchantResult Robin::run_command(Player& player, const std::string& command_name,
                                   const std::string& arguments) {
     const auto it = command_handlers.find(command_name);
     if (it == command_handlers.end()) {
-        return "No reconozco el comando '" + command_name +
-               "'. Escribi /consultar_catalogo para ver mis productos disponibles.";
+        return MerchantResult{false,
+                              "No reconozco el comando '" + command_name +
+                                      "'. Escribi /consultar_catalogo para ver mis productos "
+                                      "disponibles."};
     }
     return it->second(player, arguments);
 }
@@ -160,7 +160,7 @@ std::string Robin::generate_catalog_text() const {
 // Compra
 // ---------------------------------------------------------------------------
 
-std::string Robin::handle_buy(Player& player, const std::string& arguments) {
+MerchantResult Robin::buy(Player& player, const std::string& arguments) {
     std::istringstream stream(arguments);
     std::string alias;
     std::string quantity_text;
@@ -172,38 +172,39 @@ std::string Robin::handle_buy(Player& player, const std::string& arguments) {
         const char* end = begin + quantity_text.size();
         const auto [parsed_end, error] = std::from_chars(begin, end, quantity);
         if (error != std::errc{} || parsed_end != end) {
-            return "Uso: /comprar <producto> <cantidad>";
+            return MerchantResult{false, "Uso: /comprar <producto> <cantidad>"};
         }
     }
 
     if (alias.empty() || quantity == 0) {
-        return "Uso: /comprar <producto> <cantidad>";
+        return MerchantResult{false, "Uso: /comprar <producto> <cantidad>"};
     }
 
     const std::optional<ItemType> item_type = find_visible_product(alias);
     if (!item_type) {
-        return "'" + alias +
-               "' no esta en mi catalogo de hoy. "
-               "Escribi /consultar_catalogo para ver los productos disponibles.";
+        return MerchantResult{false, "'" + alias +
+                                             "' no esta en mi catalogo de hoy. "
+                                             "Escribi /consultar_catalogo para ver los productos "
+                                             "disponibles."};
     }
 
     if (quantity > player.available_space_for(*item_type)) {
-        return "No tenes suficiente espacio en tu inventario.";
+        return MerchantResult{false, "No tenes suficiente espacio en tu inventario."};
     }
 
     const uint64_t total_cost =
             static_cast<uint64_t>(price_for(*item_type)) * static_cast<uint64_t>(quantity);
     if (static_cast<uint64_t>(player.get_gold()) < total_cost) {
-        return "No tenes suficiente oro.";
+        return MerchantResult{false, "No tenes suficiente oro."};
     }
 
     const uint32_t leftover = player.add_item(*item_type, quantity);
     if (leftover > 0) {
-        return "No tenes suficiente espacio en tu inventario.";
+        return MerchantResult{false, "No tenes suficiente espacio en tu inventario."};
     }
 
     player.remove_gold(static_cast<uint32_t>(total_cost));
 
-    return "Compraste " + std::to_string(quantity) + " " + alias + " por " +
-           std::to_string(total_cost) + " de oro.";
+    return MerchantResult{true, "Compraste " + std::to_string(quantity) + " " + alias + " por " +
+                                        std::to_string(total_cost) + " de oro."};
 }

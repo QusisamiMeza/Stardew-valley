@@ -72,6 +72,8 @@ public:
     void restore_chests(const std::vector<ChestSave>& chests);
     std::vector<FurnitureSave> save_furniture() const;
     void restore_furniture(const std::vector<FurnitureSave>& furniture);
+    std::vector<BundleSave> save_bundles() const;
+    void restore_bundles(const std::vector<BundleSave>& bundles);
 
     // Restaura el estado de la partida que no vive en el mapa ni en los jugadores.
     void restore_day(uint8_t day);
@@ -172,6 +174,9 @@ public:
     uint16_t game_time_minutes() const;
     uint8_t current_day() const;
     bool is_day_ending() const;
+
+    // Energia que cuesta ejecutar un comando de comerciante con exito.
+    uint16_t merchant_command_energy_cost() const;
 
     // Arranca el día siguiente: vuelve el reloj a las 6:00 y suma un día.
     // Al avanzar el día, los jugadores que no llegaron a la cama (por ahora

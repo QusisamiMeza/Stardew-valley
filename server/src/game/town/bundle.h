@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../../persistence/game_save.h"
 #include "../game_event_log.h"
 
 class PlayerRegistry;
@@ -41,6 +42,13 @@ public:
 
     virtual bool is_completed() const;
     void force_complete();
+    bool is_reward_applied() const;
+    // Restaura los flags persistidos sin ejecutar el premio.
+    void restore_state(bool completed_status, bool reward_applied_status);
+
+    // Persistencia del avance propio de cada tipo de bundle.
+    virtual void write_progress(BundleSave& save) const;
+    virtual void read_progress(const BundleSave& save);
 
     bool apply_reward(CommunityRewardContext& context);
 
@@ -67,6 +75,9 @@ public:
     bool donate_item(ItemType item_type, uint32_t quantity, Quality quality);
     uint32_t remaining_quantity(ItemType item_type, Quality quality) const;
     bool is_completed() const override;
+
+    void write_progress(BundleSave& save) const override;
+    void read_progress(const BundleSave& save) override;
 
     const std::unordered_map<ItemType, ItemRequirement>& get_requirements() const;
 
@@ -111,6 +122,9 @@ public:
     uint32_t get_required_gold() const;
     bool is_completed() const override;
 
+    void write_progress(BundleSave& save) const override;
+    void read_progress(const BundleSave& save) override;
+
 protected:
     void execute_reward(CommunityRewardContext& context) override;
 
@@ -134,6 +148,9 @@ public:
     bool has_skull_completed() const;
 
     bool is_completed() const override;
+
+    void write_progress(BundleSave& save) const override;
+    void read_progress(const BundleSave& save) override;
 
 protected:
     void execute_reward(CommunityRewardContext& context) override;

@@ -36,6 +36,7 @@ GameSave MatchPersistenceManager::build_save(
     save.animals = world.save_animals();
     save.chests = world.save_chests();
     save.furniture = world.save_furniture();
+    save.bundles = world.save_bundles();
 
     std::vector<PlayerSave> active_players = world.save_players();
     std::map<std::string, PlayerSave> all_players = pending_players;

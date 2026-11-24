@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 #include <utility>
 
 // Huella del jugador en tiles. Más ancha que profunda.
@@ -103,7 +104,7 @@ Body& Player::get_body() { return body; }
 const Body& Player::get_body() const { return body; }
 
 uint16_t Player::get_damage() const {
-    if (vitals.is_badly_hurt() || vitals.is_exhausted()) {
+    if (vitals.is_badly_hurt()) {
         return std::max(1, sword_damage / 2);
     }
     return sword_damage;
@@ -160,7 +161,9 @@ void Player::refresh_facing() {
 }
 // TODO: debería ir también en body.h para ser usado por los enemies
 Position Player::next_position(float delta_seconds) const {
-    const float step = speed * delta_seconds;
+    // Con energia al 10% o menos el jugador camina a la mitad.
+    const float current_speed = vitals.is_exhausted() ? speed / 2.0f : speed;
+    const float step = current_speed * delta_seconds;
     const float length = std::sqrt(move_dir.x * move_dir.x + move_dir.y * move_dir.y);
 
     if (length == 0.0f) {

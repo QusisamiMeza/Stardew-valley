@@ -87,6 +87,12 @@ void World::restore_furniture(const std::vector<FurnitureSave>& furniture) {
     farm.restore_furniture(furniture);
 }
 
+std::vector<BundleSave> World::save_bundles() const { return town.save_bundles(); }
+
+void World::restore_bundles(const std::vector<BundleSave>& bundles) {
+    town.restore_bundles(bundles);
+}
+
 void World::restore_day(uint8_t day) { clock.set_day(day); }
 
 void World::restore_robin_page(uint8_t page) { town.set_robin_page(page); }
@@ -487,6 +493,8 @@ WorldUpdateResult World::update(float delta_seconds) {
 uint16_t World::game_time_minutes() const { return clock.minute_of_day(); }
 
 uint8_t World::current_day() const { return clock.day(); }
+
+uint16_t World::merchant_command_energy_cost() const { return config.player.merchant_energy_cost; }
 
 bool World::is_day_ending() const { return clock.is_day_over() || all_players_unconscious(); }
 

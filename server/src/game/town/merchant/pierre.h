@@ -14,14 +14,13 @@
 
 class Pierre: public Merchant {
 public:
-    explicit Pierre(const EconomyConfig& economy);
-    Pierre(const EconomyConfig& economy, MarketPricingPtr pricing);
+    explicit Pierre(const EconomyConfig& economy, MarketPricingPtr pricing = nullptr);
 
     const std::string& get_name() const override;
 
     std::string greeting() const override;
 
-    std::string handle_command(Player& player, const std::string& command_name,
+    MerchantResult run_command(Player& player, const std::string& command_name,
                                const std::string& arguments) override;
 
     std::string handle_buy(Player& player, const std::string& arguments);
@@ -47,6 +46,8 @@ private:
     std::optional<ItemType> find_seed(const std::string& alias) const;
     std::optional<ItemType> find_sell_item(const std::string& alias) const;
 
+    MerchantResult buy(Player& player, const std::string& arguments);
+    MerchantResult sell(Player& player, const std::string& arguments);
     std::string handle_catalog_query(const Player& player, const std::string& arguments);
     std::string generate_catalog_text() const;
 

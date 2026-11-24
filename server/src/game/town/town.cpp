@@ -4,6 +4,7 @@
 #include <cctype>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "merchant/clint.h"
 #include "merchant/marnie.h"
@@ -83,6 +84,12 @@ void Town::advance_day() {
     for (auto& [name, merchant]: merchants) {
         merchant->advance_day();
     }
+}
+
+std::vector<BundleSave> Town::save_bundles() const { return community_center.save_bundles(); }
+
+void Town::restore_bundles(const std::vector<BundleSave>& bundles) {
+    community_center.restore_bundles(bundles);
 }
 
 const MarketPricingPtr& Town::get_market_pricing() const { return market_pricing; }

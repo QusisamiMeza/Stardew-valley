@@ -15,12 +15,11 @@
 
 class Robin: public Merchant {
 public:
-    explicit Robin(const EconomyConfig& economy);
-    Robin(const EconomyConfig& economy, MarketPricingPtr pricing);
+    explicit Robin(const EconomyConfig& economy, MarketPricingPtr pricing = nullptr);
 
     const std::string& get_name() const override;
     std::string greeting() const override;
-    std::string handle_command(Player& player, const std::string& command_name,
+    MerchantResult run_command(Player& player, const std::string& command_name,
                                const std::string& arguments) override;
     void advance_day() override;
 
@@ -64,7 +63,7 @@ private:
     std::uint32_t price_for(ItemType type) const;
 
     std::string handle_catalog_query(Player& player, const std::string& arguments);
-    std::string handle_buy(Player& player, const std::string& arguments);
+    MerchantResult buy(Player& player, const std::string& arguments);
     std::string generate_catalog_text() const;
 };
 

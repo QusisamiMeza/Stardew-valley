@@ -15,7 +15,15 @@ struct CatalogItem {
     std::string command_alias;
 };
 
-using MerchantCommandHandler = std::function<std::string(Player&, const std::string&)>;
+// Resultado de un comando: el texto que se le muestra al jugador y si el
+// comando se ejecuto de verdad (por ejemplo, si la compra se concreto).
+// El chat usa `ok` para cobrar energia solo cuando la accion tuvo exito.
+struct MerchantResult {
+    bool ok = false;
+    std::string message;
+};
+
+using MerchantCommandHandler = std::function<MerchantResult(Player&, const std::string&)>;
 
 class Merchant {
 public:
@@ -23,7 +31,12 @@ public:
 
     virtual std::string greeting() const = 0;
 
-    virtual std::string handle_command(Player& player, const std::string& command_name,
+    // API de texto: ejecuta el comando y descarta el flag de exito. Se mantiene
+    // para los llamadores que solo muestran el mensaje.
+    std::string handle_command(Player& player, const std::string& command_name,
+                               const std::string& arguments);
+
+    virtual MerchantResult run_command(Player& player, const std::string& command_name,
                                        const std::string& arguments) = 0;
 
     virtual ~Merchant() = default;

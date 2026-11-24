@@ -1141,7 +1141,7 @@ TEST_F(WorldTest, ChatNpcCommandRequiresProximityToBuy) {
 
     chat.handle(1, buy_cmd);
     ASSERT_EQ(delegate.delivered.size(), 1u);
-    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
     EXPECT_LT(world.player(1)->get_gold(), gold_before);
 }
@@ -1168,9 +1168,107 @@ TEST_F(WorldTest, ChatNpcCommandWithoutTargetUsesNearbyMerchant) {
 
     chat.handle(1, buy_cmd);
     ASSERT_EQ(delegate.delivered.size(), 1u);
-    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::NPC_COMMAND);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
     EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
     EXPECT_LT(world.player(1)->get_gold(), gold_before);
+}
+
+TEST_F(WorldTest, SuccessfulMerchantCommandSpendsEnergy) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    config.player.merchant_energy_cost = 3;
+    World world(load_default_map(), event_log, config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+    const uint16_t energy_before = world.player(1)->get_energy();
+
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "@pierre",
+                        .message = "/comprar papa 1"};
+    chat.handle(1, buy_cmd);
+
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_NE(delegate.delivered[0].message.find("Compraste"), std::string::npos);
+    EXPECT_EQ(world.player(1)->get_energy(), energy_before - 3);
+}
+
+TEST_F(WorldTest, FailedMerchantCommandDoesNotSpendEnergy) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), event_log, config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+    const uint16_t energy_before = world.player(1)->get_energy();
+    const uint32_t gold_before = world.player(1)->get_gold();
+
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "@pierre",
+                        .message = "/comprar papa 0"};
+    chat.handle(1, buy_cmd);
+
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_NE(delegate.delivered[0].message.find("Uso: /comprar"), std::string::npos);
+    EXPECT_EQ(world.player(1)->get_energy(), energy_before);
+    EXPECT_EQ(world.player(1)->get_gold(), gold_before);
+}
+
+TEST_F(WorldTest, UnconsciousPlayerCannotUseMerchantCommands) {
+    GameConfig config;
+    config.economy.prices[ItemType::POTATO_SEED] = ItemPrices{.buy = 10, .sell = 0};
+    World world(load_default_map(), event_log, config);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+    world.add_player_gold(1, 500);
+    world.player(1)->set_zone_id(default_map::ZONE_TOWN);
+    world.player(1)->set_position(Position{3.5f, 7.0f});
+    world.player(1)->set_energy(0);
+    ASSERT_TRUE(world.player(1)->is_unconscious());
+    const uint32_t gold_before = world.player(1)->get_gold();
+
+    ChatMessage buy_cmd{.type = ChatMessageType::NPC_COMMAND,
+                        .sender_name = "alice",
+                        .target_name = "@pierre",
+                        .message = "/comprar papa 1"};
+    chat.handle(1, buy_cmd);
+
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].message, "No podes hacer eso ahora.");
+    EXPECT_EQ(world.player(1)->get_energy(), 0u);
+    EXPECT_EQ(world.player(1)->get_gold(), gold_before);
+}
+
+TEST_F(WorldTest, ChatNonMerchantCommandReturnsUnknownCommandError) {
+    World world(load_default_map(), event_log);
+    TestChatDelegate delegate;
+    ChatManager chat(world, delegate);
+
+    ASSERT_TRUE(world.add_player(1, "alice"));
+
+    ChatMessage cmd{.type = ChatMessageType::NPC_COMMAND,
+                    .sender_name = "alice",
+                    .target_name = "",
+                    .message = "/ayuda"};
+
+    chat.handle(1, cmd);
+    ASSERT_EQ(delegate.delivered.size(), 1u);
+    EXPECT_EQ(delegate.delivered[0].type, ChatMessageType::SYSTEM_INFO);
+    EXPECT_NE(delegate.delivered[0].message.find("Comando no reconocido"), std::string::npos);
+    EXPECT_EQ(delegate.delivered[0].message.find("No hay ningun comerciante cerca"),
+              std::string::npos);
 }
 
 TEST_F(WorldTest, ChatNpcCommandWithoutTargetFailsWhenNoMerchantNearby) {

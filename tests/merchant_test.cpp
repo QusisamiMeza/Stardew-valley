@@ -165,7 +165,7 @@ TEST(PierreTest, SellRejectsNonFarmProducts) {
     player.add_item(ItemType::COAL, 10);
 
     const std::string result = pierre.handle_sell(player, "carbon 2");
-    EXPECT_EQ(result, "No le compro ese producto a vos.");
+    EXPECT_EQ(result, "No compro ese producto.");
     EXPECT_EQ(player.get_gold(), 0u);
     EXPECT_EQ(count_item(player, ItemType::COAL), 10u);
 }
@@ -628,6 +628,101 @@ TEST(MerchantMarketBonusTest, ClintSellDouble) {
     EXPECT_NE(clint.handle_command(player, "/vender", "carbon 1").find("20 de oro"),
               std::string::npos);
     EXPECT_EQ(player.get_gold(), 30u);
+}
+
+TEST(PierreQualitySellTest, SellsOnlyTheRequestedQuality) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 2, static_cast<uint8_t>(Quality::BASE));
+    player.add_item(ItemType::STRAWBERRY, 2, static_cast<uint8_t>(Quality::PERFECT));
+
+    const std::string result = pierre.handle_sell(player, "frutilla 2 perfecta");
+
+    EXPECT_NE(result.find("Vendiste 2 frutilla por 400 de oro."), std::string::npos)
+            << "Actual: " << result;
+    EXPECT_EQ(player.get_gold(), 400u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 2u);
+}
+
+TEST(PierreQualitySellTest, RejectsWhenTheRequestedQualityIsNotEnough) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 2, static_cast<uint8_t>(Quality::PERFECT));
+
+    const std::string result = pierre.handle_sell(player, "frutilla 3 perfecta");
+
+    EXPECT_NE(result.find("con calidad perfecta"), std::string::npos) << "Actual: " << result;
+    EXPECT_EQ(player.get_gold(), 0u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 2u);
+}
+
+TEST(PierreQualitySellTest, WithoutQualitySellsWorstFirst) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 2, static_cast<uint8_t>(Quality::BASE));
+    player.add_item(ItemType::STRAWBERRY, 1, static_cast<uint8_t>(Quality::PERFECT));
+
+    const std::string result = pierre.handle_sell(player, "frutilla 3");
+
+    EXPECT_NE(result.find("Vendiste 3 frutilla (2 base, 1 perfecta) por 250 de oro."),
+              std::string::npos)
+            << "Actual: " << result;
+    EXPECT_EQ(player.get_gold(), 250u);
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 0u);
+}
+
+TEST(PierreQualitySellTest, RejectsAnUnknownQuality) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+    player.add_item(ItemType::STRAWBERRY, 1);
+
+    EXPECT_EQ(pierre.handle_sell(player, "frutilla 1 dorada"),
+              "Calidad invalida. Opciones: base, buena, excelente, increible, perfecta.");
+    EXPECT_EQ(count_item(player, ItemType::STRAWBERRY), 1u);
+}
+
+TEST(PierreCatalogTest, ShowsWhatPierreBuysAndAllQualityPrices) {
+    Pierre pierre(empty_economy());
+    Player player = make_player();
+
+    const std::string catalog = pierre.handle_command(player, "/consultar_catalogo", "");
+
+    EXPECT_NE(catalog.find("Compra de productos:"), std::string::npos);
+    EXPECT_NE(catalog.find("- frutilla (Frutilla): base 25, buena 31, excelente 50, increible 100, "
+                           "perfecta 200 oro"),
+              std::string::npos)
+            << "Actual: " << catalog;
+    EXPECT_NE(catalog.find("- leche (Leche): 30 oro"), std::string::npos);
+}
+
+TEST(PierreCatalogTest, AppliesTheMarketBonusToBuyingPrices) {
+    std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
+    pricing->set_active(true);
+    Pierre pierre(empty_economy(), pricing);
+    Player player = make_player();
+
+    const std::string catalog = pierre.handle_command(player, "/consultar_catalogo", "");
+
+    EXPECT_NE(catalog.find("base 50, buena 62, excelente 100, increible 200, perfecta 400 oro"),
+              std::string::npos)
+            << "Actual: " << catalog;
+    EXPECT_NE(catalog.find("- leche (Leche): 60 oro"), std::string::npos);
+}
+
+TEST(MarnieCatalogTest, ShowsWhatMarnieBuys) {
+    Farm farm;
+    std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
+    Marnie marnie(farm, pricing);
+    Player player = make_player();
+
+    const std::string catalog = marnie.handle_command(player, "/consultar_catalogo", "");
+    EXPECT_NE(catalog.find("Compra de animales (lo que pago):"), std::string::npos);
+    EXPECT_NE(catalog.find("- vaca: 80 oro"), std::string::npos) << "Actual: " << catalog;
+
+    pricing->set_active(true);
+    const std::string bonus_catalog = marnie.handle_command(player, "/consultar_catalogo", "");
+    EXPECT_NE(bonus_catalog.find("- vaca: 160 oro"), std::string::npos)
+            << "Actual: " << bonus_catalog;
 }
 
 TEST(MerchantMarketBonusTest, MarnieBuyDiscountAndSellDouble) {

@@ -3,6 +3,8 @@
 
 #include <gtest/gtest.h>
 
+#include "game/town/bundle.h"
+#include "game/town/community_center.h"
 #include "game/world.h"
 #include "map/map_parser.h"
 #include "persistence/match_persistence_manager.h"
@@ -158,6 +160,7 @@ market_bonus_active = false
 market_bonus_pending = false
 chests = []
 furniture = []
+bundles = []
 
 [owner_appearance]
 hat = 0
@@ -359,6 +362,7 @@ farm_tiles = []
 animals = []
 chests = []
 furniture = []
+bundles = []
 
 [owner_appearance]
 hat = 0
@@ -457,4 +461,116 @@ TEST(SaveSerializerTest, RoundTripPreservesSeedsProductsAndFurnitureInInventory)
     EXPECT_EQ(restored.players[0].inventory[1].type, ItemType::PUMPKIN);
     EXPECT_EQ(restored.players[0].inventory[1].quality, 2);
     EXPECT_EQ(restored.players[0].inventory[2].type, ItemType::FURNITURE_LAMP);
+}
+
+TEST(SaveSerializerTest, RoundTripPreservesBundleProgress) {
+    GameSave save;
+    save.game_name = "Bundles";
+
+    BundleSave crops;
+    crops.type = BundleType::CROPS;
+    crops.requirements.push_back(BundleRequirementSave{ItemType::STRAWBERRY, 2});
+    save.bundles.push_back(crops);
+
+    BundleSave money;
+    money.type = BundleType::MONEY;
+    money.donated_gold = 4000;
+    save.bundles.push_back(money);
+
+    BundleSave combat;
+    combat.type = BundleType::COMBAT;
+    combat.skeletons_completed = true;
+    combat.skull_completed = true;
+    save.bundles.push_back(combat);
+
+    SaveSerializer serializer;
+    const GameSave restored = serializer.deserialize(serializer.serialize(save));
+
+    ASSERT_EQ(restored.bundles.size(), 3u);
+
+    EXPECT_EQ(restored.bundles[0].type, BundleType::CROPS);
+    ASSERT_EQ(restored.bundles[0].requirements.size(), 1u);
+    EXPECT_EQ(restored.bundles[0].requirements[0].item_type, ItemType::STRAWBERRY);
+    EXPECT_EQ(restored.bundles[0].requirements[0].donated, 2u);
+
+    EXPECT_EQ(restored.bundles[1].type, BundleType::MONEY);
+    EXPECT_EQ(restored.bundles[1].donated_gold, 4000u);
+
+    EXPECT_EQ(restored.bundles[2].type, BundleType::COMBAT);
+    EXPECT_TRUE(restored.bundles[2].skeletons_completed);
+    EXPECT_FALSE(restored.bundles[2].vampires_completed);
+    EXPECT_TRUE(restored.bundles[2].skull_completed);
+}
+
+TEST(SaveSerializerTest, RejectsSaveMissingBundles) {
+    GameSave save;
+    save.game_name = "SinBundles";
+    SaveSerializer serializer;
+
+    std::string toml_str = serializer.serialize(save);
+    const std::string key = "bundles = []";
+    const std::size_t position = toml_str.find(key);
+    ASSERT_NE(position, std::string::npos) << toml_str;
+    toml_str.erase(position, key.size());
+
+    EXPECT_THROW(serializer.deserialize(toml_str), std::runtime_error);
+}
+
+TEST_F(PersistenceIntegrationTest, CommunityCenterProgressSurvivesRestart) {
+    World original(load_default_map(), event_log);
+    original.add_player(1, "Ana");
+    CommunityCenter& center = original.get_town().get_community_center();
+    CommunityRewardContext context = original.create_reward_context();
+
+    ASSERT_TRUE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 2, Quality::AMAZING,
+                                   context));
+    ASSERT_TRUE(center.donate_gold(4000, context));
+
+    MatchPersistenceManager manager(nullptr);
+    const GameSave save = manager.build_save(GameSave{}, original, {}, "partida");
+    SaveSerializer serializer;
+    const GameSave restored_metadata = serializer.deserialize(serializer.serialize(save));
+
+    World restored(load_default_map(), event_log);
+    restored.restore_bundles(restored_metadata.bundles);
+
+    CommunityCenter& restored_center = restored.get_town().get_community_center();
+
+    auto* crops = dynamic_cast<ItemBundle*>(restored_center.find_bundle(BundleType::CROPS));
+    ASSERT_NE(crops, nullptr);
+    EXPECT_EQ(crops->get_requirements().at(ItemType::STRAWBERRY).donated_quantity, 2u);
+    EXPECT_FALSE(crops->is_completed());
+
+    auto* money = dynamic_cast<MoneyBundle*>(restored_center.find_bundle(BundleType::MONEY));
+    ASSERT_NE(money, nullptr);
+    EXPECT_EQ(money->get_donated_gold(), 4000u);
+    EXPECT_FALSE(money->is_completed());
+}
+
+TEST_F(PersistenceIntegrationTest, RestoringBundlesDoesNotReapplyRewards) {
+    World original(load_default_map(), event_log);
+    original.add_player(1, "Ana");
+    CommunityCenter& center = original.get_town().get_community_center();
+    CommunityRewardContext context = original.create_reward_context();
+    ASSERT_TRUE(center.donate_gold(10000, context));
+
+    auto* original_money = dynamic_cast<MoneyBundle*>(center.find_bundle(BundleType::MONEY));
+    ASSERT_NE(original_money, nullptr);
+    ASSERT_TRUE(original_money->is_completed());
+    ASSERT_TRUE(original_money->is_reward_applied());
+
+    MatchPersistenceManager manager(nullptr);
+    const GameSave save = manager.build_save(GameSave{}, original, {}, "partida");
+    SaveSerializer serializer;
+    const GameSave restored_metadata = serializer.deserialize(serializer.serialize(save));
+
+    World restored(load_default_map(), event_log);
+    restored.restore_bundles(restored_metadata.bundles);
+
+    auto* money = dynamic_cast<MoneyBundle*>(
+            restored.get_town().get_community_center().find_bundle(BundleType::MONEY));
+    ASSERT_NE(money, nullptr);
+    EXPECT_TRUE(money->is_completed());
+    EXPECT_TRUE(money->is_reward_applied());
+    EXPECT_FALSE(restored.get_town().is_market_bonus_pending());
 }

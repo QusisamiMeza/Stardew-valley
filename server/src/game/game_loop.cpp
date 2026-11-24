@@ -58,6 +58,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_furniture(metadata.furniture);
     }
 
+    if (!metadata.bundles.empty()) {
+        world.restore_bundles(metadata.bundles);
+    }
+
     for (auto& player_save: metadata.players) {
         // cppcheck-suppress useStlAlgorithm
         pending_players.emplace(player_save.name, std::move(player_save));

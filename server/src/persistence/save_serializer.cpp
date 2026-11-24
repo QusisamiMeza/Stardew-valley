@@ -20,6 +20,7 @@ namespace {
 // con saves viejos: si falta una clave, el save se descarta.
 template <typename Node>
 int64_t require_int(const Node& node, const char* key) {
+    // cppcheck-suppress legacyUninitvar
     const auto value = node[key].template value<int64_t>();
     if (!value) {
         missing_key(key);
@@ -29,6 +30,7 @@ int64_t require_int(const Node& node, const char* key) {
 
 template <typename Node>
 double require_double(const Node& node, const char* key) {
+    // cppcheck-suppress legacyUninitvar
     const auto value = node[key].template value<double>();
     if (!value) {
         missing_key(key);
@@ -38,6 +40,7 @@ double require_double(const Node& node, const char* key) {
 
 template <typename Node>
 std::string require_string(const Node& node, const char* key) {
+    // cppcheck-suppress legacyUninitvar
     const auto value = node[key].template value<std::string>();
     if (!value) {
         missing_key(key);
@@ -47,6 +50,7 @@ std::string require_string(const Node& node, const char* key) {
 
 template <typename Node>
 bool require_bool(const Node& node, const char* key) {
+    // cppcheck-suppress legacyUninitvar
     const auto value = node[key].template value<bool>();
     if (!value) {
         missing_key(key);
@@ -155,6 +159,23 @@ AnimalType parse_animal_type(int64_t val) {
             return AnimalType::HEN;
         default:
             return AnimalType::NONE;
+    }
+}
+
+BundleType parse_bundle_type(int64_t val) {
+    switch (val) {
+        case static_cast<int64_t>(BundleType::CROPS):
+            return BundleType::CROPS;
+        case static_cast<int64_t>(BundleType::METALS):
+            return BundleType::METALS;
+        case static_cast<int64_t>(BundleType::ANIMAL_PRODUCTS):
+            return BundleType::ANIMAL_PRODUCTS;
+        case static_cast<int64_t>(BundleType::COMBAT):
+            return BundleType::COMBAT;
+        case static_cast<int64_t>(BundleType::MONEY):
+            return BundleType::MONEY;
+        default:
+            throw std::runtime_error("SaveSerializer: tipo de bundle desconocido");
     }
 }
 
@@ -308,6 +329,31 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
     }
     tbl.insert_or_assign("furniture", std::move(furniture_arr));
 
+    toml::array bundles_arr;
+    for (const auto& bundle: save.bundles) {
+        toml::table b_tbl;
+        b_tbl.insert_or_assign("type", static_cast<int64_t>(bundle.type));
+        b_tbl.insert_or_assign("completed", bundle.completed);
+        b_tbl.insert_or_assign("reward_applied", bundle.reward_applied);
+        b_tbl.insert_or_assign("donated_gold", static_cast<int64_t>(bundle.donated_gold));
+        b_tbl.insert_or_assign("skeletons_completed", bundle.skeletons_completed);
+        b_tbl.insert_or_assign("vampires_completed", bundle.vampires_completed);
+        b_tbl.insert_or_assign("orcs_completed", bundle.orcs_completed);
+        b_tbl.insert_or_assign("skull_completed", bundle.skull_completed);
+
+        toml::array requirements_arr;
+        for (const auto& requirement: bundle.requirements) {
+            toml::table r_tbl;
+            r_tbl.insert_or_assign("item_type", static_cast<int64_t>(requirement.item_type));
+            r_tbl.insert_or_assign("donated", static_cast<int64_t>(requirement.donated));
+            requirements_arr.push_back(std::move(r_tbl));
+        }
+        b_tbl.insert_or_assign("requirements", std::move(requirements_arr));
+
+        bundles_arr.push_back(std::move(b_tbl));
+    }
+    tbl.insert_or_assign("bundles", std::move(bundles_arr));
+
     std::ostringstream ss;
     ss << tbl;
     return ss.str();
@@ -423,6 +469,31 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
         if (piece.type == ItemType::NONE)
             continue;
         save.furniture.push_back(std::move(piece));
+    }
+
+    for (const auto& node: require_array(tbl, "bundles")) {
+        const toml::table& b_tbl = require_element_table(node);
+        BundleSave bundle;
+        bundle.type = parse_bundle_type(require_int(b_tbl, "type"));
+        bundle.completed = require_bool(b_tbl, "completed");
+        bundle.reward_applied = require_bool(b_tbl, "reward_applied");
+        bundle.donated_gold = parse_uint32(require_int(b_tbl, "donated_gold"));
+        bundle.skeletons_completed = require_bool(b_tbl, "skeletons_completed");
+        bundle.vampires_completed = require_bool(b_tbl, "vampires_completed");
+        bundle.orcs_completed = require_bool(b_tbl, "orcs_completed");
+        bundle.skull_completed = require_bool(b_tbl, "skull_completed");
+
+        for (const auto& requirement_node: require_array(b_tbl, "requirements")) {
+            const toml::table& r_tbl = require_element_table(requirement_node);
+            const ItemType item_type = parse_item_type(require_int(r_tbl, "item_type"));
+            const uint32_t donated = parse_uint32(require_int(r_tbl, "donated"));
+            if (item_type == ItemType::NONE || donated == 0) {
+                continue;
+            }
+            bundle.requirements.push_back(BundleRequirementSave{item_type, donated});
+        }
+
+        save.bundles.push_back(std::move(bundle));
     }
 
     return save;

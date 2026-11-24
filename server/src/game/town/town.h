@@ -5,6 +5,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "../../config/economy_config.h"
 #include "merchant/merchant.h"
@@ -32,6 +33,9 @@ public:
     bool is_market_bonus_pending() const;
     void set_market_bonus_state(bool active, bool pending);
     void advance_day();
+
+    std::vector<BundleSave> save_bundles() const;
+    void restore_bundles(const std::vector<BundleSave>& bundles);
 
     uint8_t robin_page() const;
     void set_robin_page(uint8_t new_page);
