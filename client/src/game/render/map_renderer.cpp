@@ -20,6 +20,9 @@ constexpr float NPC_BELOW_CENTER = 0.5f;
 constexpr float EMOTE_HEIGHT = 2.0f;
 constexpr float EMOTE_HALF_SIZE = 0.5f;
 
+constexpr float PORTAL_INDICATOR_HEIGHT = 1.0f;
+constexpr uint32_t PORTAL_INDICATOR_FRAME_MS = 150;
+
 const std::map<EntityKind, std::string> EMOTE_OF_KIND = {
         {EntityKind::NPC, "emote_npc"},
         {EntityKind::BUNDLE, "emote_exclamation"},
@@ -37,7 +40,10 @@ const std::map<std::string, BundleType> BUNDLE_OF_LABEL = {
 
 
 MapRenderer::MapRenderer(SDL2pp::Renderer& renderer, const Map& map, SpriteCatalog& sprites):
-        renderer(renderer), map(map), sprites(sprites) {}
+        renderer(renderer),
+        map(map),
+        sprites(sprites),
+        animations{{"portal_indicator", Animation({0, 1, 2, 3}, PORTAL_INDICATOR_FRAME_MS)}} {}
 
 SDL2pp::Texture& MapRenderer::bake_zone(const Zone& zone) {
     const int width_px = zone.width() * TILE_SIZE;
@@ -140,7 +146,7 @@ void MapRenderer::collect_objects(uint16_t zone_id, const Camera& camera,
     }
 }
 
-void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
+void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera, uint32_t now,
                                    std::vector<Drawable>& out, std::vector<Drawable>& overlays) {
     const Zone* zone = map.find_zone(zone_id);
     if (zone == nullptr) {
@@ -148,11 +154,18 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera,
     }
 
     for (const EntitySpawn& entity: zone->entities()) {
+        const float feet_y = entity.y + 0.5f;
+
+        if (entity.kind == EntityKind::PORTAL) {
+            const int column = animations.at("portal_indicator").frame_at(now);
+            overlays.push_back(sprites.make_frame("portal_indicator", column, entity.x,
+                                                  feet_y - PORTAL_INDICATOR_HEIGHT, camera));
+        }
+
         if (entity.asset_path.empty()) {
             continue;  // spawn point, portales invisibles
         }
 
-        const float feet_y = entity.y + 0.5f;
         Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
         drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL ||
                              entity.kind == EntityKind::TRAP;

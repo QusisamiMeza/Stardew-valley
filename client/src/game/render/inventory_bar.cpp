@@ -41,6 +41,9 @@ const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::LAPIS, "mineral_lapis"},
         {ItemType::SILVER, "mineral_silver"},
         {ItemType::GOLD, "mineral_gold"},
+        {ItemType::MILK, "product_milk"},
+        {ItemType::EGG, "product_egg"},
+        {ItemType::CHEST, "item_chest"},
 };
 
 const std::unordered_map<ItemType, std::string> PRODUCT_NAME{
@@ -90,9 +93,13 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
         const std::string icon_id = icon_id_of(inventory.slots[i]);
         if (!icon_id.empty()) {
             const Layer icon = sprites.frame(icon_id);
-            const int icon_size = icon.src.w * ICON_SCALE;
-            const int pad = (SLOT_ART_PX * SPRITE_SCALE - icon_size) / 2;
-            const SDL2pp::Rect icon_dst(dst.x + pad, dst.y + pad, icon_size, icon_size);
+            const int art = SLOT_ART_PX * SPRITE_SCALE;
+            // los sprites más altos que un tile se achican para entrar en el slot
+            const int longest_side = std::max({icon.src.w, icon.src.h, TILE_SIZE});
+            const int icon_w = icon.src.w * ICON_SCALE * TILE_SIZE / longest_side;
+            const int icon_h = icon.src.h * ICON_SCALE * TILE_SIZE / longest_side;
+            const SDL2pp::Rect icon_dst(dst.x + (art - icon_w) / 2, dst.y + (art - icon_h) / 2,
+                                        icon_w, icon_h);
             copy_shaded(renderer, icon, icon_dst, shade);
         }
 

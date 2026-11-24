@@ -9,6 +9,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../sprites/animator.h"
 #include "../sprites/sprite_catalog.h"
 #include "map/map.h"
 #include "map/tile.h"
@@ -24,8 +25,8 @@ public:
 
     void draw_background(uint16_t zone_id, const Camera& camera);
     void collect_objects(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out);
-    void collect_entities(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out,
-                          std::vector<Drawable>& overlays);
+    void collect_entities(uint16_t zone_id, const Camera& camera, uint32_t now,
+                          std::vector<Drawable>& out, std::vector<Drawable>& overlays);
     bool is_npc_at(uint16_t zone_id, float x, float y) const;
     std::optional<BundleType> bundle_at(uint16_t zone_id, float x, float y) const;
 
@@ -36,6 +37,7 @@ private:
     SDL2pp::Renderer& renderer;
     const Map& map;
     SpriteCatalog& sprites;
+    AnimationSet animations;
 
     std::unordered_map<uint16_t, SDL2pp::Texture> baked_zones;
 
