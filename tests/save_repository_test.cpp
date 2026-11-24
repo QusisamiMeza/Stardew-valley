@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
-#include <iomanip>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -15,14 +14,6 @@
 #include "persistence/save_serializer.h"
 
 namespace {
-
-std::string hex_of(const std::string& input) {
-    std::ostringstream ss;
-    for (unsigned char c: input) {
-        ss << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(c);
-    }
-    return ss.str();
-}
 
 GameSave make_save(const std::string& game_name) {
     GameSave save;
@@ -86,6 +77,17 @@ TEST_F(SaveRepositoryTest, SaveRejectsEmptyGameName) {
     EXPECT_FALSE(repo.load("").has_value());
 }
 
+TEST_F(SaveRepositoryTest, SaveRejectsInvalidGameNames) {
+    SaveRepository repo(dir.string());
+
+    EXPECT_THROW(repo.save(make_save("../../escape")), std::invalid_argument);
+    EXPECT_THROW(repo.save(make_save("sub/dir")), std::invalid_argument);
+    EXPECT_THROW(repo.save(make_save("back\\slash")), std::invalid_argument);
+
+    EXPECT_FALSE(repo.exists("../../escape"));
+    EXPECT_FALSE(repo.load("../../escape").has_value());
+}
+
 TEST_F(SaveRepositoryTest, SaveRecreatesDeletedDirectory) {
     SaveRepository repo(dir.string());
     ASSERT_TRUE(std::filesystem::exists(dir));
@@ -97,7 +99,7 @@ TEST_F(SaveRepositoryTest, SaveRecreatesDeletedDirectory) {
     EXPECT_NO_THROW(repo.save(make_save("granja")));
 
     EXPECT_TRUE(std::filesystem::exists(dir));
-    EXPECT_TRUE(std::filesystem::exists(dir / (hex_of("granja") + ".toml")));
+    EXPECT_TRUE(std::filesystem::exists(dir / "granja.toml"));
     EXPECT_TRUE(repo.exists("granja"));
 }
 
@@ -108,7 +110,7 @@ TEST_F(SaveRepositoryTest, LoadRejectsMismatchedContent) {
     // Copia el contenido valido a otro nombre de archivo: el nombre interno
     // ya no coincide con la identidad del archivo.
     const SaveSerializer serializer;
-    write_file(dir / (hex_of("otro") + ".toml"), serializer.serialize(make_save("granja")));
+    write_file(dir / "otro.toml", serializer.serialize(make_save("granja")));
 
     EXPECT_FALSE(repo.load("otro").has_value());
 
@@ -128,14 +130,14 @@ TEST_F(SaveRepositoryTest, ListIgnoresDotTomlCorruptAndMismatchedFiles) {
     write_file(dir / ".toml", serializer.serialize(make_save("")));
 
     // 2. Un archivo .toml con basura que no parsea.
-    write_file(dir / (hex_of("roto") + ".toml"), "esto no es un save\n");
+    write_file(dir / "roto.toml", "esto no es un save\n");
 
     // 3. Un archivo cuyo nombre interno no coincide con su nombre de archivo.
-    write_file(dir / (hex_of("mentiroso") + ".toml"), serializer.serialize(make_save("granja")));
+    write_file(dir / "mentiroso.toml", serializer.serialize(make_save("granja")));
 
     // 4. Archivos que no son saves.
     write_file(dir / "notas.txt", "hola");
-    write_file(dir / (hex_of("granja") + ".tmp.1"), serializer.serialize(make_save("granja")));
+    write_file(dir / "granja.tmp.1", serializer.serialize(make_save("granja")));
 
     std::vector<GameSave> saves;
     ASSERT_NO_THROW(saves = repo.list());

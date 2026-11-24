@@ -29,14 +29,6 @@
 namespace {
 const char* const USER_A = "alice";
 const char* const USER_B = "bob";
-
-std::string hex_of(const std::string& input) {
-    std::ostringstream ss;
-    for (unsigned char c: input) {
-        ss << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(c);
-    }
-    return ss.str();
-}
 }  // namespace
 
 // Tests de FLUJO cliente<->servidor: un cliente que se conecta y manda algo,
@@ -1615,7 +1607,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     }
 
     // Se guardo un save con nombre, y NO quedo el archivo fantasma ".toml".
-    EXPECT_TRUE(std::filesystem::exists(saves_dir / (hex_of(game_name) + ".toml")));
+    EXPECT_TRUE(std::filesystem::exists(saves_dir / (game_name + ".toml")));
     EXPECT_FALSE(std::filesystem::exists(saves_dir / ".toml"));
 
     const char* port2 = "48031";
@@ -1912,4 +1904,27 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
     }
 
     std::filesystem::remove_all(saves_dir);
+}
+
+TEST_F(ServerFlowTest, CreateGameWithInvalidPathCharactersIsRejected) {
+    const char* port = "48260";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client = connect_client(port);
+
+    client->send_create_game(CreateGame{.username = "user_a",
+                                        .player_name = "alice",
+                                        .appearance = {},
+                                        .game_name = "../../hack",
+                                        .map_name = DEFAULT_MAP_NAME,
+                                        .multiplayer = false});
+    ASSERT_EQ(client->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(client->receive_join_response().status, JoinStatus::INVALID_NAME);
+
+    // Puede crear luego con un nombre valido sin problemas
+    EXPECT_TRUE(create_client(*client, "alice", "granja_valida"));
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }

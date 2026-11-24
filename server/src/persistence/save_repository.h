@@ -30,7 +30,11 @@ private:
     SaveSerializer serializer;
 
     std::filesystem::path file_path_for(const std::string& game_name) const;
-    static std::string to_hex(const std::string& input);
+    void ensure_directory_exists() const;
+    void write_file_atomically(const std::filesystem::path& target_path,
+                               const std::string& content) const;
+    std::optional<std::string> read_file_content(const std::filesystem::path& path) const;
+    std::optional<GameSave> try_load_file(const std::filesystem::path& path) const;
 };
 
 #endif  // SAVE_REPOSITORY_H

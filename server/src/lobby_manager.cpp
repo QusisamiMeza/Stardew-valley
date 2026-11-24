@@ -18,6 +18,11 @@ bool is_blank(const std::string& value) {
     return std::all_of(value.begin(), value.end(),
                        [](unsigned char c) { return std::isspace(c) != 0; });
 }
+
+bool has_invalid_name_chars(const std::string& name) {
+    return name.find('/') != std::string::npos || name.find('\\') != std::string::npos ||
+           name.find("..") != std::string::npos;
+}
 }  // namespace
 
 LobbyManager::LobbyManager(const MapRegistry& maps, std::shared_ptr<SaveRepository> saves,
@@ -106,7 +111,7 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
     }
 
     if (payload.game_name.empty() || payload.game_name.size() > MAX_MATCH_CODE_LENGTH ||
-        is_blank(payload.game_name)) {
+        is_blank(payload.game_name) || has_invalid_name_chars(payload.game_name)) {
         send_join_response(client_id, JoinStatus::INVALID_NAME, payload.game_name, "");
         return;
     }

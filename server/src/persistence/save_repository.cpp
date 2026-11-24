@@ -4,7 +4,6 @@
 #include <atomic>
 #include <cstdint>
 #include <fstream>
-#include <iomanip>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
@@ -28,19 +27,92 @@ SaveRepository::SaveRepository(std::string directory):
 
 bool SaveRepository::is_enabled() const { return enabled; }
 
-std::string SaveRepository::to_hex(const std::string& input) {
-    std::ostringstream ss;
-    for (unsigned char c: input) {
-        ss << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(c);
+std::filesystem::path SaveRepository::file_path_for(const std::string& game_name) const {
+    if (game_name.empty() || game_name.find('/') != std::string::npos ||
+        game_name.find('\\') != std::string::npos || game_name.find("..") != std::string::npos) {
+        throw std::invalid_argument("SaveRepository: nombre de partida vacio o invalido");
     }
-    return ss.str();
+    return dir_path / (game_name + SAVE_EXTENSION);
 }
 
-std::filesystem::path SaveRepository::file_path_for(const std::string& game_name) const {
-    if (game_name.empty()) {
-        throw std::invalid_argument("SaveRepository: nombre de partida vacio");
+void SaveRepository::ensure_directory_exists() const {
+    std::error_code ec;
+    std::filesystem::create_directories(dir_path, ec);
+    if (ec) {
+        throw std::runtime_error("SaveRepository: no se pudo crear el directorio de saves: " +
+                                 ec.message());
     }
-    return dir_path / (to_hex(game_name) + SAVE_EXTENSION);
+}
+
+void SaveRepository::write_file_atomically(const std::filesystem::path& target_path,
+                                           const std::string& content) const {
+    // Generador de sufijo unico para evitar colisiones si se guarda muy rapido
+    static std::atomic<uint64_t> temp_counter{0};
+    const std::filesystem::path temp_path =
+            dir_path / (target_path.stem().string() + ".tmp." + std::to_string(++temp_counter));
+
+    // Escribimos al archivo temporal
+    std::ofstream file(temp_path, std::ios::trunc);
+    if (!file.is_open()) {
+        throw std::runtime_error("SaveRepository: no se pudo abrir archivo temporal: " +
+                                 temp_path.string());
+    }
+
+    file << content;
+    const bool write_ok = file.good();
+    file.close();  // Cerramos explicitamente antes de renombrar
+
+    if (!write_ok) {
+        std::error_code remove_ec;
+        std::filesystem::remove(temp_path, remove_ec);
+        throw std::runtime_error("SaveRepository: no se pudo escribir archivo temporal: " +
+                                 temp_path.string());
+    }
+
+    // Renombrado atomico al archivo definitivo
+    std::error_code rename_ec;
+    std::filesystem::rename(temp_path, target_path, rename_ec);
+    if (rename_ec) {
+        std::error_code remove_ec;
+        std::filesystem::remove(temp_path, remove_ec);
+        throw std::runtime_error("SaveRepository: no se pudo renombrar el save: " +
+                                 rename_ec.message());
+    }
+}
+
+std::optional<std::string> SaveRepository::read_file_content(
+        const std::filesystem::path& path) const {
+    std::ifstream file(path);
+    if (!file.is_open()) {
+        return std::nullopt;
+    }
+
+    std::stringstream buffer;
+    buffer << file.rdbuf();
+    return buffer.str();
+}
+
+std::optional<GameSave> SaveRepository::try_load_file(const std::filesystem::path& path) const {
+    const auto content = read_file_content(path);
+    if (!content) {
+        return std::nullopt;
+    }
+
+    try {
+        GameSave save = serializer.deserialize(*content);
+        if (save.game_name.empty()) {
+            return std::nullopt;
+        }
+        // Validamos que el nombre guardado coincida con el nombre del archivo
+        if (save.game_name != path.stem().string()) {
+            std::cerr << "SaveRepository: ignoro " << path
+                      << " (el nombre interno no coincide con el archivo)\n";
+            return std::nullopt;
+        }
+        return save;
+    } catch (const std::exception&) {
+        return std::nullopt;
+    }
 }
 
 void SaveRepository::save(const GameSave& save) const {
@@ -51,69 +123,18 @@ void SaveRepository::save(const GameSave& save) const {
         throw std::invalid_argument("SaveRepository: no se puede guardar una partida sin nombre");
     }
 
-    std::error_code ec;
-    std::filesystem::create_directories(dir_path, ec);
-    if (ec) {
-        throw std::runtime_error("SaveRepository: no se pudo crear el directorio de saves: " +
-                                 ec.message());
-    }
-
+    ensure_directory_exists();
     const std::string content = serializer.serialize(save);
-    const std::filesystem::path final_path = file_path_for(save.game_name);
-
-    static std::atomic<uint64_t> temp_counter{0};
-    const std::filesystem::path temp_path =
-            dir_path / (to_hex(save.game_name) + ".tmp." + std::to_string(++temp_counter));
-
-    {
-        std::ofstream file(temp_path, std::ios::trunc);
-        if (!file.is_open()) {
-            throw std::runtime_error("SaveRepository: no se pudo abrir archivo temporal: " +
-                                     temp_path.string());
-        }
-        file << content;
-        if (!file.good()) {
-            file.close();
-            std::error_code remove_ec;
-            std::filesystem::remove(temp_path, remove_ec);
-            throw std::runtime_error("SaveRepository: no se pudo escribir archivo temporal: " +
-                                     temp_path.string());
-        }
-    }
-
-    std::filesystem::rename(temp_path, final_path, ec);
-    if (ec) {
-        std::error_code remove_ec;
-        std::filesystem::remove(temp_path, remove_ec);
-        throw std::runtime_error("SaveRepository: no se pudo renombrar el save: " + ec.message());
-    }
+    write_file_atomically(file_path_for(save.game_name), content);
 }
 
 std::optional<GameSave> SaveRepository::load(const std::string& game_name) const {
     if (!enabled || game_name.empty())
         return std::nullopt;
 
-    std::error_code ec;
-    const std::filesystem::path path = file_path_for(game_name);
-    if (!std::filesystem::exists(path, ec) || ec) {
-        return std::nullopt;
-    }
-
-    std::ifstream file(path);
-    if (!file.is_open()) {
-        return std::nullopt;
-    }
-
-    std::stringstream buffer;
-    buffer << file.rdbuf();
-
     try {
-        GameSave save = serializer.deserialize(buffer.str());
-        if (save.game_name != game_name) {
-            return std::nullopt;
-        }
-        return save;
-    } catch (const std::exception&) {
+        return try_load_file(file_path_for(game_name));
+    } catch (const std::invalid_argument&) {
         return std::nullopt;
     }
 }
@@ -122,14 +143,15 @@ bool SaveRepository::exists(const std::string& game_name) const {
     if (!enabled || game_name.empty())
         return false;
 
-    std::error_code ec;
-    return std::filesystem::exists(file_path_for(game_name), ec) && !ec;
+    try {
+        std::error_code ec;
+        return std::filesystem::is_regular_file(file_path_for(game_name), ec) && !ec;
+    } catch (const std::invalid_argument&) {
+        return false;
+    }
 }
 
-// TODO: indexar invite_code -> path para evitar leer todos los saves en cada join
-// Es discutible porque es costoso y no se si valga la pena
-std::optional<GameSave> SaveRepository::find_by_invite_code(
-        const std::string& invite_code) const {
+std::optional<GameSave> SaveRepository::find_by_invite_code(const std::string& invite_code) const {
     if (!enabled || invite_code.empty())
         return std::nullopt;
 
@@ -170,26 +192,9 @@ std::vector<GameSave> SaveRepository::list() const {
             continue;
         }
 
-        std::ifstream file(entry.path());
-        if (!file.is_open()) {
-            continue;
+        if (auto maybe_save = try_load_file(entry.path())) {
+            result.push_back(std::move(*maybe_save));
         }
-
-        std::stringstream buffer;
-        buffer << file.rdbuf();
-
-        try {
-            GameSave save = serializer.deserialize(buffer.str());
-            if (save.game_name.empty()) {
-                continue;
-            }
-            if (to_hex(save.game_name) != entry.path().stem().string()) {
-                std::cerr << "SaveRepository: ignoro " << entry.path()
-                          << " (el nombre interno no coincide con el archivo)\n";
-                continue;
-            }
-            result.push_back(std::move(save));
-        } catch (const std::exception&) {}
     }
     return result;
 }
