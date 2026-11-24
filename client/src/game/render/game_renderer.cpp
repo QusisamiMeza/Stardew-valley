@@ -114,7 +114,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     if (zone != nullptr && zone->type() == ZoneType::BARN) {
-        animal_renderer.collect(snapshot.animals, camera, drawables);
+        animal_renderer.collect(snapshot.animals, camera, drawables, overlays);
     }
 
     if (zone != nullptr && zone->type() == ZoneType::DUNGEON) {

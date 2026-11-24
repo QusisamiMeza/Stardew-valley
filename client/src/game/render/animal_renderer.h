@@ -16,11 +16,12 @@ public:
     explicit AnimalRenderer(const SpriteCatalog& sprites);
 
     void collect(const std::vector<AnimalSnapshot>& animals, const Camera& camera,
-                 std::vector<Drawable>& world) const;
+                 std::vector<Drawable>& world, std::vector<Drawable>& overlays) const;
 
     bool is_animal_at(const std::vector<AnimalSnapshot>& animals, const WorldPoint& point) const;
 
 private:
+    const SpriteCatalog& sprites;
     AnimalSprite animal_sprite;
 };
 
