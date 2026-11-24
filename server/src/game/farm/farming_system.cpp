@@ -62,7 +62,7 @@ void FarmingSystem::water(Farm& farm, Player& player_ref, const Zone& zone, Tile
 }
 
 void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                          CropType crop, uint16_t energy_cost) const {
+                          CropType crop, uint16_t energy_cost, uint16_t elapsed_minutes) const {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -90,7 +90,7 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
         return;
     }
 
-    farm.plant(tile, crop);
+    farm.plant(tile, crop, elapsed_minutes);
     player_ref.consume_equipped();
     player_ref.spend_energy(energy_cost);
 }

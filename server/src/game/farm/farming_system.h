@@ -23,7 +23,7 @@ public:
                uint16_t elapsed_minutes, GameEventLog& events) const;
 
     void plant(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile, CropType crop,
-               uint16_t energy_cost) const;
+               uint16_t energy_cost, uint16_t elapsed_minutes) const;
 
     // rng para el factor de suerte de la calidad del producto cosechado.
     void harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,

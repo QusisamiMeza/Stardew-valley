@@ -405,12 +405,12 @@ CropType Farm::crop_at(TilePos tile) const {
     return it->second.crop_type();
 }
 
-void Farm::plant(TilePos tile, CropType crop) {
+void Farm::plant(TilePos tile, CropType crop, uint16_t elapsed_minutes) {
     auto it = tilled_soil.find(tile);
     if (it == tilled_soil.end() || it->second.has_crop()) {
         return;
     }
-    it->second.plant(crop);
+    it->second.plant(crop, elapsed_minutes);
 }
 
 void Farm::harvest(TilePos tile) {

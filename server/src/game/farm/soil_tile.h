@@ -33,8 +33,9 @@ public:
     // Cumple la cuota de riego del dia (cheat).
     void water_fully();
 
-    // Planta un cultivo nuevo. Si el tipo no es valido, no hace nada.
-    void plant(CropType new_crop);
+    // Planta un cultivo nuevo en ese minuto del dia. Si el tipo no es valido, no
+    // hace nada.
+    void plant(CropType new_crop, uint16_t elapsed_minutes);
 
     // Cosecha la celda y la deja vacia o lista para rebrotar (frutilla).
     void harvest();

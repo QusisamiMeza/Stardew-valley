@@ -37,9 +37,11 @@ const char* crop_name(CropType type) {
     return data == nullptr ? "nada" : data->name;
 }
 
-Crop::Crop(const CropData& data): Crop(data, CropProgress{}) {}
+Crop::Crop(const CropData& data, uint16_t planted_at):
+        data(&data), progress(), planted_at(planted_at) {}
 
-Crop::Crop(const CropData& data, const CropProgress& progress): data(&data), progress(progress) {}
+Crop::Crop(const CropData& data, const CropProgress& progress):
+        data(&data), progress(progress), planted_at(0) {}
 
 CropType Crop::get_type() const { return data->type; }
 
@@ -63,7 +65,7 @@ bool Crop::needs_water(uint16_t elapsed_minutes, uint8_t waterings_today) const 
 }
 
 void Crop::on_watered(uint16_t elapsed_minutes, uint8_t watering_index) {
-    if (data->is_watering_late(elapsed_minutes, watering_index)) {
+    if (data->is_watering_late(elapsed_minutes, watering_index, planted_at)) {
         progress.late_waterings = add_saturating(progress.late_waterings, 1);
     }
 }
@@ -74,14 +76,18 @@ bool Crop::advance_day(uint8_t waterings_today) {
 
     if (grew) {
         progress.days_growing = add_saturating(progress.days_growing, 1);
-        progress.late_waterings =
-                add_saturating(progress.late_waterings, missing_waterings(waterings_today));
     }
 
     if (was_ready) {
         progress.days_ready = add_saturating(progress.days_ready, 1);
+    } else {
+        // El riego que nunca llego se cobra crezca o no la planta: si solo
+        // contara al crecer, no regar saldria mas barato que regar tarde.
+        progress.late_waterings =
+                add_saturating(progress.late_waterings, missing_waterings(waterings_today));
     }
 
+    planted_at = 0;
     return grew;
 }
 
@@ -103,10 +109,13 @@ Quality Crop::product_quality(uint8_t luck_roll) const {
 }
 
 uint8_t Crop::missing_waterings(uint8_t waterings_today) const {
-    if (waterings_today >= data->waterings_per_day) {
-        return 0;
+    uint8_t missing = 0;
+    for (uint8_t index = waterings_today; index < data->waterings_per_day; ++index) {
+        if (data->is_watering_late(DAY_LENGTH_MINUTES, index, planted_at)) {
+            ++missing;
+        }
     }
-    return static_cast<uint8_t>(data->waterings_per_day - waterings_today);
+    return missing;
 }
 
 uint8_t Crop::add_saturating(uint8_t current, uint8_t amount) {

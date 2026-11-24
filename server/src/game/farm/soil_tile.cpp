@@ -78,12 +78,12 @@ void SoilTile::water_fully() {
     waterings_today = planted_crop->get_data().waterings_per_day;
 }
 
-void SoilTile::plant(CropType new_crop) {
+void SoilTile::plant(CropType new_crop, uint16_t elapsed_minutes) {
     const CropData* data = crop_data(new_crop);
     if (data == nullptr) {
         return;
     }
-    planted_crop.emplace(*data);
+    planted_crop.emplace(*data, elapsed_minutes);
 }
 
 void SoilTile::harvest() {

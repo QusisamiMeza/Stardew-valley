@@ -62,15 +62,19 @@ struct CropData {
                                              static_cast<uint8_t>(window);
     }
 
-    // Si el riego numero n, dado en ese momento, llego despues de la primera
-    // mitad de su ventana.
-    bool is_watering_late(uint16_t elapsed_minutes, uint8_t watering_index) const {
+    // Si el riego numero n, dado en ese momento, llego tarde. Cada riego tiene
+    // media ventana de margen desde que la planta lo pide: cuando abre su
+    // ventana o, el dia que se planto, desde planted_at si la ventana ya estaba
+    // abierta. Los demas dias planted_at vale 0.
+    bool is_watering_late(uint16_t elapsed_minutes, uint8_t watering_index,
+                          uint16_t planted_at) const {
         if (waterings_per_day == 0) {
             return false;
         }
         const uint16_t window_length = DAY_LENGTH_MINUTES / waterings_per_day;
         const uint16_t opens = static_cast<uint16_t>(watering_index * window_length);
-        return elapsed_minutes >= opens + window_length / 2;
+        const uint16_t asked_at = opens > planted_at ? opens : planted_at;
+        return elapsed_minutes >= asked_at + window_length / 2;
     }
 
     // Si la planta esta pidiendo agua en ese momento del dia: le falta el
@@ -109,10 +113,12 @@ struct CropProgress {
 
 class Crop {
 public:
-    explicit Crop(const CropData& data);
+    // Un cultivo recien plantado, en ese minuto del dia.
+    Crop(const CropData& data, uint16_t planted_at);
+    // Uno que ya venia creciendo (restaurado de un save).
     Crop(const CropData& data, const CropProgress& progress);
 
-    explicit Crop(CropData&&) = delete;
+    Crop(CropData&&, uint16_t) = delete;
     Crop(CropData&&, const CropProgress&) = delete;
 
     CropType get_type() const;
@@ -137,7 +143,12 @@ public:
 private:
     const CropData* data;
     CropProgress progress;
+    // Minuto del dia en que se planto, para no cobrarle los riegos que pedia
+    // antes de existir. Vale 0 desde el dia siguiente. No va al save porque el
+    // reloj tampoco: al recargar, el dia vuelve a empezar y lo tiene entero.
+    uint16_t planted_at;
 
+    // Los riegos que no llegaron y ya estaban vencidos al cerrar el dia.
     uint8_t missing_waterings(uint8_t waterings_today) const;
     static uint8_t add_saturating(uint8_t current, uint8_t amount);
 };
