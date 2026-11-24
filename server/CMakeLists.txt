@@ -32,6 +32,7 @@ add_library(server_core STATIC
     src/game/farm/animal_system.cpp
     src/game/farm/farm.cpp
     src/game/farm/crop.cpp
+    src/game/farm/soil_tile.cpp
     src/game/farm/quality.cpp
     src/game/farm/farming_system.cpp
     src/game/farm/chest_system.cpp
