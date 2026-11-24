@@ -306,10 +306,19 @@ void LobbyManager::handle_list_worlds(uint32_t client_id, const ListWorlds&) {
 }
 
 void LobbyManager::handle_list_games(uint32_t client_id, const ListGames& payload) {
+    std::vector<GameInfo> games = monitor.list_active_games(payload.username);
     std::vector<GameSave> saved = saves->list();
-    ActiveGamesSnapshot active_snapshot = monitor.list_active_games(payload.username);
-    std::vector<GameInfo> games =
-            merge_game_lists(payload.username, saved, std::move(active_snapshot));
+
+    for (const auto& save: saved) {
+        if (!save.has_user(payload.username)) {
+            continue;
+        }
+        if (monitor.has_match(save.game_name)) {
+            continue;
+        }
+        games.push_back(build_game_info(save, payload.username));
+    }
+
     monitor.send_to_lobby_client(client_id, ServerMessage(GameList{std::move(games)}));
 }
 
@@ -321,35 +330,6 @@ GameInfo LobbyManager::build_game_info(const GameSave& save, const std::string& 
     info.multiplayer = save.multiplayer;
     info.player_name = save.player_name_for(username);
     return info;
-}
-
-std::vector<GameInfo> LobbyManager::merge_game_lists(const std::string& username,
-                                                     const std::vector<GameSave>& saved,
-                                                     ActiveGamesSnapshot active_snapshot) const {
-    std::map<std::string, GameInfo> merged_games;
-
-    for (const auto& save: saved) {
-        if (active_snapshot.active_game_names.count(save.game_name) != 0) {
-            continue;
-        }
-        if (!save.has_user(username)) {
-            continue;
-        }
-        merged_games[save.game_name] = build_game_info(save, username);
-    }
-
-    for (auto& game_info: active_snapshot.user_games) {
-        merged_games[game_info.game_name] = std::move(game_info);
-    }
-
-    std::vector<GameInfo> result;
-    result.reserve(merged_games.size());
-    // cppcheck-suppress useStlAlgorithm
-    for (auto& entry: merged_games) {
-        // cppcheck-suppress useStlAlgorithm
-        result.push_back(std::move(entry.second));
-    }
-    return result;
 }
 
 void LobbyManager::send_join_response(uint32_t client_id, JoinStatus status,

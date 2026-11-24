@@ -16,11 +16,6 @@
 #include "client_handler/server_message.h"
 #include "game/match.h"
 
-struct ActiveGamesSnapshot {
-    std::vector<GameInfo> user_games;
-    std::set<std::string> active_game_names;
-};
-
 class MatchesMonitor {
 public:
     MatchesMonitor();
@@ -53,8 +48,8 @@ public:
     JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload,
                                  std::unique_ptr<Match>& match_candidate);
 
-    // Retorna una instantánea con las partidas activas del usuario y todos los nombres activos.
-    ActiveGamesSnapshot list_active_games(const std::string& username);
+    // Retorna las partidas activas en memoria a las que pertenece el usuario.
+    std::vector<GameInfo> list_active_games(const std::string& username);
 
     // Retorna true si hay una partida activa en memoria con dicho código.
     bool has_match(const std::string& code);

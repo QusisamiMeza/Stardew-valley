@@ -169,13 +169,11 @@ JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame&
     return JoinStatus::SUCCESS;
 }
 
-ActiveGamesSnapshot MatchesMonitor::list_active_games(const std::string& username) {
+std::vector<GameInfo> MatchesMonitor::list_active_games(const std::string& username) {
     std::lock_guard<std::mutex> lock(mtx);
-    ActiveGamesSnapshot snapshot;
+    std::vector<GameInfo> user_games;
 
     for (const auto& entry: matches) {
-        snapshot.active_game_names.insert(entry.first);
-
         const auto& match = entry.second;
         if (!match->has_user(username)) {
             continue;
@@ -183,10 +181,10 @@ ActiveGamesSnapshot MatchesMonitor::list_active_games(const std::string& usernam
 
         GameInfo info = match->get_game_info();
         info.player_name = match->player_name_for_user(username);
-        snapshot.user_games.push_back(std::move(info));
+        user_games.push_back(std::move(info));
     }
 
-    return snapshot;
+    return user_games;
 }
 
 Match* MatchesMonitor::find_match_by_invite_code_locked(const std::string& invite_code) {

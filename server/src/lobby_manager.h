@@ -73,9 +73,6 @@ private:
     void handle_list_games(uint32_t client_id, const ListGames& payload);
 
     GameInfo build_game_info(const GameSave& save, const std::string& username) const;
-    std::vector<GameInfo> merge_game_lists(const std::string& username,
-                                           const std::vector<GameSave>& saved,
-                                           ActiveGamesSnapshot active_snapshot) const;
 
     void send_join_response(uint32_t client_id, JoinStatus status, const std::string& code,
                             const std::string& map_name);
