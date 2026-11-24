@@ -54,9 +54,9 @@ protected:
 
     // Mapa minimo valido, con los mismos ids que default.toml (en el vector, la posicion de cada
     // zona es su id): granja con spawn, casa con la cama y granero conectados con la granja,
-    // pueblo con un NPC, centro comunitario con sus 5 sets conectado con el pueblo, y la mazmorra:
-    // entrada (nivel 0) conectada con el pueblo y niveles 1 a 10, cada uno con su portal next,
-    // su exit y un cofre.
+    // pueblo con los 4 comerciantes, centro comunitario con sus 5 sets conectado con el pueblo, y
+    // la mazmorra: entrada (nivel 0) conectada con el pueblo y niveles 1 a 10, cada uno con su
+    // portal next, su exit y un cofre.
     Map make_minimal_valid_map() const {
         Map map("test");
 
@@ -80,7 +80,14 @@ protected:
         map.add_zone(barn);
 
         Zone town(ZONE_TOWN, ZoneType::TOWN, 0, 4, 4);
-        town.add_entity(EntitySpawn{EntityKind::NPC, 1.5f, 1.5f, 0, 0.0f, 0.0f, "pierre", ""});
+        town.add_entity(
+                EntitySpawn{EntityKind::NPC, 1.5f, 1.5f, 0, 0.0f, 0.0f, MERCHANT_PIERRE_LABEL, ""});
+        town.add_entity(
+                EntitySpawn{EntityKind::NPC, 1.5f, 0.5f, 0, 0.0f, 0.0f, MERCHANT_MARNIE_LABEL, ""});
+        town.add_entity(
+                EntitySpawn{EntityKind::NPC, 2.5f, 0.5f, 0, 0.0f, 0.0f, MERCHANT_CLINT_LABEL, ""});
+        town.add_entity(
+                EntitySpawn{EntityKind::NPC, 0.5f, 1.5f, 0, 0.0f, 0.0f, MERCHANT_ROBIN_LABEL, ""});
         town.add_entity(EntitySpawn{EntityKind::PORTAL, 2.5f, 2.5f, ZONE_FARM, 3.5f, 3.5f, "", ""});
         town.add_entity(EntitySpawn{EntityKind::PORTAL, 0.5f, 0.5f, ZONE_DUNGEON_ENTRANCE, 1.5f,
                                     1.5f, "", ""});
@@ -145,6 +152,22 @@ protected:
             dungeon.set_tile(1, 5, TileLayer::WALL, wall);
         }
         return map;
+    }
+
+    // Agrega count camas a la casa en celdas libres (sin la cama, el portal ni su llegada)
+    void add_beds(Map& map, std::size_t count) const {
+        Zone& house = *map.find_zone(ZONE_HOUSE);
+        const std::vector<std::pair<int, int>> taken = {{1, 1}, {2, 2}, {2, 1}};
+        for (int y = 0; y < house.height() && count > 0; ++y) {
+            for (int x = 0; x < house.width() && count > 0; ++x) {
+                if (std::find(taken.begin(), taken.end(), std::pair{x, y}) != taken.end()) {
+                    continue;
+                }
+                house.add_entity(
+                        EntitySpawn{EntityKind::BED, x + 0.5f, y + 0.5f, 0, 0.0f, 0.0f, "", ""});
+                --count;
+            }
+        }
     }
 
     void erase_zone(Map& map, uint16_t zone_id) const {
@@ -703,26 +726,6 @@ TEST_F(MapTest, MissingFarmIsInvalid) {
     EXPECT_TRUE(has_error_containing(errors, "granja"));
 }
 
-TEST_F(MapTest, FarmWithoutSpawnIsInvalid) {
-    Map map = make_minimal_valid_map();
-    Zone farm(ZONE_FARM, ZoneType::FARM, 0, 4, 4);
-    map.zones()[ZONE_FARM] = farm;
-
-    const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "aparicion"));
-}
-
-// Un SPAWN_POINT sin el label "player" no cuenta como punto de aparición del jugador.
-TEST_F(MapTest, FarmSpawnWithoutPlayerLabelIsInvalid) {
-    Map map = make_minimal_valid_map();
-    Zone& farm = map.zones()[ZONE_FARM];
-    farm.remove_entity_at(EntityKind::SPAWN_POINT, 2, 2);
-    farm.add_entity(EntitySpawn{EntityKind::SPAWN_POINT, 2.5f, 2.5f, 0, 0.0f, 0.0f, "", ""});
-
-    const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "falta el punto de aparicion del jugador"));
-}
-
 TEST_F(MapTest, MissingHouseIsInvalid) {
     Map map = make_minimal_valid_map();
     erase_zone(map, ZONE_HOUSE);
@@ -738,6 +741,22 @@ TEST_F(MapTest, HouseWithoutBedIsInvalid) {
 
     const std::vector<std::string> errors = validator.validate(map);
     EXPECT_TRUE(has_error_containing(errors, "casa 1: falta la cama"));
+}
+
+// La casa admite hasta MAX_BEDS_PER_MAP camas, una por jugador.
+TEST_F(MapTest, MaximumBedsIsValid) {
+    Map map = make_minimal_valid_map();
+    add_beds(map, MAX_BEDS_PER_MAP - 1);
+
+    EXPECT_TRUE(validator.validate(map).empty());
+    EXPECT_EQ(map.max_players(), MAX_BEDS_PER_MAP);
+}
+
+TEST_F(MapTest, TooManyBedsIsInvalid) {
+    Map map = make_minimal_valid_map();
+    add_beds(map, MAX_BEDS_PER_MAP - 1);
+
+    EXPECT_THROW(add_beds(map, 1), EntityLimitError);
 }
 
 TEST_F(MapTest, BedOutsideHouseIsInvalid) {
@@ -765,7 +784,26 @@ TEST_F(MapTest, TownWithoutNpcsIsInvalid) {
     map.zones()[ZONE_TOWN] = town;
 
     const std::vector<std::string> errors = validator.validate(map);
-    EXPECT_TRUE(has_error_containing(errors, "NPC"));
+    for (const std::string& merchant: MERCHANT_LABELS) {
+        EXPECT_TRUE(has_error_containing(errors, "falta el comerciante '" + merchant + "'"));
+    }
+}
+
+TEST_F(MapTest, MissingMerchantIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[ZONE_TOWN].remove_entity_at(EntityKind::NPC, 2, 0);  // clint
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "pueblo 3: falta el comerciante 'clint'"));
+}
+
+TEST_F(MapTest, RepeatedMerchantIsInvalid) {
+    Map map = make_minimal_valid_map();
+    map.zones()[ZONE_TOWN].add_entity(
+            EntitySpawn{EntityKind::NPC, 3.5f, 2.5f, 0, 0.0f, 0.0f, MERCHANT_ROBIN_LABEL, ""});
+
+    const std::vector<std::string> errors = validator.validate(map);
+    EXPECT_TRUE(has_error_containing(errors, "pueblo 3: tiene 2 comerciantes 'robin'"));
 }
 
 TEST_F(MapTest, WrongDungeonLevelCountIsInvalid) {

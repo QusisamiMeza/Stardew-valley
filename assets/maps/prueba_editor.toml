@@ -1955,18 +1955,6 @@ width = 24
     x = 14.5
     y = 7.5
 
-    [[zones.entities]]
-    asset_path = 'cabin/bed/bed.png'
-    kind = 'bed'
-    x = 11.5
-    y = 7.5
-
-    [[zones.entities]]
-    asset_path = 'cabin/bed/bed.png'
-    kind = 'bed'
-    x = 8.5
-    y = 7.5
-
 [[zones]]
 decorations = [
     '                                                ',

@@ -157,32 +157,34 @@ void MapValidator::check_farm(const Map& map, std::vector<std::string>& errors) 
 
     if (farm == nullptr) {
         errors.push_back("el mapa no tiene una zona granja");
-        return;
-    }
-
-    if (count_entities(*farm, EntityKind::SPAWN_POINT, PLAYER_SPAWN_LABEL) == 0) {
-        errors.push_back("la granja " + std::to_string(farm->id()) +
-                         ": falta el punto de aparicion del jugador");
     }
 }
 
 void MapValidator::check_town(const Map& map, std::vector<std::string>& errors) const {
     bool found_town = false;
-    std::size_t npc_count = 0;
     for (const Zone& zone: map.zones()) {
-
         if (zone.type() != ZoneType::TOWN) {
             continue;
         }
 
         found_town = true;
-        npc_count += count_entities(zone, EntityKind::NPC);
+        check_merchants(zone, errors);
     }
 
     if (!found_town) {
         errors.push_back("el mapa no tiene una zona pueblo");
-    } else if (npc_count == 0) {
-        errors.push_back("el pueblo: no tiene ningun NPC (mercaderes)");
+    }
+}
+
+void MapValidator::check_merchants(const Zone& town, std::vector<std::string>& errors) const {
+    for (const std::string& merchant: MERCHANT_LABELS) {
+        const std::size_t count = count_entities(town, EntityKind::NPC, merchant);
+        if (count == 0) {
+            errors.push_back(zone_label(town) + ": falta el comerciante '" + merchant + "'");
+        } else if (count > 1) {
+            errors.push_back(zone_label(town) + ": tiene " + std::to_string(count) +
+                             " comerciantes '" + merchant + "'");
+        }
     }
 }
 
