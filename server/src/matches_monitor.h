@@ -6,6 +6,7 @@
 #include <memory>
 #include <mutex>
 #include <optional>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -14,17 +15,15 @@
 #include "client_handler/lobby_command.h"
 #include "client_handler/server_message.h"
 #include "game/match.h"
-#include "persistence/save_repository.h"
-#include "users_monitor.h"
 
-#include "game_config.h"
+struct ActiveGamesSnapshot {
+    std::vector<GameInfo> user_games;
+    std::set<std::string> active_game_names;
+};
 
 class MatchesMonitor {
 public:
-    explicit MatchesMonitor(std::shared_ptr<SaveRepository> saves = nullptr,
-                            GameConfig game_config = {}, UsersMonitor* users = nullptr);
-    MatchesMonitor(std::shared_ptr<SaveRepository> saves, UsersMonitor* users):
-            MatchesMonitor(std::move(saves), GameConfig{}, users) {}
+    MatchesMonitor();
 
     // Registra un nuevo cliente en la sala de espera y arranca sus hilos de red.
     void add_lobby_client(uint32_t client_id, std::unique_ptr<ClientHandler> handler);
@@ -35,10 +34,10 @@ public:
     // Remueve y retorna los clientes desconectados de la sala de espera.
     std::vector<std::unique_ptr<ClientHandler>> reap_dead_lobby_clients();
 
-    // Crea una partida e intenta unir al cliente iniciador
+    // Crea una partida e intenta unir al cliente iniciador usando el Match construido previamente.
+    // Recibe el candidato por referencia: si no se inserta, el llamador lo destruye fuera del lock.
     JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload,
-                                     const std::string& invite_code, Map initial_map,
-                                     const std::string& map_id);
+                                     std::unique_ptr<Match>& match_candidate);
 
     // Une al cliente a una partida actualmente activa en memoria
     // Devuelve nullopt si el cliente ya no está en el lobby.
@@ -48,14 +47,14 @@ public:
     std::optional<JoinStatus> resume_active_match_by_name(uint32_t client_id,
                                                           const JoinGame& payload);
 
-    // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente
-    JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload, GameSave loaded_save,
-                                 const Map& map);
+    // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente.
+    // Si la partida ya está activa en memoria, une al cliente a la existente.
+    // Recibe el candidato por referencia: si no se usa, el llamador lo destruye fuera del lock.
+    JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload,
+                                 std::unique_ptr<Match>& match_candidate);
 
-    // Combina partidas activas en memoria con las guardadas en disco que le fueron pasadas,
-    // filtrando según pertenencia al username.
-    std::vector<GameInfo> list(const std::string& username,
-                               const std::vector<GameSave>& saved);
+    // Retorna una instantánea con las partidas activas del usuario y todos los nombres activos.
+    ActiveGamesSnapshot list_active_games(const std::string& username);
 
     // Retorna true si hay una partida activa en memoria con dicho código.
     bool has_match(const std::string& code);
@@ -73,19 +72,11 @@ public:
     MatchesMonitor& operator=(const MatchesMonitor&) = delete;
 
 private:
-    std::shared_ptr<SaveRepository> saves;
-    GameConfig config;
-    UsersMonitor* users;
-
     std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
     std::map<std::string, std::unique_ptr<Match>> matches;
 
     Match* find_match_by_invite_code_locked(const std::string& invite_code);
-
-    bool save_has_user(const GameSave& save, const std::string& username) const;
-    std::string save_player_name(const GameSave& save, const std::string& username) const;
-    GameInfo build_game_info(const GameSave& save, const std::string& username) const;
 
     JoinStatus transfer_client_to_match_locked(uint32_t client_id, Match& match,
                                                const JoinGame& payload);

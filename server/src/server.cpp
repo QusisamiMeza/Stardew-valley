@@ -9,8 +9,8 @@ ServerApp::ServerApp(const char* servname, const std::string& maps_dir,
         saves(std::make_shared<SaveRepository>(saves_dir)),
         config(std::move(game_config)),
         users(),
-        monitor(saves, config, &users),
-        lobby(maps, saves, monitor, users),
+        monitor(),
+        lobby(maps, saves, monitor, users, config),
         acceptor(servname, lobby) {}
 
 void ServerApp::start() {

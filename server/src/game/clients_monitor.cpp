@@ -41,6 +41,7 @@ JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handle
         return JoinStatus::PLAYER_NAME_TAKEN;
     }
 
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& entry: pending_joins) {
         if (entry.second.player_name == player_name) {
             return JoinStatus::PLAYER_NAME_TAKEN;
@@ -235,6 +236,7 @@ bool ClientsMonitor::has_player_name(const std::string& name) {
         return true;
     }
 
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& entry: pending_joins) {
         if (entry.second.player_name == name) {
             return true;

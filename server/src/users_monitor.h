@@ -30,4 +30,3 @@ private:
 };
 
 #endif  // USERS_MONITOR_H
-

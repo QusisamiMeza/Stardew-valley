@@ -34,6 +34,8 @@ GameInfo Match::get_game_info() {
 
 const std::string& Match::get_invite_code() const { return invite_code; }
 
+const std::string& Match::get_game_name() const { return game_name; }
+
 bool Match::is_multiplayer() { return clients.is_multiplayer(); }
 
 std::string Match::owner_name() { return clients.owner_name(); }
@@ -150,8 +152,7 @@ void Match::broadcast_community_center_status(const CommunityCenterStatus& statu
     clients.broadcast_to_playing(ServerMessage(status));
 }
 
-void Match::send_community_center_status(uint32_t client_id,
-                                         const CommunityCenterStatus& status) {
+void Match::send_community_center_status(uint32_t client_id, const CommunityCenterStatus& status) {
     clients.send(client_id, ServerMessage(status));
 }
 

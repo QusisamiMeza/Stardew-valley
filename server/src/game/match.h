@@ -31,6 +31,7 @@ public:
 
     GameInfo get_game_info();
     const std::string& get_invite_code() const;
+    const std::string& get_game_name() const;
     bool is_multiplayer();
     std::string owner_name();
     std::string owner_username();
