@@ -10,6 +10,7 @@ const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTIN
 SettingsInput::SettingsInput(ClientNetwork& network, SettingsMenu& menu, AudioManager& audio):
         network(network), menu(menu), audio(audio) {
     menu.set_music_level(audio.music_level());
+    menu.set_sound_effects_level(audio.sound_effects_level());
 }
 
 bool SettingsInput::captures_keyboard() const { return menu.is_open(); }
@@ -69,6 +70,16 @@ bool SettingsInput::handle_open(const SDL_Event& event) {
         if (delta != 0) {
             audio.change_music_level(delta);
             menu.set_music_level(audio.music_level());
+            return true;
+        }
+
+        const int sound_effects_delta =
+                menu.hit_sound_effects_up(event.button.x, event.button.y)   ? 1 :
+                menu.hit_sound_effects_down(event.button.x, event.button.y) ? -1 :
+                                                                              0;
+        if (sound_effects_delta != 0) {
+            audio.change_sound_effects_level(sound_effects_delta);
+            menu.set_sound_effects_level(audio.sound_effects_level());
             return true;
         }
     }
