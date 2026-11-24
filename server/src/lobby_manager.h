@@ -15,12 +15,13 @@
 #include "invite_code_generator.h"
 #include "map_registry.h"
 #include "matches_monitor.h"
+#include "users_monitor.h"
 
 // Gestiona los clientes en la sala de espera y despacha los comandos del lobby.
 class LobbyManager: public Thread {
 public:
     LobbyManager(const MapRegistry& maps, std::shared_ptr<SaveRepository> saves,
-                 MatchesMonitor& monitor);
+                 MatchesMonitor& monitor, UsersMonitor& users);
 
     // Registra un nuevo cliente entrante creando su ClientHandler apuntando a lobby_queue.
     void accept_client(Socket socket, uint32_t client_id);
@@ -38,6 +39,7 @@ private:
     const MapRegistry& maps;
     std::shared_ptr<SaveRepository> saves;
     MatchesMonitor& monitor;
+    UsersMonitor& users;
     Queue<LobbyCommand> lobby_queue;
     InviteCodeGenerator invite_codes;
 

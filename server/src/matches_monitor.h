@@ -15,13 +15,16 @@
 #include "client_handler/server_message.h"
 #include "game/match.h"
 #include "persistence/save_repository.h"
+#include "users_monitor.h"
 
 #include "game_config.h"
 
 class MatchesMonitor {
 public:
     explicit MatchesMonitor(std::shared_ptr<SaveRepository> saves = nullptr,
-                            GameConfig game_config = {});
+                            GameConfig game_config = {}, UsersMonitor* users = nullptr);
+    MatchesMonitor(std::shared_ptr<SaveRepository> saves, UsersMonitor* users):
+            MatchesMonitor(std::move(saves), GameConfig{}, users) {}
 
     // Registra un nuevo cliente en la sala de espera y arranca sus hilos de red.
     void add_lobby_client(uint32_t client_id, std::unique_ptr<ClientHandler> handler);
@@ -52,15 +55,13 @@ public:
     // Combina partidas activas en memoria con las guardadas en disco que le fueron pasadas,
     // filtrando según pertenencia al username.
     std::vector<GameInfo> list(const std::string& username,
-                               const std::vector<GameSave>& saved) const;
-
-    bool is_user_online(const std::string& username) const;
+                               const std::vector<GameSave>& saved);
 
     // Retorna true si hay una partida activa en memoria con dicho código.
-    bool has_match(const std::string& code) const;
+    bool has_match(const std::string& code);
 
     // Retorna true si hay una partida activa con ese código de invitación.
-    bool has_invite_code(const std::string& invite_code) const;
+    bool has_invite_code(const std::string& invite_code);
 
     // Detiene todas las partidas y clientes conectados.
     void stop_all();
@@ -74,12 +75,13 @@ public:
 private:
     std::shared_ptr<SaveRepository> saves;
     GameConfig config;
+    UsersMonitor* users;
 
-    mutable std::mutex mtx;
+    std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
     std::map<std::string, std::unique_ptr<Match>> matches;
 
-    Match* find_match_by_invite_code_locked(const std::string& invite_code) const;
+    Match* find_match_by_invite_code_locked(const std::string& invite_code);
 
     bool save_has_user(const GameSave& save, const std::string& username) const;
     std::string save_player_name(const GameSave& save, const std::string& username) const;

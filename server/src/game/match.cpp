@@ -10,13 +10,14 @@
 
 Match::Match(Map initial_map, std::string game_name, std::string invite_code, std::string map_id,
              std::shared_ptr<SaveRepository> saves, GameSave initial_save,
-             std::string owner_username, GameConfig game_config):
+             std::string owner_username, GameConfig game_config, UsersMonitor* users):
         game_name(std::move(game_name)),
         invite_code(std::move(invite_code)),
         map_id(std::move(map_id)),
         game_info{this->game_name, initial_save.owner_name, initial_save.owner_appearance,
                   initial_save.multiplayer},
         config(std::move(game_config)),
+        users(users),
         input_queue(),
         clients(input_queue, initial_save, std::move(owner_username), config),
         game_loop(input_queue, std::move(initial_map), this->game_name, *this, std::move(saves),
@@ -24,7 +25,7 @@ Match::Match(Map initial_map, std::string game_name, std::string invite_code, st
     game_info.game_name = this->game_name;
 }
 
-GameInfo Match::get_game_info() const {
+GameInfo Match::get_game_info() {
     GameInfo info = game_info;
     info.game_name = game_name;
     info.multiplayer = clients.is_multiplayer();
@@ -33,20 +34,16 @@ GameInfo Match::get_game_info() const {
 
 const std::string& Match::get_invite_code() const { return invite_code; }
 
-bool Match::is_multiplayer() const { return clients.is_multiplayer(); }
+bool Match::is_multiplayer() { return clients.is_multiplayer(); }
 
-std::string Match::owner_name() const { return clients.owner_name(); }
+std::string Match::owner_name() { return clients.owner_name(); }
 
-std::string Match::owner_username() const { return clients.owner_username(); }
+std::string Match::owner_username() { return clients.owner_username(); }
 
-bool Match::has_user(const std::string& username) const { return clients.has_user(username); }
+bool Match::has_user(const std::string& username) { return clients.has_user(username); }
 
-std::string Match::player_name_for_user(const std::string& username) const {
+std::string Match::player_name_for_user(const std::string& username) {
     return clients.player_name_for_user(username);
-}
-
-bool Match::is_user_connected(const std::string& username) const {
-    return clients.is_user_connected(username);
 }
 
 void Match::start() { game_loop.start(); }
@@ -60,6 +57,12 @@ void Match::stop() {
     }
 
     clients.stop_all();
+    if (users != nullptr) {
+        std::vector<std::string> remaining_users = clients.connected_users();
+        for (const auto& username: remaining_users) {
+            users->logout(username);
+        }
+    }
 }
 
 void Match::join() {
@@ -78,9 +81,9 @@ Queue<GameCommand>& Match::get_input_queue() { return input_queue; }
 
 const std::string& Match::get_map_name() const { return map_id; }
 
-bool Match::is_full() const { return clients.is_full(); }
+bool Match::is_full() { return clients.is_full(); }
 
-bool Match::has_player_name(const std::string& name) const { return clients.has_player_name(name); }
+bool Match::has_player_name(const std::string& name) { return clients.has_player_name(name); }
 
 void Match::broadcast(const WorldSnapshot& snapshot) {
     clients.broadcast_to_playing(ServerMessage(snapshot));
@@ -90,10 +93,17 @@ void Match::broadcast_events(const GameEvents& events) {
     clients.broadcast_to_playing(ServerMessage(events));
 }
 
-std::size_t Match::client_count() const { return clients.client_count(); }
+std::size_t Match::client_count() { return clients.client_count(); }
 
 void Match::on_tick() {
-    std::vector<std::unique_ptr<ClientHandler>> dead = clients.reap_dead();
+    std::vector<std::string> dead_users;
+    std::vector<std::unique_ptr<ClientHandler>> dead = clients.reap_dead(dead_users);
+
+    if (users != nullptr) {
+        for (const auto& username: dead_users) {
+            users->logout(username);
+        }
+    }
 
     for (auto& handler: dead) {
         const uint32_t client_id = handler->id();
@@ -113,6 +123,9 @@ void Match::send_chest_contents(uint32_t client_id, const ChestContents& content
 
 void Match::respond_join(uint32_t client_id, JoinStatus status, const std::string& player_name,
                          const std::string& username) {
+    if (status != JoinStatus::SUCCESS && !username.empty() && users != nullptr) {
+        users->logout(username);
+    }
     clients.respond_join(client_id, status, player_name, username,
                          ServerMessage(JoinResponse{status, client_id, invite_code, map_id}));
 }

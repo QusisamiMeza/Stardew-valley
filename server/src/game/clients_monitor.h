@@ -38,33 +38,34 @@ public:
 
     void broadcast_to_playing(const ServerMessage& message);
 
+    std::vector<std::unique_ptr<ClientHandler>> reap_dead(std::vector<std::string>& dead_users);
     std::vector<std::unique_ptr<ClientHandler>> reap_dead();
+
+    std::vector<std::string> connected_users();
 
     void stop_all();
 
     void join_all();
 
-    std::size_t client_count() const;
+    std::size_t client_count();
 
-    bool is_full() const;
+    bool is_full();
 
-    bool has_player_name(const std::string& name) const;
+    bool has_player_name(const std::string& name);
 
-    bool has_user(const std::string& username) const;
+    bool has_user(const std::string& username);
 
-    std::string player_name_for_user(const std::string& username) const;
+    std::string player_name_for_user(const std::string& username);
 
-    bool is_user_connected(const std::string& username) const;
+    bool is_multiplayer();
 
-    bool is_multiplayer() const;
-
-    bool is_owner(uint32_t client_id) const;
+    bool is_owner(uint32_t client_id);
 
     void enable_multiplayer();
 
-    std::string owner_name() const;
+    std::string owner_name();
 
-    std::string owner_username() const;
+    std::string owner_username();
 
     ClientsMonitor(const ClientsMonitor&) = delete;
     ClientsMonitor& operator=(const ClientsMonitor&) = delete;
@@ -80,7 +81,7 @@ private:
 
     Queue<GameCommand>& input_queue;
 
-    mutable std::mutex mtx;
+    std::mutex mtx;
     std::map<uint32_t, std::unique_ptr<ClientHandler>> clients;
     std::set<uint32_t> playing_clients;
     std::set<std::string> joined_names;

@@ -20,6 +20,7 @@
 #include "../server/src/client_handler/game_command.h"
 #include "../server/src/client_handler/lobby_command.h"
 #include "../server/src/game/clients_monitor.h"
+#include "../server/src/users_monitor.h"
 
 #include "client_protocol.h"
 #include "server.h"

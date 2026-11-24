@@ -4,17 +4,20 @@
 #include <exception>
 #include <utility>
 
-MatchesMonitor::MatchesMonitor(std::shared_ptr<SaveRepository> saves, GameConfig game_config):
+MatchesMonitor::MatchesMonitor(std::shared_ptr<SaveRepository> saves, GameConfig game_config,
+                               UsersMonitor* users):
         saves(saves ? std::move(saves) : std::make_shared<SaveRepository>("")),
         config(std::move(game_config)),
+        users(users),
         mtx(),
         lobby_clients(),
         matches() {}
 
 void MatchesMonitor::add_lobby_client(uint32_t client_id, std::unique_ptr<ClientHandler> handler) {
     std::lock_guard<std::mutex> lock(mtx);
-    ClientHandler& stored = *lobby_clients.emplace(client_id, std::move(handler)).first->second;
-    stored.start();
+    auto insertion_result = lobby_clients.emplace(client_id, std::move(handler));
+    auto iterator = insertion_result.first;
+    iterator->second->start();
 }
 
 bool MatchesMonitor::send_to_lobby_client(uint32_t client_id, const ServerMessage& message) {
@@ -69,9 +72,9 @@ JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const Creat
     initial_save.owner_appearance = payload.appearance;
     initial_save.multiplayer = payload.multiplayer;
 
-    auto new_match =
-            std::make_unique<Match>(std::move(initial_map), payload.game_name, invite_code, map_id,
-                                    saves, std::move(initial_save), payload.username, config);
+    auto new_match = std::make_unique<Match>(
+            std::move(initial_map), payload.game_name, invite_code, map_id, saves,
+            std::move(initial_save), payload.username, config, users);
     Match* match = new_match.get();
 
     JoinStatus status = match->reserve_client(handler, payload.username, payload.player_name);
@@ -175,9 +178,9 @@ JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame&
     const std::string loaded_invite_code = loaded_save.invite_code;
     const std::string loaded_map_id = loaded_save.map_id;
     const std::string loaded_owner = loaded_save.owner_username;
-    auto loaded_match =
-            std::make_unique<Match>(map, loaded_code, loaded_invite_code, loaded_map_id, saves,
-                                    std::move(loaded_save), loaded_owner, config);
+    auto loaded_match = std::make_unique<Match>(
+            map, loaded_code, loaded_invite_code, loaded_map_id, saves,
+            std::move(loaded_save), loaded_owner, config, users);
     Match& match = *loaded_match;
 
     const JoinStatus status = transfer_client_to_match_locked(client_id, match, payload);
@@ -191,7 +194,7 @@ JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame&
 }
 
 std::vector<GameInfo> MatchesMonitor::list(const std::string& username,
-                                           const std::vector<GameSave>& saved) const {
+                                           const std::vector<GameSave>& saved) {
     std::lock_guard<std::mutex> lock(mtx);
     std::map<std::string, GameInfo> merged_games;
 
@@ -205,19 +208,20 @@ std::vector<GameInfo> MatchesMonitor::list(const std::string& username,
         merged_games[save.game_name] = build_game_info(save, username);
     }
 
-    for (const auto& [code, match]: matches) {
+    for (const auto& entry: matches) {
+        const auto& match = entry.second;
         if (!match->has_user(username)) {
             continue;
         }
         GameInfo info = match->get_game_info();
         info.player_name = match->player_name_for_user(username);
-        merged_games[code] = std::move(info);
+        merged_games[entry.first] = std::move(info);
     }
 
     std::vector<GameInfo> result;
     result.reserve(merged_games.size());
-    for (auto& [name, info]: merged_games) {
-        result.push_back(std::move(info));
+    for (auto& entry: merged_games) {
+        result.push_back(std::move(entry.second));
     }
 
     return result;
@@ -264,37 +268,25 @@ GameInfo MatchesMonitor::build_game_info(const GameSave& save, const std::string
     return info;
 }
 
-bool MatchesMonitor::is_user_online(const std::string& username) const {
-    if (username.empty()) {
-        return false;
-    }
-    std::lock_guard<std::mutex> lock(mtx);
-    for (const auto& [code, match]: matches) {
-        (void)code;
-        if (match->is_user_connected(username)) {
-            return true;
-        }
-    }
-    return false;
-}
-
-Match* MatchesMonitor::find_match_by_invite_code_locked(const std::string& invite_code) const {
+Match* MatchesMonitor::find_match_by_invite_code_locked(const std::string& invite_code) {
     if (invite_code.empty()) {
         return nullptr;
     }
 
-    auto it = std::find_if(matches.begin(), matches.end(), [&invite_code](const auto& entry) {
-        return entry.second->get_invite_code() == invite_code;
-    });
-    return it == matches.end() ? nullptr : it->second.get();
+    for (const auto& entry: matches) {
+        if (entry.second->get_invite_code() == invite_code) {
+            return entry.second.get();
+        }
+    }
+    return nullptr;
 }
 
-bool MatchesMonitor::has_match(const std::string& code) const {
+bool MatchesMonitor::has_match(const std::string& code) {
     std::lock_guard<std::mutex> lock(mtx);
     return matches.count(code) != 0;
 }
 
-bool MatchesMonitor::has_invite_code(const std::string& invite_code) const {
+bool MatchesMonitor::has_invite_code(const std::string& invite_code) {
     std::lock_guard<std::mutex> lock(mtx);
     return find_match_by_invite_code_locked(invite_code) != nullptr;
 }
