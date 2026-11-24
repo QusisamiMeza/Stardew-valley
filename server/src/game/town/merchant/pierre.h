@@ -34,6 +34,7 @@ private:
     std::vector<CatalogItem> seed_catalog;
     std::unordered_map<std::string, ItemType> sell_aliases;
     std::unordered_map<ItemType, uint32_t> default_crop_prices;
+    std::unordered_map<ItemType, uint32_t> default_seed_prices;
 
     std::unordered_map<ItemType, ItemPrices> prices;
     std::unordered_map<std::string, MerchantCommandHandler> command_handlers;
@@ -42,6 +43,7 @@ private:
     void register_sell_aliases();
     void initialize_seed_catalog();
     void initialize_crop_prices();
+    void initialize_seed_prices();
 
     std::optional<ItemType> find_seed(const std::string& alias) const;
     std::optional<ItemType> find_sell_item(const std::string& alias) const;
