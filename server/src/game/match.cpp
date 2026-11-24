@@ -45,6 +45,10 @@ std::string Match::player_name_for_user(const std::string& username) const {
     return clients.player_name_for_user(username);
 }
 
+PlayerAppearance Match::player_appearance_for_user(const std::string& username) const {
+    return clients.player_appearance_for_user(username);
+}
+
 bool Match::is_user_connected(const std::string& username) const {
     return clients.is_user_connected(username);
 }
@@ -68,8 +72,9 @@ void Match::join() {
 }
 
 JoinStatus Match::reserve_client(std::unique_ptr<ClientHandler>& handler,
-                                 const std::string& username, const std::string& player_name) {
-    return clients.reserve_client(handler, username, player_name);
+                                 const std::string& username, const std::string& player_name,
+                                 const PlayerAppearance& appearance) {
+    return clients.reserve_client(handler, username, player_name, appearance);
 }
 
 void Match::enqueue(const GameCommand& command) { input_queue.push(command); }
@@ -137,8 +142,7 @@ void Match::broadcast_community_center_status(const CommunityCenterStatus& statu
     clients.broadcast_to_playing(ServerMessage(status));
 }
 
-void Match::send_community_center_status(uint32_t client_id,
-                                         const CommunityCenterStatus& status) {
+void Match::send_community_center_status(uint32_t client_id, const CommunityCenterStatus& status) {
     clients.send(client_id, ServerMessage(status));
 }
 

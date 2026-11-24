@@ -17,6 +17,7 @@ struct GameInfo {
     PlayerAppearance owner_appearance{};
     bool multiplayer = false;
     std::string player_name;
+    PlayerAppearance player_appearance{};
 };
 
 struct GameList {

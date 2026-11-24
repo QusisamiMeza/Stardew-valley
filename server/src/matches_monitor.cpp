@@ -74,7 +74,8 @@ JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const Creat
                                     saves, std::move(initial_save), payload.username, config);
     Match* match = new_match.get();
 
-    JoinStatus status = match->reserve_client(handler, payload.username, payload.player_name);
+    JoinStatus status = match->reserve_client(handler, payload.username, payload.player_name,
+                                              payload.appearance);
 
     if (status == JoinStatus::SUCCESS) {
         matches.emplace(payload.game_name, std::move(new_match));
@@ -100,7 +101,8 @@ JoinStatus MatchesMonitor::transfer_client_to_match_locked(uint32_t client_id, M
     auto handler = std::move(it_client->second);
     lobby_clients.erase(it_client);
 
-    JoinStatus status = match.reserve_client(handler, payload.username, payload.player_name);
+    JoinStatus status = match.reserve_client(handler, payload.username, payload.player_name,
+                                             payload.appearance);
     if (status == JoinStatus::SUCCESS) {
         match.enqueue(GameCommand{
                 client_id,
@@ -211,6 +213,7 @@ std::vector<GameInfo> MatchesMonitor::list(const std::string& username,
         }
         GameInfo info = match->get_game_info();
         info.player_name = match->player_name_for_user(username);
+        info.player_appearance = match->player_appearance_for_user(username);
         merged_games[code] = std::move(info);
     }
 
@@ -230,6 +233,7 @@ bool MatchesMonitor::save_has_user(const GameSave& save, const std::string& user
     if (!save.owner_username.empty() && save.owner_username == username) {
         return true;
     }
+    // cppcheck-suppress useStlAlgorithm
     for (const auto& player: save.players) {
         if (player.username == username) {
             return true;
@@ -244,6 +248,7 @@ std::string MatchesMonitor::save_player_name(const GameSave& save,
         return "";
     }
     for (const auto& player: save.players) {
+        // cppcheck-suppress useStlAlgorithm
         if (player.username == username) {
             return player.name;
         }
@@ -254,6 +259,23 @@ std::string MatchesMonitor::save_player_name(const GameSave& save,
     return "";
 }
 
+PlayerAppearance MatchesMonitor::save_player_appearance(const GameSave& save,
+                                                        const std::string& username) const {
+    if (username.empty()) {
+        return PlayerAppearance{};
+    }
+    for (const auto& player: save.players) {
+        // cppcheck-suppress useStlAlgorithm
+        if (player.username == username) {
+            return player.appearance;
+        }
+    }
+    if (!save.owner_username.empty() && save.owner_username == username) {
+        return save.owner_appearance;
+    }
+    return PlayerAppearance{};
+}
+
 GameInfo MatchesMonitor::build_game_info(const GameSave& save, const std::string& username) const {
     GameInfo info;
     info.game_name = save.game_name;
@@ -261,6 +283,7 @@ GameInfo MatchesMonitor::build_game_info(const GameSave& save, const std::string
     info.owner_appearance = save.owner_appearance;
     info.multiplayer = save.multiplayer;
     info.player_name = save_player_name(save, username);
+    info.player_appearance = save_player_appearance(save, username);
     return info;
 }
 
