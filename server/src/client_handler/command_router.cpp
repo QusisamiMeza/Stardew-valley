@@ -6,23 +6,23 @@ CommandRouter::CommandRouter(Queue<LobbyCommand>& lobby_queue):
         lobby_queue(lobby_queue), game_queue(nullptr), mode(Mode::LOBBY) {}
 
 void CommandRouter::enter_game(Queue<GameCommand>& new_game_queue) {
-    game_queue.store(&new_game_queue, std::memory_order_release);
-    mode.store(Mode::GAME, std::memory_order_release);
+    game_queue = &new_game_queue;
+    mode = Mode::GAME;
 }
 
 void CommandRouter::route_lobby(LobbyCommand&& command) {
-    if (mode.load(std::memory_order_acquire) != Mode::LOBBY) {
+    if (mode != Mode::LOBBY) {
         return;
     }
     lobby_queue.push(command);
 }
 
 void CommandRouter::route_game(GameCommand&& command) {
-    if (mode.load(std::memory_order_acquire) != Mode::GAME) {
+    if (mode != Mode::GAME) {
         return;
     }
 
-    Queue<GameCommand>* queue = game_queue.load(std::memory_order_acquire);
+    Queue<GameCommand>* queue = game_queue.load();
     if (queue == nullptr) {
         return;
     }

@@ -45,12 +45,12 @@ JoinStatus ClientsMonitor::reserve_client(std::unique_ptr<ClientHandler>& handle
         return JoinStatus::PLAYER_NAME_TAKEN;
     }
 
-    for (const auto& [client_id, pending]: pending_joins) {
-        (void)client_id;
-        if (pending.player_name == player_name) {
+    // cppcheck-suppress useStlAlgorithm
+    for (const auto& entry: pending_joins) {
+        if (entry.second.player_name == player_name) {
             return JoinStatus::PLAYER_NAME_TAKEN;
         }
-        if (!username.empty() && pending.username == username) {
+        if (!username.empty() && entry.second.username == username) {
             return JoinStatus::PLAYER_NAME_TAKEN;
         }
     }
@@ -152,7 +152,8 @@ void ClientsMonitor::broadcast_to_playing(const ServerMessage& message) {
     }
 }
 
-std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
+std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead(
+        std::vector<std::string>& dead_users) {
     std::lock_guard<std::mutex> lock(mtx);
 
     std::vector<std::unique_ptr<ClientHandler>> dead;
@@ -163,7 +164,14 @@ std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
         }
 
         const uint32_t client_id = it->first;
-        pending_joins.erase(client_id);
+        std::string dead_username;
+
+        auto pending_it = pending_joins.find(client_id);
+        if (pending_it != pending_joins.end()) {
+            dead_username = pending_it->second.username;
+            pending_joins.erase(pending_it);
+        }
+
         playing_clients.erase(client_id);
 
         auto name_it = name_by_client.find(client_id);
@@ -174,8 +182,15 @@ std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
 
         auto user_it = user_by_client.find(client_id);
         if (user_it != user_by_client.end()) {
+            if (dead_username.empty()) {
+                dead_username = user_it->second;
+            }
             joined_users.erase(user_it->second);
             user_by_client.erase(user_it);
+        }
+
+        if (!dead_username.empty()) {
+            dead_users.push_back(std::move(dead_username));
         }
 
         dead.push_back(std::move(it->second));
@@ -185,44 +200,59 @@ std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
     return dead;
 }
 
+std::vector<std::unique_ptr<ClientHandler>> ClientsMonitor::reap_dead() {
+    std::vector<std::string> unused_users;
+    return reap_dead(unused_users);
+}
+
+std::vector<std::string> ClientsMonitor::connected_users() {
+    std::lock_guard<std::mutex> lock(mtx);
+    std::vector<std::string> user_list;
+    user_list.reserve(user_by_client.size());
+    for (const auto& entry: user_by_client) {
+        if (!entry.second.empty()) {
+            user_list.push_back(entry.second);
+        }
+    }
+    return user_list;
+}
+
 void ClientsMonitor::stop_all() {
     std::lock_guard<std::mutex> lock(mtx);
 
-    for (auto& [client_id, client]: clients) {
-        (void)client_id;
-        client->stop();
+    for (auto& entry: clients) {
+        entry.second->stop();
     }
 }
 
 void ClientsMonitor::join_all() {
     std::lock_guard<std::mutex> lock(mtx);
 
-    for (auto& [client_id, client]: clients) {
-        (void)client_id;
-        client->join();
+    for (auto& entry: clients) {
+        entry.second->join();
     }
 }
 
-std::size_t ClientsMonitor::client_count() const {
+std::size_t ClientsMonitor::client_count() {
     std::lock_guard<std::mutex> lock(mtx);
     return clients.size();
 }
 
-bool ClientsMonitor::is_full() const {
+bool ClientsMonitor::is_full() {
     std::lock_guard<std::mutex> lock(mtx);
     return playing_clients.size() + pending_joins.size() >= max_players;
 }
 
-bool ClientsMonitor::has_player_name(const std::string& name) const {
+bool ClientsMonitor::has_player_name(const std::string& name) {
     std::lock_guard<std::mutex> lock(mtx);
 
     if (joined_names.count(name) != 0) {
         return true;
     }
 
-    for (const auto& [client_id, pending]: pending_joins) {
-        (void)client_id;
-        if (pending.player_name == name) {
+    // cppcheck-suppress useStlAlgorithm
+    for (const auto& entry: pending_joins) {
+        if (entry.second.player_name == name) {
             return true;
         }
     }
@@ -230,7 +260,7 @@ bool ClientsMonitor::has_player_name(const std::string& name) const {
     return false;
 }
 
-bool ClientsMonitor::has_user(const std::string& username) const {
+bool ClientsMonitor::has_user(const std::string& username) {
     std::lock_guard<std::mutex> lock(mtx);
     if (!owner_user_val.empty() && owner_user_val == username) {
         return true;
@@ -243,7 +273,7 @@ bool ClientsMonitor::has_user(const std::string& username) const {
     return false;
 }
 
-std::string ClientsMonitor::player_name_for_user(const std::string& username) const {
+std::string ClientsMonitor::player_name_for_user(const std::string& username) {
     std::lock_guard<std::mutex> lock(mtx);
 
     for (const auto& [player_name, user]: saved_player_users) {
@@ -259,11 +289,12 @@ std::string ClientsMonitor::player_name_for_user(const std::string& username) co
     return "";
 }
 
-PlayerAppearance ClientsMonitor::player_appearance_for_user(const std::string& username) const {
+PlayerAppearance ClientsMonitor::player_appearance_for_user(const std::string& username) {
     std::lock_guard<std::mutex> lock(mtx);
 
-    for (const auto& [player_name, user]: saved_player_users) {
-        if (user == username) {
+    // cppcheck-suppress useStlAlgorithm
+    for (const auto& entry: saved_player_users) {
+        if (entry.second == username) {
             auto it = player_appearances.find(username);
             if (it != player_appearances.end()) {
                 return it->second;
@@ -282,17 +313,17 @@ PlayerAppearance ClientsMonitor::player_appearance_for_user(const std::string& u
     return PlayerAppearance{};
 }
 
-bool ClientsMonitor::is_user_connected(const std::string& username) const {
+bool ClientsMonitor::is_user_connected(const std::string& username) {
     std::lock_guard<std::mutex> lock(mtx);
     return joined_users.count(username) != 0;
 }
 
-bool ClientsMonitor::is_multiplayer() const {
+bool ClientsMonitor::is_multiplayer() {
     std::lock_guard<std::mutex> lock(mtx);
     return multiplayer_mode;
 }
 
-bool ClientsMonitor::is_owner(uint32_t client_id) const {
+bool ClientsMonitor::is_owner(uint32_t client_id) {
     std::lock_guard<std::mutex> lock(mtx);
     auto it = user_by_client.find(client_id);
     if (it != user_by_client.end() && !owner_user_val.empty()) {
@@ -310,12 +341,12 @@ void ClientsMonitor::enable_multiplayer() {
     multiplayer_mode = true;
 }
 
-std::string ClientsMonitor::owner_name() const {
+std::string ClientsMonitor::owner_name() {
     std::lock_guard<std::mutex> lock(mtx);
     return owner_name_val;
 }
 
-std::string ClientsMonitor::owner_username() const {
+std::string ClientsMonitor::owner_username() {
     std::lock_guard<std::mutex> lock(mtx);
     return owner_user_val;
 }

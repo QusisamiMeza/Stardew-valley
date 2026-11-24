@@ -56,6 +56,10 @@ void CreateGameScreen::onNextClicked() {
         showError("Enter a game name");
         return;
     }
+    if (gameName.contains('/') || gameName.contains('\\') || gameName.contains("..")) {
+        showError("Game name cannot contain '/', '\\' or '..'");
+        return;
+    }
     QListWidgetItem* world = selectedWorld();
     if (!world) {
         showError("Choose a world");

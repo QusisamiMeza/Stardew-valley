@@ -5,6 +5,7 @@ add_library(server_core STATIC
     src/map_registry.cpp
     src/matches_monitor.cpp
     src/server.cpp
+    src/users_monitor.cpp
     src/client_handler/client_handler.cpp
     src/client_handler/command_router.cpp
     src/client_handler/receiver.cpp
@@ -68,6 +69,7 @@ add_library(server_core STATIC
     src/game/town/merchant/marnie.cpp
     src/game/town/merchant/pierre.cpp
     src/game/town/merchant/robin.cpp
+    src/persistence/game_save.cpp
     src/persistence/match_persistence_manager.cpp
     src/persistence/save_repository.cpp
     src/persistence/save_serializer.cpp

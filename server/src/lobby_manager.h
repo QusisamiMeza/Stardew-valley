@@ -5,6 +5,7 @@
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "../../common/queue.h"
 #include "../../common/socket.h"
@@ -15,12 +16,15 @@
 #include "invite_code_generator.h"
 #include "map_registry.h"
 #include "matches_monitor.h"
+#include "users_monitor.h"
+
+class Match;
 
 // Gestiona los clientes en la sala de espera y despacha los comandos del lobby.
 class LobbyManager: public Thread {
 public:
     LobbyManager(const MapRegistry& maps, std::shared_ptr<SaveRepository> saves,
-                 MatchesMonitor& monitor);
+                 MatchesMonitor& monitor, UsersMonitor& users, GameConfig game_config = {});
 
     // Registra un nuevo cliente entrante creando su ClientHandler apuntando a lobby_queue.
     void accept_client(Socket socket, uint32_t client_id);
@@ -38,6 +42,8 @@ private:
     const MapRegistry& maps;
     std::shared_ptr<SaveRepository> saves;
     MatchesMonitor& monitor;
+    UsersMonitor& users;
+    GameConfig config;
     Queue<LobbyCommand> lobby_queue;
     InviteCodeGenerator invite_codes;
 
@@ -48,6 +54,10 @@ private:
 
     std::optional<JoinStatus> resolve_join(uint32_t client_id, const JoinGame& payload);
     std::optional<JoinStatus> resolve_saved_join(uint32_t client_id, const JoinGame& payload);
+    std::unique_ptr<Match> build_new_match(const CreateGame& payload,
+                                           const std::string& invite_code, const Map& map,
+                                           const std::string& map_id) const;
+    std::unique_ptr<Match> build_match_candidate(GameSave loaded_save, const Map& map) const;
     JoinStatus join_loaded_save(uint32_t client_id, const JoinGame& payload, GameSave loaded_save);
     bool save_has_user(const GameSave& save, const std::string& username) const;
     std::string player_name_in_save(const GameSave& save, const std::string& username) const;
@@ -61,6 +71,8 @@ private:
     void handle_join_game(uint32_t client_id, const JoinGame& payload);
     void handle_list_worlds(uint32_t client_id, const ListWorlds& payload);
     void handle_list_games(uint32_t client_id, const ListGames& payload);
+
+    GameInfo build_game_info(const GameSave& save, const std::string& username) const;
 
     void send_join_response(uint32_t client_id, JoinStatus status, const std::string& code,
                             const std::string& map_name);

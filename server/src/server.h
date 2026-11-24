@@ -11,6 +11,7 @@
 #include "lobby_manager.h"
 #include "map_registry.h"
 #include "matches_monitor.h"
+#include "users_monitor.h"
 
 // Server: une el acceptor con el lobby y el monitor de partidas.
 class ServerApp {
@@ -33,6 +34,7 @@ private:
     MapRegistry maps;
     std::shared_ptr<SaveRepository> saves;
     GameConfig config;
+    UsersMonitor users;
     MatchesMonitor monitor;
     LobbyManager lobby;
     Acceptor acceptor;

@@ -14,6 +14,7 @@
 #include "../client_handler/game_command.h"
 #include "../client_handler/server_message.h"
 #include "../game_config.h"
+#include "../users_monitor.h"
 
 #include "clients_monitor.h"
 #include "game_loop.h"
@@ -25,17 +26,19 @@ public:
     // Inicializa la partida con el mapa base, nombre, código de invitación e ID del mapa.
     Match(Map initial_map, std::string game_name, std::string invite_code, std::string map_id,
           std::shared_ptr<SaveRepository> saves = nullptr, GameSave initial_save = {},
-          std::string owner_username = "", GameConfig game_config = {});
+          std::string owner_username = "", GameConfig game_config = {},
+          UsersMonitor* users = nullptr);
 
-    GameInfo get_game_info() const;
+    GameInfo get_game_info();
     const std::string& get_invite_code() const;
-    bool is_multiplayer() const;
-    std::string owner_name() const;
-    std::string owner_username() const;
-    bool has_user(const std::string& username) const;
-    std::string player_name_for_user(const std::string& username) const;
-    PlayerAppearance player_appearance_for_user(const std::string& username) const;
-    bool is_user_connected(const std::string& username) const;
+    const std::string& get_game_name() const;
+    bool is_multiplayer();
+    std::string owner_name();
+    std::string owner_username();
+    bool has_user(const std::string& username);
+    std::string player_name_for_user(const std::string& username);
+    PlayerAppearance player_appearance_for_user(const std::string& username);
+    bool is_user_connected(const std::string& username);
 
     // Inicia el hilo del ciclo de juego.
     void start();
@@ -61,10 +64,10 @@ public:
     const std::string& get_map_name() const;
 
     // Determina si la partida alcanzó el límite de jugadores.
-    bool is_full() const;
+    bool is_full();
 
     // Determina si un nombre de jugador ya está en uso en la partida.
-    bool has_player_name(const std::string& name) const;
+    bool has_player_name(const std::string& name);
 
     // Envía el estado del mundo a todos los jugadores activos.
     void broadcast(const WorldSnapshot& snapshot) override;
@@ -78,7 +81,7 @@ public:
                                       const CommunityCenterStatus& status) override;
 
     // Retorna la cantidad de clientes conectados.
-    std::size_t client_count() const;
+    std::size_t client_count();
 
     Match(const Match&) = delete;
     Match& operator=(const Match&) = delete;
@@ -89,6 +92,7 @@ private:
     std::string map_id;
     GameInfo game_info;
     GameConfig config;
+    UsersMonitor* users;
     Queue<GameCommand> input_queue;
     ClientsMonitor clients;
     GameLoop game_loop;

@@ -20,6 +20,8 @@
 #include "../server/src/client_handler/game_command.h"
 #include "../server/src/client_handler/lobby_command.h"
 #include "../server/src/game/clients_monitor.h"
+#include "../server/src/game/match.h"
+#include "../server/src/users_monitor.h"
 
 #include "client_protocol.h"
 #include "server.h"
@@ -27,14 +29,6 @@
 namespace {
 const char* const USER_A = "alice";
 const char* const USER_B = "bob";
-
-std::string hex_of(const std::string& input) {
-    std::ostringstream ss;
-    for (unsigned char c: input) {
-        ss << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(c);
-    }
-    return ss.str();
-}
 }  // namespace
 
 // Tests de FLUJO cliente<->servidor: un cliente que se conecta y manda algo,
@@ -1324,7 +1318,7 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
     const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
     ASSERT_NE(initial_map, nullptr);
 
-    MatchesMonitor monitor(std::make_shared<SaveRepository>(""));
+    MatchesMonitor monitor;
 
     Queue<LobbyCommand> test_queue;
     auto [server_side, client_side] = make_socket_pair(port);
@@ -1348,7 +1342,9 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
                            .appearance = {},
                            .game_code = saved.invite_code};
 
-    const JoinStatus status = monitor.join_loaded_match(1, payload, saved, *initial_map);
+    auto candidate = std::make_unique<Match>(*initial_map, saved.game_name, saved.invite_code,
+                                             saved.map_id, nullptr, saved, saved.owner_username);
+    const JoinStatus status = monitor.join_loaded_match(1, payload, candidate);
     EXPECT_EQ(status, JoinStatus::NOT_AUTHORIZED);
     EXPECT_FALSE(monitor.has_match(saved.game_name));
     EXPECT_FALSE(monitor.has_invite_code(saved.invite_code));
@@ -1356,6 +1352,191 @@ TEST_F(ServerFlowTest, UnauthorizedJoinToLoadedSaveDoesNotCreateMatch) {
     client_side.close();
     monitor.stop_all();
     monitor.join_all();
+}
+
+TEST_F(ServerFlowTest, JoinLoadedMatchByNameWhenAlreadyActiveJoinsExistingMatch) {
+    const char* port1 = "48241";
+    const char* port2 = "48242";
+
+    MapRegistry maps(TEST_MAPS_DIR);
+    const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
+    ASSERT_NE(initial_map, nullptr);
+
+    MatchesMonitor monitor;
+
+    Queue<LobbyCommand> test_queue;
+    auto [server1, client1] = make_socket_pair(port1);
+    auto [server2, client2] = make_socket_pair(port2);
+
+    monitor.add_lobby_client(1, std::make_unique<ClientHandler>(std::move(server1), 1, test_queue));
+    monitor.add_lobby_client(2, std::make_unique<ClientHandler>(std::move(server2), 2, test_queue));
+
+    GameSave saved;
+    saved.game_name = "partida-multi";
+    saved.invite_code = "INVITE01";
+    saved.map_id = DEFAULT_MAP_NAME;
+    saved.owner_username = "alice";
+    saved.owner_name = "alice";
+    saved.multiplayer = true;
+
+    PlayerSave p1;
+    p1.username = "alice";
+    p1.name = "alice";
+    saved.players.push_back(p1);
+
+    PlayerSave p2;
+    p2.username = "bob";
+    p2.name = "bob";
+    saved.players.push_back(p2);
+
+    // Cliente 1 carga la partida guardada con su propio candidato
+    const JoinGame payload1{.username = "alice",
+                            .player_name = "alice",
+                            .appearance = {},
+                            .game_code = saved.game_name};
+
+    auto candidate1 = std::make_unique<Match>(*initial_map, saved.game_name, saved.invite_code,
+                                              saved.map_id, nullptr, saved, saved.owner_username);
+    JoinStatus status1 = monitor.join_loaded_match(1, payload1, candidate1);
+    ASSERT_EQ(status1, JoinStatus::SUCCESS);
+    ASSERT_TRUE(monitor.has_match(saved.game_name));
+    // candidate1 fue movido al monitor (es nullptr ahora)
+    EXPECT_EQ(candidate1, nullptr);
+
+    // Cliente 2 intenta unirse con su propio candidato: la partida ya está activa por nombre.
+    // El candidato sobrante no debe haberse movido al monitor, se destruye aquí afuera del lock.
+    const JoinGame payload2{.username = "bob",
+                            .player_name = "bob",
+                            .appearance = {},
+                            .game_code = saved.game_name};
+
+    auto candidate2 = std::make_unique<Match>(*initial_map, saved.game_name, saved.invite_code,
+                                              saved.map_id, nullptr, saved, saved.owner_username);
+    JoinStatus status2 = monitor.join_loaded_match(2, payload2, candidate2);
+    EXPECT_EQ(status2, JoinStatus::SUCCESS);
+    // candidate2 no fue movido: sigue siendo no nulo (se destruye aquí, fuera del lock)
+    EXPECT_NE(candidate2, nullptr);
+
+    client1.close();
+    client2.close();
+    monitor.stop_all();
+    monitor.join_all();
+}
+
+TEST_F(ServerFlowTest, ConcurrentJoinLoadedMatchOnlyOneCreatesMatchOtherJoins) {
+    const char* port1 = "48251";
+    const char* port2 = "48252";
+
+    MapRegistry maps(TEST_MAPS_DIR);
+    const Map* initial_map = maps.find(DEFAULT_MAP_NAME);
+    ASSERT_NE(initial_map, nullptr);
+
+    MatchesMonitor monitor;
+
+    Queue<LobbyCommand> test_queue;
+    auto [server1, client1] = make_socket_pair(port1);
+    auto [server2, client2] = make_socket_pair(port2);
+
+    monitor.add_lobby_client(1, std::make_unique<ClientHandler>(std::move(server1), 1, test_queue));
+    monitor.add_lobby_client(2, std::make_unique<ClientHandler>(std::move(server2), 2, test_queue));
+
+    GameSave saved;
+    saved.game_name = "partida-concurrente";
+    saved.invite_code = "CONC01";
+    saved.map_id = DEFAULT_MAP_NAME;
+    saved.owner_username = "alice";
+    saved.owner_name = "alice";
+    saved.multiplayer = true;
+
+    PlayerSave p1;
+    p1.username = "alice";
+    p1.name = "alice";
+    saved.players.push_back(p1);
+
+    PlayerSave p2;
+    p2.username = "bob";
+    p2.name = "bob";
+    saved.players.push_back(p2);
+
+    const JoinGame payload1{.username = "alice",
+                            .player_name = "alice",
+                            .appearance = {},
+                            .game_code = saved.game_name};
+    const JoinGame payload2{.username = "bob",
+                            .player_name = "bob",
+                            .appearance = {},
+                            .game_code = saved.game_name};
+
+    auto candidate1 = std::make_unique<Match>(*initial_map, saved.game_name, saved.invite_code,
+                                              saved.map_id, nullptr, saved, saved.owner_username);
+    auto candidate2 = std::make_unique<Match>(*initial_map, saved.game_name, saved.invite_code,
+                                              saved.map_id, nullptr, saved, saved.owner_username);
+
+    std::promise<void> ready_promise;
+    std::shared_future<void> ready_future(ready_promise.get_future());
+
+    JoinStatus status1 = JoinStatus::GAME_NOT_FOUND;
+    JoinStatus status2 = JoinStatus::GAME_NOT_FOUND;
+
+    std::thread t1([&]() {
+        ready_future.wait();
+        status1 = monitor.join_loaded_match(1, payload1, candidate1);
+    });
+
+    std::thread t2([&]() {
+        ready_future.wait();
+        status2 = monitor.join_loaded_match(2, payload2, candidate2);
+    });
+
+    ready_promise.set_value();
+    t1.join();
+    t2.join();
+
+    EXPECT_EQ(status1, JoinStatus::SUCCESS);
+    EXPECT_EQ(status2, JoinStatus::SUCCESS);
+    EXPECT_TRUE(monitor.has_match(saved.game_name));
+
+    // Exactamente uno de los dos candidatos fue movido al mapa interno y el otro sobrevivió intacto
+    const bool candidate1_moved = (candidate1 == nullptr);
+    const bool candidate2_moved = (candidate2 == nullptr);
+    EXPECT_TRUE(candidate1_moved ^ candidate2_moved);
+
+    client1.close();
+    client2.close();
+    monitor.stop_all();
+    monitor.join_all();
+}
+
+TEST_F(ServerFlowTest, ClientFailingJoinStaysInLobbyAndCanJoinAnotherGame) {
+    const char* port = "48253";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    const std::string username = "carlos";
+
+    auto client = connect_client(port);
+    ASSERT_NE(client, nullptr);
+
+    // Intenta unirse a un código inexistente: debe fallar con GAME_NOT_FOUND
+    client->send_join_game(JoinGame{
+            .username = username,
+            .player_name = "carlos",
+            .appearance = {},
+            .game_code = "INEXISTENTE",
+    });
+    ASSERT_EQ(client->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    const JoinResponse fail_resp = client->receive_join_response();
+    EXPECT_EQ(fail_resp.status, JoinStatus::GAME_NOT_FOUND);
+
+    // Como sigue en el lobby y su sesión fue liberada correctamente (logout),
+    // ahora debe poder crear una partida nueva sin recibir USER_ALREADY_CONNECTED
+    ASSERT_TRUE(create_client(*client, "carlos", "partida-recuperada", DEFAULT_MAP_NAME, true,
+                              username));
+
+    client->close();
+    server.stop();
+    server.join();
 }
 
 // Usuario B no puede usurpar el personaje de Usuario A ingresando su nombre.
@@ -1426,7 +1607,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     }
 
     // Se guardo un save con nombre, y NO quedo el archivo fantasma ".toml".
-    EXPECT_TRUE(std::filesystem::exists(saves_dir / (hex_of(game_name) + ".toml")));
+    EXPECT_TRUE(std::filesystem::exists(saves_dir / (game_name + ".toml")));
     EXPECT_FALSE(std::filesystem::exists(saves_dir / ".toml"));
 
     const char* port2 = "48031";
@@ -1469,13 +1650,12 @@ TEST_F(ServerFlowTest, MultiplayerSavedGameListsAndLoadsOwnCharacter) {
                                             ("stardew_e2e_multi_" + std::to_string(::getpid()));
     std::filesystem::remove_all(saves_dir);
 
-    const char* port1 = "48032";
-    const char* port2 = "48033";
     const std::string game_name = "coop-guardada";
     const PlayerAppearance bob_appearance{.hat = 3, .hair = 5, .shirt = 7, .pants = 2};
     std::string saved_invite_code;
 
     {
+        const char* port1 = "48032";
         ServerApp server(port1, TEST_MAPS_DIR, saves_dir.string());
         server.start();
 
@@ -1499,6 +1679,7 @@ TEST_F(ServerFlowTest, MultiplayerSavedGameListsAndLoadsOwnCharacter) {
     }
 
     {
+        const char* port2 = "48033";
         ServerApp server(port2, TEST_MAPS_DIR, saves_dir.string());
         server.start();
 
@@ -1653,13 +1834,13 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
     std::filesystem::remove_all(saves_dir);
     std::filesystem::create_directories(saves_dir);
 
-    const char* port1 = "48046";
     const std::string username_a = "alice";
     const std::string username_b = "bob";
     const std::string game_name = "mp-persist-game";
     std::string saved_code;
 
     {
+        const char* port1 = "48046";
         ServerApp server(port1, TEST_MAPS_DIR, saves_dir.string());
         server.start();
 
@@ -1697,8 +1878,8 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
         ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
     }
 
-    const char* port2 = "48047";
     {
+        const char* port2 = "48047";
         ServerApp server2(port2, TEST_MAPS_DIR, saves_dir.string());
         server2.start();
 
@@ -1723,4 +1904,27 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
     }
 
     std::filesystem::remove_all(saves_dir);
+}
+
+TEST_F(ServerFlowTest, CreateGameWithInvalidPathCharactersIsRejected) {
+    const char* port = "48260";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client = connect_client(port);
+
+    client->send_create_game(CreateGame{.username = "user_a",
+                                        .player_name = "alice",
+                                        .appearance = {},
+                                        .game_name = "../../hack",
+                                        .map_name = DEFAULT_MAP_NAME,
+                                        .multiplayer = false});
+    ASSERT_EQ(client->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(client->receive_join_response().status, JoinStatus::INVALID_NAME);
+
+    // Puede crear luego con un nombre valido sin problemas
+    EXPECT_TRUE(create_client(*client, "alice", "granja_valida"));
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }

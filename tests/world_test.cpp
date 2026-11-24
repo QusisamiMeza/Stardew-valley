@@ -1730,7 +1730,9 @@ TEST_F(WorldTest, LoadingUnconsciousPlayerStaysUnconsciousUntilDayEnds) {
     save.name = "pelusito";
     save.username = "bruno";
     save.zone_id = default_map::ZONE_DUNGEON_LEVEL_1;
-    save.pos_x = 2.5f;
+    // Usamos la posicion de llegada del portal (tile reservado: nunca puede
+    // tener una roca mineral spawnada), para que el test no sea flaky.
+    save.pos_x = 1.5f;
     save.pos_y = 2.5f;
     save.health_current = 0;
     save.health_max = 100;
@@ -1745,7 +1747,7 @@ TEST_F(WorldTest, LoadingUnconsciousPlayerStaysUnconsciousUntilDayEnds) {
     ASSERT_NE(player, nullptr);
     EXPECT_TRUE(player->is_unconscious());
     EXPECT_EQ(player->zone_id(), default_map::ZONE_DUNGEON_LEVEL_1);
-    EXPECT_FLOAT_EQ(player->position().x, 2.5f);
+    EXPECT_FLOAT_EQ(player->position().x, 1.5f);
     EXPECT_FLOAT_EQ(player->position().y, 2.5f);
     EXPECT_EQ(player->to_snapshot().health_percent, 0u);
     EXPECT_EQ(player->to_snapshot().energy_percent, 0u);
@@ -1770,7 +1772,7 @@ TEST_F(WorldTest, LoadingUnconsciousPlayerWithConsciousTeammateDoesNotEndDayEarl
     save.name = "pelusito";
     save.username = "bruno";
     save.zone_id = default_map::ZONE_DUNGEON_LEVEL_1;
-    save.pos_x = 2.5f;
+    save.pos_x = 1.5f;
     save.pos_y = 2.5f;
     save.health_current = 0;
     save.health_max = 100;
