@@ -87,6 +87,12 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
         return;
     }
 
+    // Defensa extra: un save viejo podria traer tierra labrada con un mueble
+    // encima. No se siembra debajo de un mueble aunque la celda este labrada.
+    if (farm.furniture_at(zone.id(), tile) != nullptr) {
+        return;
+    }
+
     // No se planta encima de lo que ya esta creciendo.
     if (farm.crop_at(tile) != CropType::NONE) {
         return;

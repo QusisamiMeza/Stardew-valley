@@ -1,8 +1,36 @@
+#include <stdexcept>
 #include <string>
 
 #include <gtest/gtest.h>
 
+#include "game/town/bundle.h"
+#include "game/town/community_center.h"
+#include "game/world.h"
+#include "map/map_parser.h"
+#include "persistence/match_persistence_manager.h"
 #include "persistence/save_serializer.h"
+
+#ifndef TEST_MAPS_DIR
+#define TEST_MAPS_DIR "tests/maps"
+#endif
+
+namespace {
+
+class PersistenceIntegrationTest: public ::testing::Test {
+protected:
+    // Vive mas que cada World del test: World guarda una referencia.
+    GameEventLog event_log;
+    MapParser parser;
+
+    Map load_default_map() { return parser.load(std::string(TEST_MAPS_DIR) + "/default.toml"); }
+
+    std::string robin_catalog(World& world) {
+        return world.get_town().find_merchant("robin")->handle_command(*world.player(1),
+                                                                       "/consultar_catalogo", "");
+    }
+};
+
+}  // namespace
 
 TEST(SaveSerializerTest, RoundTripPreservesSaveData) {
     GameSave save;
@@ -121,11 +149,27 @@ TEST(SaveSerializerTest, ValidatesCorruptEnumsAndNumbers) {
     std::string corrupt_toml = R"(
 version = 1
 game_name = "Test"
+invite_code = "ABC123"
 map_id = "default"
+owner_username = "Tester"
 owner_name = "Tester"
 multiplayer = false
+current_day = 1
+robin_page = 0
+market_bonus_active = false
+market_bonus_pending = false
+chests = []
+furniture = []
+bundles = []
+
+[owner_appearance]
+hat = 0
+hair = 0
+shirt = 0
+pants = 0
 
 [[players]]
+username = "Tester"
 name = "Tester"
 pos_x = 0.0
 pos_y = 0.0
@@ -137,10 +181,18 @@ energy_current = 500000
 energy_max = 500000
 gold = 500000000000000
 equipped_slot = 999
+bed_slot = -1
+
+[players.appearance]
+hat = 0
+hair = 0
+shirt = 0
+pants = 0
 
 [[players.inventory]]
 type = 250
 quantity = 9999
+quality = 999
 
 [[farm_tiles]]
 tile_x = 70000
@@ -148,11 +200,15 @@ tile_y = 70000
 waterings_today = 400
 crop = 123
 days_growing = 500
+late_waterings = 400
+days_ready = 400
 
 [[animals]]
 type = 250
 days_since_product = 999
-days_growing = 500
+pos_x = 0.0
+pos_y = 0.0
+zone_id = 0
 )";
 
     SaveSerializer serializer;
@@ -177,37 +233,6 @@ days_growing = 500
     EXPECT_TRUE(restored.animals.empty());              // tipo invalido: se descarta
     EXPECT_EQ(restored.farm_tiles[0].days_growing, 0);  // uint8 fallback
     EXPECT_EQ(restored.farm_tiles[0].waterings_today, 0);
-}
-
-// Un save escrito antes de la calidad no trae las deudas de cuidado. Se leen en
-// cero, que es la deuda de una planta impecable: el default mas benevolo, y el
-// unico que no inventa descuido que el jugador no cometio.
-TEST(SaveSerializerTest, ASaveWithoutTheCareDebtReadsItAsZero) {
-    const std::string old_toml = R"(
-version = 1
-game_name = "Vieja"
-map_id = "default"
-owner_name = "Farmer"
-multiplayer = false
-
-[[farm_tiles]]
-tile_x = 4
-tile_y = 5
-waterings_today = 1
-crop = 1
-days_growing = 2
-)";
-
-    SaveSerializer serializer;
-    const GameSave restored = serializer.deserialize(old_toml);
-
-    ASSERT_EQ(restored.farm_tiles.size(), 1u);
-    // Lo que si estaba se lee igual que siempre.
-    EXPECT_EQ(restored.farm_tiles[0].days_growing, 2);
-    EXPECT_EQ(restored.farm_tiles[0].waterings_today, 1);
-    // Y lo que falta no queda en basura.
-    EXPECT_EQ(restored.farm_tiles[0].late_waterings, 0);
-    EXPECT_EQ(restored.farm_tiles[0].days_ready, 0);
 }
 
 TEST(SaveSerializerTest, RoundTripPreservesChestsSlotBySlot) {
@@ -265,19 +290,6 @@ TEST(SaveSerializerTest, AChestInThePlayerInventorySurvivesTheSave) {
     EXPECT_EQ(restored.players[0].inventory[0].quantity, 1);
 }
 
-TEST(SaveSerializerTest, ASaveWithoutChestsReadsNone) {
-    const std::string old_toml = R"(
-version = 1
-game_name = "Vieja"
-map_id = "default"
-owner_name = "Farmer"
-multiplayer = false
-)";
-
-    SaveSerializer serializer;
-    EXPECT_TRUE(serializer.deserialize(old_toml).chests.empty());
-}
-
 TEST(SaveSerializerTest, RoundTripPreservesFurniture) {
     GameSave save;
     save.game_name = "ConMuebles";
@@ -311,17 +323,118 @@ TEST(SaveSerializerTest, RoundTripPreservesFurniture) {
     EXPECT_EQ(restored.furniture[1].object_id, 24u);
 }
 
-TEST(SaveSerializerTest, ASaveWithoutFurnitureReadsNone) {
-    const std::string old_toml = R"(
-version = 1
-game_name = "Vieja"
-map_id = "default"
-owner_name = "Farmer"
-multiplayer = false
-)";
+TEST(SaveSerializerTest, RoundTripPreservesDayRobinPageAndMarketBonus) {
+    GameSave save;
+    save.current_day = 7;
+    save.robin_page = 1;
+    save.market_bonus_active = true;
+    save.market_bonus_pending = true;
 
     SaveSerializer serializer;
-    EXPECT_TRUE(serializer.deserialize(old_toml).furniture.empty());
+    const GameSave restored = serializer.deserialize(serializer.serialize(save));
+
+    EXPECT_EQ(restored.current_day, 7);
+    EXPECT_EQ(restored.robin_page, 1);
+    EXPECT_TRUE(restored.market_bonus_active);
+    EXPECT_TRUE(restored.market_bonus_pending);
+}
+
+TEST(SaveSerializerTest, RejectsSaveMissingARequiredKey) {
+    GameSave save;
+    save.game_name = "SinDia";
+    SaveSerializer serializer;
+    std::string toml_str = serializer.serialize(save);
+
+    // Un save que no tiene todas las claves que serialize escribe se descarta.
+    const std::string without_day = R"(
+version = 1
+game_name = "SinDia"
+invite_code = ""
+map_id = ""
+owner_username = ""
+owner_name = ""
+multiplayer = false
+robin_page = 0
+market_bonus_active = false
+market_bonus_pending = false
+players = []
+farm_tiles = []
+animals = []
+chests = []
+furniture = []
+bundles = []
+
+[owner_appearance]
+hat = 0
+hair = 0
+shirt = 0
+pants = 0
+)";
+
+    EXPECT_THROW(serializer.deserialize(without_day), std::runtime_error);
+    EXPECT_EQ(serializer.deserialize(toml_str).current_day, 1u);
+}
+
+TEST_F(PersistenceIntegrationTest, DayAndRobinPageSurviveRestart) {
+    World original(load_default_map(), event_log);
+    original.add_player(1, "Ana");
+    const std::string catalog_day_one = robin_catalog(original);
+
+    original.advance_day();
+    ASSERT_EQ(original.current_day(), 2u);
+    const std::string catalog_day_two = robin_catalog(original);
+    ASSERT_NE(catalog_day_one, catalog_day_two);
+    EXPECT_NE(catalog_day_two.find("florero"), std::string::npos);
+
+    MatchPersistenceManager manager(nullptr);
+    const GameSave save = manager.build_save(GameSave{}, original, {}, "partida");
+    SaveSerializer serializer;
+    const GameSave restored_metadata = serializer.deserialize(serializer.serialize(save));
+
+    World restored(load_default_map(), event_log);
+    restored.add_player(1, "Ana");
+    restored.restore_day(restored_metadata.current_day);
+    restored.restore_robin_page(restored_metadata.robin_page);
+
+    EXPECT_EQ(restored.current_day(), 2u);
+    EXPECT_EQ(robin_catalog(restored), catalog_day_two);
+}
+
+TEST_F(PersistenceIntegrationTest, MarketBonusSurvivesRestartAndExpiresNextDay) {
+    World original(load_default_map(), event_log);
+    original.add_player(1, "Ana");
+    CommunityRewardContext context = original.create_reward_context();
+    original.get_town().get_community_center().donate_gold(10000, context);
+    ASSERT_FALSE(original.get_town().is_market_bonus_active());
+    original.advance_day();
+    ASSERT_TRUE(original.get_town().is_market_bonus_active());
+
+    MatchPersistenceManager manager(nullptr);
+    const GameSave save = manager.build_save(GameSave{}, original, {}, "partida");
+    SaveSerializer serializer;
+    const GameSave restored_metadata = serializer.deserialize(serializer.serialize(save));
+
+    World restored(load_default_map(), event_log);
+    restored.add_player(1, "Ana");
+    restored.restore_day(restored_metadata.current_day);
+    restored.restore_robin_page(restored_metadata.robin_page);
+    restored.restore_market_bonus_state(restored_metadata.market_bonus_active,
+                                        restored_metadata.market_bonus_pending);
+
+    ASSERT_TRUE(restored.get_town().is_market_bonus_active());
+    Player* player = restored.player(1);
+    ASSERT_NE(player, nullptr);
+    Merchant* clint = restored.get_town().find_merchant("clint");
+    ASSERT_NE(clint, nullptr);
+    ASSERT_EQ(player->add_item(ItemType::COAL, 1), 0u);
+    EXPECT_NE(clint->handle_command(*player, "/vender", "carbon 1").find("20 de oro"),
+              std::string::npos);
+
+    restored.advance_day();
+    EXPECT_FALSE(restored.get_town().is_market_bonus_active());
+    ASSERT_EQ(player->add_item(ItemType::COAL, 1), 0u);
+    EXPECT_NE(clint->handle_command(*player, "/vender", "carbon 1").find("10 de oro"),
+              std::string::npos);
 }
 
 TEST(SaveSerializerTest, RoundTripPreservesSeedsProductsAndFurnitureInInventory) {
@@ -348,4 +461,116 @@ TEST(SaveSerializerTest, RoundTripPreservesSeedsProductsAndFurnitureInInventory)
     EXPECT_EQ(restored.players[0].inventory[1].type, ItemType::PUMPKIN);
     EXPECT_EQ(restored.players[0].inventory[1].quality, 2);
     EXPECT_EQ(restored.players[0].inventory[2].type, ItemType::FURNITURE_LAMP);
+}
+
+TEST(SaveSerializerTest, RoundTripPreservesBundleProgress) {
+    GameSave save;
+    save.game_name = "Bundles";
+
+    BundleSave crops;
+    crops.type = BundleType::CROPS;
+    crops.requirements.push_back(BundleRequirementSave{ItemType::STRAWBERRY, 2});
+    save.bundles.push_back(crops);
+
+    BundleSave money;
+    money.type = BundleType::MONEY;
+    money.donated_gold = 4000;
+    save.bundles.push_back(money);
+
+    BundleSave combat;
+    combat.type = BundleType::COMBAT;
+    combat.skeletons_completed = true;
+    combat.skull_completed = true;
+    save.bundles.push_back(combat);
+
+    SaveSerializer serializer;
+    const GameSave restored = serializer.deserialize(serializer.serialize(save));
+
+    ASSERT_EQ(restored.bundles.size(), 3u);
+
+    EXPECT_EQ(restored.bundles[0].type, BundleType::CROPS);
+    ASSERT_EQ(restored.bundles[0].requirements.size(), 1u);
+    EXPECT_EQ(restored.bundles[0].requirements[0].item_type, ItemType::STRAWBERRY);
+    EXPECT_EQ(restored.bundles[0].requirements[0].donated, 2u);
+
+    EXPECT_EQ(restored.bundles[1].type, BundleType::MONEY);
+    EXPECT_EQ(restored.bundles[1].donated_gold, 4000u);
+
+    EXPECT_EQ(restored.bundles[2].type, BundleType::COMBAT);
+    EXPECT_TRUE(restored.bundles[2].skeletons_completed);
+    EXPECT_FALSE(restored.bundles[2].vampires_completed);
+    EXPECT_TRUE(restored.bundles[2].skull_completed);
+}
+
+TEST(SaveSerializerTest, RejectsSaveMissingBundles) {
+    GameSave save;
+    save.game_name = "SinBundles";
+    SaveSerializer serializer;
+
+    std::string toml_str = serializer.serialize(save);
+    const std::string key = "bundles = []";
+    const std::size_t position = toml_str.find(key);
+    ASSERT_NE(position, std::string::npos) << toml_str;
+    toml_str.erase(position, key.size());
+
+    EXPECT_THROW(serializer.deserialize(toml_str), std::runtime_error);
+}
+
+TEST_F(PersistenceIntegrationTest, CommunityCenterProgressSurvivesRestart) {
+    World original(load_default_map(), event_log);
+    original.add_player(1, "Ana");
+    CommunityCenter& center = original.get_town().get_community_center();
+    CommunityRewardContext context = original.create_reward_context();
+
+    ASSERT_TRUE(center.donate_item(BundleType::CROPS, ItemType::STRAWBERRY, 2, Quality::AMAZING,
+                                   context));
+    ASSERT_TRUE(center.donate_gold(4000, context));
+
+    MatchPersistenceManager manager(nullptr);
+    const GameSave save = manager.build_save(GameSave{}, original, {}, "partida");
+    SaveSerializer serializer;
+    const GameSave restored_metadata = serializer.deserialize(serializer.serialize(save));
+
+    World restored(load_default_map(), event_log);
+    restored.restore_bundles(restored_metadata.bundles);
+
+    CommunityCenter& restored_center = restored.get_town().get_community_center();
+
+    auto* crops = dynamic_cast<ItemBundle*>(restored_center.find_bundle(BundleType::CROPS));
+    ASSERT_NE(crops, nullptr);
+    EXPECT_EQ(crops->get_requirements().at(ItemType::STRAWBERRY).donated_quantity, 2u);
+    EXPECT_FALSE(crops->is_completed());
+
+    auto* money = dynamic_cast<MoneyBundle*>(restored_center.find_bundle(BundleType::MONEY));
+    ASSERT_NE(money, nullptr);
+    EXPECT_EQ(money->get_donated_gold(), 4000u);
+    EXPECT_FALSE(money->is_completed());
+}
+
+TEST_F(PersistenceIntegrationTest, RestoringBundlesDoesNotReapplyRewards) {
+    World original(load_default_map(), event_log);
+    original.add_player(1, "Ana");
+    CommunityCenter& center = original.get_town().get_community_center();
+    CommunityRewardContext context = original.create_reward_context();
+    ASSERT_TRUE(center.donate_gold(10000, context));
+
+    auto* original_money = dynamic_cast<MoneyBundle*>(center.find_bundle(BundleType::MONEY));
+    ASSERT_NE(original_money, nullptr);
+    ASSERT_TRUE(original_money->is_completed());
+    ASSERT_TRUE(original_money->is_reward_applied());
+
+    MatchPersistenceManager manager(nullptr);
+    const GameSave save = manager.build_save(GameSave{}, original, {}, "partida");
+    SaveSerializer serializer;
+    const GameSave restored_metadata = serializer.deserialize(serializer.serialize(save));
+
+    World restored(load_default_map(), event_log);
+    restored.restore_bundles(restored_metadata.bundles);
+
+    auto* money = dynamic_cast<MoneyBundle*>(
+            restored.get_town().get_community_center().find_bundle(BundleType::MONEY));
+    ASSERT_NE(money, nullptr);
+    EXPECT_TRUE(money->is_completed());
+    EXPECT_TRUE(money->is_reward_applied());
+    EXPECT_FALSE(restored.get_town().is_market_bonus_pending());
 }

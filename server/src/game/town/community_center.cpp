@@ -1,9 +1,12 @@
 #include "community_center.h"
 
+#include <algorithm>
+#include <cstdint>
+#include <memory>
 #include <utility>
+#include <vector>
 
-CommunityCenter::CommunityCenter():
-        rooms(), bundles_by_type(), rooms_by_type(), kill_handlers() {
+CommunityCenter::CommunityCenter(): rooms(), bundles_by_type(), rooms_by_type(), kill_handlers() {
     initialize_rooms();
     initialize_kill_handlers();
 }
@@ -58,6 +61,7 @@ bool CommunityCenter::is_completed() const {
     if (rooms.empty()) {
         return false;
     }
+    // cppcheck-suppress useStlAlgorithm
     for (const CommunityRoom& room: rooms) {
         if (!room.is_completed()) {
             return false;
@@ -99,6 +103,35 @@ const CommunityRoom* CommunityCenter::find_room(CommunityRoomType type) const {
 }
 
 const std::vector<CommunityRoom>& CommunityCenter::get_rooms() const { return rooms; }
+
+std::vector<BundleSave> CommunityCenter::save_bundles() const {
+    std::vector<BundleSave> saves;
+    saves.reserve(bundles_by_type.size());
+
+    for (const auto& [type, bundle]: bundles_by_type) {
+        if (bundle == nullptr) {
+            continue;
+        }
+        BundleSave save;
+        bundle->write_progress(save);
+        saves.push_back(std::move(save));
+    }
+
+    std::sort(saves.begin(), saves.end(), [](const BundleSave& left, const BundleSave& right) {
+        return static_cast<uint8_t>(left.type) < static_cast<uint8_t>(right.type);
+    });
+    return saves;
+}
+
+void CommunityCenter::restore_bundles(const std::vector<BundleSave>& bundles) {
+    for (const BundleSave& save: bundles) {
+        const auto iterator = bundles_by_type.find(save.type);
+        if (iterator == bundles_by_type.end() || iterator->second == nullptr) {
+            continue;
+        }
+        iterator->second->read_progress(save);
+    }
+}
 
 uint32_t CommunityCenter::remaining_item_quantity(BundleType bundle_type, ItemType item_type,
                                                   Quality quality) const {
@@ -194,8 +227,7 @@ bool CommunityCenter::register_enemy_kill(const DeathEvent& death,
            skull_before != combat_bundle->has_skull_completed();
 }
 
-bool CommunityCenter::register_skull_survived(uint32_t player_id,
-                                              CommunityRewardContext& context) {
+bool CommunityCenter::register_skull_survived(uint32_t player_id, CommunityRewardContext& context) {
     Bundle* bundle = find_bundle(BundleType::COMBAT);
     CombatBundle* combat_bundle = dynamic_cast<CombatBundle*>(bundle);
     if (combat_bundle == nullptr || combat_bundle->is_completed()) {

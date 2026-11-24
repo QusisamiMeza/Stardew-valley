@@ -5,6 +5,7 @@
 #include <functional>
 #include <map>
 #include <string>
+#include <unordered_map>
 #include <utility>
 
 #include "../../../../common/protocol/messages/chat_message.h"
@@ -12,6 +13,12 @@
 #include "../player.h"
 #include "../town/community_center_command.h"
 #include "../world.h"
+
+enum class CommandDelivery { SYSTEM, NPC };
+
+struct MerchantCommandConfig {
+    CommandDelivery delivery;
+};
 
 // Procesa los mensajes de chat de una partida
 class ChatManager {
@@ -37,8 +44,13 @@ private:
 
     std::map<ChatMessageType, std::function<void(uint32_t, const Player&, const ChatMessage&)>>
             handlers;
+    std::unordered_map<std::string,
+                       std::function<void(uint32_t sender_id, const std::string& arguments)>>
+            global_commands;
+    std::unordered_map<std::string, MerchantCommandConfig> merchant_commands;
 
     void register_handlers();
+    void register_commands();
 
     void handle_public(const Player& sender, const ChatMessage& message);
     void handle_private(uint32_t sender_id, const Player& sender, const ChatMessage& message);

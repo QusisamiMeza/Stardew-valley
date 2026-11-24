@@ -26,6 +26,10 @@ public:
 
     const std::vector<CommunityRoom>& get_rooms() const;
 
+    // Persistencia del avance de todos los bundles.
+    std::vector<BundleSave> save_bundles() const;
+    void restore_bundles(const std::vector<BundleSave>& bundles);
+
     uint32_t remaining_item_quantity(BundleType bundle_type, ItemType item_type,
                                      Quality quality) const;
 

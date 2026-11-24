@@ -1,6 +1,11 @@
 #include "bundle.h"
 
+#include <algorithm>
+#include <cstdint>
+#include <string>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
 #include "../farm/animal.h"
 #include "../farm/farm.h"
@@ -20,7 +25,25 @@ bool Bundle::is_completed() const { return completed; }
 
 void Bundle::force_complete() { completed = true; }
 
+bool Bundle::is_reward_applied() const { return reward_applied; }
+
+void Bundle::restore_state(bool completed_status, bool reward_applied_status) {
+    completed = completed_status;
+    reward_applied = reward_applied_status;
+}
+
 void Bundle::set_completed(bool status) { completed = status; }
+
+void Bundle::write_progress(BundleSave& save) const {
+    save.type = type;
+    save.completed = completed;
+    save.reward_applied = reward_applied;
+}
+
+void Bundle::read_progress(const BundleSave& save) {
+    completed = save.completed;
+    reward_applied = save.reward_applied;
+}
 
 bool Bundle::apply_reward(CommunityRewardContext& context) {
     if (!is_completed() || reward_applied) {
@@ -103,6 +126,34 @@ bool ItemBundle::is_completed() const {
 
 const std::unordered_map<ItemType, ItemRequirement>& ItemBundle::get_requirements() const {
     return requirements;
+}
+
+void ItemBundle::write_progress(BundleSave& save) const {
+    Bundle::write_progress(save);
+    save.requirements.clear();
+    for (const auto& [item_type, requirement]: requirements) {
+        if (requirement.donated_quantity == 0) {
+            continue;
+        }
+        save.requirements.push_back(BundleRequirementSave{item_type, requirement.donated_quantity});
+    }
+    std::sort(save.requirements.begin(), save.requirements.end(),
+              [](const BundleRequirementSave& left, const BundleRequirementSave& right) {
+                  return static_cast<uint8_t>(left.item_type) <
+                         static_cast<uint8_t>(right.item_type);
+              });
+}
+
+void ItemBundle::read_progress(const BundleSave& save) {
+    Bundle::read_progress(save);
+    for (const BundleRequirementSave& saved: save.requirements) {
+        const auto iterator = requirements.find(saved.item_type);
+        if (iterator == requirements.end()) {
+            continue;
+        }
+        iterator->second.donated_quantity =
+                std::min(saved.donated, iterator->second.required_quantity);
+    }
 }
 
 CropsBundle::CropsBundle(): ItemBundle(BundleType::CROPS, "Set de cultivos") {
@@ -199,6 +250,16 @@ bool MoneyBundle::is_completed() const {
 
 void MoneyBundle::execute_reward(CommunityRewardContext& context) {
     context.town.trigger_next_day_market_bonus();
+}
+
+void MoneyBundle::write_progress(BundleSave& save) const {
+    Bundle::write_progress(save);
+    save.donated_gold = donated_gold;
+}
+
+void MoneyBundle::read_progress(const BundleSave& save) {
+    Bundle::read_progress(save);
+    donated_gold = std::min(save.donated_gold, required_gold);
 }
 
 CombatBundle::CombatBundle(): Bundle(BundleType::COMBAT, "Set de pelea") {}
@@ -301,6 +362,22 @@ bool CombatBundle::is_completed() const {
         return true;
     }
     return skeletons_completed && vampires_completed && orcs_completed && skull_completed;
+}
+
+void CombatBundle::write_progress(BundleSave& save) const {
+    Bundle::write_progress(save);
+    save.skeletons_completed = skeletons_completed;
+    save.vampires_completed = vampires_completed;
+    save.orcs_completed = orcs_completed;
+    save.skull_completed = skull_completed;
+}
+
+void CombatBundle::read_progress(const BundleSave& save) {
+    Bundle::read_progress(save);
+    skeletons_completed = save.skeletons_completed;
+    vampires_completed = save.vampires_completed;
+    orcs_completed = save.orcs_completed;
+    skull_completed = save.skull_completed;
 }
 
 void CombatBundle::execute_reward(CommunityRewardContext& context) {

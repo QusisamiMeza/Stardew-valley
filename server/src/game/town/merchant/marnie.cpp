@@ -3,6 +3,8 @@
 #include <charconv>
 #include <optional>
 #include <sstream>
+#include <string>
+#include <utility>
 
 namespace {
 
@@ -39,19 +41,20 @@ std::optional<AnimalRequest> parse_request(const std::string& arguments) {
 
 }  // namespace
 
-Marnie::Marnie(Farm& farm): farm(farm), merchant_name("Marnie"), command_handlers() {
+Marnie::Marnie(Farm& farm, MarketPricingPtr pricing):
+        Merchant(std::move(pricing)), farm(farm), merchant_name("Marnie"), command_handlers() {
     register_handlers();
 }
 
 void Marnie::register_handlers() {
     command_handlers["/consultar_catalogo"] = [this](Player&, const std::string&) {
-        return catalog_text();
+        return MerchantResult{true, catalog_text()};
     };
     command_handlers["/comprar"] = [this](Player& player, const std::string& arguments) {
-        return handle_buy(player, arguments);
+        return buy(player, arguments);
     };
     command_handlers["/vender"] = [this](Player& player, const std::string& arguments) {
-        return handle_sell(player, arguments);
+        return sell(player, arguments);
     };
 }
 
@@ -61,12 +64,13 @@ std::string Marnie::greeting() const {
     return "Hola, soy Marnie. Comandos disponibles: /consultar_catalogo, /comprar, /vender";
 }
 
-std::string Marnie::handle_command(Player& player, const std::string& command_name,
+MerchantResult Marnie::run_command(Player& player, const std::string& command_name,
                                    const std::string& arguments) {
     const auto iterator = command_handlers.find(command_name);
     if (iterator == command_handlers.end()) {
-        return "No reconozco el comando '" + command_name +
-               "'. Escribi /consultar_catalogo para ver mis animales.";
+        return MerchantResult{false, "No reconozco el comando '" + command_name +
+                                             "'. Escribi /consultar_catalogo para ver mis "
+                                             "animales."};
     }
 
     return iterator->second(player, arguments);
@@ -87,8 +91,15 @@ std::string Marnie::catalog_text() const {
     stream << "Catalogo de animales de Marnie:\n";
 
     for (const AnimalData& animal: all_animals()) {
-        stream << "- " << animal.name << ": " << animal.purchase_price << " oro (max "
+        const uint32_t buy_price = pricing()->buy_price(animal.purchase_price);
+        stream << "- " << animal.name << ": " << buy_price << " oro (max "
                << static_cast<uint32_t>(animal.max_per_farm) << ")\n";
+    }
+
+    stream << "\nCompra de animales (lo que pago):\n";
+    for (const AnimalData& animal: all_animals()) {
+        stream << "- " << animal.name << ": " << pricing()->sell_price(animal.purchase_price)
+               << " oro\n";
     }
 
     return stream.str();
@@ -103,23 +114,29 @@ std::string Marnie::animal_label(const AnimalData& animal, uint32_t quantity) {
 }
 
 std::string Marnie::handle_buy(Player& player, const std::string& arguments) {
+    return buy(player, arguments).message;
+}
+
+MerchantResult Marnie::buy(Player& player, const std::string& arguments) {
     const std::optional<AnimalRequest> request = parse_request(arguments);
     if (!request) {
-        return BUY_USAGE;
+        return MerchantResult{false, BUY_USAGE};
     }
 
     const AnimalData* animal = find_animal(request->alias);
     if (animal == nullptr) {
-        return UNKNOWN_ANIMAL;
+        return MerchantResult{false, UNKNOWN_ANIMAL};
     }
 
     if (static_cast<std::size_t>(request->quantity) > farm.animal_capacity(animal->type)) {
-        return "No tenes espacio en la granja para esa cantidad de animales.";
+        return MerchantResult{false,
+                              "No tenes espacio en la granja para esa cantidad de animales."};
     }
 
-    const uint64_t total_cost = static_cast<uint64_t>(animal->purchase_price) * request->quantity;
+    const uint32_t unit_cost = pricing()->buy_price(animal->purchase_price);
+    const uint64_t total_cost = static_cast<uint64_t>(unit_cost) * request->quantity;
     if (static_cast<uint64_t>(player.get_gold()) < total_cost) {
-        return "No tenes suficiente oro.";
+        return MerchantResult{false, "No tenes suficiente oro."};
     }
 
     for (uint32_t i = 0; i < request->quantity; ++i) {
@@ -129,33 +146,40 @@ std::string Marnie::handle_buy(Player& player, const std::string& arguments) {
     // Si entraron todos, recién ahí cobramos.
     player.remove_gold(static_cast<uint32_t>(total_cost));
 
-    return "Compraste " + std::to_string(request->quantity) + " " +
-           animal_label(*animal, request->quantity) + " por " + std::to_string(total_cost) +
-           " de oro.";
+    return MerchantResult{true, "Compraste " + std::to_string(request->quantity) + " " +
+                                        animal_label(*animal, request->quantity) + " por " +
+                                        std::to_string(total_cost) + " de oro."};
 }
 
 std::string Marnie::handle_sell(Player& player, const std::string& arguments) {
+    return sell(player, arguments).message;
+}
+
+MerchantResult Marnie::sell(Player& player, const std::string& arguments) {
     const std::optional<AnimalRequest> request = parse_request(arguments);
     if (!request) {
-        return SELL_USAGE;
+        return MerchantResult{false, SELL_USAGE};
     }
 
     const AnimalData* animal = find_animal(request->alias);
     if (animal == nullptr) {
-        return UNKNOWN_ANIMAL;
+        return MerchantResult{false, UNKNOWN_ANIMAL};
     }
 
     if (farm.animal_count(animal->type) < request->quantity) {
-        return "No tenes suficientes " + animal_label(*animal, 2) + " para vender.";
+        return MerchantResult{false,
+                              "No tenes suficientes " + animal_label(*animal, 2) + " para vender."};
     }
 
     for (uint32_t i = 0; i < request->quantity; ++i) {
         farm.remove_animal(animal->type);
     }
 
-    const uint64_t total = static_cast<uint64_t>(animal->purchase_price) * request->quantity;
+    const uint32_t unit_sell_price = pricing()->sell_price(animal->purchase_price);
+    const uint64_t total = static_cast<uint64_t>(unit_sell_price) * request->quantity;
     player.add_gold(static_cast<uint32_t>(total));
 
-    return "Vendiste " + std::to_string(request->quantity) + " " +
-           animal_label(*animal, request->quantity) + " por " + std::to_string(total) + " de oro.";
+    return MerchantResult{true, "Vendiste " + std::to_string(request->quantity) + " " +
+                                        animal_label(*animal, request->quantity) + " por " +
+                                        std::to_string(total) + " de oro."};
 }

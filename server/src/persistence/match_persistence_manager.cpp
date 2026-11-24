@@ -28,10 +28,15 @@ GameSave MatchPersistenceManager::build_save(
         const std::string& match_code) const {
     GameSave save = metadata;
     save.game_name = match_code;
+    save.current_day = world.current_day();
+    save.robin_page = world.get_town().robin_page();
+    save.market_bonus_active = world.get_town().is_market_bonus_active();
+    save.market_bonus_pending = world.get_town().is_market_bonus_pending();
     save.farm_tiles = world.save_farm();
     save.animals = world.save_animals();
     save.chests = world.save_chests();
     save.furniture = world.save_furniture();
+    save.bundles = world.save_bundles();
 
     std::vector<PlayerSave> active_players = world.save_players();
     std::map<std::string, PlayerSave> all_players = pending_players;

@@ -27,8 +27,25 @@ std::string strip_at(std::string name) {
 }  // namespace
 
 ChatManager::ChatManager(World& world, GameLoopDelegate& delegate):
-        world(world), delegate(delegate), community_center_command(world), handlers() {
+        world(world),
+        delegate(delegate),
+        community_center_command(world),
+        handlers(),
+        global_commands(),
+        merchant_commands() {
     register_handlers();
+    register_commands();
+}
+
+void ChatManager::register_commands() {
+    global_commands["/donar"] = [this](uint32_t sender_id, const std::string& arguments) {
+        const std::string result = community_center_command.execute(sender_id, arguments);
+        send_system_info(sender_id, result);
+    };
+
+    merchant_commands["/comprar"] = MerchantCommandConfig{CommandDelivery::SYSTEM};
+    merchant_commands["/vender"] = MerchantCommandConfig{CommandDelivery::SYSTEM};
+    merchant_commands["/consultar_catalogo"] = MerchantCommandConfig{CommandDelivery::NPC};
 }
 
 void ChatManager::register_handlers() {
@@ -68,14 +85,11 @@ void ChatManager::handle(uint32_t sender_id, const ChatMessage& message) {
         return;
     }
 
-    // /donar se acepta tanto desde NPC_COMMAND (cliente real) como desde PUBLIC
-    // (mensajes publicos y de consola). Se intercepta antes del handler para que no
-    // dependa de que haya un comerciante cerca.
-    if ((message.type == ChatMessageType::PUBLIC || message.type == ChatMessageType::NPC_COMMAND) &&
-        message.message.rfind("/donar", 0) == 0) {
-        const std::string arguments = split_command(message.message).second;
-        const std::string result = community_center_command.execute(sender_id, arguments);
-        send_system_info(sender_id, result);
+    // Comandos globales (ej. /donar) se aceptan tanto desde NPC_COMMAND como desde PUBLIC
+    const auto [command_name, arguments] = split_command(message.message);
+    const auto global_it = global_commands.find(command_name);
+    if (global_it != global_commands.end()) {
+        global_it->second(sender_id, arguments);
         return;
     }
 
@@ -145,6 +159,12 @@ void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
                                      const ChatMessage& message) {
     const auto [command_name, arguments] = split_command(message.message);
 
+    const auto command_it = merchant_commands.find(command_name);
+    if (command_it == merchant_commands.end()) {
+        send_system_info(sender_id, "Comando no reconocido: '" + command_name + "'.");
+        return;
+    }
+
     const std::string target_name = strip_at(message.target_name);
     Merchant* merchant = resolve_merchant(sender_id, target_name);
     if (merchant == nullptr) {
@@ -156,10 +176,25 @@ void ChatManager::handle_npc_command(uint32_t sender_id, const Player& sender,
         return;
     }
 
-    const std::string response = merchant->handle_command(*player, command_name, arguments);
+    if (player->is_unconscious()) {
+        send_system_info(sender_id, "No podes hacer eso ahora.");
+        return;
+    }
 
-    ChatMessage reply{ChatMessageType::NPC_COMMAND, merchant->get_name(), sender.name(), response};
-    delegate.deliver_chat(sender_id, reply);
+    const MerchantResult result = merchant->run_command(*player, command_name, arguments);
+
+    if (command_it->second.delivery == CommandDelivery::SYSTEM) {
+        send_system_info(sender_id, result.message);
+    } else {
+        ChatMessage reply{ChatMessageType::NPC_COMMAND, merchant->get_name(), sender.name(),
+                          result.message};
+        delegate.deliver_chat(sender_id, reply);
+    }
+
+    // Solo los comandos que se ejecutaron de verdad cansan al jugador.
+    if (result.ok) {
+        player->spend_energy(world.merchant_command_energy_cost());
+    }
 }
 
 

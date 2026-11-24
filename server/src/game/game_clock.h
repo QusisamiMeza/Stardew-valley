@@ -29,6 +29,9 @@ public:
     // Vuelve a las 6:00 y suma un dia.
     void start_new_day();
 
+    // Restaura el dia desde un save. El dia nunca puede ser 0.
+    void set_day(uint8_t day);
+
     uint8_t day() const;
     uint8_t hour() const;
     uint8_t minute() const;

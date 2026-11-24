@@ -53,6 +53,7 @@ add_library(server_core STATIC
     src/game/social/chat_manager.cpp
     src/game/social/gift_manager.cpp
     src/game/victory/victory_manager.cpp
+    src/game/town/market_pricing.cpp
     src/game/town/town.cpp
     src/game/town/bundle.cpp
     src/game/town/community_center.cpp
@@ -61,6 +62,7 @@ add_library(server_core STATIC
     src/game/town/community_room.cpp
     src/game/town/donation_service.cpp
     src/game/tools/tool_catalog.cpp
+    src/game/town/merchant/merchant.cpp
     src/game/town/merchant/clint.cpp
     src/game/town/merchant/marnie.cpp
     src/game/town/merchant/pierre.cpp

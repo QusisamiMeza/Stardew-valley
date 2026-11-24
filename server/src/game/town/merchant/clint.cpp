@@ -2,12 +2,18 @@
 
 #include <charconv>
 #include <sstream>
-
+#include <string>
 #include <utility>
+#include <vector>
 
-Clint::Clint(): Clint(MineralCatalog{}) {}
+Clint::Clint(): Clint(nullptr) {}
 
-Clint::Clint(MineralCatalog catalog):
+Clint::Clint(MarketPricingPtr pricing): Clint(MineralCatalog{}, std::move(pricing)) {}
+
+Clint::Clint(MineralCatalog catalog): Clint(std::move(catalog), nullptr) {}
+
+Clint::Clint(MineralCatalog catalog, MarketPricingPtr pricing):
+        Merchant(std::move(pricing)),
         merchant_name("clint"),
         catalog(std::move(catalog)),
         command_handlers(),
@@ -18,10 +24,10 @@ Clint::Clint(MineralCatalog catalog):
 
 void Clint::register_handlers() {
     command_handlers["/consultar_catalogo"] = [this](Player& player, const std::string& args) {
-        return handle_catalog_query(player, args);
+        return MerchantResult{true, handle_catalog_query(player, args)};
     };
     command_handlers["/vender"] = [this](Player& player, const std::string& args) {
-        return handle_sell(player, args);
+        return sell(player, args);
     };
 }
 
@@ -44,11 +50,12 @@ std::string Clint::greeting() const {
            "mazmorra. Comandos: /consultar_catalogo, /vender <mineral> <cantidad>";
 }
 
-std::string Clint::handle_command(Player& player, const std::string& command_name,
+MerchantResult Clint::run_command(Player& player, const std::string& command_name,
                                   const std::string& arguments) {
     const auto it = command_handlers.find(command_name);
     if (it == command_handlers.end()) {
-        return "No reconozco ese comando. Usa /consultar_catalogo o /vender <mineral> <cantidad>.";
+        return MerchantResult{false, "No reconozco ese comando. Usa /consultar_catalogo o /vender "
+                                     "<mineral> <cantidad>."};
     }
     return it->second(player, arguments);
 }
@@ -71,12 +78,13 @@ std::string Clint::handle_catalog_query(Player&, const std::string&) const {
         if (!data.has_value()) {
             continue;
         }
-        ss << "- " << data->name << ": pago " << data->sell_price << " de oro por unidad\n";
+        ss << "- " << data->name << ": pago " << pricing()->sell_price(data->sell_price)
+           << " de oro por unidad\n";
     }
     return ss.str();
 }
 
-std::string Clint::handle_sell(Player& player, const std::string& arguments) const {
+MerchantResult Clint::sell(Player& player, const std::string& arguments) const {
     std::istringstream stream(arguments);
     std::string item_name;
     std::string quantity_text;
@@ -88,34 +96,38 @@ std::string Clint::handle_sell(Player& player, const std::string& arguments) con
         const char* end = begin + quantity_text.size();
         const auto [parsed_end, error] = std::from_chars(begin, end, quantity);
         if (error != std::errc{} || parsed_end != end) {
-            return "Uso: /vender <mineral> <cantidad>";
+            return MerchantResult{false, "Uso: /vender <mineral> <cantidad>"};
         }
     }
 
     if (item_name.empty() || quantity == 0) {
-        return "Uso: /vender <mineral> <cantidad>";
+        return MerchantResult{false, "Uso: /vender <mineral> <cantidad>"};
     }
 
     const auto mineral_opt = resolve_mineral_alias(item_name);
     if (!mineral_opt.has_value()) {
-        return "No compro ese objeto. Solo compro minerales: carbon, lapis, plata y oro.";
+        return MerchantResult{false,
+                              "No compro ese objeto. Solo compro minerales: carbon, lapis, plata y "
+                              "oro."};
     }
 
     const ItemType type = *mineral_opt;
     if (player.count_item(type) < quantity) {
-        return "No tenes suficientes unidades de ese mineral en tu inventario.";
+        return MerchantResult{false,
+                              "No tenes suficientes unidades de ese mineral en tu inventario."};
     }
 
     const auto data_opt = catalog.get_data(type);
     if (!data_opt.has_value()) {
-        return "Error interno al consultar el valor del mineral.";
+        return MerchantResult{false, "Error interno al consultar el valor del mineral."};
     }
 
     player.remove_item(type, quantity);
-    const uint32_t total_earned = data_opt->sell_price * quantity;
+    const uint32_t unit_sell_price = pricing()->sell_price(data_opt->sell_price);
+    const uint32_t total_earned = unit_sell_price * quantity;
     player.add_gold(total_earned);
 
-    return "Le vendiste " + std::to_string(quantity) + " de " + data_opt->name + " a Clint por " +
-           std::to_string(total_earned) + " de oro.";
+    return MerchantResult{true, "Le vendiste " + std::to_string(quantity) + " de " +
+                                        data_opt->name + " a Clint por " +
+                                        std::to_string(total_earned) + " de oro."};
 }
-

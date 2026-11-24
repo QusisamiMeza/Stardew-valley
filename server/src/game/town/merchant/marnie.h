@@ -13,13 +13,13 @@
 
 class Marnie: public Merchant {
 public:
-    explicit Marnie(Farm& farm);
+    explicit Marnie(Farm& farm, MarketPricingPtr pricing = nullptr);
 
     const std::string& get_name() const override;
 
     std::string greeting() const override;
 
-    std::string handle_command(Player& player, const std::string& command_name,
+    MerchantResult run_command(Player& player, const std::string& command_name,
                                const std::string& arguments) override;
 
     std::string handle_buy(Player& player, const std::string& arguments);
@@ -30,15 +30,16 @@ public:
     Marnie& operator=(const Marnie&) = delete;
 
 private:
-    using CommandHandler = std::function<std::string(Player&, const std::string&)>;
-
     Farm& farm;
     std::string merchant_name;
-    std::unordered_map<std::string, CommandHandler> command_handlers;
+    std::unordered_map<std::string, MerchantCommandHandler> command_handlers;
 
     void register_handlers();
 
     const AnimalData* find_animal(const std::string& alias) const;
+
+    MerchantResult buy(Player& player, const std::string& arguments);
+    MerchantResult sell(Player& player, const std::string& arguments);
 
     std::string catalog_text() const;
 
