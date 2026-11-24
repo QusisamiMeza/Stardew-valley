@@ -1392,6 +1392,31 @@ TEST_F(WorldTest, SeedPlantsOnTilledSoil) {
     EXPECT_EQ(world.player(1)->to_snapshot().energy_percent, 96u);
 }
 
+// La hora del reloj llega hasta el cultivo: plantado a la noche y regado en el
+// acto no paga los riegos que la planta pedia antes de existir.
+TEST_F(WorldTest, PlantingAtNightAndWateringAtOnceOwesNothing) {
+    World world = make_world();
+    for (int i = 0; i < 70; ++i) {
+        world.update(10.0f);
+    }
+    // Ya paso el limite de los dos riegos de una frutilla plantada a las 6:00.
+    ASSERT_GE(world.game_time_minutes(), 22 * 60);
+
+    equip(world, 1, 2);  // pala
+    use_tool(world, 1);
+    equip(world, 1, STRAWBERRY_SEED_SLOT);
+    use_tool(world, 1);
+    equip(world, 1, 1);  // regadera
+    use_tool(world, 1);
+    use_tool(world, 1);
+
+    const std::vector<FarmTileSave> tiles = world.save_farm();
+    ASSERT_EQ(tiles.size(), 1u);
+    ASSERT_EQ(tiles[0].crop, CropType::STRAWBERRY);
+    ASSERT_EQ(tiles[0].waterings_today, 2u);
+    EXPECT_EQ(tiles[0].late_waterings, 0u);
+}
+
 // Suelo no tratado no puede ser cultivado (enunciado): no se planta, no se
 // gasta la semilla y no cansa.
 TEST_F(WorldTest, SeedDoesNothingOnUntilledGround) {

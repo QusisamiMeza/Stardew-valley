@@ -106,7 +106,8 @@ bool EnemyManager::is_vampire_type(EnemyType type) const {
 }
 
 Position EnemyManager::tile_center(TilePos tile) const {
-    return Position(static_cast<float>(tile.x) + 0.5f, static_cast<float>(tile.y) + 0.5f);
+    return Position(static_cast<float>(tile.x) + 0.5f,
+                    static_cast<float>(tile.y) + 0.5f + (ENEMY_HITBOX.depth * 0.5f));
 }
 
 TilePos EnemyManager::tile_position_of(const Enemy& enemy) const {
