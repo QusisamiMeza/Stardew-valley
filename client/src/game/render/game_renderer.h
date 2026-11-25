@@ -26,6 +26,7 @@
 #include "inventory_bar.h"
 #include "map_renderer.h"
 #include "mineral_renderer.h"
+#include "name_tag_painter.h"
 #include "projectile_renderer.h"
 #include "text_renderer.h"
 #include "victory_screen.h"
@@ -61,6 +62,7 @@ private:
     ProjectileRenderer projectile_renderer;
     MineralRenderer mineral_renderer;
     TextRenderer text;
+    NameTagPainter name_tags;
     ChatBox chat_box;
     InventoryBar inventory_bar;
     Hud hud;
@@ -77,6 +79,7 @@ private:
     DayEndScreen day_end_screen;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
+    void draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id);
 };
 
 #endif

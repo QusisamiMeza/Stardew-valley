@@ -93,6 +93,7 @@ add_executable(client
       src/game/render/menu_button.cpp
       src/game/render/day_end_screen.cpp
       src/game/input/day_end_input.cpp
+      src/game/render/name_tag_painter.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
