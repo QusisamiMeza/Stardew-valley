@@ -26,6 +26,7 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         metadata(std::move(initial_save)),
         pending_players(),
         config(std::move(game_config)),
+        day_end_vote(),
         input_queue(input_queue),
         match_code(std::move(match_code)),
         delegate(delegate),
@@ -94,17 +95,30 @@ void GameLoop::run() {
             break;
         }
 
-        WorldUpdateResult result = world.update(delta_seconds);
-        gift_manager.update_distances();
-
-        victory_manager.check_victory();
-
-        if (result.combat_bundle_updated) {
-            broadcast_community_center_status();
+        if (delegate.connected_client_count() == 0) {
+            next_tick += TICK;
+            if (next_tick < std::chrono::steady_clock::now()) {
+                next_tick = std::chrono::steady_clock::now();
+            }
+            std::this_thread::sleep_until(next_tick);
+            continue;
         }
 
-        if (result.day_ended) {
+        const bool day_ending = world.is_day_ending();
+        WorldUpdateResult result;
+        if (!day_ending) {
+            result = world.update(delta_seconds);
+            gift_manager.update_distances();
+            victory_manager.check_victory();
+
+            if (result.combat_bundle_updated) {
+                broadcast_community_center_status();
+            }
+        }
+
+        if (world.is_day_ending() && day_end_vote.all_confirmed(world.get_players())) {
             const WorldDayReport report = world.advance_day();
+            day_end_vote.clear();
             // Evento global: no ocurre en una celda ni lo causa un jugador.
             event_log.record(GameEvent{.type = GameEventType::DAY_STARTED});
             if (report.animals.ready_cows > 0) {
@@ -113,6 +127,7 @@ void GameLoop::run() {
             if (report.animals.ready_hens > 0) {
                 chat_manager.broadcast_system_info("Hay gallinas con huevos para recolectar.");
             }
+            persistence.persist(metadata, world, pending_players, match_code);
         }
 
         // Inventario diferido: se envía cuando la semilla se consumió a la
@@ -137,8 +152,6 @@ void GameLoop::run() {
         }
         std::this_thread::sleep_until(next_tick);
     }
-
-    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 void GameLoop::broadcast_events() {
@@ -164,6 +177,10 @@ void GameLoop::handle_payload(uint32_t client_id, const MoveInput& payload) {
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
+    if (world.is_day_ending()) {
+        return;
+    }
+
     if (payload.type == ActionType::GIVE_GIFT) {
         gift_manager.make_gift(client_id, payload.target_entity_id);
         return;
@@ -239,7 +256,6 @@ void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
     if (p) {
         pending_players[p->name()] = p->to_save();
         world.remove_player(client_id);
-        persistence.persist(metadata, world, pending_players, match_code);
     }
 }
 
@@ -263,8 +279,10 @@ void GameLoop::handle_payload(uint32_t client_id, const PlayerJoinRequest& paylo
     admit_player(client_id, payload.username, payload.player_name, payload.appearance);
 }
 
-void GameLoop::handle_payload(uint32_t, const EndDayOk&) {
-    persistence.persist(metadata, world, pending_players, match_code);
+void GameLoop::handle_payload(uint32_t client_id, const EndDayOk&) {
+    if (world.is_day_ending()) {
+        day_end_vote.confirm(client_id);
+    }
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const EnableMultiplayer& /*payload*/) {
@@ -272,7 +290,6 @@ void GameLoop::handle_payload(uint32_t client_id, const EnableMultiplayer& /*pay
         return;
     }
     metadata.multiplayer = true;
-    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 JoinStatus GameLoop::validate_player_admission(const std::string& username,
@@ -324,7 +341,6 @@ void GameLoop::admit_player(uint32_t client_id, const std::string& username,
     delegate.respond_join(client_id, JoinStatus::SUCCESS, player_name, username);
     send_inventory_to(client_id);
     send_community_center_status_to(client_id);
-    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 void GameLoop::send_inventory_to(uint32_t client_id) {

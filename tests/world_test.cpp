@@ -1,5 +1,6 @@
 #include "game/world.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -77,6 +78,7 @@ public:
     void broadcast_community_center_status(const CommunityCenterStatus&) override {}
     void send_community_center_status(uint32_t, const CommunityCenterStatus&) override {}
     bool enable_multiplayer(uint32_t) override { return false; }
+    std::size_t connected_client_count() override { return 1; }
     void on_tick() override {}
     void send_chest_contents(uint32_t, const ChestContents&) override {}
 };

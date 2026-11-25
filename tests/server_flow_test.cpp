@@ -1,5 +1,6 @@
 #include <atomic>
 #include <chrono>
+#include <cstdint>
 #include <exception>
 #include <filesystem>
 #include <future>
@@ -113,6 +114,96 @@ protected:
         }
         snapshot = client.receive_world_snapshot();
         return true;
+    }
+
+    bool read_next_world_snapshot(ClientProtocol& client, WorldSnapshot& snapshot,
+                                  int max_events = 100) {
+        for (int i = 0; i < max_events; ++i) {
+            const ServerEventType type = client.receive_event_type();
+            switch (type) {
+                case ServerEventType::WORLD_SNAPSHOT:
+                    snapshot = client.receive_world_snapshot();
+                    return true;
+                case ServerEventType::JOIN_RESPONSE:
+                    client.receive_join_response();
+                    break;
+                case ServerEventType::CHAT_BROADCAST:
+                    client.receive_chat_message();
+                    break;
+                case ServerEventType::INVENTORY_UPDATE:
+                    client.receive_inventory();
+                    break;
+                case ServerEventType::MULTIPLAYER_STATUS:
+                    client.receive_multiplayer_status();
+                    break;
+                case ServerEventType::GAME_EVENTS:
+                    client.receive_game_events();
+                    break;
+                case ServerEventType::COMMUNITY_CENTER_STATUS:
+                    client.receive_community_center_status();
+                    break;
+                case ServerEventType::CHEST_CONTENTS:
+                    client.receive_chest_contents();
+                    break;
+                default:
+                    return false;
+            }
+        }
+        return false;
+    }
+
+    bool wait_for_day_ending(ClientProtocol& client, uint8_t& day) {
+        for (int i = 0; i < 100; ++i) {
+            WorldSnapshot snapshot;
+            if (!read_next_world_snapshot(client, snapshot)) {
+                return false;
+            }
+            if (snapshot.is_day_ending) {
+                day = snapshot.current_day;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool wait_for_next_day(ClientProtocol& client, uint8_t previous_day) {
+        for (int i = 0; i < 100; ++i) {
+            WorldSnapshot snapshot;
+            if (!read_next_world_snapshot(client, snapshot)) {
+                return false;
+            }
+            if (!snapshot.is_day_ending &&
+                snapshot.current_day == static_cast<uint8_t>(previous_day + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    bool force_day_end(const std::vector<ClientProtocol*>& clients) {
+        uint8_t day = 0;
+        for (ClientProtocol* client: clients) {
+            client->send_cheat(Cheat{.type = CheatType::SET_HEALTH, .value = 0});
+        }
+        for (ClientProtocol* client: clients) {
+            if (!wait_for_day_ending(*client, day)) {
+                return false;
+            }
+        }
+        for (ClientProtocol* client: clients) {
+            client->send_end_day_ok();
+        }
+        for (ClientProtocol* client: clients) {
+            if (!wait_for_next_day(*client, day)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    bool force_day_end(ClientProtocol* client) {
+        std::vector<ClientProtocol*> clients{client};
+        return force_day_end(clients);
     }
 
     // Manda un MOVE_INPUT y espera un WORLD_SNAPSHOT. Devuelve false si el
@@ -1602,6 +1693,7 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
         ASSERT_TRUE(create_client(*client, "alice", game_name, DEFAULT_MAP_NAME, false, username));
         saved_invite_code = invite_code_for(game_name);
         ASSERT_TRUE(move_and_read_snapshot(*client));
+        ASSERT_TRUE(force_day_end(client.get()));
 
         ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
     }
@@ -1674,6 +1766,9 @@ TEST_F(ServerFlowTest, MultiplayerSavedGameListsAndLoadsOwnCharacter) {
         ASSERT_EQ(bob_join.status, JoinStatus::SUCCESS);
         ASSERT_TRUE(read_inventory(*client_bob));
         ASSERT_TRUE(move_and_read_snapshot(*client_bob));
+
+        std::vector<ClientProtocol*> clients{client_alice.get(), client_bob.get()};
+        ASSERT_TRUE(force_day_end(clients));
 
         ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
     }
@@ -1875,6 +1970,7 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
         }
 
         ASSERT_TRUE(move_and_read_snapshot(*client_a));
+        ASSERT_TRUE(force_day_end(client_a.get()));
         ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
     }
 
@@ -1904,6 +2000,66 @@ TEST_F(ServerFlowTest, EnableMultiplayerPersistsAcrossServerRestart) {
     }
 
     std::filesystem::remove_all(saves_dir);
+}
+
+TEST_F(ServerFlowTest, DayEndOkOutsideDayEndDoesNotSave) {
+    const std::filesystem::path saves_dir =
+            std::filesystem::temp_directory_path() / "stardew_day_ok_no_save";
+    std::filesystem::remove_all(saves_dir);
+    std::filesystem::create_directories(saves_dir);
+
+    const std::string game_name = "sin-guardado";
+    {
+        const char* port = "48048";
+        ServerApp server(port, TEST_MAPS_DIR, saves_dir.string());
+        server.start();
+
+        auto client = connect_client(port);
+        ASSERT_TRUE(create_client(*client, "alice", game_name));
+        client->send_end_day_ok();
+        ASSERT_TRUE(move_and_read_snapshot(*client));
+        ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+    }
+
+    EXPECT_FALSE(std::filesystem::exists(saves_dir / (game_name + ".toml")));
+    std::filesystem::remove_all(saves_dir);
+}
+
+TEST_F(ServerFlowTest, DayEndWaitsForAllConnectedPlayers) {
+    const char* port = "48049";
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    auto client_b = connect_client(port);
+    const std::string game_name = "fin-de-dia-votos";
+
+    ASSERT_TRUE(create_client(*client_a, "alice", game_name, DEFAULT_MAP_NAME, true, "alice"));
+    ASSERT_TRUE(join_client(*client_b, "bob", game_name, "bob"));
+
+    std::vector<ClientProtocol*> clients{client_a.get(), client_b.get()};
+    uint8_t day = 0;
+    for (ClientProtocol* client: clients) {
+        client->send_cheat(Cheat{.type = CheatType::SET_HEALTH, .value = 0});
+    }
+    for (ClientProtocol* client: clients) {
+        ASSERT_TRUE(wait_for_day_ending(*client, day));
+    }
+
+    client_a->send_end_day_ok();
+    for (int i = 0; i < 5; ++i) {
+        WorldSnapshot snapshot;
+        ASSERT_TRUE(read_next_world_snapshot(*client_a, snapshot));
+        EXPECT_TRUE(snapshot.is_day_ending);
+        EXPECT_EQ(snapshot.current_day, day);
+    }
+
+    client_b->send_end_day_ok();
+    for (ClientProtocol* client: clients) {
+        ASSERT_TRUE(wait_for_next_day(*client, day));
+    }
+
+    ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
 
 TEST_F(ServerFlowTest, CreateGameWithInvalidPathCharactersIsRejected) {
