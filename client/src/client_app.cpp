@@ -12,6 +12,7 @@
 #include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
 #include "game/input/crop_input.h"
+#include "game/input/day_end_input.h"
 #include "game/input/gift_input.h"
 #include "game/input/input_router.h"
 #include "game/input/npc_input.h"
@@ -48,6 +49,7 @@ int ClientApp::run(const LauncherResult& result) {
 
         InputRouter router(network);
         router.add_layer(std::make_unique<VictoryInput>(game_renderer.victory()));
+        router.add_layer(std::make_unique<DayEndInput>(network, game_renderer.day_end()));
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));

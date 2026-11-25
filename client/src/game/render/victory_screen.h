@@ -5,6 +5,8 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "dark_overlay.h"
+#include "menu_button.h"
 #include "nine_slice.h"
 #include "text_renderer.h"
 
@@ -22,14 +24,10 @@ public:
 
 private:
     SDL2pp::Texture& logo;
-    NineSlice button_frame;
-    TextRenderer& text;
     bool visible = false;
-    SDL2pp::Rect continue_button;
-    SDL2pp::Rect exit_button;
-
-    void draw_button(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area,
-                     const std::string& label);
+    DarkOverlay overlay;
+    MenuButton continue_button;
+    MenuButton exit_button;
 };
 
 #endif  // VICTORY_SCREEN_H
