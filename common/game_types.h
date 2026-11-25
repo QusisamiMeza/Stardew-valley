@@ -2,6 +2,7 @@
 #define GAME_TYPES_H
 
 #include <cstdint>
+#include <string>
 
 // Tipos del dominio del juego compartidos por cliente y servidor. NO son
 // mensajes de red: la logica del juego (Player, World, ...) puede depender de
@@ -40,6 +41,7 @@ struct PlayerAppearance {
 
 struct PlayerSnapshot {
     uint32_t player_id = 0;
+    std::string name;
     PlayerAppearance appearance{};
     float pos_x = 0.0f;
     float pos_y = 0.0f;
