@@ -232,6 +232,41 @@ MineralSnapshot ClientProtocol::receive_mineral_snapshot() {
     return mineral;
 }
 
+TrapSnapshot ClientProtocol::receive_trap_snapshot() {
+    TrapSnapshot trap;
+
+    uint32_t trap_id_net;
+    socket.recvall(&trap_id_net, sizeof(trap_id_net));
+    trap.trap_id = ntohl(trap_id_net);
+
+    uint16_t zone_net;
+    socket.recvall(&zone_net, sizeof(zone_net));
+    trap.zone_id = ntohs(zone_net);
+
+    uint8_t type_raw;
+    socket.recvall(&type_raw, sizeof(type_raw));
+    trap.type = static_cast<TrapType>(type_raw);
+
+    socket.recvall(&trap.pos_x, sizeof(trap.pos_x));
+    socket.recvall(&trap.pos_y, sizeof(trap.pos_y));
+
+    uint8_t facing_raw;
+    uint8_t active_raw;
+    socket.recvall(&facing_raw, sizeof(facing_raw));
+    socket.recvall(&active_raw, sizeof(active_raw));
+    trap.facing = static_cast<Direction>(facing_raw);
+    trap.active = (active_raw != 0);
+
+    uint16_t phase_left_net;
+    uint16_t phase_total_net;
+    socket.recvall(&phase_left_net, sizeof(phase_left_net));
+    socket.recvall(&phase_total_net, sizeof(phase_total_net));
+    trap.phase_left_ms = ntohs(phase_left_net);
+    trap.phase_total_ms = ntohs(phase_total_net);
+
+    return trap;
+}
+
 InventorySlot ClientProtocol::receive_inventory_slot() {
     InventorySlot slot;
 
@@ -504,6 +539,7 @@ WorldSnapshot ClientProtocol::receive_world_snapshot() {
     dto.projectiles =
             receive_vector<ProjectileSnapshot>([this]() { return receive_projectile_snapshot(); });
     dto.minerals = receive_vector<MineralSnapshot>([this]() { return receive_mineral_snapshot(); });
+    dto.traps = receive_vector<TrapSnapshot>([this]() { return receive_trap_snapshot(); });
 
     return dto;
 }

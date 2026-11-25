@@ -9,6 +9,7 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(run_tests
     protocol_test.cpp
+<<<<<<< HEAD
     server_test.cpp
     server_flow_test.cpp
     map_test.cpp
@@ -36,6 +37,8 @@ add_executable(run_tests
     victory_test.cpp
     sleep_test.cpp
     game_config_test.cpp
+=======
+>>>>>>> develop
 )
 
 target_include_directories(run_tests PRIVATE
@@ -43,6 +46,7 @@ target_include_directories(run_tests PRIVATE
     ${CMAKE_SOURCE_DIR}/common/protocol
 )
 
+<<<<<<< HEAD
 # Los tests de mapa cargan los .toml de ejemplo por ruta absoluta, asi no
 # dependen del directorio desde el que se corrigen.
 target_compile_definitions(run_tests PRIVATE
@@ -50,10 +54,11 @@ target_compile_definitions(run_tests PRIVATE
     TEST_CONFIG_DIR="${CMAKE_SOURCE_DIR}/assets/config"
 )
 
+=======
+>>>>>>> develop
 target_link_libraries(run_tests PRIVATE
     gtest_main
     stardew_common
-    server_core
     pthread
 )
 

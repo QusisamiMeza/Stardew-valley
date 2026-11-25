@@ -22,6 +22,7 @@ private:
     WorldObjectSnapshot receive_world_object_snapshot();
     ProjectileSnapshot receive_projectile_snapshot();
     MineralSnapshot receive_mineral_snapshot();
+    TrapSnapshot receive_trap_snapshot();
     InventorySlot receive_inventory_slot();
     BundleItemStatus receive_bundle_item_status();
     CombatRequirementStatus receive_combat_requirement_status();
