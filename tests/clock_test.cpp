@@ -11,7 +11,7 @@
 constexpr float TICK_SECONDS = 0.062f;
 
 // Los tests sacan la duracion del paso del propio reloj (seconds_per_step) en
-// vez de recalcularla, asi no se rompen si cambia el TIME_SCALE.
+// vez de recalcularla, asi no se rompen si cambia la duracion del dia.
 
 TEST(GameClockTest, StartsAtDayOneAtSixAm) {
     GameClock clock;
@@ -264,7 +264,7 @@ TEST(GameClockTest, TheDayCounterSaturatesInsteadOfWrapping) {
 }
 
 // La tabla de velocidades: lento 20 min reales, medio 14, rapido 8. Se chequea
-// la proporcion y no los segundos, asi el test no depende del TIME_SCALE.
+// la proporcion; la duracion en segundos la fija el test de abajo.
 TEST(GameClockTest, TheSpeedRatiosFollowTheSpeedTable) {
     const float medium = GameClock(DaySpeed::MEDIUM).seconds_per_step();
     ASSERT_GT(medium, 0.0f);
@@ -273,18 +273,11 @@ TEST(GameClockTest, TheSpeedRatiosFollowTheSpeedTable) {
     EXPECT_NEAR(GameClock(DaySpeed::FAST).seconds_per_step() / medium, 8.0f / 14.0f, 0.001f);
 }
 
-// El dia del enunciado dura 14 minutos reales. Hoy game_clock.cpp divide esa
-// duracion por TIME_SCALE para poder probar, asi que lo que se puede exigir es
-// que el dia sea esos 840 s divididos por un factor entero: si alguien cambia
-// la duracion del dia el test se cae, y si devuelve TIME_SCALE a 1 no.
-TEST(GameClockTest, TheMediumDayIsTheEnunciadoDayDividedByAnIntegerScale) {
+// El dia del enunciado dura 14 minutos reales.
+TEST(GameClockTest, TheMediumDayLastsFourteenRealMinutes) {
     GameClock clock(DaySpeed::MEDIUM);
 
     const int steps_per_day = DAY_LENGTH_MINUTES / MINUTES_PER_STEP;
     const float day_seconds = clock.seconds_per_step() * static_cast<float>(steps_per_day);
-    ASSERT_GT(day_seconds, 0.0f);
-
-    const float scale = 14.0f * 60.0f / day_seconds;
-    EXPECT_GE(scale, 1.0f);
-    EXPECT_NEAR(scale, std::round(scale), 0.001f);
+    EXPECT_FLOAT_EQ(day_seconds, 14.0f * 60.0f);
 }

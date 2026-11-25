@@ -47,6 +47,7 @@ target_include_directories(run_tests PRIVATE
 # dependen del directorio desde el que se corrigen.
 target_compile_definitions(run_tests PRIVATE
     TEST_MAPS_DIR="${CMAKE_SOURCE_DIR}/assets/maps"
+    TEST_CONFIG_DIR="${CMAKE_SOURCE_DIR}/assets/config"
 )
 
 target_link_libraries(run_tests PRIVATE

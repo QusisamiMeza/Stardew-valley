@@ -12,23 +12,24 @@
 #include "merchant/robin.h"
 
 Town::Town(const EconomyConfig& economy, Farm& farm):
+        economy(economy),
         merchants(),
         community_center(),
         pending_market_bonus(false),
         active_market_bonus(false),
         market_pricing(std::make_shared<MarketPricing>()) {
-    initialize_merchants(economy, farm);
+    initialize_merchants(farm);
 }
 
-void Town::initialize_merchants(const EconomyConfig& economy, Farm& farm) {
+void Town::initialize_merchants(Farm& farm) {
     merchants["pierre"] = std::make_unique<Pierre>(economy, market_pricing);
-    merchants["marnie"] = std::make_unique<Marnie>(farm, market_pricing);
-    merchants["clint"] = std::make_unique<Clint>(market_pricing);
+    merchants["marnie"] = std::make_unique<Marnie>(farm, economy, market_pricing);
+    merchants["clint"] = std::make_unique<Clint>(economy, market_pricing);
     merchants["robin"] = std::make_unique<Robin>(economy, market_pricing);
 }
 
 void Town::rebind_farm(Farm& farm) {
-    merchants["marnie"] = std::make_unique<Marnie>(farm, market_pricing);
+    merchants["marnie"] = std::make_unique<Marnie>(farm, economy, market_pricing);
 }
 
 Merchant* Town::find_merchant(const std::string& merchant_name) {
@@ -93,3 +94,5 @@ void Town::restore_bundles(const std::vector<BundleSave>& bundles) {
 }
 
 const MarketPricingPtr& Town::get_market_pricing() const { return market_pricing; }
+
+const EconomyConfig& Town::get_economy() const { return economy; }

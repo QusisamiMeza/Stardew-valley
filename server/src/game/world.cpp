@@ -39,7 +39,7 @@ World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         }
     }
     bed_manager.initialize(house_zone);
-    dungeon.initialize(this->world_map);
+    dungeon.initialize(this->world_map, config.combat);
     register_action_handlers();
     register_tool_handlers();
 }

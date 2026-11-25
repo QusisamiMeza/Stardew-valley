@@ -16,6 +16,10 @@
 #define TEST_MAPS_DIR "assets/maps"
 #endif
 
+#ifndef TEST_CONFIG_DIR
+#define TEST_CONFIG_DIR "assets/config"
+#endif
+
 TEST(GameConfigParserTest, EmptyTomlKeepsDefaults) {
     const GameConfigParser parser;
     const GameConfig config = parser.parse("");
@@ -40,9 +44,9 @@ TEST(GameConfigParserTest, EmptyTomlKeepsDefaults) {
     EXPECT_EQ(config.economy.prices.at(ItemType::COAL).sell, 10u);
     EXPECT_EQ(config.economy.prices.at(ItemType::CHEST).buy, 50u);
     EXPECT_EQ(config.economy.animal_prices.at(AnimalType::COW).buy, 80u);
-    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::COW).sell, 80u);
+    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::COW).sell, 20u);
     EXPECT_EQ(config.economy.animal_prices.at(AnimalType::HEN).buy, 20u);
-    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::HEN).sell, 20u);
+    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::HEN).sell, 5u);
 }
 
 TEST(GameConfigParserTest, ParsesFullConfiguration) {
@@ -145,7 +149,7 @@ sell = 6
 )");
     EXPECT_EQ(slow_cfg.time.day_speed, DaySpeed::SLOW);
     EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::COW).buy, 95u);
-    EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::COW).sell, 80u);
+    EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::COW).sell, 20u);
     EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::HEN).buy, 20u);
     EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::HEN).sell, 6u);
 
@@ -185,6 +189,35 @@ TEST(GameConfigParserTest, LoadsFromFileAndThrowsIfMissing) {
 
     std::filesystem::remove(temp_path);
     EXPECT_THROW(parser.load(temp_path.string()), GameConfigParseError);
+}
+
+TEST(GameConfigParserTest, LoadsDefaultConfigFileFromAssets) {
+    const GameConfigParser parser;
+    const GameConfig config = parser.load(std::string(TEST_CONFIG_DIR) + "/default_config.toml");
+
+    EXPECT_EQ(config.time.day_speed, DaySpeed::MEDIUM);
+    EXPECT_EQ(config.player.life, 100u);
+    EXPECT_EQ(config.player.energy, 100u);
+    EXPECT_EQ(config.player.sword_damage, 4u);
+
+    EXPECT_EQ(config.combat.for_type(EnemyType::SKELETON).life, 20u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::SKELETON).damage, 5u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::ORC).life, 40u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::ORC).damage, 10u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::MALE_VAMPIRE).life, 70u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::MALE_VAMPIRE).damage, 22u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::FEMALE_VAMPIRE).life, 70u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::FEMALE_VAMPIRE).damage, 15u);
+    EXPECT_EQ(config.combat.for_type(EnemyType::SKULL).damage, 8u);
+
+    EXPECT_EQ(config.economy.prices.at(ItemType::STRAWBERRY_SEED).buy, 10u);
+    EXPECT_EQ(config.economy.prices.at(ItemType::STRAWBERRY).sell, 25u);
+    EXPECT_EQ(config.economy.prices.at(ItemType::COAL).sell, 10u);
+    EXPECT_EQ(config.economy.prices.at(ItemType::CHEST).buy, 50u);
+    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::COW).buy, 80u);
+    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::COW).sell, 20u);
+    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::HEN).buy, 20u);
+    EXPECT_EQ(config.economy.animal_prices.at(AnimalType::HEN).sell, 5u);
 }
 
 TEST(GameConfigWiringTest, ClintAndMarnieUseConfiguredEconomyPrices) {

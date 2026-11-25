@@ -41,6 +41,7 @@ public:
     void set_robin_page(uint8_t new_page);
 
     const MarketPricingPtr& get_market_pricing() const;
+    const EconomyConfig& get_economy() const;
 
     Town(const Town&) = delete;
     Town& operator=(Town&) = delete;
@@ -48,13 +49,14 @@ public:
     Town& operator=(Town&&) = default;
 
 private:
+    EconomyConfig economy;
     std::unordered_map<std::string, std::unique_ptr<Merchant>> merchants;
     CommunityCenter community_center;
     bool pending_market_bonus = false;
     bool active_market_bonus = false;
     MarketPricingPtr market_pricing;
 
-    void initialize_merchants(const EconomyConfig& economy, Farm& farm);
+    void initialize_merchants(Farm& farm);
 };
 
 #endif  // TOWN_H

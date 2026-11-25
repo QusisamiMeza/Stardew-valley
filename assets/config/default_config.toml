@@ -1,0 +1,60 @@
+# Que tan rapido pasa un dia: "slow" (20 minutos reales), "medium" (14) o "fast" (8).
+[time]
+day_speed = "medium"
+
+# Vida y energia iniciales, y danio de la espada.
+[player]
+life = 100
+energy = 100
+sword_damage = 4
+
+# Vida y danio por golpe. La calavera no puede morir: su vida no se usa.
+[enemies]
+skeleton = { life = 20, damage = 5 }
+orc = { life = 40, damage = 10 }
+male_vampire = { life = 70, damage = 22 }
+female_vampire = { life = 70, damage = 15 }
+skull = { life = 1, damage = 8 }
+
+# buy: lo que paga el jugador. sell: lo que recibe el jugador.
+[prices]
+# Semillas
+strawberry_seed = { buy = 10 }
+green_onion_seed = { buy = 5 }
+potato_seed = { buy = 8 }
+pumpkin_seed = { buy = 20 }
+
+# Cultivos y productos animales
+strawberry = { sell = 25 }
+green_onion = { sell = 12 }
+potato = { sell = 18 }
+pumpkin = { sell = 50 }
+milk = { sell = 30 }
+egg = { sell = 3 }
+
+# Minerales
+coal = { sell = 10 }
+lapis = { sell = 40 }
+silver = { sell = 50 }
+gold = { sell = 80 }
+
+# Cofre y decoraciones
+chest = { buy = 50 }
+furniture_table = { buy = 60 }
+furniture_chair = { buy = 35 }
+furniture_lamp = { buy = 40 }
+furniture_rug = { buy = 55 }
+furniture_plant = { buy = 30 }
+furniture_painting = { buy = 70 }
+furniture_vase = { buy = 40 }
+furniture_box = { buy = 25 }
+furniture_sign = { buy = 30 }
+furniture_small_bench = { buy = 35 }
+furniture_decoration = { buy = 45 }
+furniture_shrub = { buy = 50 }
+furniture_statue = { buy = 90 }
+
+# Animales
+[animals]
+cow = { buy = 80, sell = 20 }
+hen = { buy = 20, sell = 5 }

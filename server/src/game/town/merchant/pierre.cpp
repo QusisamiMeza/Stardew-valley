@@ -49,13 +49,9 @@ Pierre::Pierre(const EconomyConfig& economy, MarketPricingPtr pricing):
         merchant_name("Pierre"),
         seed_catalog(),
         sell_aliases(),
-        default_crop_prices(),
-        default_seed_prices(),
         prices(economy.prices),
         command_handlers() {
     initialize_seed_catalog();
-    initialize_crop_prices();
-    initialize_seed_prices();
     register_sell_aliases();
     register_handlers();
 }
@@ -67,22 +63,6 @@ void Pierre::initialize_seed_catalog() {
             {ItemType::POTATO_SEED, "Semilla de Papa", "papa"},
             {ItemType::PUMPKIN_SEED, "Semilla de Calabaza", "calabaza"},
     };
-}
-
-void Pierre::initialize_crop_prices() {
-    default_crop_prices[ItemType::STRAWBERRY] = 25;
-    default_crop_prices[ItemType::GREEN_ONION] = 12;
-    default_crop_prices[ItemType::POTATO] = 18;
-    default_crop_prices[ItemType::PUMPKIN] = 50;
-    default_crop_prices[ItemType::MILK] = 30;
-    default_crop_prices[ItemType::EGG] = 3;
-}
-
-void Pierre::initialize_seed_prices() {
-    default_seed_prices[ItemType::STRAWBERRY_SEED] = 10;
-    default_seed_prices[ItemType::GREEN_ONION_SEED] = 5;
-    default_seed_prices[ItemType::POTATO_SEED] = 8;
-    default_seed_prices[ItemType::PUMPKIN_SEED] = 20;
 }
 
 void Pierre::register_sell_aliases() {
@@ -137,28 +117,18 @@ std::string Pierre::handle_catalog_query(const Player& /*player*/,
 
 uint32_t Pierre::get_seed_price(ItemType seed_type) const {
     const auto iterator = prices.find(seed_type);
-    if (iterator != prices.end() && iterator->second.buy > 0) {
-        return pricing()->buy_price(iterator->second.buy);
+    if (iterator == prices.end()) {
+        return 0;
     }
-
-    const auto default_it = default_seed_prices.find(seed_type);
-    if (default_it != default_seed_prices.end()) {
-        return pricing()->buy_price(default_it->second);
-    }
-    return 0;
+    return pricing()->buy_price(iterator->second.buy);
 }
 
 uint32_t Pierre::get_farm_product_base_price(ItemType item_type) const {
-    const auto price_it = prices.find(item_type);
-    if (price_it != prices.end() && price_it->second.sell > 0) {
-        return price_it->second.sell;
+    const auto iterator = prices.find(item_type);
+    if (iterator == prices.end()) {
+        return 0;
     }
-
-    const auto default_it = default_crop_prices.find(item_type);
-    if (default_it != default_crop_prices.end()) {
-        return default_it->second;
-    }
-    return 0;
+    return iterator->second.sell;
 }
 
 bool Pierre::is_crop(ItemType item_type) const {

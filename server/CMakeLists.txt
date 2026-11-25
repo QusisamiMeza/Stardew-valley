@@ -77,7 +77,10 @@ add_library(server_core STATIC
     src/persistence/save_serializer.cpp
 )
 
-add_compile_definitions(DEFAULT_MAPS_DIR="${CMAKE_INSTALL_PREFIX}/share/stardew/maps")
+add_compile_definitions(
+    DEFAULT_MAPS_DIR="${CMAKE_INSTALL_PREFIX}/share/stardew/maps"
+    DEFAULT_CONFIG_PATH="${CMAKE_SOURCE_DIR}/assets/config/default_config.toml"
+)
 
 target_include_directories(server_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src

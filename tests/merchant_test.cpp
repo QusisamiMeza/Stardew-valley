@@ -365,7 +365,7 @@ TEST(PlayerInventoryTest, CountAndRemoveItemsAcrossSlots) {
 }
 
 TEST(ClintTest, GreetingAndCatalog) {
-    Clint clint;
+    Clint clint{EconomyConfig{}};
     Player player = make_player();
 
     EXPECT_EQ(clint.get_name(), "clint");
@@ -379,7 +379,7 @@ TEST(ClintTest, GreetingAndCatalog) {
 }
 
 TEST(ClintTest, SellMineralsAddsGoldAndRemovesItems) {
-    Clint clint;
+    Clint clint{EconomyConfig{}};
     Player player = make_player();
     EXPECT_EQ(player.add_item(ItemType::GOLD, 5), 0u);
     EXPECT_EQ(player.get_gold(), 0u);
@@ -393,7 +393,7 @@ TEST(ClintTest, SellMineralsAddsGoldAndRemovesItems) {
 }
 
 TEST(ClintTest, SellRejectsUnknownItemOrInsufficientQuantity) {
-    Clint clint;
+    Clint clint{EconomyConfig{}};
     Player player = make_player();
     EXPECT_EQ(player.add_item(ItemType::COAL, 2), 0u);
 
@@ -638,7 +638,7 @@ TEST(MerchantMarketBonusTest, RobinBuyDiscount) {
 
 TEST(MerchantMarketBonusTest, ClintSellDouble) {
     std::shared_ptr<MarketPricing> pricing = std::make_shared<MarketPricing>();
-    Clint clint(pricing);
+    Clint clint(EconomyConfig{}, pricing);
     Player player = make_player();
     player.add_item(ItemType::COAL, 4);
 

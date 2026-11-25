@@ -197,12 +197,16 @@ AnimalProductsBundle::AnimalProductsBundle():
 void AnimalProductsBundle::execute_reward(CommunityRewardContext& context) {
     const AnimalData* cow_data = animal_data(AnimalType::COW);
     const AnimalData* hen_data = animal_data(AnimalType::HEN);
+    const auto& animal_prices = context.town.get_economy().animal_prices;
 
     if (context.farm.animal_capacity(AnimalType::COW) >= 1) {
         context.farm.add_animal(AnimalType::COW);
     } else if (cow_data != nullptr) {
+        const auto cow_it = animal_prices.find(AnimalType::COW);
+        const uint32_t cow_price =
+                (cow_it != animal_prices.end()) ? cow_it->second.buy : cow_data->purchase_price;
         for (auto& pair: context.players.all()) {
-            pair.second.add_gold(cow_data->purchase_price);
+            pair.second.add_gold(cow_price);
         }
     }
 
@@ -210,8 +214,11 @@ void AnimalProductsBundle::execute_reward(CommunityRewardContext& context) {
         if (context.farm.animal_capacity(AnimalType::HEN) >= 1) {
             context.farm.add_animal(AnimalType::HEN);
         } else if (hen_data != nullptr) {
+            const auto hen_it = animal_prices.find(AnimalType::HEN);
+            const uint32_t hen_price =
+                    (hen_it != animal_prices.end()) ? hen_it->second.buy : hen_data->purchase_price;
             for (auto& pair: context.players.all()) {
-                pair.second.add_gold(hen_data->purchase_price);
+                pair.second.add_gold(hen_price);
             }
         }
     }
@@ -271,6 +278,7 @@ void CombatBundle::register_skeleton_kill(uint32_t player_id, uint8_t room_level
     std::vector<uint8_t>& rooms = player_skeleton_rooms[player_id];
     bool already_visited = false;
     for (std::size_t index = 0; index < rooms.size(); ++index) {
+        // cppcheck-suppress useStlAlgorithm
         if (rooms[index] == room_level) {
             already_visited = true;
             break;
