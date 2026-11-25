@@ -10,6 +10,7 @@ add_library(server_core STATIC
     src/client_handler/command_router.cpp
     src/client_handler/receiver.cpp
     src/client_handler/sender.cpp
+    src/config/game_config_parser.cpp
     src/game/cheat_manager.cpp
     src/game/clients_monitor.cpp
     src/game/game_clock.cpp
