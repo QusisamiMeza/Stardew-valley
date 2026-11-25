@@ -2084,3 +2084,33 @@ TEST_F(ServerFlowTest, CreateGameWithInvalidPathCharactersIsRejected) {
 
     EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
 }
+
+TEST_F(ServerFlowTest, RejectedJoinFreesUsernameForSubsequentConnection) {
+    const char* port = "48261";
+
+    ServerApp server(port, TEST_MAPS_DIR);
+    server.start();
+
+    auto client_a = connect_client(port);
+    ASSERT_TRUE(create_client(*client_a, "alice", "partida_join_test", DEFAULT_MAP_NAME, true,
+                              "user_a"));
+
+    // client_b intenta unirse a la misma partida con el mismo player_name "alice"
+    auto client_b = connect_client(port);
+    client_b->send_join_game(JoinGame{.username = "user_b",
+                                      .player_name = "alice",
+                                      .appearance = {},
+                                      .game_code = invite_code_for("partida_join_test")});
+
+    ASSERT_EQ(client_b->receive_event_type(), ServerEventType::JOIN_RESPONSE);
+    EXPECT_EQ(client_b->receive_join_response().status, JoinStatus::PLAYER_NAME_TAKEN);
+
+    // Cerramos la conexion de client_b
+    client_b.reset();
+
+    // Ahora una nueva conexion intenta crear/unirse con el mismo username "user_b"
+    auto client_c = connect_client(port);
+    EXPECT_TRUE(create_client(*client_c, "bob", "partida_bob", DEFAULT_MAP_NAME, true, "user_b"));
+
+    EXPECT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+}

@@ -329,12 +329,12 @@ void GameLoop::admit_player(uint32_t client_id, const std::string& username,
                             const std::string& player_name, const PlayerAppearance& appearance) {
     const JoinStatus status = validate_player_admission(username, player_name);
     if (status != JoinStatus::SUCCESS) {
-        delegate.respond_join(client_id, status, "");
+        delegate.respond_join(client_id, status, "", username);
         return;
     }
 
     if (!spawn_player(client_id, username, player_name, appearance)) {
-        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
+        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "", username);
         return;
     }
 

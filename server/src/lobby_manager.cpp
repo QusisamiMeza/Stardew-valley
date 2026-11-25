@@ -121,27 +121,32 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
         return;
     }
 
-    if (monitor.has_match(payload.game_name) || saves->exists(payload.game_name)) {
-        users.logout(payload.username);
-        send_join_response(client_id, JoinStatus::GAME_ALREADY_EXISTS, payload.game_name, "");
-        return;
-    }
+    try {
+        if (monitor.has_match(payload.game_name) || saves->exists(payload.game_name)) {
+            users.logout(payload.username);
+            send_join_response(client_id, JoinStatus::GAME_ALREADY_EXISTS, payload.game_name, "");
+            return;
+        }
 
-    const std::string wanted_map =
-            payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
-    const Map* initial_map = maps.find(wanted_map);
-    if (initial_map == nullptr) {
-        users.logout(payload.username);
-        send_join_response(client_id, JoinStatus::GAME_NOT_FOUND, payload.game_name, "");
-        return;
-    }
+        const std::string wanted_map =
+                payload.map_name.empty() ? std::string(DEFAULT_MAP_NAME) : payload.map_name;
+        const Map* initial_map = maps.find(wanted_map);
+        if (initial_map == nullptr) {
+            users.logout(payload.username);
+            send_join_response(client_id, JoinStatus::GAME_NOT_FOUND, payload.game_name, "");
+            return;
+        }
 
-    std::unique_ptr<Match> candidate =
-            build_new_match(payload, generate_invite_code(), *initial_map, wanted_map);
-    JoinStatus status = monitor.create_match_and_join(client_id, payload, candidate);
-    if (status != JoinStatus::SUCCESS) {
+        std::unique_ptr<Match> candidate =
+                build_new_match(payload, generate_invite_code(), *initial_map, wanted_map);
+        JoinStatus status = monitor.create_match_and_join(client_id, payload, candidate);
+        if (status != JoinStatus::SUCCESS) {
+            users.logout(payload.username);
+            send_join_response(client_id, status, payload.game_name, "");
+        }
+    } catch (...) {
         users.logout(payload.username);
-        send_join_response(client_id, status, payload.game_name, "");
+        throw;
     }
 }
 
@@ -157,12 +162,17 @@ void LobbyManager::handle_join_game(uint32_t client_id, const JoinGame& payload)
         return;
     }
 
-    const std::optional<JoinStatus> status = resolve_join(client_id, payload);
-    if (!status.has_value() || *status != JoinStatus::SUCCESS) {
-        users.logout(payload.username);
-        if (status.has_value()) {
-            send_join_response(client_id, *status, payload.game_code, "");
+    try {
+        const std::optional<JoinStatus> status = resolve_join(client_id, payload);
+        if (!status.has_value() || *status != JoinStatus::SUCCESS) {
+            users.logout(payload.username);
+            if (status.has_value()) {
+                send_join_response(client_id, *status, payload.game_code, "");
+            }
         }
+    } catch (...) {
+        users.logout(payload.username);
+        throw;
     }
 }
 
