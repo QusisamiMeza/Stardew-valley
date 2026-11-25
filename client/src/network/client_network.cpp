@@ -110,3 +110,5 @@ bool ClientNetwork::try_pop_chest_contents(ChestContents& contents) {
 }
 
 bool ClientNetwork::is_connected() const { return receiver.is_alive(); }
+
+void ClientNetwork::send_end_day_ok() { send_queue.push(EndDayOk{}); }

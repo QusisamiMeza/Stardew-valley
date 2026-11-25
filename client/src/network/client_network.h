@@ -42,6 +42,7 @@ public:
     void send_action(const Action& action);
     void send_cheat(const Cheat& cheat);
     void enable_multiplayer();
+    void send_end_day_ok();
     bool try_pop_game_state(WorldSnapshot& state);
     bool try_pop_inventory(Inventory& inventory);
     bool try_pop_multiplayer_status(MultiplayerStatus& status);
