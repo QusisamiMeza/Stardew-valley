@@ -46,7 +46,7 @@ const Zone* find_dungeon_zone(const Map& map, uint8_t level) {
 TEST(DungeonTest, InitializesDungeonRoomsFromMap) {
     Map map = load_test_map();
     Dungeon dungeon;
-    dungeon.initialize(map);
+    dungeon.initialize(map, CombatConfig{});
 
     // Entrada (nivel 0) + 10 niveles jugables
     EXPECT_EQ(dungeon.get_rooms().size(), 11u);
@@ -217,7 +217,7 @@ TEST(DungeonTest, ChestOnEmptyTileReturnsFalse) {
 TEST(DungeonTest, FindRoomWithInvalidZoneReturnsNullptr) {
     Map map = load_test_map();
     Dungeon dungeon;
-    dungeon.initialize(map);
+    dungeon.initialize(map, CombatConfig{});
 
     EXPECT_EQ(dungeon.find_room(999), nullptr);
 }
@@ -649,7 +649,7 @@ TEST(DungeonTest, ReservesArrivalAndNextPortalFrontForEveryRoom) {
     target->add_entity(next_portal);
 
     Dungeon dungeon;
-    dungeon.initialize(map);
+    dungeon.initialize(map, CombatConfig{});
 
     Room* room = dungeon.find_room(target_zone.id());
     ASSERT_NE(room, nullptr);

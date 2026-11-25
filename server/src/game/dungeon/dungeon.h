@@ -22,7 +22,7 @@ public:
     ~Dungeon() = default;
 
     // Inicializa las salas correspondientes a cada zona de tipo DUNGEON del mapa
-    void initialize(Map& world_map, const CombatConfig& combat_config = CombatConfig());
+    void initialize(Map& world_map, const CombatConfig& combat_config);
 
     // Retorna la sala correspondiente a un zone_id o nullptr si no pertenece a la mazmorra
     Room* find_room(uint16_t zone_id);

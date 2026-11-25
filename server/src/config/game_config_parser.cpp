@@ -1,13 +1,17 @@
 #include "game_config_parser.h"
 
-#include <algorithm>
-#include <cctype>
 #include <limits>
 #include <string>
 #include <unordered_map>
 
 GameConfigParseError::GameConfigParseError(const std::string& message):
         std::runtime_error(message) {}
+
+namespace {
+
+const uint32_t MAX_PRICE = 100000;
+
+}  // namespace
 
 GameConfig GameConfigParser::load(const std::string& path) const {
     try {
@@ -183,9 +187,9 @@ void GameConfigParser::parse_price_entry(const toml::table& entry, const std::st
     for (const auto& [key, node]: entry) {
         const std::string field(key.str());
         if (field == "buy") {
-            target.buy = parse_uint32(node, context + ".buy");
+            target.buy = parse_price(node, context + ".buy");
         } else if (field == "sell") {
-            target.sell = parse_uint32(node, context + ".sell");
+            target.sell = parse_price(node, context + ".sell");
         } else {
             throw GameConfigParseError("Clave desconocida en [" + context + "]: '" + field + "'");
         }
@@ -194,7 +198,7 @@ void GameConfigParser::parse_price_entry(const toml::table& entry, const std::st
 
 uint16_t GameConfigParser::parse_positive_uint16(const toml::node& node,
                                                  const std::string& context) const {
-    const auto raw = node.value<int64_t>();
+    const auto raw = node.value_exact<int64_t>();
     if (!raw.has_value()) {
         throw GameConfigParseError(context + " debe ser un entero");
     }
@@ -204,34 +208,31 @@ uint16_t GameConfigParser::parse_positive_uint16(const toml::node& node,
     return static_cast<uint16_t>(*raw);
 }
 
-uint32_t GameConfigParser::parse_uint32(const toml::node& node, const std::string& context) const {
-    const auto raw = node.value<int64_t>();
+uint32_t GameConfigParser::parse_price(const toml::node& node, const std::string& context) const {
+    const auto raw = node.value_exact<int64_t>();
     if (!raw.has_value()) {
         throw GameConfigParseError(context + " debe ser un entero");
     }
-    if (*raw < 0 || *raw > static_cast<int64_t>(std::numeric_limits<uint32_t>::max())) {
-        throw GameConfigParseError(context + " debe ser un entero no negativo dentro de uint32");
+    if (*raw < 0 || *raw > static_cast<int64_t>(MAX_PRICE)) {
+        throw GameConfigParseError(context + " debe ser un entero entre 0 y " +
+                                   std::to_string(MAX_PRICE));
     }
     return static_cast<uint32_t>(*raw);
 }
 
 DaySpeed GameConfigParser::parse_day_speed(const std::string& value) const {
-    std::string normalized = value;
-    std::transform(normalized.begin(), normalized.end(), normalized.begin(),
-                   [](unsigned char ch) { return static_cast<char>(std::tolower(ch)); });
-
-    if (normalized == "slow" || normalized == "lento") {
+    if (value == "slow") {
         return DaySpeed::SLOW;
     }
-    if (normalized == "medium" || normalized == "medio") {
+    if (value == "medium") {
         return DaySpeed::MEDIUM;
     }
-    if (normalized == "fast" || normalized == "rapido") {
+    if (value == "fast") {
         return DaySpeed::FAST;
     }
 
     throw GameConfigParseError("Valor invalido para time.day_speed: '" + value +
-                               "' (esperado: slow/medium/fast o lento/medio/rapido)");
+                               "' (esperado: slow, medium o fast)");
 }
 
 EnemyType GameConfigParser::parse_enemy_type(const std::string& name) const {
@@ -296,9 +297,7 @@ ItemType GameConfigParser::parse_item_type(const std::string& name) const {
 AnimalType GameConfigParser::parse_animal_type(const std::string& name) const {
     static const std::unordered_map<std::string, AnimalType> ANIMAL_MAP = {
             {"cow", AnimalType::COW},
-            {"vaca", AnimalType::COW},
             {"hen", AnimalType::HEN},
-            {"gallina", AnimalType::HEN},
     };
 
     const auto it = ANIMAL_MAP.find(name);

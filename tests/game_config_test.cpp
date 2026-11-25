@@ -134,27 +134,20 @@ sell = 7
     EXPECT_EQ(config.economy.animal_prices.at(AnimalType::HEN).sell, 7u);
 }
 
-TEST(GameConfigParserTest, AcceptsSpanishDaySpeedAndAnimalAliases) {
+// Los nombres del .toml van en ingles y con un solo nombre por cosa: asi dos
+// claves nunca configuran lo mismo.
+TEST(GameConfigParserTest, AcceptsOnlyTheEnglishNames) {
     const GameConfigParser parser;
 
-    const GameConfig slow_cfg = parser.parse(R"(
-[time]
-day_speed = "Lento"
+    EXPECT_EQ(parser.parse("[time]\nday_speed = \"slow\"\n").time.day_speed, DaySpeed::SLOW);
+    EXPECT_EQ(parser.parse("[time]\nday_speed = \"medium\"\n").time.day_speed, DaySpeed::MEDIUM);
+    EXPECT_EQ(parser.parse("[time]\nday_speed = \"fast\"\n").time.day_speed, DaySpeed::FAST);
 
-[animals.vaca]
-buy = 95
-
-[animals.gallina]
-sell = 6
-)");
-    EXPECT_EQ(slow_cfg.time.day_speed, DaySpeed::SLOW);
-    EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::COW).buy, 95u);
-    EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::COW).sell, 20u);
-    EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::HEN).buy, 20u);
-    EXPECT_EQ(slow_cfg.economy.animal_prices.at(AnimalType::HEN).sell, 6u);
-
-    EXPECT_EQ(parser.parse("[time]\nday_speed = \"medio\"\n").time.day_speed, DaySpeed::MEDIUM);
-    EXPECT_EQ(parser.parse("[time]\nday_speed = \"RAPIDO\"\n").time.day_speed, DaySpeed::FAST);
+    EXPECT_THROW(parser.parse("[time]\nday_speed = \"lento\"\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[time]\nday_speed = \"Slow\"\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[time]\nday_speed = \"FAST\"\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[animals.vaca]\nbuy = 95\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[animals.gallina]\nsell = 6\n"), GameConfigParseError);
 }
 
 TEST(GameConfigParserTest, RejectsInvalidValuesAndUnknownKeys) {
@@ -171,6 +164,26 @@ TEST(GameConfigParserTest, RejectsInvalidValuesAndUnknownKeys) {
     EXPECT_THROW(parser.parse("[animals.sheep]\nbuy = 50\n"), GameConfigParseError);
     EXPECT_THROW(parser.parse("[session]\nmax_players = 4\n"), GameConfigParseError);
     EXPECT_THROW(parser.parse("invalid = [toml"), GameConfigParseError);
+}
+
+TEST(GameConfigParserTest, RejectsValuesThatAreNotExactIntegers) {
+    const GameConfigParser parser;
+
+    EXPECT_THROW(parser.parse("[player]\nlife = true\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[player]\nlife = 5.0\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[enemies.orc]\ndamage = 2.5\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[prices.coal]\nsell = false\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[prices.coal]\nsell = \"10\"\n"), GameConfigParseError);
+}
+
+TEST(GameConfigParserTest, RejectsPricesAboveTheCap) {
+    const GameConfigParser parser;
+
+    EXPECT_EQ(parser.parse("[prices.coal]\nsell = 100000\n").economy.prices.at(ItemType::COAL).sell,
+              100000u);
+    EXPECT_THROW(parser.parse("[prices.coal]\nsell = 100001\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[prices.coal]\nsell = 4294967295\n"), GameConfigParseError);
+    EXPECT_THROW(parser.parse("[animals.cow]\nbuy = 4000000000\n"), GameConfigParseError);
 }
 
 TEST(GameConfigParserTest, LoadsFromFileAndThrowsIfMissing) {

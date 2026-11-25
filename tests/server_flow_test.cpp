@@ -20,8 +20,10 @@
 #include "../server/src/client_handler/client_handler.h"
 #include "../server/src/client_handler/game_command.h"
 #include "../server/src/client_handler/lobby_command.h"
+#include "../server/src/config/game_config_parser.h"
 #include "../server/src/game/clients_monitor.h"
 #include "../server/src/game/match.h"
+#include "../server/src/persistence/save_repository.h"
 #include "../server/src/users_monitor.h"
 
 #include "client_protocol.h"
@@ -1733,6 +1735,67 @@ TEST_F(ServerFlowTest, SaveAndResumeFromDisk) {
     ASSERT_TRUE(move_and_read_snapshot(*client));
 
     EXPECT_TRUE(stop_and_join_within(server2, std::chrono::seconds(5)));
+
+    std::filesystem::remove_all(saves_dir);
+}
+
+// La config llega de ServerApp al jugador, tanto en una partida nueva como en una
+// cargada de disco: son dos caminos distintos del lobby.
+TEST_F(ServerFlowTest, ConfigReachesNewAndLoadedGames) {
+    const std::filesystem::path saves_dir = std::filesystem::temp_directory_path() /
+                                            ("stardew_e2e_config_" + std::to_string(::getpid()));
+    std::filesystem::remove_all(saves_dir);
+
+    const GameConfig config = GameConfigParser().parse("[player]\nlife = 180\nenergy = 140\n");
+    const std::string game_name = "granja-config";
+    const SaveRepository saves(saves_dir.string());
+
+    {
+        const char* port = "48270";
+        ServerApp server(port, TEST_MAPS_DIR, saves_dir.string(), config);
+        server.start();
+
+        auto alice = connect_client(port);
+        ASSERT_TRUE(create_client(*alice, "alice", game_name, DEFAULT_MAP_NAME, true, "alice"));
+        ASSERT_TRUE(force_day_end(alice.get()));
+        ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+    }
+
+    const std::optional<GameSave> created = saves.load(game_name);
+    ASSERT_TRUE(created.has_value());
+    ASSERT_EQ(created->players.size(), 1u);
+    EXPECT_EQ(created->players[0].health_max, 180u);
+    EXPECT_EQ(created->players[0].energy_max, 140u);
+
+    {
+        const char* port = "48271";
+        ServerApp server(port, TEST_MAPS_DIR, saves_dir.string(), config);
+        server.start();
+
+        // Alice carga la partida guardada y Bob entra nuevo: Bob nace con la
+        // config que recibio la partida cargada.
+        auto alice = connect_client(port);
+        ASSERT_TRUE(join_client(*alice, "alice", game_name, "alice"));
+        auto bob = connect_client(port);
+        ASSERT_TRUE(join_client(*bob, "bob", game_name, "bob"));
+
+        std::vector<ClientProtocol*> clients{alice.get(), bob.get()};
+        ASSERT_TRUE(force_day_end(clients));
+        ASSERT_TRUE(stop_and_join_within(server, std::chrono::seconds(5)));
+    }
+
+    const std::optional<GameSave> loaded = saves.load(game_name);
+    ASSERT_TRUE(loaded.has_value());
+    bool found_bob = false;
+    for (const PlayerSave& player: loaded->players) {
+        if (player.name != "bob") {
+            continue;
+        }
+        found_bob = true;
+        EXPECT_EQ(player.health_max, 180u);
+        EXPECT_EQ(player.energy_max, 140u);
+    }
+    EXPECT_TRUE(found_bob);
 
     std::filesystem::remove_all(saves_dir);
 }

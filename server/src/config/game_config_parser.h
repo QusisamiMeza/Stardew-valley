@@ -42,7 +42,7 @@ private:
     void parse_animals(const toml::table& root, EconomyConfig& economy) const;
 
     uint16_t parse_positive_uint16(const toml::node& node, const std::string& context) const;
-    uint32_t parse_uint32(const toml::node& node, const std::string& context) const;
+    uint32_t parse_price(const toml::node& node, const std::string& context) const;
     DaySpeed parse_day_speed(const std::string& value) const;
     EnemyType parse_enemy_type(const std::string& name) const;
     ItemType parse_item_type(const std::string& name) const;
