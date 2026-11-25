@@ -11,6 +11,7 @@
 #include "messages/create_game.h"
 #include "messages/dropped_item_snapshot.h"
 #include "messages/enable_multiplayer.h"
+#include "messages/end_day_ok.h"
 #include "messages/enemy_snapshot.h"
 #include "messages/game_events.h"
 #include "messages/game_info.h"

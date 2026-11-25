@@ -1,6 +1,7 @@
 #ifndef GAME_LOOP_DELEGATE_H
 #define GAME_LOOP_DELEGATE_H
 
+#include <cstddef>
 #include <cstdint>
 #include <string>
 
@@ -41,6 +42,8 @@ public:
                                               const CommunityCenterStatus& status) = 0;
 
     virtual bool enable_multiplayer(uint32_t client_id) = 0;
+
+    virtual std::size_t connected_client_count() = 0;
 
     // Notifica la finalización del procesamiento de un tick.
     virtual void on_tick() = 0;

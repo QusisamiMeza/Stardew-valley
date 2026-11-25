@@ -105,6 +105,8 @@ void Match::broadcast_events(const GameEvents& events) {
 
 std::size_t Match::client_count() { return clients.client_count(); }
 
+std::size_t Match::connected_client_count() { return clients.client_count(); }
+
 void Match::on_tick() {
     std::vector<std::string> dead_users;
     std::vector<std::unique_ptr<ClientHandler>> dead = clients.reap_dead(dead_users);

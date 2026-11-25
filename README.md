@@ -72,8 +72,15 @@ mapa, apariencia, inventario, oro y granja de cada jugador.
   medio escribir.
 - Los saves con nombre interno inconsistente y el archivo `.toml` sin nombre
   se ignoran al listar, pero no se borran automaticamente.
-- Apagar con `q` + Enter para que el server detenga las partidas y persista
-  el estado. `Ctrl+C` puede terminar el proceso sin guardar.
+- El guardado es automático al cerrar el día: el reloj se detiene y todos los
+  jugadores conectados deben enviar `END_DAY_OK`. Recién entonces se aplica el
+  nuevo día y se escribe el save. Uniones, desconexiones y habilitar multiplayer
+  no escriben saves: si el server se apaga antes del cierre de día, se pierde
+  lo ocurrido desde el último guardado.
+- Si no queda ningún jugador conectado, la partida se congela: el reloj no
+  avanza hasta que alguien se una de nuevo.
+- Apagar con `q` + Enter detiene las partidas sin guardar el día en curso.
+  `Ctrl+C` puede terminar el proceso sin guardar.
 - `saves/` no se versiona (esta en `.gitignore`).
 
 En otra terminal, levantar el cliente con la IP/host y el puerto del servidor:

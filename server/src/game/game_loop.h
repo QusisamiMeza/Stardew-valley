@@ -24,6 +24,7 @@
 #include "victory/victory_manager.h"
 
 #include "cheat_manager.h"
+#include "day_end_vote.h"
 #include "game_event_log.h"
 #include "game_loop_delegate.h"
 #include "world.h"
@@ -48,6 +49,7 @@ private:
     GameSave metadata;
     std::map<std::string, PlayerSave> pending_players;
     GameConfig config;
+    DayEndVote day_end_vote;
 
     // Despacha un comando entrante según su tipo.
     void dispatch_command(const GameCommand& command);
