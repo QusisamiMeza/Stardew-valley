@@ -83,13 +83,16 @@ add_executable(client
       src/game/community_center/bundle_panel.cpp
       src/game/community_center/donation_commands.cpp
       src/game/render/close_button.cpp
-
       src/game/input/gift_input.cpp
       src/game/gift/gift_prompt.cpp
       src/game/input/slot_picker.cpp
       src/game/input/crop_input.cpp
       src/game/render/victory_screen.cpp
       src/game/input/victory_input.cpp
+      src/game/render/dark_overlay.cpp
+      src/game/render/menu_button.cpp
+      src/game/render/day_end_screen.cpp
+      src/game/input/day_end_input.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
