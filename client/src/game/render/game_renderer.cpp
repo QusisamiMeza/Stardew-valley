@@ -246,5 +246,10 @@ ChestPanel& GameRenderer::chest() { return chest_panel; }
 
 bool GameRenderer::is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
     const std::optional<PlayerSnapshot> player = local_player(snapshot);
-    return player && object_renderer.is_chest_at(snapshot.objects, player->zone_id, point);
+    if (!player) {
+        return false;
+    }
+    // colocados por un jugador (snapshot) o abandonados en la mazmorra (mapa)
+    return object_renderer.is_chest_at(snapshot.objects, player->zone_id, point) ||
+           map_renderer.is_chest_at(player->zone_id, point.x, point.y);
 }

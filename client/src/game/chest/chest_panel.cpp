@@ -37,7 +37,7 @@ void ChestPanel::draw(SDL2pp::Renderer& renderer) {
     }
 
     const int count = static_cast<int>(contents->slots.size());
-    const int rows = (count + COLUMNS - 1) / COLUMNS;  // división redondeada hacia arriba
+    const int rows = (count + COLUMNS - 1) / COLUMNS;
     const int width = 2 * PADDING + COLUMNS * TILE_SCREEN_PX;
     const int height = 2 * PADDING + TITLE_GAP + rows * TILE_SCREEN_PX;
 
@@ -54,7 +54,7 @@ void ChestPanel::draw(SDL2pp::Renderer& renderer) {
         const SDL2pp::Rect dst(area.x + PADDING + (i % COLUMNS) * TILE_SCREEN_PX,
                                area.y + PADDING + TITLE_GAP + (i / COLUMNS) * TILE_SCREEN_PX,
                                TILE_SCREEN_PX, TILE_SCREEN_PX);
-        slot_areas.push_back(dst);  // se guarda para saber después dónde se clickeó
+        slot_areas.push_back(dst);
         slot_painter.draw(renderer, contents->slots[i], dst);
     }
 }
