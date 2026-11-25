@@ -43,7 +43,8 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         object_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
-        inventory_bar(sprites, text),
+        slot_painter(sprites, text),
+        inventory_bar(slot_painter),
         hud(sprites, text),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
@@ -58,6 +59,8 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
                      textures.load("sprites/menu/menu_slot.png"),
                      textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
                      textures.load("sprites/hud/close.png"), text),
+        chest_panel(textures.load("sprites/menu/menu_panel.png"),
+                    textures.load("sprites/hud/close.png"), slot_painter, text),
         victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
                        textures.load("sprites/menu/menu_slot.png"), text),
         day_end_screen(textures.load("sprites/menu/menu_slot.png"), text) {}
@@ -154,6 +157,11 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
     bundle_panel.draw(renderer, community);
 
+    if (zone == nullptr || zone->type() != ZoneType::HOUSE) {
+        chest_panel.close();
+    }
+    chest_panel.draw(renderer);
+
     chat_box.draw(renderer);
     settings_menu.draw(renderer);
     day_end_screen.update(snapshot.is_day_ending, snapshot.current_day);
@@ -233,3 +241,5 @@ bool GameRenderer::is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPo
 VictoryScreen& GameRenderer::victory() { return victory_screen; }
 
 DayEndScreen& GameRenderer::day_end() { return day_end_screen; }
+
+ChestPanel& GameRenderer::chest() { return chest_panel; }
