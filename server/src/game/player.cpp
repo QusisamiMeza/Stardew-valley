@@ -315,6 +315,7 @@ bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f
 PlayerSnapshot Player::to_snapshot() const {
     PlayerSnapshot snapshot{};
     snapshot.player_id = id;
+    snapshot.name = player_name;
     snapshot.appearance = appearance;
     snapshot.pos_x = body.pos.x;
     snapshot.pos_y = body.pos.y;
