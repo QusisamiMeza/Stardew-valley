@@ -147,7 +147,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
 
-    inventory_bar.draw(renderer, inventory, gift_prompt.is_active());
+    inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }

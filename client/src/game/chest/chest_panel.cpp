@@ -1,5 +1,6 @@
 #include "chest_panel.h"
 
+#include <algorithm>
 #include <string>
 
 #include "../../constants.h"
@@ -25,6 +26,7 @@ void ChestPanel::show(const ChestContents& received) { contents = received; }
 void ChestPanel::close() {
     contents.reset();
     close_button.hide();
+    slot_areas.clear();
 }
 
 bool ChestPanel::is_open() const { return contents.has_value(); }
@@ -47,12 +49,28 @@ void ChestPanel::draw(SDL2pp::Renderer& renderer) {
     const std::string title = "Cofre";
     text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + PADDING, BROWN);
 
+    slot_areas.clear();
     for (int i = 0; i < count; ++i) {
         const SDL2pp::Rect dst(area.x + PADDING + (i % COLUMNS) * TILE_SCREEN_PX,
                                area.y + PADDING + TITLE_GAP + (i / COLUMNS) * TILE_SCREEN_PX,
                                TILE_SCREEN_PX, TILE_SCREEN_PX);
+        slot_areas.push_back(dst);  // se guarda para saber después dónde se clickeó
         slot_painter.draw(renderer, contents->slots[i], dst);
     }
 }
 
 bool ChestPanel::hit_close(int x, int y) const { return close_button.hit(x, y); }
+
+std::optional<uint8_t> ChestPanel::slot_at(int x, int y) const {
+    const auto area = std::find_if(
+            slot_areas.begin(), slot_areas.end(),
+            [x, y](const SDL2pp::Rect& rect) { return rect.Contains(SDL2pp::Point(x, y)); });
+    if (area == slot_areas.end()) {
+        return std::nullopt;
+    }
+    return static_cast<uint8_t>(area - slot_areas.begin());
+}
+
+WorldPoint ChestPanel::chest_position() const {
+    return {contents.value().tile_x + 0.5f, contents.value().tile_y + 0.5f};
+}

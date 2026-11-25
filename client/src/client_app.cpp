@@ -55,7 +55,7 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
         router.add_layer(std::make_unique<ChestInput>(network, game_renderer, last_snapshot,
-                                                      game_renderer.chest()));
+                                                      last_inventory, game_renderer.chest()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(
                 std::make_unique<GiftInput>(network, game_renderer, last_snapshot, last_inventory));
