@@ -53,6 +53,7 @@ public:
     VictoryScreen& victory();
     DayEndScreen& day_end();
     ChestPanel& chest();
+    bool is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
     SDL2pp::Renderer& renderer;

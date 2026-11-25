@@ -243,3 +243,8 @@ VictoryScreen& GameRenderer::victory() { return victory_screen; }
 DayEndScreen& GameRenderer::day_end() { return day_end_screen; }
 
 ChestPanel& GameRenderer::chest() { return chest_panel; }
+
+bool GameRenderer::is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    return player && object_renderer.is_chest_at(snapshot.objects, player->zone_id, point);
+}
