@@ -112,7 +112,7 @@ cmake --build build
 
 ### Ejecución 
 
-Los archivos que serán testeados se encuentran en `Stardew-Valley/tests/CMakeLists.txt` en la seccion:
+Las pruebas cubren el protocolo de comunicación y están en `tests/protocol_test.cpp`, estas se encuentran en `Stardew-Valley/tests/CMakeLists.txt` en la seccion:
 
 ```zsh
 add_executable(run_tests
