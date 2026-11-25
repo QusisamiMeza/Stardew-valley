@@ -235,6 +235,13 @@ void Room::append_entities_to_snapshot(WorldSnapshot& out) const {
             out.minerals.push_back(rock.to_snapshot(zone_id));
         }
     }
+
+    for (std::size_t index = 0; index < traps.get_traps().size(); ++index) {
+        const Trap& trap = traps.get_traps()[index];
+        const float phase_total =
+                trap.active ? config.trap_active_duration : config.trap_inactive_duration;
+        out.traps.push_back(trap.to_snapshot(zone_id, phase_total));
+    }
 }
 
 bool Room::contains_skull_enemy() const { return enemies.contains_skull_enemy(); }

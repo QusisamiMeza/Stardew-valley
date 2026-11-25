@@ -20,6 +20,7 @@ private:
     void send_world_object_snapshot(const WorldObjectSnapshot& obj);
     void send_projectile_snapshot(const ProjectileSnapshot& proj);
     void send_mineral_snapshot(const MineralSnapshot& mineral);
+    void send_trap_snapshot(const TrapSnapshot& trap);
     void send_inventory_slot(const InventorySlot& slot);
     void send_bundle_item_status(const BundleItemStatus& status);
     void send_combat_requirement_status(const CombatRequirementStatus& status);
