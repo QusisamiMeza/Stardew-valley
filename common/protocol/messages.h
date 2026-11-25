@@ -24,6 +24,7 @@
 #include "messages/player_snapshot.h"
 #include "messages/projectile_snapshot.h"
 #include "messages/tile_crop_snapshot.h"
+#include "messages/trap_snapshot.h"
 #include "messages/world_info.h"
 #include "messages/world_object_snapshot.h"
 #include "messages/world_snapshot.h"

@@ -165,6 +165,30 @@ void ServerProtocol::send_mineral_snapshot(const MineralSnapshot& mineral) {
     socket.sendall(&mineral.hits_remaining, sizeof(mineral.hits_remaining));
 }
 
+void ServerProtocol::send_trap_snapshot(const TrapSnapshot& trap) {
+    uint32_t trap_id_net = htonl(trap.trap_id);
+    socket.sendall(&trap_id_net, sizeof(trap_id_net));
+
+    uint16_t zone_net = htons(trap.zone_id);
+    socket.sendall(&zone_net, sizeof(zone_net));
+
+    uint8_t type = static_cast<uint8_t>(trap.type);
+    socket.sendall(&type, sizeof(type));
+
+    socket.sendall(&trap.pos_x, sizeof(trap.pos_x));
+    socket.sendall(&trap.pos_y, sizeof(trap.pos_y));
+
+    uint8_t facing = static_cast<uint8_t>(trap.facing);
+    uint8_t active = trap.active ? 1 : 0;
+    socket.sendall(&facing, sizeof(facing));
+    socket.sendall(&active, sizeof(active));
+
+    uint16_t phase_left_net = htons(trap.phase_left_ms);
+    uint16_t phase_total_net = htons(trap.phase_total_ms);
+    socket.sendall(&phase_left_net, sizeof(phase_left_net));
+    socket.sendall(&phase_total_net, sizeof(phase_total_net));
+}
+
 void ServerProtocol::send_inventory_slot(const InventorySlot& slot) {
     uint8_t type = static_cast<uint8_t>(slot.type);
     socket.sendall(&type, sizeof(type));
@@ -376,6 +400,7 @@ void ServerProtocol::send_world_snapshot(const WorldSnapshot& dto) {
     });
     send_vector(dto.minerals,
                 [this](const MineralSnapshot& mineral) { send_mineral_snapshot(mineral); });
+    send_vector(dto.traps, [this](const TrapSnapshot& trap) { send_trap_snapshot(trap); });
 }
 
 void ServerProtocol::send_chat_message(const ChatMessage& dto) {

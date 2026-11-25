@@ -912,6 +912,7 @@ TEST_F(ProtocolTest, WorldSnapshot_EmptyVectorsRoundTrip) {
     EXPECT_EQ(received.objects.size(), 0u);
     EXPECT_EQ(received.projectiles.size(), 0u);
     EXPECT_EQ(received.minerals.size(), 0u);
+    EXPECT_EQ(received.traps.size(), 0u);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_MineralRoundTrip) {
@@ -954,6 +955,60 @@ TEST_F(ProtocolTest, WorldSnapshot_MineralRoundTrip) {
     EXPECT_FLOAT_EQ(received.minerals[1].pos_x, 15.0f);
     EXPECT_FLOAT_EQ(received.minerals[1].pos_y, 20.0f);
     EXPECT_EQ(received.minerals[1].hits_remaining, 4u);
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_TrapRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+
+    sent.traps.push_back(TrapSnapshot{
+            .trap_id = 70001,
+            .zone_id = 6,
+            .type = TrapType::SPIKES,
+            .pos_x = 11.0f,
+            .pos_y = 7.0f,
+            .facing = Direction::NONE,
+            .active = false,
+            .phase_left_ms = 1250,
+            .phase_total_ms = 5000,
+    });
+    sent.traps.push_back(TrapSnapshot{
+            .trap_id = 2,
+            .zone_id = 8,
+            .type = TrapType::FLAMETHROWER,
+            .pos_x = 14.0f,
+            .pos_y = 3.0f,
+            .facing = Direction::RIGHT,
+            .active = true,
+            .phase_left_ms = 400,
+            .phase_total_ms = 1500,
+    });
+
+    server_proto->send_world_snapshot(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_SNAPSHOT);
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.traps.size(), 2u);
+
+    EXPECT_EQ(received.traps[0].trap_id, 70001u);
+    EXPECT_EQ(received.traps[0].zone_id, 6u);
+    EXPECT_FLOAT_EQ(received.traps[0].pos_x, 11.0f);
+    EXPECT_FLOAT_EQ(received.traps[0].pos_y, 7.0f);
+    EXPECT_EQ(received.traps[0].type, TrapType::SPIKES);
+    EXPECT_EQ(received.traps[0].facing, Direction::NONE);
+    EXPECT_FALSE(received.traps[0].active);
+    EXPECT_EQ(received.traps[0].phase_left_ms, 1250u);
+    EXPECT_EQ(received.traps[0].phase_total_ms, 5000u);
+
+    EXPECT_EQ(received.traps[1].trap_id, 2u);
+    EXPECT_EQ(received.traps[1].zone_id, 8u);
+    EXPECT_FLOAT_EQ(received.traps[1].pos_x, 14.0f);
+    EXPECT_FLOAT_EQ(received.traps[1].pos_y, 3.0f);
+    EXPECT_EQ(received.traps[1].type, TrapType::FLAMETHROWER);
+    EXPECT_EQ(received.traps[1].facing, Direction::RIGHT);
+    EXPECT_TRUE(received.traps[1].active);
+    EXPECT_EQ(received.traps[1].phase_left_ms, 400u);
+    EXPECT_EQ(received.traps[1].phase_total_ms, 1500u);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_WorldObjectRoundTrip) {

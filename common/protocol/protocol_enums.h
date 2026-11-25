@@ -103,6 +103,8 @@ enum class AnimalType : uint8_t { NONE = 0x00, COW = 0x01, HEN = 0x02 };
 
 enum class ObjectType : uint8_t { CHEST = 0x01, BED = 0x02, FURNITURE = 0x03, SPIKE_TRAP = 0x04 };
 
+enum class TrapType : uint8_t { SPIKES = 0x00, FLAMETHROWER = 0x01 };
+
 enum class BundleType : uint8_t {
     CROPS = 0x01,            // set de cultivos
     METALS = 0x02,           // set de metales

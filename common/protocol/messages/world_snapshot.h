@@ -11,6 +11,7 @@
 #include "player_snapshot.h"
 #include "projectile_snapshot.h"
 #include "tile_crop_snapshot.h"
+#include "trap_snapshot.h"
 #include "world_object_snapshot.h"
 
 struct WorldSnapshot {
@@ -27,6 +28,7 @@ struct WorldSnapshot {
     std::vector<WorldObjectSnapshot> objects;
     std::vector<ProjectileSnapshot> projectiles;
     std::vector<MineralSnapshot> minerals;
+    std::vector<TrapSnapshot> traps;
 };
 
 #endif  // WORLD_SNAPSHOT_H
