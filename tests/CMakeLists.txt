@@ -34,6 +34,7 @@ add_executable(run_tests
     donation_command_test.cpp
     victory_test.cpp
     sleep_test.cpp
+    game_config_test.cpp
 )
 
 target_include_directories(run_tests PRIVATE
