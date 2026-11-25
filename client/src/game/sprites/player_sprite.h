@@ -45,6 +45,7 @@ private:
 
     void update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now);
     bool update_action(AnimState& st, const PlayerSnapshot& player, uint32_t now);
+    float held_item_scale(const SDL2pp::Rect& sprite);
 
 public:
     explicit PlayerSprite(const SpriteCatalog& sprites);

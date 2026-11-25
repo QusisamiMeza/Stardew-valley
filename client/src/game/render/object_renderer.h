@@ -1,0 +1,24 @@
+#ifndef OBJECT_RENDERER_H
+#define OBJECT_RENDERER_H
+
+#include <cstdint>
+#include <vector>
+
+#include "../sprites/sprite_catalog.h"
+#include "messages/world_object_snapshot.h"
+
+#include "camera.h"
+#include "drawable.h"
+
+class ObjectRenderer {
+public:
+    explicit ObjectRenderer(const SpriteCatalog& sprites);
+
+    void collect(const std::vector<WorldObjectSnapshot>& objects, uint16_t current_zone_id,
+                 const Camera& camera, std::vector<Drawable>& world) const;
+
+private:
+    const SpriteCatalog& sprites;
+};
+
+#endif  // OBJECT_RENDERER_H

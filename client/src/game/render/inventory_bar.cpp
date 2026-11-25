@@ -44,6 +44,19 @@ const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::MILK, "product_milk"},
         {ItemType::EGG, "product_egg"},
         {ItemType::CHEST, "item_chest"},
+        {ItemType::FURNITURE_TABLE, "furniture_table"},
+        {ItemType::FURNITURE_CHAIR, "furniture_chair"},
+        {ItemType::FURNITURE_LAMP, "furniture_lamp"},
+        {ItemType::FURNITURE_RUG, "furniture_rug"},
+        {ItemType::FURNITURE_PLANT, "furniture_plant"},
+        {ItemType::FURNITURE_PAINTING, "furniture_painting"},
+        {ItemType::FURNITURE_VASE, "furniture_vase"},
+        {ItemType::FURNITURE_BOX, "furniture_box"},
+        {ItemType::FURNITURE_SIGN, "furniture_sign"},
+        {ItemType::FURNITURE_SMALL_BENCH, "furniture_bench"},
+        {ItemType::FURNITURE_DECORATION, "furniture_deco"},
+        {ItemType::FURNITURE_SHRUB, "furniture_shrub"},
+        {ItemType::FURNITURE_STATUE, "furniture_statue"},
 };
 
 const std::unordered_map<ItemType, std::string> PRODUCT_NAME{

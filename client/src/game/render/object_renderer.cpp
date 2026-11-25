@@ -1,0 +1,52 @@
+#include "object_renderer.h"
+
+#include <string>
+#include <unordered_map>
+
+namespace {
+struct ObjectSprite {
+    std::string id;
+    bool on_ground = false;
+};
+
+const std::unordered_map<ItemType, ObjectSprite> OBJECT_SPRITE{
+        {ItemType::CHEST, {"item_chest"}},
+        {ItemType::FURNITURE_TABLE, {"furniture_table"}},
+        {ItemType::FURNITURE_CHAIR, {"furniture_chair"}},
+        {ItemType::FURNITURE_LAMP, {"furniture_lamp"}},
+        {ItemType::FURNITURE_RUG, {"furniture_rug", true}},
+        {ItemType::FURNITURE_PLANT, {"furniture_plant"}},
+        {ItemType::FURNITURE_PAINTING, {"furniture_painting"}},
+        {ItemType::FURNITURE_VASE, {"furniture_vase"}},
+        {ItemType::FURNITURE_BOX, {"furniture_box"}},
+        {ItemType::FURNITURE_SIGN, {"furniture_sign"}},
+        {ItemType::FURNITURE_SMALL_BENCH, {"furniture_bench"}},
+        {ItemType::FURNITURE_DECORATION, {"furniture_deco"}},
+        {ItemType::FURNITURE_SHRUB, {"furniture_shrub"}},
+        {ItemType::FURNITURE_STATUE, {"furniture_statue"}},
+};
+}  // namespace
+
+ObjectRenderer::ObjectRenderer(const SpriteCatalog& sprites): sprites(sprites) {}
+
+void ObjectRenderer::collect(const std::vector<WorldObjectSnapshot>& objects,
+                             uint16_t current_zone_id, const Camera& camera,
+                             std::vector<Drawable>& world) const {
+    for (const WorldObjectSnapshot& object: objects) {
+        if (object.zone_id != current_zone_id) {
+            continue;
+        }
+
+        const auto sprite = OBJECT_SPRITE.find(object.item_type);
+        if (sprite == OBJECT_SPRITE.end()) {
+            continue;
+        }
+
+        const float feet_x = object.pos_x + 0.5f;
+        const float feet_y = object.pos_y + 1.0f;
+
+        Drawable drawable = sprites.make_static(sprite->second.id, feet_x, feet_y, camera);
+        drawable.on_ground = sprite->second.on_ground;
+        world.push_back(drawable);
+    }
+}

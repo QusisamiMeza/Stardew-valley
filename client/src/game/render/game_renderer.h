@@ -26,6 +26,7 @@
 #include "inventory_bar.h"
 #include "map_renderer.h"
 #include "mineral_renderer.h"
+#include "object_renderer.h"
 #include "projectile_renderer.h"
 #include "text_renderer.h"
 #include "victory_screen.h"
@@ -60,6 +61,7 @@ private:
     EnemyRenderer enemy_renderer;
     ProjectileRenderer projectile_renderer;
     MineralRenderer mineral_renderer;
+    ObjectRenderer object_renderer;
     TextRenderer text;
     ChatBox chat_box;
     InventoryBar inventory_bar;
