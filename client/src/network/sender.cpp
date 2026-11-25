@@ -16,6 +16,8 @@ void CommandSender::operator()(ChatMessage& message) { protocol.send_chat_messag
 
 void CommandSender::operator()(Cheat& cheat) { protocol.send_cheat(cheat); }
 
+void CommandSender::operator()(EndDayOk& /*command*/) { protocol.send_end_day_ok(); }
+
 SenderThread::SenderThread(Queue<OutgoingCommand>& send_queue, ClientProtocol& protocol):
         send_queue(send_queue), command_sender(protocol) {}
 

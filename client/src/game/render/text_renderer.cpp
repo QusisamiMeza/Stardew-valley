@@ -19,3 +19,8 @@ void TextRenderer::draw(const std::string& text, int x, int y, SDL_Color color) 
 }
 
 int TextRenderer::height() const { return font.GetHeight(); }
+
+void TextRenderer::draw_centered(const std::string& text, const SDL2pp::Rect& area,
+                                 SDL_Color color) {
+    draw(text, area.x + (area.w - width_of(text)) / 2, area.y + (area.h - height()) / 2, color);
+}

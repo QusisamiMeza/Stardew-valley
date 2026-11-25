@@ -19,6 +19,7 @@
 #include "animal_renderer.h"
 #include "camera.h"
 #include "crop_renderer.h"
+#include "day_end_screen.h"
 #include "day_night_overlay.h"
 #include "drawable.h"
 #include "enemy_renderer.h"
@@ -48,6 +49,7 @@ public:
     std::optional<uint8_t> inventory_slot_at(const Inventory& inventory, int x, int y) const;
     bool is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     VictoryScreen& victory();
+    DayEndScreen& day_end();
 
 private:
     SDL2pp::Renderer& renderer;
@@ -72,6 +74,7 @@ private:
     BundlePanel bundle_panel;
     GiftPrompt gift_prompt;
     VictoryScreen victory_screen;
+    DayEndScreen day_end_screen;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
 };

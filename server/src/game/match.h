@@ -97,6 +97,8 @@ private:
     ClientsMonitor clients;
     GameLoop game_loop;
 
+    std::size_t connected_client_count() override;
+
     // Ejecuta la lógica de actualización por cada tick del juego.
     void on_tick() override;
 

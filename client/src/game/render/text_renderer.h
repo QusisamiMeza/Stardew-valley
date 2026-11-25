@@ -16,6 +16,8 @@ public:
 
     int width_of(const std::string& text) const;
 
+    void draw_centered(const std::string& text, const SDL2pp::Rect& area, SDL_Color color);
+
     int height() const;
 
 private:
