@@ -7,6 +7,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
+#include "../chest/chest_panel.h"
 #include "../community_center/bundle_panel.h"
 #include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
@@ -27,6 +28,7 @@
 #include "map_renderer.h"
 #include "mineral_renderer.h"
 #include "name_tag_painter.h"
+#include "object_renderer.h"
 #include "projectile_renderer.h"
 #include "text_renderer.h"
 #include "victory_screen.h"
@@ -51,6 +53,8 @@ public:
     bool is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     VictoryScreen& victory();
     DayEndScreen& day_end();
+    ChestPanel& chest();
+    bool is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
     SDL2pp::Renderer& renderer;
@@ -61,9 +65,11 @@ private:
     EnemyRenderer enemy_renderer;
     ProjectileRenderer projectile_renderer;
     MineralRenderer mineral_renderer;
+    ObjectRenderer object_renderer;
     TextRenderer text;
     NameTagPainter name_tags;
     ChatBox chat_box;
+    SlotPainter slot_painter;
     InventoryBar inventory_bar;
     Hud hud;
     PlayerSprite player_sprite;
@@ -74,6 +80,7 @@ private:
     const Map& map;
     SettingsMenu settings_menu;
     BundlePanel bundle_panel;
+    ChestPanel chest_panel;
     GiftPrompt gift_prompt;
     VictoryScreen victory_screen;
     DayEndScreen day_end_screen;
