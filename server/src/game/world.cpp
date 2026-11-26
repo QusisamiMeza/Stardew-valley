@@ -498,8 +498,7 @@ void World::wake_absent_player(PlayerSave& save) const {
     Player absent(0, save.name, save.appearance, save.zone_id, Position(save.pos_x, save.pos_y),
                   config.player);
     absent.restore_from_save(save);
-    player_wake_service.start_new_day(absent, player_wake_service.find_house_zone(world_map),
-                                      bed_manager);
+    player_wake_service.start_new_day(absent, world_map, farm.bed_of(absent.name()));
     save = absent.to_save();
 }
 
