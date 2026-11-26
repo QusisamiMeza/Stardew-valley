@@ -169,6 +169,7 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {ItemType::MILK, sprites.frame("product_milk")},
                 {ItemType::EGG, sprites.frame("product_egg")},
                 {ItemType::CHEST, sprites.frame("item_chest")},
+                {ItemType::BED, sprites.frame("item_bed")},
                 {ItemType::FURNITURE_TABLE, sprites.frame("furniture_table")},
                 {ItemType::FURNITURE_CHAIR, sprites.frame("furniture_chair")},
                 {ItemType::FURNITURE_LAMP, sprites.frame("furniture_lamp")},

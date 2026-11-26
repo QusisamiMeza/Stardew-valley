@@ -4,14 +4,18 @@
 #include <string>
 #include <unordered_map>
 
+#include "../../constants.h"
+
 namespace {
 struct ObjectSprite {
     std::string id;
     bool on_ground = false;
+    bool anchored_top_left = false;
 };
 
 const std::unordered_map<ItemType, ObjectSprite> OBJECT_SPRITE{
         {ItemType::CHEST, {"item_chest"}},
+        {ItemType::BED, {"item_bed", true, true}},
         {ItemType::FURNITURE_TABLE, {"furniture_table"}},
         {ItemType::FURNITURE_CHAIR, {"furniture_chair"}},
         {ItemType::FURNITURE_LAMP, {"furniture_lamp"}},
@@ -43,8 +47,13 @@ void ObjectRenderer::collect(const std::vector<WorldObjectSnapshot>& objects,
             continue;
         }
 
-        const float feet_x = object.pos_x + 0.5f;
-        const float feet_y = object.pos_y + 1.0f;
+        float feet_x = object.pos_x + 0.5f;
+        float feet_y = object.pos_y + 1.0f;
+        if (sprite->second.anchored_top_left) {
+            const Layer image = sprites.frame(sprite->second.id);
+            feet_x = object.pos_x + static_cast<float>(image.src.w) / (2.0f * TILE_SIZE);
+            feet_y = object.pos_y + static_cast<float>(image.src.h) / TILE_SIZE;
+        }
 
         Drawable drawable = sprites.make_static(sprite->second.id, feet_x, feet_y, camera);
         drawable.on_ground = sprite->second.on_ground;
