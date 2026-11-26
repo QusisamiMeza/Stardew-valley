@@ -13,17 +13,23 @@
 
 #include "trap_rules.h"
 
-// Nombres de cada tipo de zona, para los mensajes de error.
 const std::map<ZoneType, std::string> ZONE_TYPE_LABELS = {
         {ZoneType::FARM, "granja"},      {ZoneType::TOWN, "pueblo"},
         {ZoneType::DUNGEON, "mazmorra"}, {ZoneType::BARN, "granero"},
         {ZoneType::HOUSE, "casa"},       {ZoneType::COMMUNITY_CENTER, "centro comunitario"},
 };
 
-// Interiores que tiene que tener cada tipo de zona (un portal de la zona lleva a cada uno)
 const std::map<ZoneType, std::vector<ZoneType>> REQUIRED_INTERIORS = {
         {ZoneType::FARM, {ZoneType::HOUSE, ZoneType::BARN}},
         {ZoneType::TOWN, {ZoneType::COMMUNITY_CENTER}},
+};
+
+const std::map<ZoneType, ZoneType> REQUIRED_PORTALS = {
+        {ZoneType::HOUSE, ZoneType::FARM},
+        {ZoneType::BARN, ZoneType::FARM},
+        {ZoneType::COMMUNITY_CENTER, ZoneType::TOWN},
+        {ZoneType::FARM, ZoneType::TOWN},
+        {ZoneType::TOWN, ZoneType::FARM},
 };
 
 MapValidator::MapValidator() {}
@@ -498,6 +504,21 @@ void MapValidator::check_interior(const Map& map, const Zone& zone, ZoneType int
     }
 }
 
+void MapValidator::check_required_portals(const Map& map, std::vector<std::string>& errors) const {
+    for (const Zone& zone: map.zones()) {
+        const auto it = REQUIRED_PORTALS.find(zone.type());
+        if (it == REQUIRED_PORTALS.end()) {
+            continue;
+        }
+
+        const ZoneType target_type = it->second;
+        if (!has_portal_to(map, zone, target_type)) {
+            errors.push_back(zone_label(zone) + ": ningun portal lleva a la zona " +
+                             ZONE_TYPE_LABELS.at(target_type));
+        }
+    }
+}
+
 std::size_t MapValidator::count_zones(const Map& map, ZoneType type) const {
     const std::vector<Zone>& zones = map.zones();
     return static_cast<std::size_t>(std::count_if(
@@ -639,6 +660,7 @@ std::vector<std::string> MapValidator::validate(const Map& map) const {
     check_town(map, errors);
     check_dungeon(map, errors);
     check_interiors(map, errors);
+    check_required_portals(map, errors);
     check_community_center_bundles(map, errors);
     check_portals(map, errors);
     check_npc_names(map, errors);
