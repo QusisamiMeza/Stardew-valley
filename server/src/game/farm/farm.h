@@ -7,6 +7,7 @@
 #include <map>
 #include <optional>
 #include <set>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -17,6 +18,7 @@
 #include "persistence/game_save.h"
 
 #include "animal.h"
+#include "bed.h"
 #include "chest.h"
 #include "furniture.h"
 #include "soil_tile.h"
@@ -151,6 +153,17 @@ public:
     std::vector<FurnitureSave> furniture_to_save() const;
     void restore_furniture(const std::vector<FurnitureSave>& saved_furniture);
 
+    // Pone la cama con su esquina superior izquierda en `origin`.
+    // False si alguna de sus celdas ya tiene un cofre, un mueble u otra cama.
+    bool place_bed(const std::string& owner, TilePos origin, uint16_t zone_id,
+                   uint32_t object_id = 0);
+
+    const Bed* bed_at(uint16_t zone_id, TilePos tile) const;
+    const Bed* bed_of(const std::string& owner) const;
+
+    std::vector<BedSave> beds_to_save() const;
+    void restore_beds(const std::vector<BedSave>& saved_beds);
+
 private:
     Animal* animal_at(TilePos tile);
     const Animal* animal_at(TilePos tile) const;
@@ -164,11 +177,14 @@ private:
     std::vector<Animal> animals;
     std::vector<Chest> placed_chests;
     std::vector<Furniture> placed_furniture;
+    std::vector<Bed> placed_beds;
     // Ids estables para los snapshots: no dependen del orden de los vectores.
     uint32_t next_object_id = 1;
     // Vacio si el mapa no tiene casa. No se usa 0 como marca: es un id valido.
     std::optional<uint16_t> house_zone_id;
     std::set<TilePos> house_chest_tiles;
+    // Esquinas de la casa donde el terreno admite una cama, para restaurarlas.
+    std::set<TilePos> house_bed_origins;
     // Celdas validas de casa y granja, para restaurar muebles guardados.
     std::set<std::pair<uint16_t, TilePos>> furniture_tiles;
     uint16_t barn_zone_id = 0;

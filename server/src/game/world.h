@@ -18,11 +18,11 @@
 #include "../game_config.h"
 #include "dungeon/dungeon.h"
 #include "farm/animal_system.h"
+#include "farm/bed_system.h"
 #include "farm/chest_system.h"
 #include "farm/farm.h"
 #include "farm/farming_system.h"
 #include "farm/furniture_system.h"
-#include "housing/bed_manager.h"
 #include "housing/player_wake_service.h"
 #include "interaction/npc_interaction_service.h"
 #include "persistence/game_save.h"
@@ -72,6 +72,9 @@ public:
     void restore_chests(const std::vector<ChestSave>& chests);
     std::vector<FurnitureSave> save_furniture() const;
     void restore_furniture(const std::vector<FurnitureSave>& furniture);
+
+    std::vector<BedSave> save_beds() const;
+    void restore_beds(const std::vector<BedSave>& beds);
     std::vector<BundleSave> save_bundles() const;
     void restore_bundles(const std::vector<BundleSave>& bundles);
 
@@ -179,10 +182,9 @@ public:
     uint16_t merchant_command_energy_cost() const;
 
     // Arranca el día siguiente: vuelve el reloj a las 6:00 y suma un día.
-    // Al avanzar el día, los jugadores que no llegaron a la cama (por ahora
-    // todos porque aún no implementamos cabaña y cama) se les reestablece
-    // la energía y vida a la mitad. Devuelve WorldDayReport con los animales
-    // que pasaron a estar listos en este avance.
+    // Al avanzar el día, los jugadores que no estaban sobre su cama se les
+    // reestablece la energía y vida a la mitad. Devuelve WorldDayReport con
+    // los animales que pasaron a estar listos en este avance.
     WorldDayReport advance_day();
 
     // Vuelca el estado actual de los jugadores en el snapshot.
@@ -212,7 +214,7 @@ private:
     AnimalSystem animal_system;
     ChestSystem chest_system;
     FurnitureSystem furniture_system;
-    BedManager bed_manager;
+    BedSystem bed_system;
     PlayerWakeService player_wake_service;
     PlayerSpawnService player_spawn_service;
     NpcInteractionService npc_interaction_service;
@@ -287,5 +289,6 @@ private:
     void swing_sword(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void place_chest(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
     void place_furniture(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
+    void place_bed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item);
 };
 #endif  // WORLD_H

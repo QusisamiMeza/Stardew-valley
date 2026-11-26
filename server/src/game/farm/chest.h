@@ -15,8 +15,7 @@ inline bool can_hold_chest(const Zone& zone, TilePos tile) {
     if (zone.is_solid_at(tile.x, tile.y) || zone.is_occupied_at(tile.x, tile.y)) {
         return false;
     }
-    return zone.find_entity_at(EntityKind::PORTAL, tile.x, tile.y) == nullptr &&
-           zone.find_entity_at(EntityKind::BED, tile.x, tile.y) == nullptr;
+    return zone.find_entity_at(EntityKind::PORTAL, tile.x, tile.y) == nullptr;
 }
 
 // Un cofre colocado por un jugador en la casa, con su propio inventario.

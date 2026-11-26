@@ -23,9 +23,7 @@ World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         players(),
         action_handlers(),
         interaction_handlers(),
-        bed_manager(),
         event_log(event_log) {
-    const Zone* house_zone = nullptr;
     farm.clear_furniture_zones();
     for (const Zone& zone: this->world_map.zones()) {
         if (zone.type() == ZoneType::BARN) {
@@ -33,20 +31,18 @@ World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         } else if (zone.type() == ZoneType::HOUSE) {
             farm.configure_house_zone(zone);
             farm.configure_furniture_zone(zone);
-            house_zone = &zone;
         } else if (zone.type() == ZoneType::FARM) {
             farm.configure_furniture_zone(zone);
         }
     }
-    bed_manager.initialize(house_zone);
     dungeon.initialize(this->world_map);
     register_action_handlers();
     register_tool_handlers();
 }
 
 bool World::add_player_from_save(uint32_t id, const PlayerSave& save) {
-    if (!player_spawn_service.add_player_from_save(players, world_map, bed_manager, config,
-                                                   player_wake_service, id, save)) {
+    if (!player_spawn_service.add_player_from_save(players, world_map, config, player_wake_service,
+                                                   id, save)) {
         return false;
     }
     record_faints_of(*players.find(id));
@@ -87,6 +83,10 @@ void World::restore_furniture(const std::vector<FurnitureSave>& furniture) {
     farm.restore_furniture(furniture);
 }
 
+std::vector<BedSave> World::save_beds() const { return farm.beds_to_save(); }
+
+void World::restore_beds(const std::vector<BedSave>& beds) { farm.restore_beds(beds); }
+
 std::vector<BundleSave> World::save_bundles() const { return town.save_bundles(); }
 
 void World::restore_bundles(const std::vector<BundleSave>& bundles) {
@@ -107,7 +107,6 @@ bool World::set_map(const Map& new_map) {
     }
 
     world_map = new_map;
-    const Zone* house_zone = nullptr;
     farm.clear_furniture_zones();
     for (const Zone& zone: world_map.zones()) {
         if (zone.type() == ZoneType::BARN) {
@@ -115,20 +114,17 @@ bool World::set_map(const Map& new_map) {
         } else if (zone.type() == ZoneType::HOUSE) {
             farm.configure_house_zone(zone);
             farm.configure_furniture_zone(zone);
-            house_zone = &zone;
         } else if (zone.type() == ZoneType::FARM) {
             farm.configure_furniture_zone(zone);
         }
     }
-    bed_manager.initialize(house_zone);
     return true;
 }
 
 bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance,
                        std::string username) {
-    if (!player_spawn_service.add_player(players, world_map, bed_manager, rng, config,
-                                         player_wake_service, id, name, appearance,
-                                         std::move(username))) {
+    if (!player_spawn_service.add_player(players, world_map, rng, config, player_wake_service, id,
+                                         name, appearance, std::move(username))) {
         return false;
     }
     record_faints_of(*players.find(id));
@@ -501,10 +497,8 @@ bool World::is_day_ending() const { return clock.is_day_over() || all_players_un
 WorldDayReport World::advance_day() {
     clock.start_new_day();
 
-    const Zone* house_zone = player_wake_service.find_house_zone(world_map);
-
-    for (auto& player_entry: players.all()) {
-        player_wake_service.start_new_day(player_entry.second, house_zone, bed_manager);
+    for (auto& [id, player]: players.all()) {
+        player_wake_service.start_new_day(player, world_map, farm.bed_of(player.name()));
     }
 
     WorldDayReport report;
@@ -546,6 +540,7 @@ void World::register_tool_handlers() {
     tool_handlers[ToolKind::SWORD] = &World::swing_sword;
     tool_handlers[ToolKind::PLACE_CHEST] = &World::place_chest;
     tool_handlers[ToolKind::PLACE_FURNITURE] = &World::place_furniture;
+    tool_handlers[ToolKind::PLACE_BED] = &World::place_bed;
 }
 
 void World::use_tool(Player& player_ref, const Zone& zone, TilePos tile) {
@@ -632,6 +627,10 @@ void World::place_chest(Player& player_ref, const Zone& zone, TilePos tile, Item
 void World::place_furniture(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
     furniture_system.place(farm, player_ref, players, zone, tile, item,
                            config.player.tool_energy_cost);
+}
+
+void World::place_bed(Player& player_ref, const Zone& zone, TilePos tile, ItemType) {
+    bed_system.place(farm, player_ref, zone, tile, config.player.tool_energy_cost);
 }
 
 void World::check_skull_survival(const Player& player, uint16_t previous_zone_id) {

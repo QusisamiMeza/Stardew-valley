@@ -259,11 +259,6 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         p_tbl.insert_or_assign("energy_max", static_cast<int64_t>(player.energy_max));
         p_tbl.insert_or_assign("gold", static_cast<int64_t>(player.gold));
         p_tbl.insert_or_assign("equipped_slot", static_cast<int64_t>(player.equipped_slot));
-        if (player.bed_slot.has_value()) {
-            p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(*player.bed_slot));
-        } else {
-            p_tbl.insert_or_assign("bed_slot", static_cast<int64_t>(-1));
-        }
 
         toml::table app;
         app.insert_or_assign("hat", player.appearance.hat);
@@ -328,6 +323,18 @@ std::string SaveSerializer::serialize(const GameSave& save) const {
         furniture_arr.push_back(std::move(f_tbl));
     }
     tbl.insert_or_assign("furniture", std::move(furniture_arr));
+
+    toml::array beds_arr;
+    for (const auto& bed: save.beds) {
+        toml::table b_tbl;
+        b_tbl.insert_or_assign("owner", bed.owner);
+        b_tbl.insert_or_assign("zone_id", static_cast<int64_t>(bed.zone_id));
+        b_tbl.insert_or_assign("tile_x", static_cast<int64_t>(bed.tile_x));
+        b_tbl.insert_or_assign("tile_y", static_cast<int64_t>(bed.tile_y));
+        b_tbl.insert_or_assign("object_id", static_cast<int64_t>(bed.object_id));
+        beds_arr.push_back(std::move(b_tbl));
+    }
+    tbl.insert_or_assign("beds", std::move(beds_arr));
 
     toml::array bundles_arr;
     for (const auto& bundle: save.bundles) {
@@ -403,12 +410,6 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
                 p.energy_max, parse_uint16(require_int(p_tbl, "energy_current"), p.energy_max));
         p.gold = parse_gold(require_int(p_tbl, "gold"));
         p.equipped_slot = parse_uint8(require_int(p_tbl, "equipped_slot"));
-        const int64_t raw_bed_slot = require_int(p_tbl, "bed_slot");
-        if (raw_bed_slot >= 0) {
-            p.bed_slot = static_cast<uint16_t>(raw_bed_slot);
-        } else {
-            p.bed_slot = std::nullopt;
-        }
 
         const toml::table& app = require_table(p_tbl, "appearance");
         p.appearance.hat = parse_uint8(require_int(app, "hat"));
@@ -469,6 +470,17 @@ GameSave SaveSerializer::deserialize(const std::string& toml_content) const {
         if (piece.type == ItemType::NONE)
             continue;
         save.furniture.push_back(std::move(piece));
+    }
+
+    for (const auto& node: require_array(tbl, "beds")) {
+        const toml::table& b_tbl = require_element_table(node);
+        BedSave bed;
+        bed.owner = require_string(b_tbl, "owner");
+        bed.zone_id = parse_uint16(require_int(b_tbl, "zone_id"));
+        bed.tile_x = parse_uint16(require_int(b_tbl, "tile_x"));
+        bed.tile_y = parse_uint16(require_int(b_tbl, "tile_y"));
+        bed.object_id = parse_uint32(require_int(b_tbl, "object_id"));
+        save.beds.push_back(std::move(bed));
     }
 
     for (const auto& node: require_array(tbl, "bundles")) {
