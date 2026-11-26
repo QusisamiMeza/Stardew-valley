@@ -23,6 +23,8 @@ public:
     void append(const std::string& text);
     void erase_last();
     std::string take_draft();
+    bool contains(int x, int y) const;
+    void scroll(int steps);
 
 private:
     struct Line {
@@ -34,8 +36,12 @@ private:
     std::deque<Line> lines;
     std::string draft;
     bool opened = false;
+    std::size_t scroll_offset = 0;
 
     void draw_input(int x, int y);
+    std::size_t max_scroll() const;
+    int box_height() const;
+    void draw_scrollbar(SDL2pp::Renderer& renderer) const;
 };
 
 #endif  // CHAT_BOX_H
