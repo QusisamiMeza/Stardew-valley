@@ -240,16 +240,25 @@ bool Farm::remove_animal(AnimalType type) {
 }
 
 std::size_t Farm::animal_count(AnimalType type) const {
-    return static_cast<std::size_t>(
-            std::count_if(animals.begin(), animals.end(),
-                          [type](const Animal& animal) { return animal.get_type() == type; }));
+    std::size_t count = 0;
+    for (const Animal& animal: animals) {
+        if (animal.get_type() == type) {
+            // cppcheck-suppress useStlAlgorithm
+            ++count;
+        }
+    }
+    return count;
 }
 
 std::size_t Farm::ready_animal_count(AnimalType type) const {
-    return static_cast<std::size_t>(
-            std::count_if(animals.begin(), animals.end(), [type](const Animal& animal) {
-                return animal.get_type() == type && animal.is_ready();
-            }));
+    std::size_t count = 0;
+    for (const Animal& animal: animals) {
+        if (animal.get_type() == type && animal.is_ready()) {
+            // cppcheck-suppress useStlAlgorithm
+            ++count;
+        }
+    }
+    return count;
 }
 
 std::size_t Farm::collect_ready(AnimalType type, std::size_t quantity) {
@@ -521,19 +530,23 @@ bool Farm::place_chest(TilePos tile, uint16_t zone_id, uint32_t object_id) {
 }
 
 Chest* Farm::chest_at(uint16_t zone_id, TilePos tile) {
-    const auto it = std::find_if(
-            placed_chests.begin(), placed_chests.end(), [zone_id, tile](const Chest& chest) {
-                return chest.get_zone_id() == zone_id && chest.get_tile() == tile;
-            });
-    return it == placed_chests.end() ? nullptr : &*it;
+    for (Chest& chest: placed_chests) {
+        // cppcheck-suppress useStlAlgorithm
+        if (chest.get_zone_id() == zone_id && chest.get_tile() == tile) {
+            return &chest;
+        }
+    }
+    return nullptr;
 }
 
 const Chest* Farm::chest_at(uint16_t zone_id, TilePos tile) const {
-    const auto it = std::find_if(
-            placed_chests.begin(), placed_chests.end(), [zone_id, tile](const Chest& chest) {
-                return chest.get_zone_id() == zone_id && chest.get_tile() == tile;
-            });
-    return it == placed_chests.end() ? nullptr : &*it;
+    for (const Chest& chest: placed_chests) {
+        // cppcheck-suppress useStlAlgorithm
+        if (chest.get_zone_id() == zone_id && chest.get_tile() == tile) {
+            return &chest;
+        }
+    }
+    return nullptr;
 }
 
 const std::vector<Chest>& Farm::chests() const { return placed_chests; }
@@ -685,16 +698,23 @@ bool Farm::place_bed(const std::string& owner, TilePos origin, uint16_t zone_id,
 }
 
 const Bed* Farm::bed_at(uint16_t zone_id, TilePos tile) const {
-    const auto it =
-            std::find_if(placed_beds.begin(), placed_beds.end(),
-                         [zone_id, tile](const Bed& bed) { return bed.covers(zone_id, tile); });
-    return it == placed_beds.end() ? nullptr : &*it;
+    for (const Bed& bed: placed_beds) {
+        // cppcheck-suppress useStlAlgorithm
+        if (bed.covers(zone_id, tile)) {
+            return &bed;
+        }
+    }
+    return nullptr;
 }
 
 const Bed* Farm::bed_of(const std::string& owner) const {
-    const auto it = std::find_if(placed_beds.begin(), placed_beds.end(),
-                                 [&owner](const Bed& bed) { return bed.belongs_to(owner); });
-    return it == placed_beds.end() ? nullptr : &*it;
+    for (const Bed& bed: placed_beds) {
+        // cppcheck-suppress useStlAlgorithm
+        if (bed.belongs_to(owner)) {
+            return &bed;
+        }
+    }
+    return nullptr;
 }
 
 std::vector<BedSave> Farm::beds_to_save() const {

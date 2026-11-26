@@ -1,6 +1,5 @@
 #include "quality.h"
 
-#include <algorithm>
 #include <array>
 
 namespace {
@@ -46,9 +45,14 @@ uint16_t debt_of(uint8_t late_waterings, uint8_t days_ready) {
 bool is_lucky(uint8_t luck_roll) { return luck_roll < LUCK_CHANCE; }
 
 Quality from_debt(uint16_t debt, uint8_t luck_roll) {
-    const auto it = std::find_if(THRESHOLDS.begin(), THRESHOLDS.end(),
-                                 [debt](const Threshold& t) { return debt <= t.max_debt; });
-    const Quality earned = it == THRESHOLDS.end() ? Quality::BASE : it->level;
+    Quality earned = Quality::BASE;
+    for (const Threshold& t: THRESHOLDS) {
+        // cppcheck-suppress useStlAlgorithm
+        if (debt <= t.max_debt) {
+            earned = t.level;
+            break;
+        }
+    }
     return is_lucky(luck_roll) ? next_level(earned) : earned;
 }
 

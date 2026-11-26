@@ -184,6 +184,7 @@ bool Dungeon::change_level(Player& player, const Map& world_map, int32_t levels_
 
     const uint8_t target_level_u8 = static_cast<uint8_t>(target_level);
     const Zone* destination_zone = nullptr;
+    // cppcheck-suppress useStlAlgorithm
     for (const Zone& zone: world_map.zones()) {
         // cppcheck-suppress useStlAlgorithm
         if (zone.type() == ZoneType::DUNGEON && zone.dungeon_level() == target_level_u8) {
@@ -199,10 +200,67 @@ bool Dungeon::change_level(Player& player, const Map& world_map, int32_t levels_
     Position destination_pos(1.5f, 2.5f);
     if (target_level_u8 == DUNGEON_ENTRANCE_LEVEL) {
         destination_pos = Position(2.5f, 1.5f);
+        bool found_entrance_target = false;
+        // cppcheck-suppress useStlAlgorithm
+        for (const EntitySpawn& entity: current_zone->entities()) {
+            if (entity.kind == EntityKind::PORTAL && entity.label == PORTAL_EXIT_LABEL &&
+                // cppcheck-suppress useStlAlgorithm
+                entity.target_zone == destination_zone->id()) {
+                destination_pos = Position(entity.target_x, entity.target_y);
+                found_entrance_target = true;
+                break;
+            }
+        }
+        if (!found_entrance_target) {
+            // cppcheck-suppress useStlAlgorithm
+            for (const Zone& zone: world_map.zones()) {
+                // cppcheck-suppress useStlAlgorithm
+                for (const EntitySpawn& entity: zone.entities()) {
+                    if (entity.kind == EntityKind::PORTAL && entity.label == PORTAL_EXIT_LABEL &&
+                        // cppcheck-suppress useStlAlgorithm
+                        entity.target_zone == destination_zone->id()) {
+                        destination_pos = Position(entity.target_x, entity.target_y);
+                        found_entrance_target = true;
+                        break;
+                    }
+                }
+                if (found_entrance_target) {
+                    break;
+                }
+            }
+        }
+    } else {
+        bool found_exit = false;
+        // cppcheck-suppress useStlAlgorithm
+        for (const EntitySpawn& entity: destination_zone->entities()) {
+            // cppcheck-suppress useStlAlgorithm
+            if (entity.kind == EntityKind::PORTAL && entity.label == PORTAL_EXIT_LABEL) {
+                destination_pos = Position(entity.x, entity.y + 1.0f);
+                found_exit = true;
+                break;
+            }
+        }
+        if (!found_exit) {
+            for (const Zone& zone: world_map.zones()) {
+                for (const EntitySpawn& entity: zone.entities()) {
+                    if (entity.kind == EntityKind::PORTAL &&
+                        // cppcheck-suppress useStlAlgorithm
+                        entity.target_zone == destination_zone->id()) {
+                        destination_pos = Position(entity.target_x, entity.target_y);
+                        found_exit = true;
+                        break;
+                    }
+                }
+                if (found_exit) {
+                    break;
+                }
+            }
+        }
     }
 
     player.set_zone_id(destination_zone->id());
     player.set_position(destination_pos);
+    player.set_facing(Direction::DOWN);
     player.set_move_input(MoveInput{0, 0});
     player.set_portal_latched(true);
     return true;

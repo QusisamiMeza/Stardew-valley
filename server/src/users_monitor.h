@@ -16,9 +16,6 @@ public:
     // Desregistra al usuario cuando sale del juego o se desconecta.
     void logout(const std::string& username);
 
-    // Consulta si un usuario esta actualmente online en el servidor.
-    bool is_online(const std::string& username);
-
     UsersMonitor(const UsersMonitor&) = delete;
     UsersMonitor& operator=(const UsersMonitor&) = delete;
     UsersMonitor(UsersMonitor&&) = delete;

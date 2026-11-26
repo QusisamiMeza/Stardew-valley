@@ -201,7 +201,8 @@ enum class CheatType : uint8_t {
     COMPLETE_ALL_BUNDLES = 0x05,   // sin parametro (value ignorado)
     ADVANCE_DUNGEON_LEVEL = 0x06,  // value = niveles a subir (con signo, permite bajar)
     WATER_ALL_CROPS = 0x07,        // sin parametro (value ignorado)
-    FEED_ALL_ANIMALS = 0x08        // sin parametro (value ignorado)
+    FEED_ALL_ANIMALS = 0x08,       // sin parametro (value ignorado)
+    ADVANCE_DAY = 0x09             // value = cantidad de dias a avanzar
 };
 
 #endif  // PROTOCOL_ENUMS_H

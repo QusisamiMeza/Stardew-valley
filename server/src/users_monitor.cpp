@@ -17,11 +17,3 @@ void UsersMonitor::logout(const std::string& username) {
     std::lock_guard<std::mutex> lock(mtx);
     online_users.erase(username);
 }
-
-bool UsersMonitor::is_online(const std::string& username) {
-    if (username.empty()) {
-        return false;
-    }
-    std::lock_guard<std::mutex> lock(mtx);
-    return online_users.count(username) > 0;
-}
