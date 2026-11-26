@@ -498,6 +498,15 @@ uint16_t World::merchant_command_energy_cost() const { return config.player.merc
 
 bool World::is_day_ending() const { return clock.is_day_over() || all_players_unconscious(); }
 
+void World::wake_absent_player(PlayerSave& save) const {
+    Player absent(0, save.name, save.appearance, save.zone_id, Position(save.pos_x, save.pos_y),
+                  config.player);
+    absent.restore_from_save(save);
+    player_wake_service.start_new_day(absent, player_wake_service.find_house_zone(world_map),
+                                      bed_manager);
+    save = absent.to_save();
+}
+
 WorldDayReport World::advance_day() {
     clock.start_new_day();
 

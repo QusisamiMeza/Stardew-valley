@@ -185,6 +185,10 @@ public:
     // que pasaron a estar listos en este avance.
     WorldDayReport advance_day();
 
+    // Aplica el despertar del dia nuevo a un jugador desconectado, sobre su
+    // foto guardada: la misma regla de la cama que a los conectados.
+    void wake_absent_player(PlayerSave& save) const;
+
     // Vuelca el estado actual de los jugadores en el snapshot.
     void fill_snapshot(WorldSnapshot& out) const;
 
