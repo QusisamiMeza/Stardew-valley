@@ -26,6 +26,7 @@ CheatParser::CheatParser() {
     entries["nivel"] = {CheatType::ADVANCE_DUNGEON_LEVEL, 1};
     entries["regar"] = {CheatType::WATER_ALL_CROPS, 0};
     entries["alimentar"] = {CheatType::FEED_ALL_ANIMALS, 0};
+    entries["tiempo"] = {CheatType::ADVANCE_DAY, 1};
 }
 
 std::optional<Cheat> CheatParser::parse(const std::string& raw) const {
