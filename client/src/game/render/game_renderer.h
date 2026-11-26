@@ -15,6 +15,8 @@
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
+#include "../world_map/map_landmark_painter.h"
+#include "../world_map/map_player_painter.h"
 #include "../world_map/world_map_data.h"
 #include "../world_map/world_map_panel.h"
 #include "map/map.h"
@@ -90,6 +92,8 @@ private:
     VictoryScreen victory_screen;
     DayEndScreen day_end_screen;
     WorldMapData world_map_data;
+    MapLandmarkPainter map_landmarks;
+    MapPlayerPainter map_players;
     WorldMapPanel world_map_panel;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;

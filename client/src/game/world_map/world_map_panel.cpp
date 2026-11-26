@@ -15,13 +15,17 @@ constexpr SDL_Color BROWN{60, 30, 10, 255};
 
 WorldMapPanel::WorldMapPanel(SDL2pp::Texture& sheet, SDL2pp::Texture& button_icon,
                              SDL2pp::Texture& close_icon, TextRenderer& text,
-                             TextureManager& textures, const WorldMapData& data):
+                             TextureManager& textures, const WorldMapData& data,
+                             const MapPlayerPainter& player_painter,
+                             const MapLandmarkPainter& landmark_painter):
         sheet(sheet),
         button_icon(button_icon),
         close_button(close_icon),
         text(text),
         textures(textures),
-        data(data) {}
+        data(data),
+        player_painter(player_painter),
+        landmark_painter(landmark_painter) {}
 
 void WorldMapPanel::open() { opened = true; }
 
@@ -32,7 +36,7 @@ void WorldMapPanel::close() {
 
 bool WorldMapPanel::is_open() const { return opened; }
 
-void WorldMapPanel::draw(SDL2pp::Renderer& renderer) {
+void WorldMapPanel::draw(SDL2pp::Renderer& renderer, const std::vector<PlayerSnapshot>& players) {
     const SDL2pp::Point view = renderer.GetOutputSize();
     button = SDL2pp::Rect(BUTTON_X, view.y - BUTTON_SIZE - BUTTON_BOTTOM, BUTTON_SIZE, BUTTON_SIZE);
     renderer.Copy(button_icon, SDL2pp::NullOpt, button);
@@ -51,8 +55,9 @@ void WorldMapPanel::draw(SDL2pp::Renderer& renderer) {
 
     const std::string title = "Mapa";
     text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + PADDING, BROWN);
-    draw_image(renderer, SDL2pp::Rect(area.x + PADDING, area.y + PADDING + TITLE_GAP, map_size.x,
-                                      map_size.y));
+    draw_image(
+            renderer, players,
+            SDL2pp::Rect(area.x + PADDING, area.y + PADDING + TITLE_GAP, map_size.x, map_size.y));
 }
 
 bool WorldMapPanel::hit_button(int x, int y) const { return button.Contains(SDL2pp::Point(x, y)); }
@@ -83,10 +88,15 @@ void WorldMapPanel::draw_sheet(SDL2pp::Renderer& renderer, const SDL2pp::Rect& a
     renderer.Copy(sheet, SDL2pp::NullOpt, unrotated, 90.0);
 }
 
-void WorldMapPanel::draw_image(SDL2pp::Renderer& renderer, const SDL2pp::Rect& dst) {
+void WorldMapPanel::draw_image(SDL2pp::Renderer& renderer,
+                               const std::vector<PlayerSnapshot>& players,
+                               const SDL2pp::Rect& dst) {
     if (data.image_path().empty()) {
         text.draw_centered("Este mapa no tiene imagen", dst, BROWN);
         return;
     }
-    renderer.Copy(textures.load(data.image_path()), SDL2pp::NullOpt, dst);
+    SDL2pp::Texture& image = textures.load(data.image_path());
+    renderer.Copy(image, SDL2pp::NullOpt, dst);
+    landmark_painter.draw(renderer, dst, image.GetSize());
+    player_painter.draw(renderer, players, dst, image.GetSize());
 }
