@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -14,6 +15,10 @@
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
+#include "../world_map/map_landmark_painter.h"
+#include "../world_map/map_player_painter.h"
+#include "../world_map/world_map_data.h"
+#include "../world_map/world_map_panel.h"
 #include "map/map.h"
 #include "messages/world_snapshot.h"
 
@@ -35,7 +40,8 @@
 
 class GameRenderer {
 public:
-    explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
+    GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std::string& map_name,
+                 uint32_t local_player_id);
 
     void render(const WorldSnapshot& snapshot, const Inventory& inventory,
                 const CommunityCenterStatus& community);
@@ -53,6 +59,7 @@ public:
     bool is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     VictoryScreen& victory();
     DayEndScreen& day_end();
+    WorldMapPanel& world_map();
     ChestPanel& chest();
     bool is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
@@ -84,6 +91,10 @@ private:
     GiftPrompt gift_prompt;
     VictoryScreen victory_screen;
     DayEndScreen day_end_screen;
+    WorldMapData world_map_data;
+    MapLandmarkPainter map_landmarks;
+    MapPlayerPainter map_players;
+    WorldMapPanel world_map_panel;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
     void draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id);

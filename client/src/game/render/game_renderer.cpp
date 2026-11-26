@@ -31,7 +31,8 @@ constexpr float PLAYER_HEIGHT = 2.0f;
 
 }  // namespace
 
-GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):
+GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std::string& map_name,
+                           uint32_t local_player_id):
         renderer(renderer),
         textures(renderer),
         sprites(textures),
@@ -64,7 +65,14 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
                     textures.load("sprites/hud/close.png"), slot_painter, text),
         victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
                        textures.load("sprites/menu/menu_slot.png"), text),
-        day_end_screen(textures.load("sprites/menu/menu_slot.png"), text) {}
+        day_end_screen(textures.load("sprites/menu/menu_slot.png"), text),
+        world_map_data(map_name),
+        map_players(map, world_map_data, name_tags, local_player_id),
+        map_landmarks(map, world_map_data, text),
+        world_map_panel(textures.load("sprites/world_map/hoja_crema.png"),
+                        textures.load("sprites/world_map/planet.png"),
+                        textures.load("sprites/hud/close.png"), text, textures, world_map_data,
+                        map_players, map_landmarks) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
@@ -150,7 +158,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     draw_player_names(snapshot, zone_id);
     inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
-  
+
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
@@ -166,6 +174,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     chest_panel.draw(renderer);
 
     chat_box.draw(renderer);
+    world_map_panel.draw(renderer, snapshot.players);
     settings_menu.draw(renderer);
     day_end_screen.update(snapshot.is_day_ending, snapshot.current_day);
     day_end_screen.draw(renderer);
@@ -255,6 +264,9 @@ void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zon
                        player.player_id == local_player_id);
     }
 }
+
+
+WorldMapPanel& GameRenderer::world_map() { return world_map_panel; }
 
 ChestPanel& GameRenderer::chest() { return chest_panel; }
 
