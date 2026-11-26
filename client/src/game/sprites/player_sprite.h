@@ -6,6 +6,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../death/fainted_players.h"
 #include "../render/camera.h"
 #include "../render/drawable.h"
 #include "messages/inventory.h"
@@ -31,11 +32,13 @@ private:
         Animator animator;
     };
 
+    const FaintedPlayers& fainted_players;
     Sheet body;  // cuerpo y brazos
     Sheet pants;
     Sheet shirts;
     Sheet hairs;
     Sheet hats;
+    Sheet ghost;
     std::unordered_map<std::string, Sheet> action_bodies;
     std::unordered_map<std::string, Sheet> action_pants;
     std::unordered_map<ItemType, Sheet> tools;
@@ -48,7 +51,7 @@ private:
     float held_item_scale(const SDL2pp::Rect& sprite);
 
 public:
-    explicit PlayerSprite(const SpriteCatalog& sprites);
+    PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& fainted_players);
 
     PlayerSprite(const PlayerSprite&) = delete;
     PlayerSprite& operator=(const PlayerSprite&) = delete;

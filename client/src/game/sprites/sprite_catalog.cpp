@@ -82,6 +82,7 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"tool_watering_can",
                  {"sprites/items/watering_can_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
                 {"tool_sword", {"sprites/items/sword_tool_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"player_ghost", {"characters/ghost_appear.png", {16, 24, 16, 24, {0, 0, 0}}}},
                 {"animal_cow", {"sprites/animals/cow.png", {32, 32, 32, 32, {1, 0, 2}}}},
                 {"animal_hen", {"sprites/animals/hen.png", {16, 16, 16, 16, {0, 0, 0}}}},
         },

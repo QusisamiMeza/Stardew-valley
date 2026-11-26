@@ -23,6 +23,9 @@ const SDL2pp::Point SHIRT_OFFSET(4, 16);
 const SDL2pp::Point HAIR_OFFSET(0, 1);
 const SDL2pp::Point HAT_OFFSET(-2, -4);
 
+constexpr uint32_t GHOST_FRAME_MS = 250;
+const SDL2pp::Point GHOST_OFFSET(0, 8);
+
 const std::unordered_map<Direction, int> TOOL_CELL{
         {Direction::DOWN, 1},
         {Direction::RIGHT, 2},
@@ -137,12 +140,14 @@ const std::unordered_map<std::string, std::unordered_map<Direction, std::vector<
 
 }  // namespace
 
-PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
+PlayerSprite::PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& fainted_players):
+        fainted_players(fainted_players),
         body(sprites.sheet("player_body")),
         pants(sprites.sheet("player_pants")),
         shirts(sprites.sheet("player_shirt")),
         hairs(sprites.sheet("player_hair")),
         hats(sprites.sheet("player_hat")),
+        ghost(sprites.sheet("player_ghost")),
         action_bodies{{"tool", sprites.sheet("player_action_tool")},
                       {"water", sprites.sheet("player_action_water")},
                       {"sword", sprites.sheet("player_action_sword")}},
@@ -189,10 +194,17 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {"tool", Animation({0, 1, 2, 3, 4}, ACTION_MS / 5, false)},
                 {"water", Animation({0, 1}, ACTION_MS / 2, false)},
                 {"sword", Animation({0, 1, 2, 3, 4, 5}, ACTION_MS / 6, false)},
+                {"ghost", Animation({0, 1, 2, 3}, GHOST_FRAME_MS, false)},
         } {}
 
 
 void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
+    if (fainted_players.contains(player.player_id)) {
+        st.action.clear();
+        st.animator.play("ghost", now);
+        return;
+    }
+
     if (player.direction != Direction::NONE) {
         st.facing = player.direction;
     }
@@ -236,6 +248,13 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     d.sort_y = player.pos_y;
     d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
     d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+
+    if (fainted_players.contains(player.player_id)) {
+        d.flip = SDL_FLIP_NONE;
+        d.layers.push_back(ghost.layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now),
+                                       GHOST_OFFSET));
+        return d;
+    }
 
     const PlayerAppearance& a = player.appearance;
     const int col = st.animator.frame(now);
