@@ -20,6 +20,7 @@
 #include "game/input/slot_input.h"
 #include "game/input/victory_input.h"
 #include "game/input/world_input.h"
+#include "game/input/world_map_input.h"
 #include "game/render/game_renderer.h"
 #include "map/map_parser.h"
 
@@ -51,6 +52,7 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<VictoryInput>(game_renderer.victory()));
         router.add_layer(std::make_unique<DayEndInput>(network, game_renderer.day_end()));
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
+        router.add_layer(std::make_unique<WorldMapInput>(game_renderer.world_map()));
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));

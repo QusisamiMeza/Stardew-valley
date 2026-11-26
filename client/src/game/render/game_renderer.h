@@ -13,6 +13,7 @@
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
+#include "../world_map/world_map_panel.h"
 #include "map/map.h"
 #include "messages/world_snapshot.h"
 
@@ -51,6 +52,7 @@ public:
     bool is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     VictoryScreen& victory();
     DayEndScreen& day_end();
+    WorldMapPanel& world_map();
 
 private:
     SDL2pp::Renderer& renderer;
@@ -77,6 +79,7 @@ private:
     GiftPrompt gift_prompt;
     VictoryScreen victory_screen;
     DayEndScreen day_end_screen;
+    WorldMapPanel world_map_panel;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
     void draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id);

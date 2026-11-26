@@ -60,7 +60,10 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
                      textures.load("sprites/hud/close.png"), text),
         victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
                        textures.load("sprites/menu/menu_slot.png"), text),
-        day_end_screen(textures.load("sprites/menu/menu_slot.png"), text) {}
+        day_end_screen(textures.load("sprites/menu/menu_slot.png"), text),
+        world_map_panel(textures.load("sprites/world_map/hoja_crema.png"),
+                        textures.load("sprites/world_map/planet.png"),
+                        textures.load("sprites/hud/close.png"), text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
@@ -156,6 +159,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     bundle_panel.draw(renderer, community);
 
     chat_box.draw(renderer);
+    world_map_panel.draw(renderer);
     settings_menu.draw(renderer);
     day_end_screen.update(snapshot.is_day_ending, snapshot.current_day);
     day_end_screen.draw(renderer);
@@ -244,3 +248,5 @@ void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zon
                        player.player_id == local_player_id);
     }
 }
+
+WorldMapPanel& GameRenderer::world_map() { return world_map_panel; }
