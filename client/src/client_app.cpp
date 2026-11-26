@@ -39,7 +39,7 @@ int ClientApp::run(const LauncherResult& result) {
 
         const Map map =
                 MapParser().load(std::string(MAPS_PATH) + "/" + join_res.map_name + ".toml");
-        GameRenderer game_renderer(renderer, map, join_res.assigned_player_id);
+        GameRenderer game_renderer(renderer, map, join_res.map_name, join_res.assigned_player_id);
         AudioManager audio(mixer, map, join_res.assigned_player_id);
 
         bool is_running = true;

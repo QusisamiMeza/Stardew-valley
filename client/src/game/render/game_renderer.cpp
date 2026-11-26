@@ -31,7 +31,8 @@ constexpr float PLAYER_HEIGHT = 2.0f;
 
 }  // namespace
 
-GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):
+GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std::string& map_name,
+                           uint32_t local_player_id):
         renderer(renderer),
         textures(renderer),
         sprites(textures),
@@ -65,9 +66,10 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
                        textures.load("sprites/menu/menu_slot.png"), text),
         day_end_screen(textures.load("sprites/menu/menu_slot.png"), text),
+        world_map_data(map_name),
         world_map_panel(textures.load("sprites/world_map/hoja_crema.png"),
                         textures.load("sprites/world_map/planet.png"),
-                        textures.load("sprites/hud/close.png"), text) {}
+                        textures.load("sprites/hud/close.png"), text, textures, world_map_data) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(

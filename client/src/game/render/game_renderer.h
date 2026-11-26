@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -14,6 +15,7 @@
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
+#include "../world_map/world_map_data.h"
 #include "../world_map/world_map_panel.h"
 #include "map/map.h"
 #include "messages/world_snapshot.h"
@@ -36,7 +38,8 @@
 
 class GameRenderer {
 public:
-    explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
+    GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std::string& map_name,
+                 uint32_t local_player_id);
 
     void render(const WorldSnapshot& snapshot, const Inventory& inventory,
                 const CommunityCenterStatus& community);
@@ -86,6 +89,7 @@ private:
     GiftPrompt gift_prompt;
     VictoryScreen victory_screen;
     DayEndScreen day_end_screen;
+    WorldMapData world_map_data;
     WorldMapPanel world_map_panel;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
