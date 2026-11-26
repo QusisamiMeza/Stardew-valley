@@ -1,6 +1,5 @@
 #include "save_repository.h"
 
-#include <algorithm>
 #include <atomic>
 #include <cstdint>
 #include <fstream>
@@ -156,13 +155,13 @@ std::optional<GameSave> SaveRepository::find_by_invite_code(const std::string& i
         return std::nullopt;
 
     std::vector<GameSave> saved = list();
-    auto it = std::find_if(saved.begin(), saved.end(), [&invite_code](const GameSave& save) {
-        return save.invite_code == invite_code;
-    });
-    if (it == saved.end())
-        return std::nullopt;
-
-    return std::move(*it);
+    for (const GameSave& save: saved) {
+        // cppcheck-suppress useStlAlgorithm
+        if (save.invite_code == invite_code) {
+            return save;
+        }
+    }
+    return std::nullopt;
 }
 
 bool SaveRepository::has_invite_code(const std::string& invite_code) const {

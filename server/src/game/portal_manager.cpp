@@ -1,6 +1,5 @@
 #include "portal_manager.h"
 
-#include <algorithm>
 #include <vector>
 
 #include "utils/tile_pos.h"
@@ -35,9 +34,12 @@ void PortalManager::check_portal(Player& player_ref, const Map& world_map) const
 
 const EntitySpawn* PortalManager::portal_at(const Zone& zone, Position pos) const {
     const std::vector<EntitySpawn>& entities = zone.entities();
-    auto it = std::find_if(entities.begin(), entities.end(), [pos](const EntitySpawn& entity) {
-        return entity.kind == EntityKind::PORTAL && tile_coord(entity.x) == tile_coord(pos.x) &&
-               tile_coord(entity.y) == tile_coord(pos.y);
-    });
-    return it != entities.end() ? &*it : nullptr;
+    for (const EntitySpawn& entity: entities) {
+        if (entity.kind == EntityKind::PORTAL && tile_coord(entity.x) == tile_coord(pos.x) &&
+            // cppcheck-suppress useStlAlgorithm
+            tile_coord(entity.y) == tile_coord(pos.y)) {
+            return &entity;
+        }
+    }
+    return nullptr;
 }

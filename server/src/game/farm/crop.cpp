@@ -1,7 +1,5 @@
 #include "crop.h"
 
-#include <algorithm>
-
 #include "quality.h"
 
 namespace {
@@ -21,15 +19,23 @@ constexpr std::array<CropData, CROP_COUNT> CROPS = {{
 const std::array<CropData, CROP_COUNT>& all_crops() { return CROPS; }
 
 const CropData* crop_data(CropType type) {
-    auto it = std::find_if(CROPS.begin(), CROPS.end(),
-                           [type](const CropData& crop) { return crop.type == type; });
-    return it == CROPS.end() ? nullptr : &(*it);
+    for (const CropData& crop: CROPS) {
+        // cppcheck-suppress useStlAlgorithm
+        if (crop.type == type) {
+            return &crop;
+        }
+    }
+    return nullptr;
 }
 
 CropType crop_from_seed(ItemType item) {
-    auto it = std::find_if(CROPS.begin(), CROPS.end(),
-                           [item](const CropData& crop) { return crop.seed == item; });
-    return it == CROPS.end() ? CropType::NONE : it->type;
+    for (const CropData& crop: CROPS) {
+        // cppcheck-suppress useStlAlgorithm
+        if (crop.seed == item) {
+            return crop.type;
+        }
+    }
+    return CropType::NONE;
 }
 
 const char* crop_name(CropType type) {

@@ -1,6 +1,5 @@
 #include "chat_manager.h"
 
-#include <algorithm>
 #include <cctype>
 #include <optional>
 #include <string>
@@ -11,8 +10,13 @@
 namespace {
 
 bool is_blank(const std::string& text) {
-    return std::all_of(text.begin(), text.end(),
-                       [](unsigned char c) { return std::isspace(c) != 0; });
+    // cppcheck-suppress useStlAlgorithm
+    for (unsigned char c: text) {
+        if (std::isspace(c) == 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // Se acepta el "@" pero el server procesa todo sin eso (en el cliente hay que parsearlo y mandarlo
