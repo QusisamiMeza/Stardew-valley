@@ -94,6 +94,9 @@ add_executable(client
       src/game/render/menu_button.cpp
       src/game/render/day_end_screen.cpp
       src/game/input/day_end_input.cpp
+      src/game/render/slot_painter.cpp
+      src/game/chest/chest_panel.cpp
+      src/game/input/chest_input.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

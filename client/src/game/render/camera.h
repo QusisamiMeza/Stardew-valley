@@ -3,10 +3,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-struct WorldPoint {
-    float x;
-    float y;
-};
+#include "world_point.h"
 
 class Camera {
 public:

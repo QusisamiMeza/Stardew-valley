@@ -213,3 +213,16 @@ std::optional<BundleType> MapRenderer::bundle_at(uint16_t zone_id, float x, floa
     }
     return std::nullopt;
 }
+
+bool MapRenderer::is_chest_at(uint16_t zone_id, float x, float y) const {
+    const Zone* zone = map.find_zone(zone_id);
+    if (zone == nullptr) {
+        return false;
+    }
+
+    const auto& entities = zone->entities();
+    return std::any_of(entities.begin(), entities.end(), [x, y](const EntitySpawn& entity) {
+        return entity.kind == EntityKind::CHEST && std::floor(x) == std::floor(entity.x) &&
+               std::floor(y) == std::floor(entity.y);
+    });
+}

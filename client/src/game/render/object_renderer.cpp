@@ -1,5 +1,6 @@
 #include "object_renderer.h"
 
+#include <algorithm>
 #include <string>
 #include <unordered_map>
 
@@ -49,4 +50,13 @@ void ObjectRenderer::collect(const std::vector<WorldObjectSnapshot>& objects,
         drawable.on_ground = sprite->second.on_ground;
         world.push_back(drawable);
     }
+}
+
+bool ObjectRenderer::is_chest_at(const std::vector<WorldObjectSnapshot>& objects,
+                                 uint16_t current_zone_id, const WorldPoint& point) const {
+    return std::any_of(objects.begin(), objects.end(), [&](const WorldObjectSnapshot& object) {
+        return object.type == ObjectType::CHEST && object.zone_id == current_zone_id &&
+               point.x >= object.pos_x && point.x < object.pos_x + 1.0f &&
+               point.y >= object.pos_y && point.y < object.pos_y + 1.0f;
+    });
 }

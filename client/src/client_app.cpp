@@ -11,6 +11,7 @@
 #include "game/input/animal_input.h"
 #include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
+#include "game/input/chest_input.h"
 #include "game/input/crop_input.h"
 #include "game/input/day_end_input.h"
 #include "game/input/gift_input.h"
@@ -53,6 +54,8 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
+        router.add_layer(std::make_unique<ChestInput>(network, game_renderer, last_snapshot,
+                                                      last_inventory, game_renderer.chest()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(
                 std::make_unique<GiftInput>(network, game_renderer, last_snapshot, last_inventory));
@@ -95,6 +98,11 @@ int ClientApp::run(const LauncherResult& result) {
             MultiplayerStatus status;
             while (network.try_pop_multiplayer_status(status)) {
                 game_renderer.settings().show_multiplayer_status(status);
+            }
+
+            ChestContents chest;
+            while (network.try_pop_chest_contents(chest)) {
+                game_renderer.chest().show(chest);
             }
 
             game_renderer.render(last_snapshot, last_inventory, last_community);

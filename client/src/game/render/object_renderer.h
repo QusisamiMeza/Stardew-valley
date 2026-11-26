@@ -17,6 +17,9 @@ public:
     void collect(const std::vector<WorldObjectSnapshot>& objects, uint16_t current_zone_id,
                  const Camera& camera, std::vector<Drawable>& world) const;
 
+    bool is_chest_at(const std::vector<WorldObjectSnapshot>& objects, uint16_t current_zone_id,
+                     const WorldPoint& point) const;
+
 private:
     const SpriteCatalog& sprites;
 };
