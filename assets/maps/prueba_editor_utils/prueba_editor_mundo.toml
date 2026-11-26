@@ -12,12 +12,12 @@ y = 104
 zone = 'barn'
 
 [[portals]]
-x = 392
+x = 376
 y = 1016
 zone = 'dungeon'
 
 [[portals]]
-x = 520
+x = 504
 y = 664
 zone = 'community_center'
 
@@ -27,6 +27,6 @@ offset_y = 0
 zone = 'farm'
 
 [[zones]]
-offset_x = 128
+offset_x = 112
 offset_y = 512
 zone = 'town'

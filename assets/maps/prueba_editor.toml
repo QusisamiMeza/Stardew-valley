@@ -1828,22 +1828,6 @@ width = 48
 
     [[zones.entities]]
     kind = 'portal'
-    target_x = 1.5
-    target_y = 11.5
-    target_zone = 3
-    x = 23.5
-    y = 31.5
-
-    [[zones.entities]]
-    kind = 'portal'
-    target_x = 1.5
-    target_y = 12.5
-    target_zone = 3
-    x = 22.5
-    y = 31.5
-
-    [[zones.entities]]
-    kind = 'portal'
     target_x = 4.5
     target_y = 13.5
     target_zone = 1
@@ -1865,6 +1849,22 @@ width = 48
     target_zone = 2
     x = 14.5
     y = 6.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 15.5
+    target_y = 1.5
+    target_zone = 3
+    x = 22.5
+    y = 31.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 15.5
+    target_y = 1.5
+    target_zone = 3
+    x = 23.5
+    y = 31.5
 
 [[zones]]
 decorations = [
@@ -1991,10 +1991,6 @@ width = 24
     target_zone = 0
     x = 3.5
     y = 14.5
-
-
-
-
 
 [[zones]]
 decorations = [
