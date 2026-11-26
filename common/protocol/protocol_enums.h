@@ -160,8 +160,11 @@ enum class ItemType : uint8_t {
     FURNITURE_SHRUB = 0x1F,
     FURNITURE_STATUE = 0x20,
 
+    // Cama sin colocar: cada jugador arranca con una y la coloca en la casa.
+    BED = 0x21,
+
     // Centinela para validar valores guardados. Actualizar al agregar items.
-    LAST = FURNITURE_STATUE
+    LAST = BED
 };
 
 enum class Quality : uint8_t {

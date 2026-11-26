@@ -53,8 +53,6 @@ std::size_t MapValidator::count_entities(const Zone& zone, EntityKind kind,
 // Como se llama a cada tipo de entidad en los mensajes de error.
 std::string MapValidator::entity_label(EntityKind kind) const {
     switch (kind) {
-        case EntityKind::BED:
-            return "Cama";
         case EntityKind::SPAWN_POINT:
             return "Punto de aparicion";
         case EntityKind::PORTAL:
@@ -547,17 +545,6 @@ void MapValidator::check_community_center_bundles(const Map& map,
     }
 }
 
-void MapValidator::check_beds(const Map& map, std::vector<std::string>& errors) const {
-    for (const Zone& zone: map.zones()) {
-        const std::size_t beds = count_entities(zone, EntityKind::BED);
-        if (zone.type() == ZoneType::HOUSE && beds == 0) {
-            errors.push_back(zone_label(zone) + ": falta la cama del jugador");
-        }
-        if (zone.type() != ZoneType::HOUSE && beds > 0) {
-            errors.push_back(zone_label(zone) + ": la cama solo puede ir en la casa");
-        }
-    }
-}
 
 void MapValidator::check_portals(const Map& map, std::vector<std::string>& errors) const {
     const std::vector<Zone>& zones = map.zones();
@@ -613,8 +600,8 @@ void MapValidator::check_walkable_entities(const Map& map, std::vector<std::stri
         const std::vector<EntitySpawn>& entities = zones[i].entities();
         for (std::size_t j = 0; j < entities.size(); ++j) {
             const EntityKind kind = entities[j].kind;
-            if (kind != EntityKind::BED && kind != EntityKind::SPAWN_POINT &&
-                kind != EntityKind::NPC && kind != EntityKind::CHEST) {
+            if (kind != EntityKind::SPAWN_POINT && kind != EntityKind::NPC &&
+                kind != EntityKind::CHEST) {
                 continue;
             }
 
@@ -653,7 +640,6 @@ std::vector<std::string> MapValidator::validate(const Map& map) const {
     check_dungeon(map, errors);
     check_interiors(map, errors);
     check_community_center_bundles(map, errors);
-    check_beds(map, errors);
     check_portals(map, errors);
     check_npc_names(map, errors);
     check_walkable_entities(map, errors);

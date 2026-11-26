@@ -23,7 +23,6 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"barn/objects", {Collision::CELL, TileLayer::FOREGROUND}},
         {"cabin/wall", {Collision::CELL, TileLayer::WALL}},
         {"cabin/floor", {Collision::NONE, TileLayer::BACKGROUND}},
-        {"cabin/bed", {Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BED, ""}}},
         {"town/ground", {Collision::NONE, TileLayer::BACKGROUND}},
         {"town/objects", {Collision::CELL, TileLayer::FOREGROUND}},
         {"town/buildings", {Collision::FULL, TileLayer::FOREGROUND}},

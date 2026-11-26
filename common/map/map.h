@@ -51,8 +51,6 @@ public:
     // Retorna la zona asignada a la granja, o nullptr si no existe.
     const Zone* farm_zone() const;
 
-    // Cantidad máxima de jugadores del mapa: uno por cada cama de la casa.
-    std::size_t max_players() const;
 
 private:
     std::string map_name;

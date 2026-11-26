@@ -87,13 +87,7 @@ void EntityPlacer::add_selected_entity(int row, int col) {
     entity.asset_path = asset.id.toStdString();
     entity.label = asset.info.entity->label.toStdString();
 
-    try {
-        editor.add_entity(entity);
-    } catch (const EntityLimitError& error) {
-        dialogs.show_warning("Entidad", QString("No se puede colocar: %1.").arg(error.what()));
-        return;
-    }
-
+    editor.add_entity(entity);
     editor.remove_enemy_spawn(row, col);
 }
 
