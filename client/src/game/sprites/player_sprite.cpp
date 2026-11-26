@@ -1,5 +1,6 @@
 #include "player_sprite.h"
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <string>
@@ -45,6 +46,7 @@ const std::unordered_map<Direction, SDL2pp::Point> ITEM_OFFSET{
 
 constexpr float TOOL_SCALE = 0.60f;
 constexpr float ITEM_SCALE = 0.50f;
+constexpr float ITEM_MAX_PX = 12.0f;
 
 const SDL2pp::Point ACTION_BODY_ORIGIN(0, 0);
 const SDL2pp::Point ACTION_ARMS_ORIGIN(96, 0);
@@ -167,6 +169,19 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {ItemType::MILK, sprites.frame("product_milk")},
                 {ItemType::EGG, sprites.frame("product_egg")},
                 {ItemType::CHEST, sprites.frame("item_chest")},
+                {ItemType::FURNITURE_TABLE, sprites.frame("furniture_table")},
+                {ItemType::FURNITURE_CHAIR, sprites.frame("furniture_chair")},
+                {ItemType::FURNITURE_LAMP, sprites.frame("furniture_lamp")},
+                {ItemType::FURNITURE_RUG, sprites.frame("furniture_rug")},
+                {ItemType::FURNITURE_PLANT, sprites.frame("furniture_plant")},
+                {ItemType::FURNITURE_PAINTING, sprites.frame("furniture_painting")},
+                {ItemType::FURNITURE_VASE, sprites.frame("furniture_vase")},
+                {ItemType::FURNITURE_BOX, sprites.frame("furniture_box")},
+                {ItemType::FURNITURE_SIGN, sprites.frame("furniture_sign")},
+                {ItemType::FURNITURE_SMALL_BENCH, sprites.frame("furniture_bench")},
+                {ItemType::FURNITURE_DECORATION, sprites.frame("furniture_deco")},
+                {ItemType::FURNITURE_SHRUB, sprites.frame("furniture_shrub")},
+                {ItemType::FURNITURE_STATUE, sprites.frame("furniture_statue")},
         },
         animations{
                 {"idle", Animation({0}, 1000)},
@@ -202,6 +217,10 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uin
     if (!update_action(st, player, now)) {
         st.animator.play(moving ? "walk" : "idle", now);
     }
+}
+
+float PlayerSprite::held_item_scale(const SDL2pp::Rect& sprite) {
+    return std::min(ITEM_SCALE, ITEM_MAX_PX / std::max(sprite.w, sprite.h));
 }
 
 Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player,
@@ -280,11 +299,13 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     if (held_item != held_items.end() && !acting) {
         const SDL2pp::Point hand = ITEM_OFFSET.at(dir);
         Layer held = held_item->second;
+        held.scale = held_item_scale(held.src);
         // centrado en la mano: no todos los sprites miden un tile
-        const int margin_x = static_cast<int>((TILE_SIZE - held.src.w) * ITEM_SCALE / 2);
-        const int margin_y = static_cast<int>((TILE_SIZE - held.src.h) * ITEM_SCALE / 2);
+        const int margin_x =
+                static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.w * held.scale) / 2);
+        const int margin_y =
+                static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.h * held.scale) / 2);
         held.offset = SDL2pp::Point(hand.x + margin_x, hand.y + bob + margin_y);
-        held.scale = ITEM_SCALE;
         d.layers.push_back(held);
     }
 

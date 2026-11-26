@@ -43,6 +43,7 @@ add_executable(client
       src/game/render/map_renderer.cpp
       src/game/render/crop_renderer.cpp
       src/game/render/mineral_renderer.cpp
+      src/game/render/object_renderer.cpp
       src/game/render/camera.cpp
       src/game/sprites/texture_manager.cpp
       src/game/sprites/sprite_catalog.cpp
@@ -96,6 +97,9 @@ add_executable(client
       src/game/render/name_tag_painter.cpp
       src/game/world_map/world_map_panel.cpp
       src/game/input/world_map_input.cpp
+      src/game/render/slot_painter.cpp
+      src/game/chest/chest_panel.cpp
+      src/game/input/chest_input.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

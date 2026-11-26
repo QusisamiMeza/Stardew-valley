@@ -111,17 +111,17 @@ void Match::on_tick() {
     std::vector<std::string> dead_users;
     std::vector<std::unique_ptr<ClientHandler>> dead = clients.reap_dead(dead_users);
 
-    if (users != nullptr) {
-        for (const auto& username: dead_users) {
-            users->logout(username);
-        }
-    }
-
     for (auto& handler: dead) {
         const uint32_t client_id = handler->id();
         handler->stop();
         handler->join();
         notify_player_left(client_id);
+    }
+
+    if (users != nullptr) {
+        for (const auto& username: dead_users) {
+            users->logout(username);
+        }
     }
 }
 

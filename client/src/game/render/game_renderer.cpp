@@ -40,10 +40,12 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         enemy_renderer(sprites),
         projectile_renderer(sprites),
         mineral_renderer(sprites),
+        object_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         name_tags(text),
         chat_box(text),
-        inventory_bar(sprites, text),
+        slot_painter(sprites, text),
+        inventory_bar(slot_painter),
         hud(sprites, text),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
@@ -58,6 +60,8 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
                      textures.load("sprites/menu/menu_slot.png"),
                      textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
                      textures.load("sprites/hud/close.png"), text),
+        chest_panel(textures.load("sprites/menu/menu_panel.png"),
+                    textures.load("sprites/hud/close.png"), slot_painter, text),
         victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
                        textures.load("sprites/menu/menu_slot.png"), text),
         day_end_screen(textures.load("sprites/menu/menu_slot.png"), text),
@@ -113,6 +117,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     map_renderer.collect_objects(zone_id, camera, drawables);
     map_renderer.collect_entities(zone_id, camera, now, drawables, overlays);
+    object_renderer.collect(snapshot.objects, zone_id, camera, drawables);
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
@@ -147,8 +152,8 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
 
     draw_player_names(snapshot, zone_id);
+    inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
 
-    inventory_bar.draw(renderer, inventory, gift_prompt.is_active());
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
@@ -157,6 +162,11 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         bundle_panel.close();
     }
     bundle_panel.draw(renderer, community);
+
+    if (zone == nullptr || zone->type() != ZoneType::HOUSE) {
+        chest_panel.close();
+    }
+    chest_panel.draw(renderer);
 
     chat_box.draw(renderer);
     world_map_panel.draw(renderer);
@@ -239,6 +249,7 @@ VictoryScreen& GameRenderer::victory() { return victory_screen; }
 
 DayEndScreen& GameRenderer::day_end() { return day_end_screen; }
 
+
 void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id) {
     for (const PlayerSnapshot& player: snapshot.players) {
         if (player.zone_id != zone_id) {
@@ -249,4 +260,17 @@ void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zon
     }
 }
 
+
 WorldMapPanel& GameRenderer::world_map() { return world_map_panel; }
+
+ChestPanel& GameRenderer::chest() { return chest_panel; }
+
+bool GameRenderer::is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return false;
+    }
+    // colocados por un jugador (snapshot) o abandonados en la mazmorra (mapa)
+    return object_renderer.is_chest_at(snapshot.objects, player->zone_id, point) ||
+           map_renderer.is_chest_at(player->zone_id, point.x, point.y);
+}
