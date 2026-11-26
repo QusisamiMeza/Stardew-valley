@@ -1629,6 +1629,62 @@ id = 'community_center/decoration/deco_27.png'
 layer = 'decoration'
 solid = false
 
+[[palette]]
+asset_path = 'town/ground/ground5.png'
+char = 'c('
+id = 'town/ground/ground5.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/ground3.png'
+char = 'c)'
+id = 'town/ground/ground3.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/ground/ground6.png'
+char = 'c@'
+id = 'town/ground/ground6.png'
+layer = 'ground'
+solid = false
+
+[[palette]]
+asset_path = 'town/objects/img154.png'
+char = 'c%'
+id = 'town/objects/img154.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/npc9.png'
+char = 'c&'
+id = 'town/objects/npc9.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/npc2.png'
+char = 'c?'
+id = 'town/objects/npc2.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/npc4.png'
+char = 'da'
+id = 'town/objects/npc4.png'
+layer = 'object'
+solid = true
+
+[[palette]]
+asset_path = 'town/objects/npc12.png'
+char = 'db'
+id = 'town/objects/npc12.png'
+layer = 'object'
+solid = true
+
 [[zones]]
 decorations = [
     '                                                                                                ',
@@ -2129,13 +2185,13 @@ decorations = [
     '                                                                '
 ]
 ground = [
-    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
-    'a(a(a(a(a(a(a(a(a(a(a(a(a)a)a)a)a)a)a)a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(c(a)c@a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(c(a)c@a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(c(a)c@a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(c(a)c@a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(c(a)c@a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(a(a(c(a)c@a(a(a(a(a(a(a(a(a(a(a(a(a(a(a(',
+    'a(a(a(a(a(a(a(a(a(a(a(a(c)c)a)a)a)c)c)a(a(a(a(a(a(a(a(a(a(a(a(a(',
     'a(a(a(a(a(a(a(a(a(a(a(a(a)a)a)a)a)a)a)a(a(a(a(a(a(a(a(a(a(a(a(a(',
     'a(a(a(a(a(a(a(a(a(a(a(a(a)a)a)a)a)a)a)a(a(a(a(a(a(a(a(a(a(a(a(a(',
     'a@a@a@a(a(a(a(a(a(a(a(a(a)a)a)a)a)a)a)a(a(a(a(a(a(a(a(a(a(a(a(a@',
@@ -2167,15 +2223,15 @@ id = 3
 objects = [
     '                                                                ',
     '                                                                ',
-    '  aj                        aj    aj                            ',
+    '  aj                                                            ',
     '                                                                ',
     '                                                                ',
     '      aO                              aR                        ',
     '                                                                ',
     '                                                                ',
-    '                          aU                                    ',
     '                                                                ',
-    '                                                                ',
+    '                          c%        c%                          ',
+    '                                                        db      ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
@@ -2185,17 +2241,17 @@ objects = [
     '                                                                ',
     '  aN                                    a2                      ',
     '                                                                ',
+    '                          c%        c%                          ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
     '                                                                ',
-    '                                                                ',
-    '  a0                                                            ',
-    '          bBbA      bAbC                        aT              ',
+    '  a0                                                c?da        ',
+    '          bBbA      bAbC                        aT          c&  ',
     '                                                            aX  ',
     '                                                                ',
     '  a0                                                            ',
-    '          bDbA      bAbE                                        ',
+    '          bDbA      bAbE  c%        c%                          ',
     '                          bVbV    bVbV                          '
 ]
 type = 'town'
@@ -2234,22 +2290,6 @@ walls = [
     '                                                                '
 ]
 width = 32
-
-    [[zones.entities]]
-    kind = 'portal'
-    target_x = 20.5
-    target_y = 30.5
-    target_zone = 0
-    x = 0.5
-    y = 11.5
-
-    [[zones.entities]]
-    kind = 'portal'
-    target_x = 19.5
-    target_y = 30.5
-    target_zone = 0
-    x = 0.5
-    y = 12.5
 
     [[zones.entities]]
     asset_path = 'town/NPCs/NPC_Clint.png'
@@ -2310,6 +2350,14 @@ width = 32
     target_zone = 4
     x = 25.5
     y = 9.5
+
+    [[zones.entities]]
+    kind = 'portal'
+    target_x = 22.5
+    target_y = 30.5
+    target_zone = 0
+    x = 15.5
+    y = 0.5
 
 [[zones]]
 decorations = [
