@@ -480,6 +480,19 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
         });
     }
 
+    out.objects.reserve(out.objects.size() + placed_beds.size());
+    for (const Bed& bed: placed_beds) {
+        const TilePos origin = bed.get_origin();
+        out.objects.push_back(WorldObjectSnapshot{
+                .object_id = bed.get_object_id(),
+                .zone_id = bed.get_zone_id(),
+                .type = ObjectType::BED,
+                .item_type = ItemType::BED,
+                .pos_x = static_cast<float>(origin.x),
+                .pos_y = static_cast<float>(origin.y),
+        });
+    }
+
     out.modified_tiles.reserve(tilled_soil.size());
     for (const auto& [tile, plot]: tilled_soil) {
         out.modified_tiles.push_back(TileCropSnapshot{
@@ -497,7 +510,8 @@ void Farm::fill_snapshot(WorldSnapshot& out, uint16_t elapsed_minutes) const {
 const std::map<TilePos, SoilTile>& Farm::soil() const { return tilled_soil; }
 
 bool Farm::place_chest(TilePos tile, uint16_t zone_id, uint32_t object_id) {
-    if (chest_at(zone_id, tile) != nullptr || furniture_at(zone_id, tile) != nullptr) {
+    if (chest_at(zone_id, tile) != nullptr || furniture_at(zone_id, tile) != nullptr ||
+        bed_at(zone_id, tile) != nullptr) {
         return false;
     }
     const uint32_t id = object_id == 0 ? next_object_id++ : object_id;
@@ -527,11 +541,15 @@ const std::vector<Chest>& Farm::chests() const { return placed_chests; }
 void Farm::configure_house_zone(const Zone& house_zone) {
     house_zone_id = house_zone.id();
     house_chest_tiles.clear();
+    house_bed_origins.clear();
     for (uint16_t y = 0; y < house_zone.height(); ++y) {
         for (uint16_t x = 0; x < house_zone.width(); ++x) {
             const TilePos tile(x, y);
             if (can_hold_chest(house_zone, tile)) {
                 house_chest_tiles.insert(tile);
+            }
+            if (can_hold_bed(house_zone, tile)) {
+                house_bed_origins.insert(tile);
             }
         }
     }
@@ -573,7 +591,8 @@ void Farm::restore_chests(const std::vector<ChestSave>& saved_chests) {
 }
 
 bool Farm::place_furniture(TilePos tile, uint16_t zone_id, ItemType type, uint32_t object_id) {
-    if (furniture_at(zone_id, tile) != nullptr || chest_at(zone_id, tile) != nullptr) {
+    if (furniture_at(zone_id, tile) != nullptr || chest_at(zone_id, tile) != nullptr ||
+        bed_at(zone_id, tile) != nullptr) {
         return false;
     }
     const uint32_t id = object_id == 0 ? next_object_id++ : object_id;
@@ -637,6 +656,69 @@ void Farm::restore_furniture(const std::vector<FurnitureSave>& saved_furniture) 
         const TilePos tile(saved.tile_x, saved.tile_y);
         if (furniture_tiles.contains({saved.zone_id, tile})) {
             place_furniture(tile, saved.zone_id, saved.type, saved.object_id);
+        }
+    }
+}
+
+bool Farm::place_bed(const std::string& owner, TilePos origin, uint16_t zone_id,
+                     uint32_t object_id) {
+    for (uint16_t y = origin.y; y < origin.y + BED_HEIGHT; ++y) {
+        for (uint16_t x = origin.x; x < origin.x + BED_WIDTH; ++x) {
+            const TilePos tile(x, y);
+            if (chest_at(zone_id, tile) != nullptr || furniture_at(zone_id, tile) != nullptr) {
+                return false;
+            }
+        }
+    }
+    const bool overlaps_other_bed =
+            std::any_of(placed_beds.begin(), placed_beds.end(), [&](const Bed& other) {
+                return other.overlaps(zone_id, origin, BED_WIDTH, BED_HEIGHT);
+            });
+    if (overlaps_other_bed) {
+        return false;
+    }
+
+    const uint32_t id = object_id == 0 ? next_object_id++ : object_id;
+    next_object_id = std::max(next_object_id, id + 1);
+    placed_beds.emplace_back(owner, origin, zone_id, id);
+    return true;
+}
+
+const Bed* Farm::bed_at(uint16_t zone_id, TilePos tile) const {
+    const auto it =
+            std::find_if(placed_beds.begin(), placed_beds.end(),
+                         [zone_id, tile](const Bed& bed) { return bed.covers(zone_id, tile); });
+    return it == placed_beds.end() ? nullptr : &*it;
+}
+
+const Bed* Farm::bed_of(const std::string& owner) const {
+    const auto it = std::find_if(placed_beds.begin(), placed_beds.end(),
+                                 [&owner](const Bed& bed) { return bed.belongs_to(owner); });
+    return it == placed_beds.end() ? nullptr : &*it;
+}
+
+std::vector<BedSave> Farm::beds_to_save() const {
+    std::vector<BedSave> result;
+    result.reserve(placed_beds.size());
+    for (const Bed& bed: placed_beds) {
+        // cppcheck-suppress useStlAlgorithm
+        result.push_back(BedSave{bed.get_owner(), bed.get_zone_id(), bed.get_origin().x,
+                                 bed.get_origin().y, bed.get_object_id()});
+    }
+    return result;
+}
+
+void Farm::restore_beds(const std::vector<BedSave>& saved_beds) {
+    placed_beds.clear();
+
+    if (!house_zone_id.has_value()) {
+        return;
+    }
+
+    for (const BedSave& saved: saved_beds) {
+        const TilePos origin(saved.tile_x, saved.tile_y);
+        if (saved.zone_id == *house_zone_id && house_bed_origins.contains(origin)) {
+            place_bed(saved.owner, origin, saved.zone_id, saved.object_id);
         }
     }
 }

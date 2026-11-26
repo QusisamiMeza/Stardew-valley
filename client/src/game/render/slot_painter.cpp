@@ -37,6 +37,7 @@ const std::unordered_map<ItemType, std::string> ITEM_ICON{
         {ItemType::MILK, "product_milk"},
         {ItemType::EGG, "product_egg"},
         {ItemType::CHEST, "item_chest"},
+        {ItemType::BED, "item_bed"},
         {ItemType::FURNITURE_TABLE, "furniture_table"},
         {ItemType::FURNITURE_CHAIR, "furniture_chair"},
         {ItemType::FURNITURE_LAMP, "furniture_lamp"},

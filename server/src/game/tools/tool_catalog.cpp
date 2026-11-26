@@ -11,6 +11,7 @@ ToolCatalog::ToolCatalog():
                 {ItemType::GREEN_ONION_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
                 {ItemType::PUMPKIN_SEED, {PlayerAction::USE_TOOL, ToolKind::PLANT, true}},
                 {ItemType::CHEST, {PlayerAction::USE_TOOL, ToolKind::PLACE_CHEST, true}},
+                {ItemType::BED, {PlayerAction::USE_TOOL, ToolKind::PLACE_BED, true}},
                 {ItemType::FURNITURE_TABLE,
                  {PlayerAction::USE_TOOL, ToolKind::PLACE_FURNITURE, true}},
                 {ItemType::FURNITURE_CHAIR,

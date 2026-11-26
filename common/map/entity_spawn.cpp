@@ -4,17 +4,15 @@
 #include <stdexcept>
 
 const std::map<EntityKind, const char*> ENTITY_KIND_NAMES = {
-        {EntityKind::BED, "bed"},       {EntityKind::SPAWN_POINT, "spawn"},
-        {EntityKind::PORTAL, "portal"}, {EntityKind::NPC, "npc"},
-        {EntityKind::CHEST, "chest"},   {EntityKind::BUNDLE, "bundle"},
-        {EntityKind::TRAP, "trap"},
+        {EntityKind::SPAWN_POINT, "spawn"}, {EntityKind::PORTAL, "portal"},
+        {EntityKind::NPC, "npc"},           {EntityKind::CHEST, "chest"},
+        {EntityKind::BUNDLE, "bundle"},     {EntityKind::TRAP, "trap"},
 };
 
 const std::map<std::string, EntityKind> ENTITY_KIND_BY_NAME = {
-        {"bed", EntityKind::BED},       {"spawn", EntityKind::SPAWN_POINT},
-        {"portal", EntityKind::PORTAL}, {"npc", EntityKind::NPC},
-        {"chest", EntityKind::CHEST},   {"bundle", EntityKind::BUNDLE},
-        {"trap", EntityKind::TRAP},
+        {"spawn", EntityKind::SPAWN_POINT}, {"portal", EntityKind::PORTAL},
+        {"npc", EntityKind::NPC},           {"chest", EntityKind::CHEST},
+        {"bundle", EntityKind::BUNDLE},     {"trap", EntityKind::TRAP},
 };
 
 const char* entity_kind_name(EntityKind kind) {

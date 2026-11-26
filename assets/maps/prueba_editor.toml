@@ -713,13 +713,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'cabin/bed/bed.png'
-char = 'bz'
-id = 'cabin/bed/bed.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'town/objects/arbol_1.png'
 char = 'aj'
 id = 'town/objects/arbol_1.png'
@@ -1943,29 +1936,9 @@ width = 24
     x = 3.5
     y = 14.5
 
-    [[zones.entities]]
-    asset_path = 'cabin/bed/bed.png'
-    kind = 'bed'
-    x = 17.5
-    y = 7.5
 
-    [[zones.entities]]
-    asset_path = 'cabin/bed/bed.png'
-    kind = 'bed'
-    x = 14.5
-    y = 7.5
 
-    [[zones.entities]]
-    asset_path = 'cabin/bed/bed.png'
-    kind = 'bed'
-    x = 10.5
-    y = 7.5
 
-    [[zones.entities]]
-    asset_path = 'cabin/bed/bed.png'
-    kind = 'bed'
-    x = 7.5
-    y = 7.5
 
 [[zones]]
 decorations = [

@@ -71,9 +71,6 @@ public:
     // Restablece vida y energia al maximo (despertar en su propia cama).
     void restore_full();
 
-    std::optional<uint16_t> get_bed_slot() const;
-    void set_bed_slot(std::optional<uint16_t> slot);
-
     void add_gold(uint32_t amount);
     void remove_gold(uint32_t amount);
     uint32_t get_gold() const;
@@ -144,8 +141,8 @@ public:
     InventorySlot get_slot(uint8_t slot) const;
 
     // Saca hasta `quantity` unidades de ese slot y devuelve lo que saco. Vuelve
-    // vacio si el slot no existe, no tiene nada o es una herramienta: las
-    // herramientas no salen del inventario.
+    // vacio si el slot no existe, no tiene nada o es una herramienta o la cama:
+    // esos no salen del inventario (la cama solo se consume al colocarla).
     InventorySlot take_from_slot(uint8_t slot, uint32_t quantity);
 
     // Determina si un tipo de item califica como regalo valido segun el enunciado.
@@ -223,7 +220,6 @@ private:
     // True si el jugador acaba de ser teletransportado y sigue parado sobre
     // el portal: no puede activar otro hasta despejarlo.
     bool portal_latched = false;
-    std::optional<uint16_t> bed_slot = std::nullopt;
 
     PlayerAction current_action = PlayerAction::NONE;
     float action_time_left = 0.0f;
@@ -238,6 +234,8 @@ private:
     bool is_moving() const;
     void notify_fainted() const;
     bool is_tool(ItemType type) const;
+    // Herramientas y cama: no se regalan ni se guardan en un cofre.
+    bool is_bound_to_player(ItemType type) const;
 
     float sign_of_axis(float axis_value) const;
     // Cada eje del input se reduce a -1, 0 o 1; se permiten diagonales.

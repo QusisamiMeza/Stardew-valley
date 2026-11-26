@@ -36,6 +36,7 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"product_egg", {"sprites/animals/egg.png"}},
                 {"product_milk", {"sprites/animals/milk.png"}},
                 {"item_chest", {"sprites/robin_items/chest.png"}},
+                {"item_bed", {"sprites/tiles/bed.png"}},
                 {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
                 {"soil_watered", {"sprites/tiles/watered.png", 16, 16, 0, 0}},
                 {"hud_health_bar", {"sprites/hud/health_bar.png"}},

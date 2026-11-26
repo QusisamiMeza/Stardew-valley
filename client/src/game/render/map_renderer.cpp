@@ -167,8 +167,7 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera, uint3
         }
 
         Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
-        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL ||
-                             entity.kind == EntityKind::TRAP;
+        drawable.on_ground = entity.kind == EntityKind::PORTAL || entity.kind == EntityKind::TRAP;
         out.push_back(drawable);
 
         const auto emote = EMOTE_OF_KIND.find(entity.kind);

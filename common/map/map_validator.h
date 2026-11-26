@@ -115,10 +115,6 @@ private:
     // sin sets desconocidos, y que no haya sets fuera de él.
     void check_community_center_bundles(const Map& map, std::vector<std::string>& errors) const;
 
-    // Verifica que la casa tenga la cama del jugador y que no haya camas fuera de ella. El máximo
-    // de camas lo hace cumplir Zone::add_entity.
-    void check_beds(const Map& map, std::vector<std::string>& errors) const;
-
     // Verifica que los portales apunten a zonas existentes y celdas transitables, y que se
     // puedan conectar las zonas que unen (Zone::can_connect_to).
     void check_portals(const Map& map, std::vector<std::string>& errors) const;

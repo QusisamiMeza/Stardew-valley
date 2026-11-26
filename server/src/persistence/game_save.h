@@ -24,7 +24,6 @@ struct PlayerSave {
     uint16_t energy_max = 0;
     uint32_t gold = 0;
     uint8_t equipped_slot = 0;
-    std::optional<uint16_t> bed_slot = std::nullopt;
     std::vector<InventorySlot> inventory;
 };
 
@@ -59,6 +58,14 @@ struct FurnitureSave {
     uint16_t tile_x = 0;
     uint16_t tile_y = 0;
     ItemType type = ItemType::NONE;
+    uint32_t object_id = 0;
+};
+
+struct BedSave {
+    std::string owner;
+    uint16_t zone_id = 0;
+    uint16_t tile_x = 0;
+    uint16_t tile_y = 0;
     uint32_t object_id = 0;
 };
 
@@ -99,6 +106,7 @@ struct GameSave {
     std::vector<AnimalSave> animals;
     std::vector<ChestSave> chests;
     std::vector<FurnitureSave> furniture;
+    std::vector<BedSave> beds;
     std::vector<BundleSave> bundles;
 
     bool has_user(const std::string& username) const;

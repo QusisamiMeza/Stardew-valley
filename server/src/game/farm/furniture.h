@@ -14,7 +14,6 @@ inline bool can_hold_furniture(const Zone& zone, TilePos tile) {
         return false;
     }
     return zone.find_entity_at(EntityKind::PORTAL, tile.x, tile.y) == nullptr &&
-           zone.find_entity_at(EntityKind::BED, tile.x, tile.y) == nullptr &&
            zone.find_entity_at(EntityKind::NPC, tile.x, tile.y) == nullptr;
 }
 

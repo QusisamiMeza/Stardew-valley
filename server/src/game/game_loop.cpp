@@ -59,6 +59,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_furniture(metadata.furniture);
     }
 
+    if (!metadata.beds.empty()) {
+        world.restore_beds(metadata.beds);
+    }
+
     if (!metadata.bundles.empty()) {
         world.restore_bundles(metadata.bundles);
     }

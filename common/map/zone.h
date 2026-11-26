@@ -34,17 +34,10 @@ const std::size_t MAX_ENEMY_SPAWNS_PER_LEVEL = 64;
 // Trampas por nivel de la mazmorra (niveles 1 a 10), de cada tipo: pinches y lanzallamas
 const std::size_t MIN_TRAPS_PER_TYPE_PER_LEVEL = 2;
 const std::size_t MAX_TRAPS_PER_TYPE_PER_LEVEL = 16;
-const std::size_t MAX_BEDS_PER_MAP = 8;
 
 // Conversiones enum <-> string para el .toml.
 const char* zone_type_name(ZoneType type);
 bool zone_type_from_name(const std::string& name, ZoneType& type);
-
-// Se intentó agregar una entidad por encima del máximo permitido.
-class EntityLimitError: public std::runtime_error {
-public:
-    using std::runtime_error::runtime_error;
-};
 
 class Zone {
 public:
@@ -153,7 +146,6 @@ private:
     std::map<TileLayer, std::vector<AnchorOffset>> layers_anchors;
     std::vector<EntitySpawn> entity_spawns;
     std::size_t index_at(uint16_t x, uint16_t y) const;
-    std::size_t count_beds() const;
     // Una entidad esta en la celda (x, y) si su posicion, truncada con floor, coincide.
     bool is_entity_in_cell(const EntitySpawn& entity, uint16_t x, uint16_t y) const;
 
