@@ -43,6 +43,7 @@ add_executable(client
       src/game/render/map_renderer.cpp
       src/game/render/crop_renderer.cpp
       src/game/render/mineral_renderer.cpp
+      src/game/render/object_renderer.cpp
       src/game/render/camera.cpp
       src/game/sprites/texture_manager.cpp
       src/game/sprites/sprite_catalog.cpp

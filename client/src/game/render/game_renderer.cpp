@@ -40,6 +40,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         enemy_renderer(sprites),
         projectile_renderer(sprites),
         mineral_renderer(sprites),
+        object_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
         chat_box(text),
         inventory_bar(sprites, text),
@@ -109,6 +110,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     map_renderer.collect_objects(zone_id, camera, drawables);
     map_renderer.collect_entities(zone_id, camera, now, drawables, overlays);
+    object_renderer.collect(snapshot.objects, zone_id, camera, drawables);
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
