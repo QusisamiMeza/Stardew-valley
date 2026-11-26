@@ -113,6 +113,7 @@ QListWidget* AssetsSet::create_tab(const QString& category) {
     list->setResizeMode(QListView::Adjust);
     list->setMovement(QListView::Static);
     list->setSpacing(4);
+    list->setSelectionMode(QAbstractItemView::NoSelection);
     connect(list, &QListWidget::itemClicked, this, &AssetsSet::on_item_clicked);
     list->setProperty(CATEGORY_PROPERTY, category);
 
@@ -153,13 +154,8 @@ std::optional<AssetsSet::Asset> AssetsSet::find_asset(const QString& id) const {
 
 void AssetsSet::show_zone_assets(ZoneType zone) {
     for (int i = 0; i < count(); ++i) {
-        auto* list = static_cast<QListWidget*>(widget(i));
-        const bool visible = belongs_to_zone(list->property(CATEGORY_PROPERTY).toString(), zone);
-        setTabVisible(i, visible);
-        if (!visible) {
-            list->clearSelection();  // se descarta la selección de una pestaña que no pertenece a
-                                     // la zona
-        }
+        const QWidget* list = widget(i);
+        setTabVisible(i, belongs_to_zone(list->property(CATEGORY_PROPERTY).toString(), zone));
     }
 }
 

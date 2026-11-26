@@ -12,6 +12,8 @@ set(PROJECT_SOURCES
     ui/map_scene.h
     ui/assets_set.cpp
     ui/assets_set.h
+    ui/selected_asset_preview.cpp
+    ui/selected_asset_preview.h
     ui/editor_dialogs.cpp
     ui/editor_dialogs.h
     ui/zone_view.cpp

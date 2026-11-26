@@ -33,9 +33,7 @@ uint16_t MapEditor::current_zone_id() const { return zone_id; }
 
 void MapEditor::select_zone(uint16_t new_zone_id) {
     zone_id = new_zone_id;
-    if (asset && !belongs_to_zone(asset->id, current_zone().type())) {
-        asset.reset();
-    }
+    asset.reset();
 
     emit zone_changed();
 }
