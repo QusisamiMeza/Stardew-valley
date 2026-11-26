@@ -64,7 +64,6 @@ PlayerSave Player::to_save() const {
     save.energy_max = vitals.get_max_energy();
     save.gold = gold;
     save.equipped_slot = equipped_slot;
-    save.bed_slot = bed_slot;
     save.inventory = inventory.all();
     return save;
 }
@@ -75,7 +74,6 @@ void Player::restore_from_save(const PlayerSave& save) {
                          save.energy_max);
     gold = save.gold;
     equipped_slot = save.equipped_slot < INVENTORY_SIZE ? save.equipped_slot : 0;
-    bed_slot = save.bed_slot;
     body.pos = Position(save.pos_x, save.pos_y);
     body.player_zone_id = save.zone_id;
     body.facing = save.facing;
@@ -123,10 +121,6 @@ void Player::boost_vitality(uint16_t percentage) { vitals.boost_max_stats(percen
 void Player::restore_half() { vitals.restore_half(); }
 
 void Player::restore_full() { vitals.restore_full(); }
-
-std::optional<uint16_t> Player::get_bed_slot() const { return bed_slot; }
-
-void Player::set_bed_slot(std::optional<uint16_t> slot) { bed_slot = slot; }
 
 void Player::add_gold(uint32_t amount) { gold += amount; }
 
@@ -219,7 +213,7 @@ InventorySlot Player::get_slot(uint8_t slot) const {
 }
 
 InventorySlot Player::take_from_slot(uint8_t slot, uint32_t quantity) {
-    if (slot >= inventory.size() || is_tool(inventory.slot_at(slot).type)) {
+    if (slot >= inventory.size() || is_bound_to_player(inventory.slot_at(slot).type)) {
         return InventorySlot{};
     }
     return inventory.take_from_slot(slot, quantity);
@@ -229,7 +223,13 @@ bool Player::is_tool(ItemType type) const {
     return std::find(STARTING_TOOLS.begin(), STARTING_TOOLS.end(), type) != STARTING_TOOLS.end();
 }
 
-bool Player::can_be_gifted(ItemType type) const { return type != ItemType::NONE && !is_tool(type); }
+bool Player::is_bound_to_player(ItemType type) const {
+    return is_tool(type) || type == ItemType::BED;
+}
+
+bool Player::can_be_gifted(ItemType type) const {
+    return type != ItemType::NONE && !is_bound_to_player(type);
+}
 
 void Player::start_action(PlayerAction action, float duration_seconds) {
     current_action = action;
@@ -315,6 +315,7 @@ bool Player::is_moving() const { return move_dir.x != 0.0f || move_dir.y != 0.0f
 PlayerSnapshot Player::to_snapshot() const {
     PlayerSnapshot snapshot{};
     snapshot.player_id = id;
+    snapshot.name = player_name;
     snapshot.appearance = appearance;
     snapshot.pos_x = body.pos.x;
     snapshot.pos_y = body.pos.y;

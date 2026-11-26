@@ -167,8 +167,7 @@ void MapRenderer::collect_entities(uint16_t zone_id, const Camera& camera, uint3
         }
 
         Drawable drawable = sprites.make_static(entity.asset_path, entity.x, feet_y, camera);
-        drawable.on_ground = entity.kind == EntityKind::BED || entity.kind == EntityKind::PORTAL ||
-                             entity.kind == EntityKind::TRAP;
+        drawable.on_ground = entity.kind == EntityKind::PORTAL || entity.kind == EntityKind::TRAP;
         out.push_back(drawable);
 
         const auto emote = EMOTE_OF_KIND.find(entity.kind);
@@ -212,4 +211,17 @@ std::optional<BundleType> MapRenderer::bundle_at(uint16_t zone_id, float x, floa
         }
     }
     return std::nullopt;
+}
+
+bool MapRenderer::is_chest_at(uint16_t zone_id, float x, float y) const {
+    const Zone* zone = map.find_zone(zone_id);
+    if (zone == nullptr) {
+        return false;
+    }
+
+    const auto& entities = zone->entities();
+    return std::any_of(entities.begin(), entities.end(), [x, y](const EntitySpawn& entity) {
+        return entity.kind == EntityKind::CHEST && std::floor(x) == std::floor(entity.x) &&
+               std::floor(y) == std::floor(entity.y);
+    });
 }

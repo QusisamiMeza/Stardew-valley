@@ -1,5 +1,6 @@
 #include "player_sprite.h"
 
+#include <algorithm>
 #include <cmath>
 #include <optional>
 #include <string>
@@ -21,6 +22,9 @@ const SDL2pp::Point ARMS_ORIGIN(96, 672);  // los brazos son otra capa, misma gr
 const SDL2pp::Point SHIRT_OFFSET(4, 16);
 const SDL2pp::Point HAIR_OFFSET(0, 1);
 const SDL2pp::Point HAT_OFFSET(-2, -4);
+
+constexpr uint32_t GHOST_FRAME_MS = 250;
+const SDL2pp::Point GHOST_OFFSET(0, 8);
 
 const std::unordered_map<Direction, int> TOOL_CELL{
         {Direction::DOWN, 1},
@@ -45,6 +49,7 @@ const std::unordered_map<Direction, SDL2pp::Point> ITEM_OFFSET{
 
 constexpr float TOOL_SCALE = 0.60f;
 constexpr float ITEM_SCALE = 0.50f;
+constexpr float ITEM_MAX_PX = 12.0f;
 
 const SDL2pp::Point ACTION_BODY_ORIGIN(0, 0);
 const SDL2pp::Point ACTION_ARMS_ORIGIN(96, 0);
@@ -135,12 +140,14 @@ const std::unordered_map<std::string, std::unordered_map<Direction, std::vector<
 
 }  // namespace
 
-PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
+PlayerSprite::PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& fainted_players):
+        fainted_players(fainted_players),
         body(sprites.sheet("player_body")),
         pants(sprites.sheet("player_pants")),
         shirts(sprites.sheet("player_shirt")),
         hairs(sprites.sheet("player_hair")),
         hats(sprites.sheet("player_hat")),
+        ghost(sprites.sheet("player_ghost")),
         action_bodies{{"tool", sprites.sheet("player_action_tool")},
                       {"water", sprites.sheet("player_action_water")},
                       {"sword", sprites.sheet("player_action_sword")}},
@@ -167,6 +174,20 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {ItemType::MILK, sprites.frame("product_milk")},
                 {ItemType::EGG, sprites.frame("product_egg")},
                 {ItemType::CHEST, sprites.frame("item_chest")},
+                {ItemType::BED, sprites.frame("item_bed")},
+                {ItemType::FURNITURE_TABLE, sprites.frame("furniture_table")},
+                {ItemType::FURNITURE_CHAIR, sprites.frame("furniture_chair")},
+                {ItemType::FURNITURE_LAMP, sprites.frame("furniture_lamp")},
+                {ItemType::FURNITURE_RUG, sprites.frame("furniture_rug")},
+                {ItemType::FURNITURE_PLANT, sprites.frame("furniture_plant")},
+                {ItemType::FURNITURE_PAINTING, sprites.frame("furniture_painting")},
+                {ItemType::FURNITURE_VASE, sprites.frame("furniture_vase")},
+                {ItemType::FURNITURE_BOX, sprites.frame("furniture_box")},
+                {ItemType::FURNITURE_SIGN, sprites.frame("furniture_sign")},
+                {ItemType::FURNITURE_SMALL_BENCH, sprites.frame("furniture_bench")},
+                {ItemType::FURNITURE_DECORATION, sprites.frame("furniture_deco")},
+                {ItemType::FURNITURE_SHRUB, sprites.frame("furniture_shrub")},
+                {ItemType::FURNITURE_STATUE, sprites.frame("furniture_statue")},
         },
         animations{
                 {"idle", Animation({0}, 1000)},
@@ -174,10 +195,17 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
                 {"tool", Animation({0, 1, 2, 3, 4}, ACTION_MS / 5, false)},
                 {"water", Animation({0, 1}, ACTION_MS / 2, false)},
                 {"sword", Animation({0, 1, 2, 3, 4, 5}, ACTION_MS / 6, false)},
+                {"ghost", Animation({0, 1, 2, 3}, GHOST_FRAME_MS, false)},
         } {}
 
 
 void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
+    if (fainted_players.contains(player.player_id)) {
+        st.action.clear();
+        st.animator.play("ghost", now);
+        return;
+    }
+
     if (player.direction != Direction::NONE) {
         st.facing = player.direction;
     }
@@ -204,6 +232,10 @@ void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uin
     }
 }
 
+float PlayerSprite::held_item_scale(const SDL2pp::Rect& sprite) {
+    return std::min(ITEM_SCALE, ITEM_MAX_PX / std::max(sprite.w, sprite.h));
+}
+
 Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot& player,
                                      uint32_t now) {
     AnimState& st = states.try_emplace(player.player_id, animations).first->second;
@@ -217,6 +249,13 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     d.sort_y = player.pos_y;
     d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
     d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+
+    if (fainted_players.contains(player.player_id)) {
+        d.flip = SDL_FLIP_NONE;
+        d.layers.push_back(ghost.layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now),
+                                       GHOST_OFFSET));
+        return d;
+    }
 
     const PlayerAppearance& a = player.appearance;
     const int col = st.animator.frame(now);
@@ -280,11 +319,13 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     if (held_item != held_items.end() && !acting) {
         const SDL2pp::Point hand = ITEM_OFFSET.at(dir);
         Layer held = held_item->second;
+        held.scale = held_item_scale(held.src);
         // centrado en la mano: no todos los sprites miden un tile
-        const int margin_x = static_cast<int>((TILE_SIZE - held.src.w) * ITEM_SCALE / 2);
-        const int margin_y = static_cast<int>((TILE_SIZE - held.src.h) * ITEM_SCALE / 2);
+        const int margin_x =
+                static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.w * held.scale) / 2);
+        const int margin_y =
+                static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.h * held.scale) / 2);
         held.offset = SDL2pp::Point(hand.x + margin_x, hand.y + bob + margin_y);
-        held.scale = ITEM_SCALE;
         d.layers.push_back(held);
     }
 

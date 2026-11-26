@@ -35,7 +35,8 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"portal_indicator", {"sprites/tiles/portal_indicator.png", 16, 16, 0, 0}},
                 {"product_egg", {"sprites/animals/egg.png"}},
                 {"product_milk", {"sprites/animals/milk.png"}},
-                {"item_chest", {"sprites/chest/chest1.png", 16, 32, 0, 0}},
+                {"item_chest", {"sprites/robin_items/chest.png"}},
+                {"item_bed", {"sprites/tiles/bed.png"}},
                 {"soil_hoed", {"sprites/tiles/hoed.png", 16, 16, 0, 0}},
                 {"soil_watered", {"sprites/tiles/watered.png", 16, 16, 0, 0}},
                 {"hud_health_bar", {"sprites/hud/health_bar.png"}},
@@ -82,6 +83,7 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"tool_watering_can",
                  {"sprites/items/watering_can_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
                 {"tool_sword", {"sprites/items/sword_tool_sheet.png", {16, 32, 16, 32, {0, 0, 0}}}},
+                {"player_ghost", {"characters/ghost_appear.png", {16, 24, 16, 24, {0, 0, 0}}}},
                 {"animal_cow", {"sprites/animals/cow.png", {32, 32, 32, 32, {1, 0, 2}}}},
                 {"animal_hen", {"sprites/animals/hen.png", {16, 16, 16, 16, {0, 0, 0}}}},
         },
@@ -130,6 +132,11 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
     for (const std::string name: {"coal", "lapis", "silver", "gold"}) {
         defs["mineral_" + name] = {"sprites/items/minerals/" + name + ".png"};
         defs["ore_" + name] = {"sprites/items/minerals/ore_" + name + ".png"};
+    }
+
+    for (const std::string name: {"table", "chair", "lamp", "rug", "plant", "painting", "vase",
+                                  "box", "sign", "bench", "deco", "shrub", "statue"}) {
+        defs["furniture_" + name] = {"sprites/robin_items/" + name + ".png"};
     }
 }
 

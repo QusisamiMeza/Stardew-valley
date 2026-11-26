@@ -247,19 +247,7 @@ bool Zone::can_connect_inside_dungeon(const Zone& target) const {
             target.dungeon_level() == level + 1);
 }
 
-void Zone::add_entity(const EntitySpawn& entity) {
-    if (entity.kind == EntityKind::BED && count_beds() >= MAX_BEDS_PER_MAP) {
-        throw EntityLimitError("ya hay " + std::to_string(MAX_BEDS_PER_MAP) +
-                               " camas, que es el maximo");
-    }
-    entity_spawns.push_back(entity);
-}
-
-std::size_t Zone::count_beds() const {
-    return std::size_t(std::count_if(
-            entity_spawns.begin(), entity_spawns.end(),
-            [](const EntitySpawn& entity) { return entity.kind == EntityKind::BED; }));
-}
+void Zone::add_entity(const EntitySpawn& entity) { entity_spawns.push_back(entity); }
 
 const std::vector<EntitySpawn>& Zone::entities() const { return entity_spawns; }
 

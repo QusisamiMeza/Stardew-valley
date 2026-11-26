@@ -13,7 +13,7 @@
 #   celda vacia). Tambien pueden declarar 'walls' y 'decorations' (opcionales).
 #   En 'objects' solo se escribe el ancla (celda superior izquierda) de cada
 #   objeto; las demas celdas de su huella van vacias.
-# - [[zones.entities]]: cama (bed), aparicion (spawn), portal y NPC. Los
+# - [[zones.entities]]: aparicion (spawn), portal y NPC. Los
 #   portales llevan target_zone/target_x/target_y y los NPC su asset_path.
 name = "Valle por defecto"
 
@@ -203,12 +203,6 @@ objects = [
   "##            ##",
   "################",
 ]
-
-[[zones.entities]]
-kind = "bed"
-asset_path = "cabin/bed/bed.png"
-x = 5.5
-y = 2.5
 
 [[zones.entities]]
 kind = "portal"

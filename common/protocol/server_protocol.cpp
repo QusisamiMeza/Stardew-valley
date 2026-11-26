@@ -31,6 +31,7 @@ void ServerProtocol::send_player_snapshot(const PlayerSnapshot& player) {
     uint32_t player_id_net = htonl(player.player_id);
     socket.sendall(&player_id_net, sizeof(player_id_net));
 
+    send_string(player.name);
     send_player_appearance(player.appearance);
 
     socket.sendall(&player.pos_x, sizeof(player.pos_x));

@@ -59,6 +59,10 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         world.restore_furniture(metadata.furniture);
     }
 
+    if (!metadata.beds.empty()) {
+        world.restore_beds(metadata.beds);
+    }
+
     if (!metadata.bundles.empty()) {
         world.restore_bundles(metadata.bundles);
     }
@@ -119,6 +123,7 @@ void GameLoop::run() {
         if (world.is_day_ending() && day_end_vote.all_confirmed(world.get_players())) {
             const WorldDayReport report = world.advance_day();
             day_end_vote.clear();
+            wake_absent_players();
             // Evento global: no ocurre en una celda ni lo causa un jugador.
             event_log.record(GameEvent{.type = GameEventType::DAY_STARTED});
             if (report.animals.ready_cows > 0) {
@@ -152,6 +157,16 @@ void GameLoop::run() {
         }
         std::this_thread::sleep_until(next_tick);
     }
+}
+
+void GameLoop::wake_absent_players() {
+    for (const std::string& name: left_today) {
+        const auto it = pending_players.find(name);
+        if (it != pending_players.end()) {
+            world.wake_absent_player(it->second);
+        }
+    }
+    left_today.clear();
 }
 
 void GameLoop::broadcast_events() {
@@ -255,6 +270,7 @@ void GameLoop::handle_payload(uint32_t client_id, const PlayerLeft&) {
     const Player* p = world.player(client_id);
     if (p) {
         pending_players[p->name()] = p->to_save();
+        left_today.insert(p->name());
         world.remove_player(client_id);
     }
 }
@@ -322,6 +338,7 @@ bool GameLoop::spawn_player(uint32_t client_id, const std::string& username,
         return false;
     }
     pending_players.erase(it);
+    left_today.erase(player_name);
     return true;
 }
 
@@ -329,12 +346,12 @@ void GameLoop::admit_player(uint32_t client_id, const std::string& username,
                             const std::string& player_name, const PlayerAppearance& appearance) {
     const JoinStatus status = validate_player_admission(username, player_name);
     if (status != JoinStatus::SUCCESS) {
-        delegate.respond_join(client_id, status, "");
+        delegate.respond_join(client_id, status, "", username);
         return;
     }
 
     if (!spawn_player(client_id, username, player_name, appearance)) {
-        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "");
+        delegate.respond_join(client_id, JoinStatus::GAME_FULL, "", username);
         return;
     }
 

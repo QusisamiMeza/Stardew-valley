@@ -31,7 +31,8 @@ constexpr float PLAYER_HEIGHT = 2.0f;
 
 }  // namespace
 
-GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id):
+GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std::string& map_name,
+                           uint32_t local_player_id):
         renderer(renderer),
         textures(renderer),
         sprites(textures),
@@ -40,11 +41,14 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         enemy_renderer(sprites),
         projectile_renderer(sprites),
         mineral_renderer(sprites),
+        object_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
+        name_tags(text),
         chat_box(text),
-        inventory_bar(sprites, text),
+        slot_painter(sprites, text),
+        inventory_bar(slot_painter),
         hud(sprites, text),
-        player_sprite(sprites),
+        player_sprite(sprites, fainted_players),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
         map(map),
@@ -57,9 +61,19 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
                      textures.load("sprites/menu/menu_slot.png"),
                      textures.load("sprites/hud/minus.png"), textures.load("sprites/hud/plus.png"),
                      textures.load("sprites/hud/close.png"), text),
+        chest_panel(textures.load("sprites/menu/menu_panel.png"),
+                    textures.load("sprites/hud/close.png"), slot_painter, text),
         victory_screen(textures.load("sprites/victory_screen/victoria_logo.png"),
                        textures.load("sprites/menu/menu_slot.png"), text),
-        day_end_screen(textures.load("sprites/menu/menu_slot.png"), text) {}
+        day_end_screen(textures.load("sprites/menu/menu_slot.png"), text),
+        world_map_data(map_name),
+        map_players(map, world_map_data, name_tags, local_player_id),
+        map_landmarks(map, world_map_data, text),
+        world_map_panel(textures.load("sprites/world_map/hoja_crema.png"),
+                        textures.load("sprites/world_map/planet.png"),
+                        textures.load("sprites/hud/close.png"), text, textures, world_map_data,
+                        map_players, map_landmarks),
+        death_screen(text) {}
 
 std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
     const auto it = std::find_if(
@@ -109,6 +123,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     map_renderer.collect_objects(zone_id, camera, drawables);
     map_renderer.collect_entities(zone_id, camera, now, drawables, overlays);
+    object_renderer.collect(snapshot.objects, zone_id, camera, drawables);
 
     if (zone != nullptr && zone->type() == ZoneType::FARM) {
         crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
@@ -142,7 +157,9 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
 
-    inventory_bar.draw(renderer, inventory, gift_prompt.is_active());
+    draw_player_names(snapshot, zone_id);
+    inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
+
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
@@ -152,7 +169,15 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
     bundle_panel.draw(renderer, community);
 
+    if (zone == nullptr || zone->type() != ZoneType::HOUSE) {
+        chest_panel.close();
+    }
+    chest_panel.draw(renderer);
+
+    death_screen.update(fainted_players.contains(local_player_id), snapshot.is_day_ending, now);
+    death_screen.draw(renderer);
     chat_box.draw(renderer);
+    world_map_panel.draw(renderer, snapshot.players);
     settings_menu.draw(renderer);
     day_end_screen.update(snapshot.is_day_ending, snapshot.current_day);
     day_end_screen.draw(renderer);
@@ -231,3 +256,31 @@ bool GameRenderer::is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPo
 VictoryScreen& GameRenderer::victory() { return victory_screen; }
 
 DayEndScreen& GameRenderer::day_end() { return day_end_screen; }
+
+
+void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id) {
+    for (const PlayerSnapshot& player: snapshot.players) {
+        if (player.zone_id != zone_id) {
+            continue;
+        }
+        name_tags.draw(player.name, camera.world_to_screen(player.pos_x, player.pos_y),
+                       player.player_id == local_player_id);
+    }
+}
+
+
+WorldMapPanel& GameRenderer::world_map() { return world_map_panel; }
+
+ChestPanel& GameRenderer::chest() { return chest_panel; }
+
+bool GameRenderer::is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
+    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    if (!player) {
+        return false;
+    }
+    // colocados por un jugador (snapshot) o abandonados en la mazmorra (mapa)
+    return object_renderer.is_chest_at(snapshot.objects, player->zone_id, point) ||
+           map_renderer.is_chest_at(player->zone_id, point.x, point.y);
+}
+
+FaintedPlayers& GameRenderer::fainted() { return fainted_players; }

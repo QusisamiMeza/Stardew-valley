@@ -11,6 +11,7 @@
 #include "game/input/animal_input.h"
 #include "game/input/bundle_input.h"
 #include "game/input/chat_input.h"
+#include "game/input/chest_input.h"
 #include "game/input/crop_input.h"
 #include "game/input/day_end_input.h"
 #include "game/input/gift_input.h"
@@ -20,6 +21,7 @@
 #include "game/input/slot_input.h"
 #include "game/input/victory_input.h"
 #include "game/input/world_input.h"
+#include "game/input/world_map_input.h"
 #include "game/render/game_renderer.h"
 #include "map/map_parser.h"
 
@@ -37,7 +39,7 @@ int ClientApp::run(const LauncherResult& result) {
 
         const Map map =
                 MapParser().load(std::string(MAPS_PATH) + "/" + join_res.map_name + ".toml");
-        GameRenderer game_renderer(renderer, map, join_res.assigned_player_id);
+        GameRenderer game_renderer(renderer, map, join_res.map_name, join_res.assigned_player_id);
         AudioManager audio(mixer, map, join_res.assigned_player_id);
 
         bool is_running = true;
@@ -51,8 +53,11 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<VictoryInput>(game_renderer.victory()));
         router.add_layer(std::make_unique<DayEndInput>(network, game_renderer.day_end()));
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
+        router.add_layer(std::make_unique<WorldMapInput>(game_renderer.world_map()));
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
+        router.add_layer(std::make_unique<ChestInput>(network, game_renderer, last_snapshot,
+                                                      last_inventory, game_renderer.chest()));
         router.add_layer(std::make_unique<ChatInput>(network, game_renderer.chat()));
         router.add_layer(
                 std::make_unique<GiftInput>(network, game_renderer, last_snapshot, last_inventory));
@@ -97,12 +102,18 @@ int ClientApp::run(const LauncherResult& result) {
                 game_renderer.settings().show_multiplayer_status(status);
             }
 
+            ChestContents chest;
+            while (network.try_pop_chest_contents(chest)) {
+                game_renderer.chest().show(chest);
+            }
+
             game_renderer.render(last_snapshot, last_inventory, last_community);
             audio.update(last_snapshot);
 
             GameEvents events;
             while (network.try_pop_game_events(events)) {
                 audio.play_sound_effects_for(events);
+                game_renderer.fainted().apply(events);
                 for (const GameEvent& event: events.events) {
                     if (event.type == GameEventType::GAME_WON) {
                         game_renderer.victory().show();

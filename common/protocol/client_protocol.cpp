@@ -21,6 +21,7 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     socket.recvall(&player_id_net, sizeof(player_id_net));
     player.player_id = ntohl(player_id_net);
 
+    player.name = receive_string();
     player.appearance = receive_player_appearance();
 
     socket.recvall(&player.pos_x, sizeof(player.pos_x));

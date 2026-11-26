@@ -6,7 +6,6 @@
 
 #include "../../../common/game_types.h"
 
-class BedManager;
 struct GameConfig;
 class Map;
 class PlayerRegistry;
@@ -18,15 +17,16 @@ class PlayerSpawnService {
 public:
     PlayerSpawnService() = default;
 
-    bool add_player(PlayerRegistry& players, const Map& world_map, BedManager& bed_manager,
-                    Rng& rng, const GameConfig& config, const PlayerWakeService& wake_service,
-                    uint32_t id, const std::string& name, PlayerAppearance appearance,
+    // El jugador nuevo arranca en la granja con sus herramientas, semillas y
+    // su cama sin colocar.
+    bool add_player(PlayerRegistry& players, const Map& world_map, Rng& rng,
+                    const GameConfig& config, const PlayerWakeService& wake_service, uint32_t id,
+                    const std::string& name, PlayerAppearance appearance,
                     std::string username) const;
 
     bool add_player_from_save(PlayerRegistry& players, const Map& world_map,
-                              BedManager& bed_manager, const GameConfig& config,
-                              const PlayerWakeService& wake_service, uint32_t id,
-                              const PlayerSave& save) const;
+                              const GameConfig& config, const PlayerWakeService& wake_service,
+                              uint32_t id, const PlayerSave& save) const;
 };
 
 #endif  // PLAYER_SPAWN_SERVICE_H

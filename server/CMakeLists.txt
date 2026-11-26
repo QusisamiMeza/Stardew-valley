@@ -39,9 +39,10 @@ add_library(server_core STATIC
     src/game/farm/quality.cpp
     src/game/farm/farming_system.cpp
     src/game/farm/chest_system.cpp
+    src/game/farm/bed.cpp
+    src/game/farm/bed_system.cpp
     src/game/farm/furniture.cpp
     src/game/farm/furniture_system.cpp
-    src/game/housing/bed_manager.cpp
     src/game/housing/player_wake_service.cpp
     src/game/interaction/npc_interaction_service.cpp
     src/game/match.cpp

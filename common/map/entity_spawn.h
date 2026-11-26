@@ -6,8 +6,7 @@
 #include <vector>
 
 enum class EntityKind : uint8_t {
-    BED = 0,
-    SPAWN_POINT,
+    SPAWN_POINT = 0,
     PORTAL,
     NPC,
     CHEST,
@@ -44,7 +43,7 @@ const std::vector<std::string> MERCHANT_LABELS = {MERCHANT_PIERRE_LABEL, MERCHAN
                                                   MERCHANT_CLINT_LABEL, MERCHANT_ROBIN_LABEL};
 
 struct EntitySpawn {
-    EntityKind kind = EntityKind::BED;
+    EntityKind kind = EntityKind::SPAWN_POINT;
     float x = 0.0f;
     float y = 0.0f;
     uint16_t target_zone = 0;

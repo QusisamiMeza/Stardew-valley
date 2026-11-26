@@ -171,7 +171,7 @@ void EnemyManager::add_enemy(const Zone& zone, std::unique_ptr<Enemy> enemy) {
 
 void EnemyManager::collect_enemy_bodies(std::vector<const Body*>& out) const {
     for (const auto& enemy: enemies) {
-        if (enemy != nullptr) {
+        if (enemy != nullptr && enemy->is_alive()) {
             out.push_back(&enemy->get_body());
         }
     }

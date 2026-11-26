@@ -5,14 +5,10 @@
 #include <QButtonGroup>
 #include <QCloseEvent>
 #include <QComboBox>
-#include <QDir>
 #include <QDockWidget>
-#include <QFileInfo>
 #include <QGraphicsView>
 #include <QHBoxLayout>
-#include <QImage>
 #include <QLabel>
-#include <QPainter>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QToolBar>
@@ -30,11 +26,11 @@
 #include "tools/eraser_tool.h"
 #include "tools/portal_tool.h"
 #include "ui/assets_set.h"
+#include "ui/world_image_exporter.h"
 #include "ui/zone_names.h"
 
 const uint16_t MAX_MAP_SIZE = 128;
 const uint8_t MAP_TILE_SIZE = 24;
-const uint8_t ZONE_IMAGE_TILE_SIZE = 16;
 
 MapEditorWindow::MapEditorWindow(const QString& map_path, QWidget* parent):
         QMainWindow(parent),
@@ -316,29 +312,13 @@ void MapEditorWindow::on_save_clicked() {
         return;
     }
 
-    save_zone_images(path);
-    dialogs.show_message("Éxito", "¡Mapa guardado correctamente!");
-}
-
-// Guarda un PNG por zona junto al mapa (<mapa>_<zona>.png)
-void MapEditorWindow::save_zone_images(const QString& map_path) const {
-    const QFileInfo map_file(map_path);
-
-    for (const Zone& zone: editor.map().zones()) {
-        MapScene scene(ZONE_IMAGE_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
-        ZoneView(scene, *assets_set, editor).draw_tiles(zone);
-
-        QImage image(scene.sceneRect().size().toSize(), QImage::Format_ARGB32);
-        image.fill(Qt::transparent);
-        QPainter painter(&image);
-        scene.render(&painter);
-        painter.end();
-
-        const QString suffix = zone_name(zone).toLower().replace(' ', '_');
-        const QString image_path =
-                map_file.dir().filePath(map_file.completeBaseName() + "_" + suffix + ".png");
-        image.save(image_path);
+    try {
+        WorldImageExporter(editor, *assets_set).export_world(path);
+    } catch (const MapWriteError& error) {
+        dialogs.show_error("Mapa general",
+                           QString("No se pudo guardar el mapa general:\n%1").arg(error.what()));
     }
+    dialogs.show_message("Éxito", "¡Mapa guardado correctamente!");
 }
 
 void MapEditorWindow::closeEvent(QCloseEvent* event) {

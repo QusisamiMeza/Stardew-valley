@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <utility>
 #include <vector>
@@ -50,6 +51,10 @@ private:
     std::map<std::string, PlayerSave> pending_players;
     GameConfig config;
     DayEndVote day_end_vote;
+    std::set<std::string> left_today;
+
+    // Despierta a los que se fueron hoy y vacia la lista.
+    void wake_absent_players();
 
     // Despacha un comando entrante según su tipo.
     void dispatch_command(const GameCommand& command);
