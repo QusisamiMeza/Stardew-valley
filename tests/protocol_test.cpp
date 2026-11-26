@@ -6,6 +6,7 @@
 #include <string>
 #include <thread>
 #include <utility>
+#include <vector>
 
 #include <gtest/gtest.h>
 
@@ -37,8 +38,10 @@ protected:
     PlayerSnapshot make_player(uint32_t id = 42, float x = 10.5f, float y = 20.0f, uint8_t hp = 100,
                                uint8_t energy = 85, Direction dir = Direction::DOWN,
                                uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0,
-                               PlayerAppearance appearance = {}, uint32_t gold = 1234) {
+                               PlayerAppearance appearance = {}, uint32_t gold = 1234,
+                               const std::string& name = "pandamos") {
         return PlayerSnapshot{.player_id = id,
+                              .name = name,
                               .appearance = appearance,
                               .pos_x = x,
                               .pos_y = y,
@@ -93,6 +96,7 @@ protected:
 
     void expect_player_eq(const PlayerSnapshot& actual, const PlayerSnapshot& expected) {
         EXPECT_EQ(actual.player_id, expected.player_id);
+        EXPECT_EQ(actual.name, expected.name);
         expect_appearance_eq(actual.appearance, expected.appearance);
         EXPECT_FLOAT_EQ(actual.pos_x, expected.pos_x);
         EXPECT_FLOAT_EQ(actual.pos_y, expected.pos_y);
@@ -817,6 +821,30 @@ TEST_F(ProtocolTest, WorldSnapshot_MultiplePlayersRoundTrip) {
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.players.size(), 4u);
     for (uint32_t i = 0; i < 4; ++i) {
+        expect_player_eq(received.players[i], sent.players[i]);
+    }
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_PlayerNamesRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+
+    // Largos distintos, uno vacio y uno con tilde (varios bytes por letra): si se
+    // corriera un byte, el resto del snapshot llegaria mal.
+    const std::vector<std::string> names = {"dipa", "", "José", "nombre_de_20_letras_"};
+    for (uint32_t i = 0; i < names.size(); ++i) {
+        PlayerSnapshot player = make_player(i + 1);
+        player.name = names[i];
+        sent.players.push_back(player);
+    }
+
+    server_proto->send_world_snapshot(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_SNAPSHOT);
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.players.size(), names.size());
+    for (std::size_t i = 0; i < names.size(); ++i) {
+        EXPECT_EQ(received.players[i].name, names[i]);
         expect_player_eq(received.players[i], sent.players[i]);
     }
 }

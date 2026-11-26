@@ -42,6 +42,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t 
         mineral_renderer(sprites),
         object_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
+        name_tags(text),
         chat_box(text),
         slot_painter(sprites, text),
         inventory_bar(slot_painter),
@@ -147,7 +148,9 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
         day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
 
+    draw_player_names(snapshot, zone_id);
     inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
+  
     if (player_current) {
         hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
     }
@@ -241,6 +244,17 @@ bool GameRenderer::is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPo
 VictoryScreen& GameRenderer::victory() { return victory_screen; }
 
 DayEndScreen& GameRenderer::day_end() { return day_end_screen; }
+
+
+void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id) {
+    for (const PlayerSnapshot& player: snapshot.players) {
+        if (player.zone_id != zone_id) {
+            continue;
+        }
+        name_tags.draw(player.name, camera.world_to_screen(player.pos_x, player.pos_y),
+                       player.player_id == local_player_id);
+    }
+}
 
 ChestPanel& GameRenderer::chest() { return chest_panel; }
 
