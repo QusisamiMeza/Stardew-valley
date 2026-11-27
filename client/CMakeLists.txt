@@ -95,9 +95,16 @@ add_executable(client
       src/game/render/day_end_screen.cpp
       src/game/input/day_end_input.cpp
       src/game/render/name_tag_painter.cpp
+      src/game/world_map/world_map_panel.cpp
+      src/game/input/world_map_input.cpp
       src/game/render/slot_painter.cpp
       src/game/chest/chest_panel.cpp
       src/game/input/chest_input.cpp
+      src/game/world_map/world_map_data.cpp
+      src/game/world_map/map_player_painter.cpp
+      src/game/world_map/map_landmark_painter.cpp
+      src/game/death/fainted_players.cpp
+      src/game/render/death_screen.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 

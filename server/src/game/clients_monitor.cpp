@@ -7,13 +7,10 @@ ClientsMonitor::ClientsMonitor(Queue<GameCommand>& input_queue, const GameSave& 
         input_queue(input_queue),
         max_players(game_config.session.max_players),
         owner_name_val(initial_save.owner_name),
-        owner_user_val(std::move(owner_username)),
+        owner_user_val(!owner_username.empty() ? std::move(owner_username) :
+                                                 initial_save.owner_username),
         owner_appearance_val(initial_save.owner_appearance),
         multiplayer_mode(initial_save.multiplayer) {
-    if (owner_user_val.empty() && !initial_save.owner_username.empty()) {
-        owner_user_val = initial_save.owner_username;
-    }
-
     for (const auto& player: initial_save.players) {
         if (!player.name.empty() && !player.username.empty()) {
             saved_player_users[player.name] = player.username;
@@ -110,10 +107,6 @@ void ClientsMonitor::confirm_join_locked(uint32_t client_id, const std::string& 
             // cppcheck-suppress stlFindInsert
             player_appearances[username] = appearance;
         }
-    }
-
-    if (owner_user_val.empty() && player_name == owner_name_val && !username.empty()) {
-        owner_user_val = username;
     }
 }
 
@@ -226,10 +219,18 @@ void ClientsMonitor::stop_all() {
 }
 
 void ClientsMonitor::join_all() {
-    std::lock_guard<std::mutex> lock(mtx);
+    std::vector<ClientHandler*> to_join;
+    {
+        std::lock_guard<std::mutex> lock(mtx);
+        to_join.reserve(clients.size());
+        for (const auto& entry: clients) {
+            // cppcheck-suppress useStlAlgorithm
+            to_join.push_back(entry.second.get());
+        }
+    }
 
-    for (auto& entry: clients) {
-        entry.second->join();
+    for (ClientHandler* client: to_join) {
+        client->join();
     }
 }
 
@@ -341,12 +342,6 @@ void ClientsMonitor::enable_multiplayer() {
     multiplayer_mode = true;
 }
 
-std::string ClientsMonitor::owner_name() {
-    std::lock_guard<std::mutex> lock(mtx);
-    return owner_name_val;
-}
+const std::string& ClientsMonitor::owner_name() const { return owner_name_val; }
 
-std::string ClientsMonitor::owner_username() {
-    std::lock_guard<std::mutex> lock(mtx);
-    return owner_user_val;
-}
+const std::string& ClientsMonitor::owner_username() const { return owner_user_val; }

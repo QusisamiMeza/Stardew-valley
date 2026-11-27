@@ -19,6 +19,8 @@ set(PROJECT_SOURCES
     ui/zone_view.cpp
     ui/zone_view.h
     ui/zone_names.h
+    ui/world_image_exporter.cpp
+    ui/world_image_exporter.h
 
     utils/cell_items.cpp
     utils/cell_items.h

@@ -3,17 +3,23 @@
 
 #include <cstdint>
 #include <optional>
+#include <string>
 
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../chat/chat_box.h"
 #include "../chest/chest_panel.h"
 #include "../community_center/bundle_panel.h"
+#include "../death/fainted_players.h"
 #include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
+#include "../world_map/map_landmark_painter.h"
+#include "../world_map/map_player_painter.h"
+#include "../world_map/world_map_data.h"
+#include "../world_map/world_map_panel.h"
 #include "map/map.h"
 #include "messages/world_snapshot.h"
 
@@ -22,6 +28,7 @@
 #include "crop_renderer.h"
 #include "day_end_screen.h"
 #include "day_night_overlay.h"
+#include "death_screen.h"
 #include "drawable.h"
 #include "enemy_renderer.h"
 #include "inventory_bar.h"
@@ -35,7 +42,8 @@
 
 class GameRenderer {
 public:
-    explicit GameRenderer(SDL2pp::Renderer& renderer, const Map& map, uint32_t local_player_id);
+    GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std::string& map_name,
+                 uint32_t local_player_id);
 
     void render(const WorldSnapshot& snapshot, const Inventory& inventory,
                 const CommunityCenterStatus& community);
@@ -53,7 +61,9 @@ public:
     bool is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
     VictoryScreen& victory();
     DayEndScreen& day_end();
+    WorldMapPanel& world_map();
     ChestPanel& chest();
+    FaintedPlayers& fainted();
     bool is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
@@ -72,6 +82,7 @@ private:
     SlotPainter slot_painter;
     InventoryBar inventory_bar;
     Hud hud;
+    FaintedPlayers fainted_players;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
     DayNightOverlay day_night;
@@ -84,6 +95,11 @@ private:
     GiftPrompt gift_prompt;
     VictoryScreen victory_screen;
     DayEndScreen day_end_screen;
+    WorldMapData world_map_data;
+    MapLandmarkPainter map_landmarks;
+    MapPlayerPainter map_players;
+    WorldMapPanel world_map_panel;
+    DeathScreen death_screen;
 
     std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
     void draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id);

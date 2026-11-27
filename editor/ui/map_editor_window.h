@@ -66,7 +66,6 @@ private:
 
     void load_map(const QString& map_path);
     void select_zone(uint16_t zone_id);
-    void save_zone_images(const QString& map_path) const;
 
     void create_assets_set();
     QWidget* create_top_toolbar();

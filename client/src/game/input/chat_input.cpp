@@ -16,6 +16,11 @@ ChatInput::ChatInput(ClientNetwork& network, ChatBox& chat): network(network), c
 bool ChatInput::captures_keyboard() const { return chat.is_open(); }
 
 bool ChatInput::handle_event(const SDL_Event& event) {
+
+    if (event.type == SDL_MOUSEWHEEL) {
+        return try_scroll(event);
+    }
+
     if (!chat.is_open()) {
         return try_open(event);
     }
@@ -67,4 +72,15 @@ void ChatInput::submit() {
 void ChatInput::cancel() {
     chat.close();
     SDL_StopTextInput();
+}
+
+bool ChatInput::try_scroll(const SDL_Event& event) {
+    int x = 0;
+    int y = 0;
+    SDL_GetMouseState(&x, &y);
+    if (!chat.contains(x, y)) {
+        return false;
+    }
+    chat.scroll(event.wheel.y);
+    return true;
 }

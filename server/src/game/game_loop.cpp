@@ -1,5 +1,6 @@
 #include "game_loop.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <iostream>
@@ -121,18 +122,7 @@ void GameLoop::run() {
         }
 
         if (world.is_day_ending() && day_end_vote.all_confirmed(world.get_players())) {
-            const WorldDayReport report = world.advance_day();
-            day_end_vote.clear();
-            wake_absent_players();
-            // Evento global: no ocurre en una celda ni lo causa un jugador.
-            event_log.record(GameEvent{.type = GameEventType::DAY_STARTED});
-            if (report.animals.ready_cows > 0) {
-                chat_manager.broadcast_system_info("Hay vacas listas para dar leche.");
-            }
-            if (report.animals.ready_hens > 0) {
-                chat_manager.broadcast_system_info("Hay gallinas con huevos para recolectar.");
-            }
-            persistence.persist(metadata, world, pending_players, match_code);
+            advance_and_persist_day();
         }
 
         // Inventario diferido: se envía cuando la semilla se consumió a la
@@ -157,6 +147,29 @@ void GameLoop::run() {
         }
         std::this_thread::sleep_until(next_tick);
     }
+}
+
+void GameLoop::advance_and_persist_day(int32_t days) {
+    if (days <= 0) {
+        return;
+    }
+
+    WorldDayReport report;
+    for (int32_t i = 0; i < days; ++i) {
+        report = world.advance_day();
+        day_end_vote.clear();
+        wake_absent_players();
+    }
+
+    // Evento global: no ocurre en una celda ni lo causa un jugador.
+    event_log.record(GameEvent{.type = GameEventType::DAY_STARTED});
+    if (report.animals.ready_cows > 0) {
+        chat_manager.broadcast_system_info("Hay vacas listas para dar leche.");
+    }
+    if (report.animals.ready_hens > 0) {
+        chat_manager.broadcast_system_info("Hay gallinas con huevos para recolectar.");
+    }
+    persistence.persist(metadata, world, pending_players, match_code);
 }
 
 void GameLoop::wake_absent_players() {
@@ -258,6 +271,13 @@ void GameLoop::try_greet_merchant(uint32_t client_id, float target_x, float targ
 }
 
 void GameLoop::handle_payload(uint32_t client_id, const Cheat& payload) {
+    if (payload.type == CheatType::ADVANCE_DAY) {
+        if (payload.value > 0) {
+            advance_and_persist_day(std::min<int32_t>(payload.value, UINT8_MAX));
+        }
+        return;
+    }
+
     cheat_manager.handle(client_id, payload);
     if (payload.type == CheatType::COMPLETE_BUNDLE ||
         payload.type == CheatType::COMPLETE_ALL_BUNDLES) {

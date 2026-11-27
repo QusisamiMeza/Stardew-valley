@@ -1,6 +1,5 @@
 #include "lobby_manager.h"
 
-#include <algorithm>
 #include <cctype>
 #include <exception>
 #include <iostream>
@@ -15,8 +14,13 @@
 
 namespace {
 bool is_blank(const std::string& value) {
-    return std::all_of(value.begin(), value.end(),
-                       [](unsigned char c) { return std::isspace(c) != 0; });
+    // cppcheck-suppress useStlAlgorithm
+    for (unsigned char c: value) {
+        if (std::isspace(c) == 0) {
+            return false;
+        }
+    }
+    return true;
 }
 
 bool has_invalid_name_chars(const std::string& name) {

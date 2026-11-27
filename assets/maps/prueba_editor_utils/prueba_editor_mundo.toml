@@ -1,0 +1,32 @@
+image = 'prueba_editor_mundo.png'
+tile_size = 16
+
+[[portals]]
+x = 376
+y = 104
+zone = 'house'
+
+[[portals]]
+x = 216
+y = 104
+zone = 'barn'
+
+[[portals]]
+x = 376
+y = 1016
+zone = 'dungeon'
+
+[[portals]]
+x = 504
+y = 664
+zone = 'community_center'
+
+[[zones]]
+offset_x = 0
+offset_y = 0
+zone = 'farm'
+
+[[zones]]
+offset_x = 112
+offset_y = 512
+zone = 'town'

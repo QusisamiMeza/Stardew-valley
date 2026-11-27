@@ -21,6 +21,7 @@
 #include "game/input/slot_input.h"
 #include "game/input/victory_input.h"
 #include "game/input/world_input.h"
+#include "game/input/world_map_input.h"
 #include "game/render/game_renderer.h"
 #include "map/map_parser.h"
 
@@ -38,7 +39,7 @@ int ClientApp::run(const LauncherResult& result) {
 
         const Map map =
                 MapParser().load(std::string(MAPS_PATH) + "/" + join_res.map_name + ".toml");
-        GameRenderer game_renderer(renderer, map, join_res.assigned_player_id);
+        GameRenderer game_renderer(renderer, map, join_res.map_name, join_res.assigned_player_id);
         AudioManager audio(mixer, map, join_res.assigned_player_id);
 
         bool is_running = true;
@@ -52,6 +53,7 @@ int ClientApp::run(const LauncherResult& result) {
         router.add_layer(std::make_unique<VictoryInput>(game_renderer.victory()));
         router.add_layer(std::make_unique<DayEndInput>(network, game_renderer.day_end()));
         router.add_layer(std::make_unique<SettingsInput>(network, game_renderer.settings(), audio));
+        router.add_layer(std::make_unique<WorldMapInput>(game_renderer.world_map()));
         router.add_layer(std::make_unique<BundleInput>(network, game_renderer, last_snapshot,
                                                        game_renderer.bundles()));
         router.add_layer(std::make_unique<ChestInput>(network, game_renderer, last_snapshot,
@@ -111,6 +113,7 @@ int ClientApp::run(const LauncherResult& result) {
             GameEvents events;
             while (network.try_pop_game_events(events)) {
                 audio.play_sound_effects_for(events);
+                game_renderer.fainted().apply(events);
                 for (const GameEvent& event: events.events) {
                     if (event.type == GameEventType::GAME_WON) {
                         game_renderer.victory().show();
