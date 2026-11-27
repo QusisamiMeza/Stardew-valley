@@ -35,5 +35,5 @@ bool entity_kind_from_name(const std::string& name, EntityKind& kind) {
 }
 
 bool is_solid_entity(EntityKind kind) {
-    return kind == EntityKind::NPC || kind == EntityKind::CHEST;
+    return kind == EntityKind::NPC || kind == EntityKind::CHEST || kind == EntityKind::BUNDLE;
 }

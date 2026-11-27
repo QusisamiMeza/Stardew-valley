@@ -4689,6 +4689,20 @@ width = 48
     y = 22.5
 
     [[zones.entities]]
+    asset_path = 'community_center/bundles/metals.png'
+    kind = 'bundle'
+    label = 'metals'
+    x = 42.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/money.png'
+    kind = 'bundle'
+    label = 'money'
+    x = 23.5
+    y = 4.5
+
+    [[zones.entities]]
     asset_path = 'community_center/bundles/crops.png'
     kind = 'bundle'
     label = 'crops'
@@ -4703,22 +4717,8 @@ width = 48
     y = 4.5
 
     [[zones.entities]]
-    asset_path = 'community_center/bundles/metals.png'
-    kind = 'bundle'
-    label = 'metals'
-    x = 42.5
-    y = 4.5
-
-    [[zones.entities]]
     asset_path = 'community_center/bundles/animal_products.png'
     kind = 'bundle'
     label = 'animal_products'
     x = 5.5
-    y = 4.5
-
-    [[zones.entities]]
-    asset_path = 'community_center/bundles/money.png'
-    kind = 'bundle'
-    label = 'money'
-    x = 23.5
     y = 4.5
