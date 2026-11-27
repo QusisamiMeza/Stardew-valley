@@ -18,6 +18,7 @@ public:
 
     bool handle_event(const SDL_Event& event) override;
     bool captures_keyboard() const override;
+    bool try_scroll(const SDL_Event& event);
 
 private:
     ClientNetwork& network;

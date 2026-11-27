@@ -111,14 +111,15 @@ std::size_t Robin::page_end() const {
 }
 
 std::optional<ItemType> Robin::find_visible_product(const std::string& alias) const {
-    const auto begin = products.begin() + page_start();
-    const auto end = products.begin() + page_end();
-    const auto it = std::find_if(
-            begin, end, [&alias](const Product& product) { return product.alias == alias; });
-    if (it == end) {
-        return std::nullopt;
+    const std::size_t begin = page_start();
+    const std::size_t end = page_end();
+    for (std::size_t i = begin; i < end; ++i) {
+        // cppcheck-suppress useStlAlgorithm
+        if (products[i].alias == alias) {
+            return products[i].type;
+        }
     }
-    return it->type;
+    return std::nullopt;
 }
 
 std::uint32_t Robin::price_for(ItemType type) const {

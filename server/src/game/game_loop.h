@@ -56,6 +56,9 @@ private:
     // Despierta a los que se fueron hoy y vacia la lista.
     void wake_absent_players();
 
+    // Avanza uno o mas dias, notifica el nuevo amanecer y persiste la partida.
+    void advance_and_persist_day(int32_t days = 1);
+
     // Despacha un comando entrante según su tipo.
     void dispatch_command(const GameCommand& command);
 

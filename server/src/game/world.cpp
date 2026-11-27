@@ -1,6 +1,5 @@
 #include "world.h"
 
-#include <algorithm>
 #include <iostream>
 #include <string>
 #include <utility>
@@ -525,9 +524,16 @@ const Zone* World::zone_of(const Player& player_ref) const {
 
 bool World::all_players_unconscious() const {
     const auto& all = players.all();
-    return !all.empty() && std::all_of(all.begin(), all.end(), [](const auto& player_entry) {
-        return player_entry.second.is_unconscious();
-    });
+    if (all.empty()) {
+        return false;
+    }
+    for (const auto& entry: all) {
+        // cppcheck-suppress useStlAlgorithm
+        if (!entry.second.is_unconscious()) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // Asume que el player con ese id esta en zone

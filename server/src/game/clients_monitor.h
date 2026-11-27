@@ -68,9 +68,9 @@ public:
 
     void enable_multiplayer();
 
-    std::string owner_name();
+    const std::string& owner_name() const;
 
-    std::string owner_username();
+    const std::string& owner_username() const;
 
     ClientsMonitor(const ClientsMonitor&) = delete;
     ClientsMonitor& operator=(const ClientsMonitor&) = delete;
@@ -98,8 +98,8 @@ private:
     std::map<uint32_t, PendingJoin> pending_joins;
 
     std::size_t max_players;
-    std::string owner_name_val;
-    std::string owner_user_val;
+    const std::string owner_name_val;
+    const std::string owner_user_val;
     PlayerAppearance owner_appearance_val;
     std::map<std::string, PlayerAppearance> player_appearances;
     bool multiplayer_mode;
