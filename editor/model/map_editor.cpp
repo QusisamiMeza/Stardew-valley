@@ -269,12 +269,21 @@ void MapEditor::remove_trap(int row, int col, const std::string& label) {
     emit entity_changed(row, col);
 }
 
+void MapEditor::remove_solid_entities(int row, int col) {
+    for (EntityKind kind: {EntityKind::NPC, EntityKind::CHEST, EntityKind::BUNDLE}) {
+        if (edited_zone().remove_entity_at(kind, uint16_t(col), uint16_t(row))) {
+            emit entity_changed(row, col);
+        }
+    }
+}
+
 void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
     if (tile.is_solid) {
         for (int y = row; y < row + tile.footprint_h; ++y) {
             for (int x = col; x < col + tile.footprint_w; ++x) {
                 remove_enemy_spawn(y, x);
                 remove_trap(y, x, TRAP_SPIKES_LABEL);
+                remove_solid_entities(y, x);
             }
         }
     }

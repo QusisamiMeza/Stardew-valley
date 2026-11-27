@@ -108,6 +108,12 @@ void WorldImageExporter::export_world(const QString& map_path) const {
 
     save_toml(utils_dir.filePath(base_name + ".toml"), image_name, zones);
     save_image(utils_dir.filePath(image_name), zones);
+
+    for (const auto& [zone, origin]: zones) {
+        save_zone_image(utils_dir.filePath(map_file.completeBaseName() + "_" +
+                                           zone_type_name(zone->type()) + ".png"),
+                        *zone);
+    }
 }
 
 void WorldImageExporter::save_image(const QString& image_path, const PlacedZones& zones) const {
@@ -121,23 +127,36 @@ void WorldImageExporter::save_image(const QString& image_path, const PlacedZones
     image.fill(Qt::transparent);
     QPainter painter(&image);
 
-    // De fondo, el suelo más usado de la granja: tapa el espacio que queda al lado de la zona
-    // más chica cuando no miden lo mismo
     const QPixmap ground = most_used_ground(*editor.map().farm_zone());
     if (!ground.isNull()) {
         painter.drawTiledPixmap(image.rect(), ground.scaled(WORLD_TILE_SIZE, WORLD_TILE_SIZE));
     }
 
     for (const auto& [zone, origin]: zones) {
-        MapScene scene(WORLD_TILE_SIZE, zone->height(), zone->width(), nullptr, false);
-        ZoneView(scene, assets, editor).draw_tiles(*zone);
-        const QRectF target(origin.col * WORLD_TILE_SIZE, origin.row * WORLD_TILE_SIZE,
-                            scene.sceneRect().width(), scene.sceneRect().height());
-        scene.render(&painter, target, scene.sceneRect());
+        draw_zone(painter, *zone, origin);
     }
 
     painter.end();
     image.save(image_path);
+}
+
+void WorldImageExporter::save_zone_image(const QString& image_path, const Zone& zone) const {
+    QImage image(zone.width() * WORLD_TILE_SIZE, zone.height() * WORLD_TILE_SIZE,
+                 QImage::Format_ARGB32);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    draw_zone(painter, zone, GridCell{0, 0});
+    painter.end();
+    image.save(image_path);
+}
+
+void WorldImageExporter::draw_zone(QPainter& painter, const Zone& zone, GridCell origin) const {
+    MapScene scene(WORLD_TILE_SIZE, zone.height(), zone.width(), nullptr, false);
+    ZoneView(scene, assets, editor).draw_tiles(zone);
+    const QRectF target(origin.col * WORLD_TILE_SIZE, origin.row * WORLD_TILE_SIZE,
+                        scene.sceneRect().width(), scene.sceneRect().height());
+
+    scene.render(&painter, target, scene.sceneRect());
 }
 
 QPixmap WorldImageExporter::most_used_ground(const Zone& zone) const {

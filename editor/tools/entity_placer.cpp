@@ -24,6 +24,16 @@ void EntityPlacer::place_entity(int row, int col) {
         return;
     }
 
+    place_on_free_cell(row, col);
+}
+
+void EntityPlacer::place_on_free_cell(int row, int col) {
+    if (!editor.is_walkable(row, col) || is_occupied(row, col)) {
+        dialogs.show_warning("Entidad",
+                             "Tiene que ir en una celda transitable y sin otra entidad.");
+        return;
+    }
+
     add_selected_entity(row, col);
 }
 

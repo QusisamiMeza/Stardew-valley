@@ -18,6 +18,7 @@ private:
     MapEditor& editor;
     const EditorDialogs& dialogs;
 
+    void place_on_free_cell(int row, int col);
     void place_dungeon_portal(int row, int col);
     void place_trap(int row, int col);
     void place_spikes(int row, int col);

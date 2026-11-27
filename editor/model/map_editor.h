@@ -97,6 +97,7 @@ private:
     Zone& edited_zone();
     void clear_overlapped(int row, int col, const Tile& tile);
     void remove_trap(int row, int col, const std::string& label);
+    void remove_solid_entities(int row, int col);
     bool is_dungeon_level() const;
     QString map_name_from_file(const QString& path) const;
 };
