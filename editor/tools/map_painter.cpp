@@ -68,12 +68,13 @@ void MapPainter::erase_cell(int row, int col) {
 void MapPainter::clear_cell(int row, int col) {
     entities.clear_cell(row, col);
 
-    if (const std::optional<GridCell> anchor = find_object_at(row, col)) {
-        editor.erase_object(anchor->row, anchor->col);
+    const Zone& zone = editor.current_zone();
+    if (zone.has_tile_at(uint16_t(col), uint16_t(row), TileLayer::FOREGROUND)) {
+        editor.erase_object(row, col);
     }
 
-    if (const std::optional<GridCell> decoration = find_decoration_at(row, col)) {
-        editor.erase_decoration(decoration->row, decoration->col);
+    if (zone.has_tile_at(uint16_t(col), uint16_t(row), TileLayer::DECORATION)) {
+        editor.erase_decoration(row, col);
     }
 
     editor.erase_wall(row, col);
