@@ -35,6 +35,7 @@ public:
 private:
     GameConfig parse_table(const toml::table& root) const;
 
+    void parse_session(const toml::table& root, SessionConfig& session) const;
     void parse_time(const toml::table& root, TimeConfig& time) const;
     void parse_player(const toml::table& root, PlayerConfig& player) const;
     void parse_enemies(const toml::table& root, CombatConfig& combat) const;

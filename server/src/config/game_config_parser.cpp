@@ -1,7 +1,9 @@
 #include "game_config_parser.h"
 
+#include <filesystem>
 #include <limits>
 #include <string>
+#include <system_error>
 #include <unordered_map>
 
 GameConfigParseError::GameConfigParseError(const std::string& message):
@@ -14,6 +16,12 @@ const uint32_t MAX_PRICE = 100000;
 }  // namespace
 
 GameConfig GameConfigParser::load(const std::string& path) const {
+    std::error_code ec;
+    if (!std::filesystem::is_regular_file(path, ec)) {
+        throw GameConfigParseError("Error al leer configuracion '" + path +
+                                   "': no existe o no es un archivo regular");
+    }
+
     try {
         const toml::table root = toml::parse_file(path);
         return parse_table(root);
@@ -36,19 +44,41 @@ GameConfig GameConfigParser::parse(const std::string& toml_content) const {
 GameConfig GameConfigParser::parse_table(const toml::table& root) const {
     for (const auto& [key, node]: root) {
         const std::string section(key.str());
-        if (section != "time" && section != "player" && section != "enemies" &&
-            section != "prices" && section != "animals") {
+        if (section != "session" && section != "time" && section != "player" &&
+            section != "enemies" && section != "prices" && section != "animals") {
             throw GameConfigParseError("Seccion desconocida en configuracion: [" + section + "]");
         }
     }
 
     GameConfig config;
+    parse_session(root, config.session);
     parse_time(root, config.time);
     parse_player(root, config.player);
     parse_enemies(root, config.combat);
     parse_prices(root, config.economy);
     parse_animals(root, config.economy);
     return config;
+}
+
+void GameConfigParser::parse_session(const toml::table& root, SessionConfig& session) const {
+    const toml::node* section = root.get("session");
+    if (section == nullptr) {
+        return;
+    }
+
+    const toml::table* table = section->as_table();
+    if (table == nullptr) {
+        throw GameConfigParseError("[session] debe ser una tabla");
+    }
+
+    for (const auto& [key, node]: *table) {
+        const std::string field(key.str());
+        if (field == "max_players") {
+            session.max_players = parse_positive_uint16(node, "session.max_players");
+        } else {
+            throw GameConfigParseError("Clave desconocida en [session]: '" + field + "'");
+        }
+    }
 }
 
 void GameConfigParser::parse_time(const toml::table& root, TimeConfig& time) const {

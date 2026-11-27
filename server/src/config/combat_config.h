@@ -38,7 +38,7 @@ struct CombatConfig {
         EnemyConfig vampire;
         vampire.life = 70;
         vampire.damage = 15;
-        vampire.speed = 3.0f;
+        vampire.speed = 2.0f;
         vampire.revive_delay = 8.0f;
         vampire.min_room_level = 6;
         // En pareja: una vampira y un vampiro.
@@ -52,7 +52,7 @@ struct CombatConfig {
 
         // La vampira es mas rapida.
         EnemyConfig female_vampire = vampire;
-        female_vampire.speed = 4.5f;
+        female_vampire.speed = 2.5f;
         enemies[EnemyType::FEMALE_VAMPIRE] = female_vampire;
 
         EnemyConfig skull;

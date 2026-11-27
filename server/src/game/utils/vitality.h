@@ -35,6 +35,9 @@ public:
     void boost_max_stats(uint16_t percentage);
 
 private:
+    // Suma sin dar la vuelta: si se pasa del maximo de uint16_t, queda en el maximo.
+    uint16_t add_saturating(uint16_t current, uint32_t amount) const;
+
     uint16_t current_health;
     uint16_t max_health;
     uint16_t current_energy;

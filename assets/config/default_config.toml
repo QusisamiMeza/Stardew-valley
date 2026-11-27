@@ -1,3 +1,8 @@
+# Jugadores conectados a la vez en una partida. Conviene que no supere las
+# camas (2x3 celdas cada una) que entran en la casa del mapa.
+[session]
+max_players = 8
+
 # Que tan rapido pasa un dia: "slow" (20 minutos reales), "medium" (14) o "fast" (8).
 [time]
 day_speed = "medium"
@@ -12,8 +17,8 @@ sword_damage = 4
 [enemies]
 skeleton = { life = 20, damage = 5 }
 orc = { life = 40, damage = 10 }
-male_vampire = { life = 70, damage = 22 }
-female_vampire = { life = 70, damage = 15 }
+male_vampire = { life = 70, damage = 15 }
+female_vampire = { life = 70, damage = 10 }
 skull = { life = 1, damage = 8 }
 
 # buy: lo que paga el jugador. sell: lo que recibe el jugador.
