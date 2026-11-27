@@ -27,6 +27,9 @@ public:
     void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col);
     void end_portal_creation();
 
+    void lock_zone_selection();
+    void unlock_zone_selection();
+
     bool confirm_cancel_portal();
     void show_message(const QString& title, const QString& text);
     void show_warning(const QString& title, const QString& text);
@@ -34,6 +37,7 @@ public:
 signals:
     void zone_requested(uint16_t zone_id);
     void creation_ended();
+    void zone_selection_locked(bool locked);
 
 private:
     MapEditor& editor;

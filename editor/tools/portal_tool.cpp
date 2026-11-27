@@ -57,6 +57,7 @@ void PortalTool::select_origin(int row, int col) {
     origin_row = row;
     origin_col = col;
     state = State::WAITING_DESTINATION;
+    creator.lock_zone_selection();
 
     creator.show_zone(*destination);
     creator.show_message("Crear Portal", "Seleccioná la celda de destino del portal.");
@@ -77,6 +78,7 @@ void PortalTool::finish_portal_creation(int row, int col) {
 }
 
 void PortalTool::reset() {
+    creator.unlock_zone_selection();
     state = State::WAITING_ORIGIN;
     origin_zone = 0;
     origin_row = 0;

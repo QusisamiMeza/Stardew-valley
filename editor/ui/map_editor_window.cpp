@@ -117,6 +117,9 @@ void MapEditorWindow::connect_portal_creator() {
 
     connect(&portal_creator, &PortalCreator::creation_ended, this,
             [this]() { findChild<QButtonGroup*>()->checkedButton()->click(); });
+
+    connect(&portal_creator, &PortalCreator::zone_selection_locked, this,
+            [this](bool locked) { findChild<QComboBox*>()->setEnabled(!locked); });
 }
 
 QWidget* MapEditorWindow::create_top_toolbar() {
