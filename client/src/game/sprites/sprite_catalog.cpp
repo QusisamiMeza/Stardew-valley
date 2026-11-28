@@ -33,6 +33,8 @@ SpriteCatalog::SpriteCatalog(TextureManager& textures):
                 {"emote_exclamation", {"sprites/emotes/emote_exclamation.png"}},
                 {"emote_gift", {"sprites/emotes/emote_gift.png"}},
                 {"portal_indicator", {"sprites/tiles/portal_indicator.png", 16, 16, 0, 0}},
+                {"trap_spikes", {"sprites/tiles/spikes_tileset.png", 16, 16, 0, 0}},
+                {"trap_flame", {"sprites/tiles/flamethrower_tileset.png", 32, 16, 0, 0}},
                 {"product_egg", {"sprites/animals/egg.png"}},
                 {"product_milk", {"sprites/animals/milk.png"}},
                 {"item_chest", {"sprites/robin_items/chest.png"}},
