@@ -1,0 +1,71 @@
+@startuml partida
+hide empty members
+left to right direction
+
+interface GameLoopDelegate {
+    +broadcast(snapshot)
+    +respond_join(client_id, status)
+    +deliver_chat(client_id, message)
+    +connected_client_count()
+}
+note right of GameLoopDelegate : y el resto de los envíos al cliente\n(inventario, cofre, centro comunitario)
+
+class Thread
+class ClientsMonitor
+class PlayerRegistry
+class Farm
+class Town
+class Dungeon
+class GameClock
+class Map
+class Match {
+    +reserve_client(handler, username, player_name) : JoinStatus
+    +enqueue(command)
+}
+class GameLoop {
+    +run()
+    +handle_payload(...)
+    -advance_and_persist_day()
+}
+note left of GameLoop : único thread que lee la cola\ny modifica el World (sin mutex)
+
+class DayEndVote {
+    -confirmed : set<client_id>
+    +confirm(client_id)
+    +all_confirmed(players) : bool
+    +clear()
+}
+
+class MatchPersistenceManager {
+    +persist(metadata, world, pending_players)
+}
+
+class World {
+    +apply_action(id, action)
+    +advance_day() : WorldDayReport
+    +update(delta_seconds) : WorldUpdateResult
+    +fill_snapshot(snapshot)
+}
+note bottom of World
+Delega en systems sin estado (FarmingSystem, MovementSystem,
+PortalManager, ChestSystem...) que validan antes de cobrar energía.
+end note
+
+
+Match ..|> GameLoopDelegate
+Thread <|-- GameLoop
+Match *-- "1" GameLoop
+Match *-- "1" ClientsMonitor
+Match *-- "1" "Queue<GameCommand>"
+GameLoop --> GameLoopDelegate : delegate
+GameLoop --> "Queue<GameCommand>" : único lector
+GameLoop *-- "1" World
+GameLoop *-- "1" MatchPersistenceManager
+GameLoop *-- "1" DayEndVote
+World *-- "1" PlayerRegistry
+World *-- "1" Farm
+World *-- "1" Town
+World *-- "1" Dungeon
+World *-- "1" GameClock
+World *-- "1" Map
+@enduml
