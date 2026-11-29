@@ -49,7 +49,7 @@ void MapPainter::paint_cell(int row, int col) {
 }
 
 void MapPainter::erase_cell(int row, int col) {
-    if (editor.has_portal(row, col) || editor.entity_at(row, col)) {
+    if (editor.has_portal(row, col) || editor.has_entity(row, col)) {
         entities.remove_entity(row, col);
         return;
     }

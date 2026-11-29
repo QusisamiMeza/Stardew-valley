@@ -308,7 +308,8 @@ void MapEditorWindow::on_resize_clicked() {
 void MapEditorWindow::on_save_clicked() {
     editor.complete_dungeon_portals();
     const std::vector<std::string> errors = editor.validation_errors();
-    if (!errors.empty() && !dialogs.confirm_invalid_save(errors)) {
+    if (!errors.empty()) {
+        dialogs.show_validation_errors(errors);
         return;
     }
 

@@ -227,6 +227,8 @@ bool MapEditor::has_enemy_spawn(int row, int col) const {
     return spawn != nullptr && spawn->label == ENEMY_SPAWN_LABEL;
 }
 
+bool MapEditor::has_entity(int row, int col) const { return entity_at(row, col) != nullptr; }
+
 TrapRules MapEditor::trap_rules() const { return TrapRules(edited_map, current_zone()); }
 
 bool MapEditor::has_wall(int row, int col) const {
@@ -234,13 +236,14 @@ bool MapEditor::has_wall(int row, int col) const {
 }
 
 const EntitySpawn* MapEditor::entity_at(int row, int col) const {
-    for (const EntitySpawn& entity: current_zone().entities()) {
+    const std::vector<EntitySpawn>& entities = current_zone().entities();
+    for (auto entity = entities.rbegin(); entity != entities.rend(); ++entity) {
         const bool player_spawn =
-                entity.kind == EntityKind::SPAWN_POINT && entity.label == PLAYER_SPAWN_LABEL;
-        // TODO: revisar
-        if (entity.kind != EntityKind::PORTAL && !player_spawn &&
-            int(std::floor(entity.x)) == col && int(std::floor(entity.y)) == row) {
-            return &entity;
+                entity->kind == EntityKind::SPAWN_POINT && entity->label == PLAYER_SPAWN_LABEL;
+
+        if (entity->kind != EntityKind::PORTAL && !player_spawn &&
+            int(std::floor(entity->x)) == col && int(std::floor(entity->y)) == row) {
+            return &*entity;
         }
     }
 
