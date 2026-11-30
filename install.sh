@@ -40,6 +40,14 @@ reject_root() {
     fi
 }
 
+build_target() {
+    local target="$1"
+    local label="$2"
+    print_step "Compilando $label..."
+    cmake --build "$BUILD_DIR" --target "$target" -j"$(nproc)" || die "Falló la compilación: $label."
+    print_ok "Compilado: $label"
+}
+
 install_component() {
     cmake --install "$BUILD_DIR" --component "$1" > /dev/null
 }
@@ -94,14 +102,19 @@ print_ok "Dependencias instaladas"
 #            Compilar con CMake
 # =============================================
 
-print_step "Compilando el proyecto..."
+print_step "Configurando el proyecto..."
 
 cmake -S "$REPO_DIR" -B "$BUILD_DIR" -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX="$PREFIX" \
     -DSTARDEW_ASSETS_DIR="$DATA_DIR" \
-    -DSTARDEW_CONFIG_DIR="$CONFIG_DIR"
-cmake --build "$BUILD_DIR" -j"$(nproc)"
-print_ok "Compilación exitosa"
+    -DSTARDEW_CONFIG_DIR="$CONFIG_DIR" \
+    || die "Falló la configuración de CMake."
+print_ok "Proyecto configurado"
+
+build_target "server"         "servidor"
+build_target "client"         "cliente"
+build_target "stardew_editor" "editor"
+build_target "run_tests"      "tests"
 
 # =============================================
 #            Correr unit tests
