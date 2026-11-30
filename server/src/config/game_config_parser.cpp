@@ -3,6 +3,7 @@
 #include <cmath>
 #include <filesystem>
 #include <limits>
+#include <sstream>
 #include <string>
 #include <system_error>
 #include <unordered_map>
@@ -13,6 +14,7 @@ GameConfigParseError::GameConfigParseError(const std::string& message):
 namespace {
 
 const uint32_t MAX_PRICE = 100000;
+const double MAX_TRAP_SECONDS = 65.0;
 
 }  // namespace
 
@@ -29,6 +31,8 @@ GameConfig GameConfigParser::load(const std::string& path) const {
     } catch (const toml::parse_error& err) {
         throw GameConfigParseError("Error al leer configuracion '" + path +
                                    "': " + std::string(err.description()));
+    } catch (const GameConfigParseError& err) {
+        throw GameConfigParseError("Error en configuracion '" + path + "': " + err.what());
     }
 }
 
@@ -129,7 +133,7 @@ void GameConfigParser::parse_player(const toml::table& root, PlayerConfig& playe
         } else if (field == "sword_damage") {
             player.sword_damage = parse_positive_uint16(node, "player.sword_damage");
         } else if (field == "speed") {
-            player.speed = parse_positive_float(node, "player.speed");
+            player.speed = parse_positive_float(node, "player.speed", MAX_MOVE_SPEED);
         } else if (field == "tool_energy_cost") {
             player.tool_energy_cost = parse_uint16(node, "player.tool_energy_cost");
         } else if (field == "animal_energy_cost") {
@@ -170,7 +174,7 @@ void GameConfigParser::parse_enemies(const toml::table& root, CombatConfig& comb
             } else if (field == "damage") {
                 stats.damage = parse_positive_uint16(field_node, context);
             } else if (field == "speed") {
-                stats.speed = parse_positive_float(field_node, context);
+                stats.speed = parse_positive_float(field_node, context, MAX_MOVE_SPEED);
             } else {
                 throw GameConfigParseError("Clave desconocida en [enemies." + enemy_name + "]: '" +
                                            field + "'");
@@ -196,11 +200,11 @@ void GameConfigParser::parse_traps(const toml::table& root, CombatConfig& combat
         if (field == "damage") {
             combat.trap_damage = parse_positive_uint16(node, context);
         } else if (field == "active_duration") {
-            combat.trap_active_duration = parse_positive_float(node, context);
+            combat.trap_active_duration = parse_positive_float(node, context, MAX_TRAP_SECONDS);
         } else if (field == "inactive_duration") {
-            combat.trap_inactive_duration = parse_positive_float(node, context);
+            combat.trap_inactive_duration = parse_positive_float(node, context, MAX_TRAP_SECONDS);
         } else if (field == "damage_interval") {
-            combat.trap_damage_interval = parse_positive_float(node, context);
+            combat.trap_damage_interval = parse_positive_float(node, context, MAX_TRAP_SECONDS);
         } else {
             throw GameConfigParseError("Clave desconocida en [traps]: '" + field + "'");
         }
@@ -290,17 +294,19 @@ uint16_t GameConfigParser::parse_uint16(const toml::node& node, const std::strin
     return static_cast<uint16_t>(*raw);
 }
 
-float GameConfigParser::parse_positive_float(const toml::node& node,
-                                             const std::string& context) const {
-    // value<double> acepta tanto 2.5 como 2: una velocidad entera tambien es valida.
+float GameConfigParser::parse_positive_float(const toml::node& node, const std::string& context,
+                                             double max) const {
+    // value<double> acepta tanto 2.5 como 2.
     const auto raw = node.value<double>();
     if (!raw.has_value()) {
         throw GameConfigParseError(context + " debe ser un numero");
     }
     // TOML admite inf y nan: se descartan junto con los no positivos.
-    if (!std::isfinite(*raw) || *raw <= 0.0 ||
-        *raw > static_cast<double>(std::numeric_limits<float>::max())) {
-        throw GameConfigParseError(context + " debe ser un numero positivo");
+    if (!std::isfinite(*raw) || *raw <= 0.0 || *raw > max) {
+        std::ostringstream limit;
+        limit << max;
+        throw GameConfigParseError(context + " debe ser un numero mayor que 0 y hasta " +
+                                   limit.str());
     }
     return static_cast<float>(*raw);
 }

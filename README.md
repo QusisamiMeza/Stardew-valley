@@ -66,6 +66,14 @@ omite el archivo de config se usa `<STARDEW_CONFIG_DIR>/default_config.toml`
 levanta si el directorio esta mal o falta el mapa por defecto. Si se omite el
 directorio de saves se usa `saves`.
 
+Si se omite la configuracion se usa `assets/config/default_config.toml`
+(relativo al cwd). Ahi se ajustan la velocidad del dia, la vida, energia,
+velocidad y daño del jugador, los enemigos, las trampas, los precios y el
+maximo de jugadores por partida. Las claves que falten toman su valor por
+defecto; una clave desconocida o un valor fuera de rango hacen que el server no
+arranque e indique el archivo y la clave. El archivo se lee solo al arrancar:
+para que un cambio tome efecto hay que reiniciar el server.
+
 ### Lobby multipartida
 
 Al conectar, el cliente queda en el lobby (todavia no recibe snapshots) hasta
