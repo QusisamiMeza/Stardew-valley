@@ -47,7 +47,7 @@ void EntityPlacer::place_trap(int row, int col) {
     const std::string label = editor.selected_asset()->info.entity->label.toStdString();
     if (label == TRAP_SPIKES_LABEL) {
         place_spikes(row, col);
-    } else if (label.starts_with(TRAP_FLAMETHROWER_LABEL)) {
+    } else if (is_flamethrower_label(label)) {
         place_flamethrower(row, col, label);
     }
 }

@@ -94,7 +94,9 @@ private:
     // Zona actual para modificarla desde los comandos
     Zone& edited_zone();
     void clear_overlapped(int row, int col, const Tile& tile);
-    void remove_trap(int row, int col, const std::string& label);
+    void remove_spikes(int row, int col);
+    void remove_flamethrower(int row, int col);
+    void remove_trap(int row, int col);
     void remove_solid_entities(int row, int col);
     const EntitySpawn* entity_at(int row, int col) const;
     bool is_dungeon_level() const;

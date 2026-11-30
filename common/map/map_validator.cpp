@@ -288,7 +288,7 @@ void MapValidator::check_dungeon_traps(const Map& map, std::vector<std::string>&
                                      " están sobre la llegada de un portal o la salida al nivel "
                                      "siguiente");
                 }
-            } else if (entity.label.starts_with(TRAP_FLAMETHROWER_LABEL)) {
+            } else if (is_flamethrower_label(entity.label)) {
                 ++flamethrowers;
                 check_flamethrower(zone, rules, entity, errors);
             } else {
@@ -307,8 +307,8 @@ void MapValidator::check_dungeon_traps(const Map& map, std::vector<std::string>&
             continue;
         }
 
-        check_trap_count(zone, TRAP_SPIKES_LABEL, spikes, errors);
-        check_trap_count(zone, TRAP_FLAMETHROWER_LABEL, flamethrowers, errors);
+        check_trap_count(zone, "pinches", spikes, errors);
+        check_trap_count(zone, "lanzallamas", flamethrowers, errors);
     }
 }
 

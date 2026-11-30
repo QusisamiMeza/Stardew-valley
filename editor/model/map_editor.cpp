@@ -127,7 +127,7 @@ void MapEditor::erase_wall(int row, int col) {
         return;
     }
 
-    remove_trap(row, col, TRAP_FLAMETHROWER_LABEL);
+    remove_flamethrower(row, col);
     edited_zone().clear_tile(uint16_t(col), uint16_t(row), TileLayer::WALL);
     emit tile_changed(row, col, TileLayer::WALL);
 }
@@ -261,13 +261,27 @@ bool MapEditor::is_dungeon_level() const {
     return zone.type() == ZoneType::DUNGEON && zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
 }
 
-void MapEditor::remove_trap(int row, int col, const std::string& label) {
+void MapEditor::remove_spikes(int row, int col) {
     const EntitySpawn* trap =
             current_zone().find_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
-    if (trap == nullptr || !trap->label.starts_with(label)) {
+    if (trap == nullptr || trap->label != TRAP_SPIKES_LABEL) {
         return;
     }
 
+    remove_trap(row, col);
+}
+
+void MapEditor::remove_flamethrower(int row, int col) {
+    const EntitySpawn* trap =
+            current_zone().find_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
+    if (trap == nullptr || !is_flamethrower_label(trap->label)) {
+        return;
+    }
+
+    remove_trap(row, col);
+}
+
+void MapEditor::remove_trap(int row, int col) {
     edited_zone().remove_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
     emit entity_changed(row, col);
 }
@@ -285,7 +299,7 @@ void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
         for (int y = row; y < row + tile.footprint_h; ++y) {
             for (int x = col; x < col + tile.footprint_w; ++x) {
                 remove_enemy_spawn(y, x);
-                remove_trap(y, x, TRAP_SPIKES_LABEL);
+                remove_spikes(y, x);
                 remove_solid_entities(y, x);
             }
         }
