@@ -29,12 +29,12 @@ stardew-valley-editor
 ```
 
 Para desinstalar (borra binarios, assets —incluidos los mapas creados con el
-editor instalado—, configuración y `build-install/`; no toca `build/` ni las
-dependencias del sistema):
+editor instalado—, configuración y `build-install/`; no toca `build/`):
 
 ```zsh
-./uninstall.sh      # pide confirmación
-./uninstall.sh -y   # sin confirmación
+./uninstall.sh
+./uninstall.sh -y         # sin confirmación; no toca las dependencias
+./uninstall.sh -y --deps  # sin confirmación; desinstala también las dependencias
 ```
 
 ### Hooks de pre-commit
@@ -64,8 +64,7 @@ Si se omite el directorio de mapas se usa `<STARDEW_ASSETS_DIR>/maps`, y si se
 omite el archivo de config se usa `<STARDEW_CONFIG_DIR>/default_config.toml`
 (en desarrollo, `assets/maps` y `assets/config` del repositorio). El server valida todos los `.toml` al arrancar y no
 levanta si el directorio esta mal o falta el mapa por defecto. Si se omite el
-directorio de saves se usa `saves` (relativo al cwd); pasar `""` desactiva la
-persistencia.
+directorio de saves se usa `saves`.
 
 ### Lobby multipartida
 
