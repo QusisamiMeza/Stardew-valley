@@ -53,6 +53,9 @@ private:
     DayEndVote day_end_vote;
     std::set<std::string> left_today;
 
+    void restore_world_from_save();
+    void initialize_pending_players();
+
     // Despierta a los que se fueron hoy y vacia la lista.
     void wake_absent_players();
 

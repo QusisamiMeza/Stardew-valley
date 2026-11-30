@@ -33,12 +33,9 @@ public:
     const std::string& get_invite_code() const;
     const std::string& get_game_name() const;
     bool is_multiplayer();
-    std::string owner_name();
-    std::string owner_username();
     bool has_user(const std::string& username);
     std::string player_name_for_user(const std::string& username);
     PlayerAppearance player_appearance_for_user(const std::string& username);
-    bool is_user_connected(const std::string& username);
 
     // Inicia el hilo del ciclo de juego.
     void start();
@@ -57,18 +54,6 @@ public:
     // Enqueue un comando entrante. Lanza ClosedQueue si la partida se está cerrando.
     void enqueue(const GameCommand& command);
 
-    // Retorna la queue de comandos de entrada.
-    Queue<GameCommand>& get_input_queue();
-
-    // Retorna el ID de red del mapa.
-    const std::string& get_map_name() const;
-
-    // Determina si la partida alcanzó el límite de jugadores.
-    bool is_full();
-
-    // Determina si un nombre de jugador ya está en uso en la partida.
-    bool has_player_name(const std::string& name);
-
     // Envía el estado del mundo a todos los jugadores activos.
     void broadcast(const WorldSnapshot& snapshot) override;
 
@@ -79,9 +64,6 @@ public:
 
     void send_community_center_status(uint32_t client_id,
                                       const CommunityCenterStatus& status) override;
-
-    // Retorna la cantidad de clientes conectados.
-    std::size_t client_count();
 
     Match(const Match&) = delete;
     Match& operator=(const Match&) = delete;

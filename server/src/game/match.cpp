@@ -21,9 +21,7 @@ Match::Match(Map initial_map, std::string game_name, std::string invite_code, st
         input_queue(),
         clients(input_queue, initial_save, std::move(owner_username), config),
         game_loop(input_queue, std::move(initial_map), this->game_name, *this, std::move(saves),
-                  std::move(initial_save), config) {
-    game_info.game_name = this->game_name;
-}
+                  std::move(initial_save), config) {}
 
 GameInfo Match::get_game_info() {
     GameInfo info = game_info;
@@ -38,10 +36,6 @@ const std::string& Match::get_game_name() const { return game_name; }
 
 bool Match::is_multiplayer() { return clients.is_multiplayer(); }
 
-std::string Match::owner_name() { return clients.owner_name(); }
-
-std::string Match::owner_username() { return clients.owner_username(); }
-
 bool Match::has_user(const std::string& username) { return clients.has_user(username); }
 
 std::string Match::player_name_for_user(const std::string& username) {
@@ -52,9 +46,6 @@ PlayerAppearance Match::player_appearance_for_user(const std::string& username) 
     return clients.player_appearance_for_user(username);
 }
 
-bool Match::is_user_connected(const std::string& username) {
-    return clients.is_user_connected(username);
-}
 void Match::start() { game_loop.start(); }
 
 void Match::stop() {
@@ -87,14 +78,6 @@ JoinStatus Match::reserve_client(std::unique_ptr<ClientHandler>& handler,
 
 void Match::enqueue(const GameCommand& command) { input_queue.push(command); }
 
-Queue<GameCommand>& Match::get_input_queue() { return input_queue; }
-
-const std::string& Match::get_map_name() const { return map_id; }
-
-bool Match::is_full() { return clients.is_full(); }
-
-bool Match::has_player_name(const std::string& name) { return clients.has_player_name(name); }
-
 void Match::broadcast(const WorldSnapshot& snapshot) {
     clients.broadcast_to_playing(ServerMessage(snapshot));
 }
@@ -102,8 +85,6 @@ void Match::broadcast(const WorldSnapshot& snapshot) {
 void Match::broadcast_events(const GameEvents& events) {
     clients.broadcast_to_playing(ServerMessage(events));
 }
-
-std::size_t Match::client_count() { return clients.client_count(); }
 
 std::size_t Match::connected_client_count() { return clients.client_count(); }
 

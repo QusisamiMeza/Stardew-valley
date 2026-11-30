@@ -40,6 +40,11 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
         gift_manager(world, delegate, event_log),
         victory_manager(world.get_town().get_community_center(), event_log) {
 
+    restore_world_from_save();
+    initialize_pending_players();
+}
+
+void GameLoop::restore_world_from_save() {
     world.restore_day(metadata.current_day);
     world.restore_robin_page(metadata.robin_page);
     world.restore_market_bonus_state(metadata.market_bonus_active, metadata.market_bonus_pending);
@@ -67,7 +72,9 @@ GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string m
     if (!metadata.bundles.empty()) {
         world.restore_bundles(metadata.bundles);
     }
+}
 
+void GameLoop::initialize_pending_players() {
     for (auto& player_save: metadata.players) {
         // cppcheck-suppress useStlAlgorithm
         pending_players.emplace(player_save.name, std::move(player_save));
@@ -218,9 +225,6 @@ void GameLoop::handle_payload(uint32_t client_id, const Action& payload) {
 
     if (payload.type == ActionType::INTERACT) {
         try_greet_merchant(client_id, payload.target_x, payload.target_y);
-    }
-
-    if (payload.type == ActionType::INTERACT) {
         send_chest_contents_to(client_id, payload.target_x, payload.target_y);
     } else if (payload.type == ActionType::DEPOSIT_ITEM ||
                payload.type == ActionType::WITHDRAW_ITEM) {

@@ -33,8 +33,6 @@ void ClientHandler::join() {
 
 uint32_t ClientHandler::id() const { return client_id; }
 
-bool ClientHandler::is_alive() const { return receiver.is_alive() || sender.is_alive(); }
-
 bool ClientHandler::is_disconnected() const { return !receiver.is_alive() || !sender.is_alive(); }
 
 void ClientHandler::push_event(const ServerMessage& message) {

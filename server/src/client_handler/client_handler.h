@@ -32,9 +32,6 @@ public:
     // Retorna el ID asignado al cliente.
     uint32_t id() const;
 
-    // Retorna true si la conexión sigue operativa.
-    bool is_alive() const;
-
     // Retorna true si se detectó desconexión o falla en alguno de los hilos de red.
     bool is_disconnected() const;
 
