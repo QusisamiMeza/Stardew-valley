@@ -76,7 +76,9 @@ add_executable(client
       src/game/audio/sound_catalog.cpp
       src/launcher/farmerportrait.cpp
       src/game/sprites/enemy_sprite.cpp
+      src/game/sprites/trap_sprite.cpp
       src/game/render/enemy_renderer.cpp
+      src/game/render/trap_renderer.cpp
       src/game/render/projectile_renderer.cpp
       src/game/render/day_night_overlay.cpp
       src/game/input/bundle_input.cpp

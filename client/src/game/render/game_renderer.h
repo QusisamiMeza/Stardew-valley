@@ -38,6 +38,7 @@
 #include "object_renderer.h"
 #include "projectile_renderer.h"
 #include "text_renderer.h"
+#include "trap_renderer.h"
 #include "victory_screen.h"
 
 class GameRenderer {
@@ -74,6 +75,7 @@ private:
     CropRenderer crop_renderer;
     EnemyRenderer enemy_renderer;
     ProjectileRenderer projectile_renderer;
+    TrapRenderer trap_renderer;
     MineralRenderer mineral_renderer;
     ObjectRenderer object_renderer;
     TextRenderer text;
