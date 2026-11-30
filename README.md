@@ -27,8 +27,8 @@ cmake --build build
 Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
 
 ```zsh
-./build/server/server <puerto> [dir_de_mapas] [dir_de_saves]
-# ej: ./build/server/server 8080 assets/maps saves
+./build/server/server <puerto> [dir_de_mapas] [dir_de_saves] [config.toml]
+# ej: ./build/server/server 8080 assets/maps saves assets/config/default_config.toml
 ```
 
 Si se omite el directorio de mapas se usa `assets/maps` (relativo a donde se
@@ -36,6 +36,14 @@ ejecute el servidor). El server valida todos los `.toml` al arrancar y no
 levanta si el directorio esta mal o falta el mapa por defecto. Si se omite el
 directorio de saves se usa `saves` (relativo al cwd); pasar `""` desactiva la
 persistencia.
+
+Si se omite la configuracion se usa `assets/config/default_config.toml`
+(relativo al cwd). Ahi se ajustan la velocidad del dia, la vida, energia,
+velocidad y daño del jugador, los enemigos, las trampas, los precios y el
+maximo de jugadores por partida. Las claves que falten toman su valor por
+defecto; una clave desconocida o un valor fuera de rango hacen que el server no
+arranque e indique el archivo y la clave. El archivo se lee solo al arrancar:
+para que un cambio tome efecto hay que reiniciar el server.
 
 ### Lobby multipartida
 

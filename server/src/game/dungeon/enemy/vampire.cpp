@@ -10,7 +10,8 @@ bool Vampire::is_in_frenzy() const { return partner != nullptr && !partner->is_a
 void Vampire::refresh_stats() {
     const float factor = is_in_frenzy() ? 2.0f : 1.0f;
     if (get_type() == EnemyType::FEMALE_VAMPIRE) {
-        speed = base_speed * factor;
+        // El frenesi duplica la velocidad: se topea para no atravesar paredes.
+        speed = std::min(base_speed * factor, MAX_MOVE_SPEED);
     } else {
         const uint32_t multiplier = is_in_frenzy() ? 2 : 1;
         const uint32_t boosted = static_cast<uint32_t>(base_damage) * multiplier;
