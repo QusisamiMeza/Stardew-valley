@@ -3,44 +3,51 @@
 MineralCatalog::MineralCatalog() { initialize_definitions(); }
 
 void MineralCatalog::initialize_definitions() {
-    // Carbón: común, poco tiempo (1 hit), 10 oro
+    // Pesos de aparicion 50 / 30 / 15 / 5: antes de la sala 5 no hay oro y los
+    // otros tres se reparten en proporcion (~53% / ~32% / ~16%).
+
+    // Carbón: muy común, poco tiempo (1 hit), 10 oro
     register_mineral({
             ItemType::COAL, "Carbon",
             1,   // hits
             10,  // precio
             1,   // nivel mínimo de sala
             0,   // prob. rotura
-            0    // prob. orcos
+            0,   // prob. orcos
+            50   // peso de aparicion
     });
 
-    // Lapislázuli: medio (2 hits), 40 oro, 15% rotura
+    // Lapislázuli: medianamente común, medio (2 hits), 40 oro, 15% rotura
     register_mineral({
             ItemType::LAPIS, "Lapislazuli",
             2,   // hits
             40,  // precio
             1,   // nivel mínimo
             15,  // prob. rotura 15%
-            0    // prob. orcos
+            0,   // prob. orcos
+            30   // peso de aparicion
     });
 
-    // Plata: alto (3 hits), 50 oro, 10% orcos
+    // Plata: poco común, alto (3 hits), 50 oro, 10% orcos
     register_mineral({
             ItemType::SILVER, "Plata",
             3,   // hits
             50,  // precio
             1,   // nivel mínimo
             0,   // prob. rotura
-            10   // prob. orcos 10%
+            10,  // prob. orcos 10%
+            15   // peso de aparicion
     });
 
-    // Oro: muy alto (4 hits), 80 oro, aparece a partir de sala 5
+    // Oro: extremadamente raro, muy alto (4 hits), 80 oro, aparece a partir de sala 5
     register_mineral({
             ItemType::GOLD, "Oro",
             4,   // hits
             80,  // precio
             5,   // nivel mínimo: sala 5
             0,   // prob. rotura
-            0    // prob. orcos
+            0,   // prob. orcos
+            5    // peso de aparicion
     });
 }
 
