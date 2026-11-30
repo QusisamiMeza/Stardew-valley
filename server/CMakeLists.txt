@@ -90,4 +90,4 @@ target_compile_definitions(server PRIVATE
     DEFAULT_MAPS_DIR="${STARDEW_ASSETS_DIR}/maps"
     DEFAULT_CONFIG_PATH="${STARDEW_CONFIG_DIR}/default_config.toml")
 
-install(PROGRAMS $<TARGET_FILE:server> DESTINATION bin RENAME stardew-valley-server)
+install(PROGRAMS $<TARGET_FILE:server> DESTINATION bin RENAME stardew-valley-server COMPONENT binaries)

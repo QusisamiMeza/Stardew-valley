@@ -112,5 +112,4 @@ target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::
 
 target_compile_definitions(client PRIVATE ASSETS_PATH="${STARDEW_ASSETS_DIR}" MAPS_PATH="${STARDEW_ASSETS_DIR}/maps" QT_NO_KEYWORDS)
 
-install(PROGRAMS $<TARGET_FILE:client> DESTINATION bin RENAME stardew-valley-client)
-
+install(PROGRAMS $<TARGET_FILE:client> DESTINATION bin RENAME stardew-valley-client COMPONENT binaries)

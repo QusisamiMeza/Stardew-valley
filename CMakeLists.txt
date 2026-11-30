@@ -42,5 +42,6 @@ endif()
 # Assets (imágenes, audio, mapas, collision.toml) a <prefix>/share/stardew-valley;
 # el archivo de configuración del juego va aparte, a STARDEW_CONFIG_DIR.
 install(DIRECTORY assets/ DESTINATION share/stardew-valley
+        COMPONENT assets
         PATTERN "default_config.toml" EXCLUDE)
-install(FILES assets/config/default_config.toml DESTINATION ${STARDEW_CONFIG_DIR})
+install(FILES assets/config/default_config.toml DESTINATION ${STARDEW_CONFIG_DIR} COMPONENT config)

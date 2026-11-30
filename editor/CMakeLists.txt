@@ -67,7 +67,7 @@ target_include_directories(stardew_editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
 target_compile_definitions(stardew_editor PRIVATE ASSETS_DIR="${STARDEW_ASSETS_DIR}")
 
-install(PROGRAMS $<TARGET_FILE:stardew_editor> DESTINATION bin RENAME stardew-valley-editor)
+install(PROGRAMS $<TARGET_FILE:stardew_editor> DESTINATION bin RENAME stardew-valley-editor COMPONENT binaries)
 
 target_link_libraries(stardew_editor Qt${QT_VERSION_MAJOR}::Widgets common_map)
 

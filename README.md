@@ -24,7 +24,7 @@ los compilados en `build/` usan `assets/` del repositorio (se puede cambiar con
 
 ```zsh
 stardew-valley-server 8080
-stardew-valley-client localhost 8080
+stardew-valley-client
 stardew-valley-editor
 ```
 
