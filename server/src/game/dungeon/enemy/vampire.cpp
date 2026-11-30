@@ -1,5 +1,8 @@
 #include "vampire.h"
 
+#include <algorithm>
+#include <limits>
+
 void Vampire::bind_partner(Vampire* other) { partner = other; }
 
 bool Vampire::is_in_frenzy() const { return partner != nullptr && !partner->is_alive(); }
@@ -9,7 +12,10 @@ void Vampire::refresh_stats() {
     if (get_type() == EnemyType::FEMALE_VAMPIRE) {
         speed = base_speed * factor;
     } else {
-        damage = static_cast<uint16_t>(static_cast<float>(base_damage) * factor);
+        const uint32_t multiplier = is_in_frenzy() ? 2 : 1;
+        const uint32_t boosted = static_cast<uint32_t>(base_damage) * multiplier;
+        const uint32_t max_damage = std::numeric_limits<uint16_t>::max();
+        damage = static_cast<uint16_t>(std::min(boosted, max_damage));
     }
 }
 

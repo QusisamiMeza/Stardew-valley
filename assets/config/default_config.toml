@@ -7,19 +7,33 @@ max_players = 8
 [time]
 day_speed = "medium"
 
-# Vida y energia iniciales, y danio de la espada.
+# Vida y energia iniciales, danio de la espada, velocidad (celdas por segundo)
+# y energia que cuesta usar una herramienta, cuidar un animal o hablar con un comerciante.
 [player]
 life = 100
 energy = 100
 sword_damage = 4
+speed = 3.5
+tool_energy_cost = 2
+animal_energy_cost = 2
+merchant_energy_cost = 2
 
-# Vida y danio por golpe. La calavera no puede morir: su vida no se usa.
+# Vida, danio por golpe y velocidad (celdas por segundo).
+# La calavera no puede morir: su vida no se usa.
 [enemies]
-skeleton = { life = 20, damage = 5 }
-orc = { life = 40, damage = 10 }
-male_vampire = { life = 70, damage = 15 }
-female_vampire = { life = 70, damage = 10 }
-skull = { life = 1, damage = 8 }
+skeleton = { life = 20, damage = 5, speed = 2.0 }
+orc = { life = 40, damage = 10, speed = 2.5 }
+male_vampire = { life = 70, damage = 15, speed = 2.0 }
+female_vampire = { life = 70, damage = 10, speed = 2.5 }
+skull = { life = 1, damage = 8, speed = 1.5 }
+
+# Danio por golpe, segundos que pasa activa e inactiva, y cada cuantos segundos
+# vuelve a daniar a quien sigue encima.
+[traps]
+damage = 5
+active_duration = 1.5
+inactive_duration = 5.0
+damage_interval = 0.5
 
 # buy: lo que paga el jugador. sell: lo que recibe el jugador.
 [prices]

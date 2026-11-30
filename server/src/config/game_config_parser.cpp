@@ -1,5 +1,6 @@
 #include "game_config_parser.h"
 
+#include <cmath>
 #include <filesystem>
 #include <limits>
 #include <string>
@@ -45,7 +46,8 @@ GameConfig GameConfigParser::parse_table(const toml::table& root) const {
     for (const auto& [key, node]: root) {
         const std::string section(key.str());
         if (section != "session" && section != "time" && section != "player" &&
-            section != "enemies" && section != "prices" && section != "animals") {
+            section != "enemies" && section != "traps" && section != "prices" &&
+            section != "animals") {
             throw GameConfigParseError("Seccion desconocida en configuracion: [" + section + "]");
         }
     }
@@ -55,6 +57,7 @@ GameConfig GameConfigParser::parse_table(const toml::table& root) const {
     parse_time(root, config.time);
     parse_player(root, config.player);
     parse_enemies(root, config.combat);
+    parse_traps(root, config.combat);
     parse_prices(root, config.economy);
     parse_animals(root, config.economy);
     return config;
@@ -125,6 +128,14 @@ void GameConfigParser::parse_player(const toml::table& root, PlayerConfig& playe
             player.energy = parse_positive_uint16(node, "player.energy");
         } else if (field == "sword_damage") {
             player.sword_damage = parse_positive_uint16(node, "player.sword_damage");
+        } else if (field == "speed") {
+            player.speed = parse_positive_float(node, "player.speed");
+        } else if (field == "tool_energy_cost") {
+            player.tool_energy_cost = parse_uint16(node, "player.tool_energy_cost");
+        } else if (field == "animal_energy_cost") {
+            player.animal_energy_cost = parse_uint16(node, "player.animal_energy_cost");
+        } else if (field == "merchant_energy_cost") {
+            player.merchant_energy_cost = parse_uint16(node, "player.merchant_energy_cost");
         } else {
             throw GameConfigParseError("Clave desconocida en [player]: '" + field + "'");
         }
@@ -158,10 +169,40 @@ void GameConfigParser::parse_enemies(const toml::table& root, CombatConfig& comb
                 stats.life = parse_positive_uint16(field_node, context);
             } else if (field == "damage") {
                 stats.damage = parse_positive_uint16(field_node, context);
+            } else if (field == "speed") {
+                stats.speed = parse_positive_float(field_node, context);
             } else {
                 throw GameConfigParseError("Clave desconocida en [enemies." + enemy_name + "]: '" +
                                            field + "'");
             }
+        }
+    }
+}
+
+void GameConfigParser::parse_traps(const toml::table& root, CombatConfig& combat) const {
+    const toml::node* section = root.get("traps");
+    if (section == nullptr) {
+        return;
+    }
+
+    const toml::table* table = section->as_table();
+    if (table == nullptr) {
+        throw GameConfigParseError("[traps] debe ser una tabla");
+    }
+
+    for (const auto& [key, node]: *table) {
+        const std::string field(key.str());
+        const std::string context = "traps." + field;
+        if (field == "damage") {
+            combat.trap_damage = parse_positive_uint16(node, context);
+        } else if (field == "active_duration") {
+            combat.trap_active_duration = parse_positive_float(node, context);
+        } else if (field == "inactive_duration") {
+            combat.trap_inactive_duration = parse_positive_float(node, context);
+        } else if (field == "damage_interval") {
+            combat.trap_damage_interval = parse_positive_float(node, context);
+        } else {
+            throw GameConfigParseError("Clave desconocida en [traps]: '" + field + "'");
         }
     }
 }
@@ -236,6 +277,32 @@ uint16_t GameConfigParser::parse_positive_uint16(const toml::node& node,
         throw GameConfigParseError(context + " debe ser un entero positivo dentro de uint16");
     }
     return static_cast<uint16_t>(*raw);
+}
+
+uint16_t GameConfigParser::parse_uint16(const toml::node& node, const std::string& context) const {
+    const auto raw = node.value_exact<int64_t>();
+    if (!raw.has_value()) {
+        throw GameConfigParseError(context + " debe ser un entero");
+    }
+    if (*raw < 0 || *raw > static_cast<int64_t>(std::numeric_limits<uint16_t>::max())) {
+        throw GameConfigParseError(context + " debe ser un entero no negativo dentro de uint16");
+    }
+    return static_cast<uint16_t>(*raw);
+}
+
+float GameConfigParser::parse_positive_float(const toml::node& node,
+                                             const std::string& context) const {
+    // value<double> acepta tanto 2.5 como 2: una velocidad entera tambien es valida.
+    const auto raw = node.value<double>();
+    if (!raw.has_value()) {
+        throw GameConfigParseError(context + " debe ser un numero");
+    }
+    // TOML admite inf y nan: se descartan junto con los no positivos.
+    if (!std::isfinite(*raw) || *raw <= 0.0 ||
+        *raw > static_cast<double>(std::numeric_limits<float>::max())) {
+        throw GameConfigParseError(context + " debe ser un numero positivo");
+    }
+    return static_cast<float>(*raw);
 }
 
 uint32_t GameConfigParser::parse_price(const toml::node& node, const std::string& context) const {
