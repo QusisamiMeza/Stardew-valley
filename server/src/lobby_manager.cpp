@@ -92,22 +92,6 @@ void LobbyManager::dispatch_command(const LobbyCommand& command) {
 }
 
 void LobbyManager::handle_payload(uint32_t client_id, const CreateGame& payload) {
-    handle_create_game(client_id, payload);
-}
-
-void LobbyManager::handle_payload(uint32_t client_id, const JoinGame& payload) {
-    handle_join_game(client_id, payload);
-}
-
-void LobbyManager::handle_payload(uint32_t client_id, const ListWorlds& payload) {
-    handle_list_worlds(client_id, payload);
-}
-
-void LobbyManager::handle_payload(uint32_t client_id, const ListGames& payload) {
-    handle_list_games(client_id, payload);
-}
-
-void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payload) {
     if (payload.player_name.empty() || payload.player_name.size() > MAX_PLAYER_NAME_LENGTH ||
         is_blank(payload.player_name)) {
         send_join_response(client_id, JoinStatus::INVALID_NAME, payload.game_name, "");
@@ -154,7 +138,7 @@ void LobbyManager::handle_create_game(uint32_t client_id, const CreateGame& payl
     }
 }
 
-void LobbyManager::handle_join_game(uint32_t client_id, const JoinGame& payload) {
+void LobbyManager::handle_payload(uint32_t client_id, const JoinGame& payload) {
     if (payload.player_name.empty() || payload.player_name.size() > MAX_PLAYER_NAME_LENGTH ||
         is_blank(payload.player_name)) {
         send_join_response(client_id, JoinStatus::INVALID_NAME, payload.game_code, "");
@@ -208,7 +192,7 @@ std::optional<JoinStatus> LobbyManager::resolve_saved_join(uint32_t client_id,
     }
 
     loaded_save = saves->load(payload.game_code);
-    if (!loaded_save.has_value() || !save_has_user(*loaded_save, payload.username)) {
+    if (!loaded_save.has_value() || !loaded_save->has_user(payload.username)) {
         return JoinStatus::GAME_NOT_FOUND;
     }
 
@@ -217,7 +201,7 @@ std::optional<JoinStatus> LobbyManager::resolve_saved_join(uint32_t client_id,
     }
 
     JoinGame resolved = payload;
-    const std::string saved_name = player_name_in_save(*loaded_save, payload.username);
+    const std::string saved_name = loaded_save->player_name_for(payload.username);
     if (!saved_name.empty()) {
         resolved.player_name = saved_name;
     }
@@ -249,8 +233,7 @@ std::unique_ptr<Match> LobbyManager::build_new_match(const CreateGame& payload,
     initial_save.multiplayer = payload.multiplayer;
 
     return std::make_unique<Match>(map, payload.game_name, invite_code, map_id, saves,
-                                   std::move(initial_save), payload.username, config,
-                                   const_cast<UsersMonitor*>(&users));
+                                   std::move(initial_save), payload.username, config, &users);
 }
 
 std::unique_ptr<Match> LobbyManager::build_match_candidate(GameSave loaded_save,
@@ -260,46 +243,7 @@ std::unique_ptr<Match> LobbyManager::build_match_candidate(GameSave loaded_save,
     const std::string map_id = loaded_save.map_id;
     const std::string owner_username = loaded_save.owner_username;
     return std::make_unique<Match>(map, game_name, invite_code, map_id, saves,
-                                   std::move(loaded_save), owner_username, config,
-                                   const_cast<UsersMonitor*>(&users));
-}
-
-bool LobbyManager::save_has_user(const GameSave& save, const std::string& username) const {
-    if (username.empty()) {
-        return false;
-    }
-
-    if (!save.owner_username.empty() && save.owner_username == username) {
-        return true;
-    }
-
-    // cppcheck-suppress useStlAlgorithm
-    for (const auto& player: save.players) {
-        if (player.username == username) {
-            return true;
-        }
-    }
-    return false;
-}
-
-std::string LobbyManager::player_name_in_save(const GameSave& save,
-                                              const std::string& username) const {
-    if (username.empty()) {
-        return "";
-    }
-
-    // cppcheck-suppress useStlAlgorithm
-    for (const auto& player: save.players) {
-        // cppcheck-suppress useStlAlgorithm
-        if (player.username == username) {
-            return player.name;
-        }
-    }
-
-    if (!save.owner_username.empty() && save.owner_username == username) {
-        return save.owner_name;
-    }
-    return "";
+                                   std::move(loaded_save), owner_username, config, &users);
 }
 
 std::string LobbyManager::generate_invite_code() {
@@ -315,11 +259,11 @@ bool LobbyManager::is_invite_code_taken(const std::string& invite_code) const {
            saves->exists(invite_code) || saves->has_invite_code(invite_code);
 }
 
-void LobbyManager::handle_list_worlds(uint32_t client_id, const ListWorlds&) {
+void LobbyManager::handle_payload(uint32_t client_id, const ListWorlds&) {
     monitor.send_to_lobby_client(client_id, ServerMessage(WorldList{maps.list()}));
 }
 
-void LobbyManager::handle_list_games(uint32_t client_id, const ListGames& payload) {
+void LobbyManager::handle_payload(uint32_t client_id, const ListGames& payload) {
     std::vector<GameInfo> games = monitor.list_active_games(payload.username);
     std::vector<GameSave> saved = saves->list();
 

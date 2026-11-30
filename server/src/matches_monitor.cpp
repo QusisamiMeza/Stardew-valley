@@ -1,7 +1,5 @@
 #include "matches_monitor.h"
 
-#include <algorithm>
-#include <exception>
 #include <utility>
 
 MatchesMonitor::MatchesMonitor(): mtx(), lobby_clients(), matches() {}
@@ -43,10 +41,6 @@ std::vector<std::unique_ptr<ClientHandler>> MatchesMonitor::reap_dead_lobby_clie
 JoinStatus MatchesMonitor::create_match_and_join(uint32_t client_id, const CreateGame& payload,
                                                  std::unique_ptr<Match>& match_candidate) {
     std::lock_guard<std::mutex> lock(mtx);
-    auto it = lobby_clients.find(client_id);
-    if (it == lobby_clients.end()) {
-        return JoinStatus::GAME_NOT_FOUND;
-    }
 
     if (matches.count(payload.game_name) != 0) {
         return JoinStatus::GAME_ALREADY_EXISTS;
@@ -135,9 +129,6 @@ std::optional<JoinStatus> MatchesMonitor::resume_active_match_by_name(uint32_t c
 JoinStatus MatchesMonitor::join_loaded_match(uint32_t client_id, const JoinGame& payload,
                                              std::unique_ptr<Match>& match_candidate) {
     std::lock_guard<std::mutex> lock(mtx);
-    if (lobby_clients.count(client_id) == 0) {
-        return JoinStatus::GAME_NOT_FOUND;
-    }
 
     const std::string& candidate_game_name = match_candidate->get_game_name();
 

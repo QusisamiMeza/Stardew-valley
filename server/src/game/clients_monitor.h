@@ -40,7 +40,6 @@ public:
     void broadcast_to_playing(const ServerMessage& message);
 
     std::vector<std::unique_ptr<ClientHandler>> reap_dead(std::vector<std::string>& dead_users);
-    std::vector<std::unique_ptr<ClientHandler>> reap_dead();
 
     std::vector<std::string> connected_users();
 
@@ -50,27 +49,17 @@ public:
 
     std::size_t client_count();
 
-    bool is_full();
-
-    bool has_player_name(const std::string& name);
-
     bool has_user(const std::string& username);
 
     std::string player_name_for_user(const std::string& username);
 
     PlayerAppearance player_appearance_for_user(const std::string& username);
 
-    bool is_user_connected(const std::string& username);
-
     bool is_multiplayer();
 
     bool is_owner(uint32_t client_id);
 
     void enable_multiplayer();
-
-    const std::string& owner_name() const;
-
-    const std::string& owner_username() const;
 
     ClientsMonitor(const ClientsMonitor&) = delete;
     ClientsMonitor& operator=(const ClientsMonitor&) = delete;
@@ -81,6 +70,8 @@ private:
         std::string player_name;
         PlayerAppearance appearance{};
     };
+
+    void load_saved_identities(const GameSave& initial_save);
 
     void confirm_join_locked(uint32_t client_id, const std::string& username,
                              const std::string& player_name, const PlayerAppearance& appearance);

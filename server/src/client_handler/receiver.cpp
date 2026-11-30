@@ -95,7 +95,7 @@ void Receiver::handle_create_game() {
 
     router.route_lobby(LobbyCommand{
             client_id,
-            payload,
+            std::move(payload),
     });
 }
 
@@ -108,7 +108,7 @@ void Receiver::handle_join_game() {
 
     router.route_lobby(LobbyCommand{
             client_id,
-            payload,
+            std::move(payload),
     });
 }
 
@@ -121,7 +121,7 @@ void Receiver::handle_chat() {
 
     router.route_game(GameCommand{
             client_id,
-            payload,
+            std::move(payload),
     });
 }
 

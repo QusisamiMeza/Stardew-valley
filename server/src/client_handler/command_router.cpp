@@ -14,7 +14,7 @@ void CommandRouter::route_lobby(LobbyCommand&& command) {
     if (mode != Mode::LOBBY) {
         return;
     }
-    lobby_queue.push(command);
+    lobby_queue.push(std::move(command));
 }
 
 void CommandRouter::route_game(GameCommand&& command) {
@@ -26,5 +26,5 @@ void CommandRouter::route_game(GameCommand&& command) {
     if (queue == nullptr) {
         return;
     }
-    queue->push(command);
+    queue->push(std::move(command));
 }
