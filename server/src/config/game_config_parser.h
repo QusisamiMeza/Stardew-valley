@@ -46,8 +46,9 @@ private:
     uint16_t parse_positive_uint16(const toml::node& node, const std::string& context) const;
     // Como parse_positive_uint16, pero acepta 0 (un costo de energia nulo es valido).
     uint16_t parse_uint16(const toml::node& node, const std::string& context) const;
-    // Velocidades y duraciones: numero finito mayor que 0, entero o con decimales.
-    float parse_positive_float(const toml::node& node, const std::string& context) const;
+    // Velocidades y duraciones: numero mayor que 0 y hasta max, entero o con decimales.
+    float parse_positive_float(const toml::node& node, const std::string& context,
+                               double max) const;
     uint32_t parse_price(const toml::node& node, const std::string& context) const;
     DaySpeed parse_day_speed(const std::string& value) const;
     EnemyType parse_enemy_type(const std::string& name) const;

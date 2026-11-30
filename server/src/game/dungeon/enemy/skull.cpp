@@ -20,8 +20,7 @@ void Skull::perform_attack(std::mt19937& gen) {
     // Verde: el doble de dano y la mitad de velocidad que la azul.
     const ProjectileType chosen =
             (gen() % 2 == 0) ? ProjectileType::BLUE_FLAME : ProjectileType::GREEN_FLAME;
-    // La cuenta va en 32 bits y se satura: con un damage grande del .toml, el doble
-    // no entra en uint16_t y daria la vuelta.
+
     const uint32_t doubled = static_cast<uint32_t>(damage) * 2;
     const uint32_t max_damage = std::numeric_limits<uint16_t>::max();
     const uint16_t flame_dmg = (chosen == ProjectileType::GREEN_FLAME) ?

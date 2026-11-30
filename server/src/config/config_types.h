@@ -5,6 +5,8 @@
 
 enum class DaySpeed : uint8_t { SLOW = 0, MEDIUM, FAST };
 
+const float MAX_MOVE_SPEED = 15.0f;
+
 // Parametros de un tipo de enemigo. Los defaults por tipo los pone
 // CombatConfig; estos son el fallback de un tipo sin configurar.
 struct EnemyConfig {
