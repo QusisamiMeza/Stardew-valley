@@ -22,7 +22,8 @@ MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
                 {JoinStatus::GAME_ALREADY_EXISTS, "Game already exists"},
                 {JoinStatus::PLAYER_NAME_TAKEN, "Character name already taken"},
                 {JoinStatus::USER_ALREADY_CONNECTED, "User already connected"},
-        }) {
+        }),
+        music(QString(ASSETS_PATH) + "/audio/music/menu.mp3") {
     ui->setupUi(this);
     loginScreen = new LoginScreen(this);
     startScreen = new StartScreen(this);
