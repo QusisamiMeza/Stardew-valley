@@ -33,9 +33,7 @@ uint16_t MapEditor::current_zone_id() const { return zone_id; }
 
 void MapEditor::select_zone(uint16_t new_zone_id) {
     zone_id = new_zone_id;
-    if (asset && !belongs_to_zone(asset->id, current_zone().type())) {
-        asset.reset();
-    }
+    asset.reset();
 
     emit zone_changed();
 }
@@ -129,7 +127,7 @@ void MapEditor::erase_wall(int row, int col) {
         return;
     }
 
-    remove_trap(row, col, TRAP_FLAMETHROWER_LABEL);
+    remove_flamethrower(row, col);
     edited_zone().clear_tile(uint16_t(col), uint16_t(row), TileLayer::WALL);
     emit tile_changed(row, col, TileLayer::WALL);
 }
@@ -229,6 +227,8 @@ bool MapEditor::has_enemy_spawn(int row, int col) const {
     return spawn != nullptr && spawn->label == ENEMY_SPAWN_LABEL;
 }
 
+bool MapEditor::has_entity(int row, int col) const { return entity_at(row, col) != nullptr; }
+
 TrapRules MapEditor::trap_rules() const { return TrapRules(edited_map, current_zone()); }
 
 bool MapEditor::has_wall(int row, int col) const {
@@ -236,13 +236,14 @@ bool MapEditor::has_wall(int row, int col) const {
 }
 
 const EntitySpawn* MapEditor::entity_at(int row, int col) const {
-    for (const EntitySpawn& entity: current_zone().entities()) {
+    const std::vector<EntitySpawn>& entities = current_zone().entities();
+    for (auto entity = entities.rbegin(); entity != entities.rend(); ++entity) {
         const bool player_spawn =
-                entity.kind == EntityKind::SPAWN_POINT && entity.label == PLAYER_SPAWN_LABEL;
-        // TODO: revisar
-        if (entity.kind != EntityKind::PORTAL && !player_spawn &&
-            int(std::floor(entity.x)) == col && int(std::floor(entity.y)) == row) {
-            return &entity;
+                entity->kind == EntityKind::SPAWN_POINT && entity->label == PLAYER_SPAWN_LABEL;
+
+        if (entity->kind != EntityKind::PORTAL && !player_spawn &&
+            int(std::floor(entity->x)) == col && int(std::floor(entity->y)) == row) {
+            return &*entity;
         }
     }
 
@@ -260,15 +261,37 @@ bool MapEditor::is_dungeon_level() const {
     return zone.type() == ZoneType::DUNGEON && zone.dungeon_level() != DUNGEON_ENTRANCE_LEVEL;
 }
 
-void MapEditor::remove_trap(int row, int col, const std::string& label) {
+void MapEditor::remove_spikes(int row, int col) {
     const EntitySpawn* trap =
             current_zone().find_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
-    if (trap == nullptr || !trap->label.starts_with(label)) {
+    if (trap == nullptr || trap->label != TRAP_SPIKES_LABEL) {
         return;
     }
 
+    remove_trap(row, col);
+}
+
+void MapEditor::remove_flamethrower(int row, int col) {
+    const EntitySpawn* trap =
+            current_zone().find_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
+    if (trap == nullptr || !is_flamethrower_label(trap->label)) {
+        return;
+    }
+
+    remove_trap(row, col);
+}
+
+void MapEditor::remove_trap(int row, int col) {
     edited_zone().remove_entity_at(EntityKind::TRAP, uint16_t(col), uint16_t(row));
     emit entity_changed(row, col);
+}
+
+void MapEditor::remove_solid_entities(int row, int col) {
+    for (EntityKind kind: {EntityKind::NPC, EntityKind::CHEST, EntityKind::BUNDLE}) {
+        if (edited_zone().remove_entity_at(kind, uint16_t(col), uint16_t(row))) {
+            emit entity_changed(row, col);
+        }
+    }
 }
 
 void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
@@ -276,7 +299,8 @@ void MapEditor::clear_overlapped(int row, int col, const Tile& tile) {
         for (int y = row; y < row + tile.footprint_h; ++y) {
             for (int x = col; x < col + tile.footprint_w; ++x) {
                 remove_enemy_spawn(y, x);
-                remove_trap(y, x, TRAP_SPIKES_LABEL);
+                remove_spikes(y, x);
+                remove_solid_entities(y, x);
             }
         }
     }

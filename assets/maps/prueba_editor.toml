@@ -22,13 +22,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'farm/objects/arbol_3_grande.png'
-char = 'am'
-id = 'farm/objects/arbol_3_grande.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'farm/objects/cerezo.png'
 char = 'an'
 id = 'farm/objects/cerezo.png'
@@ -39,13 +32,6 @@ solid = true
 asset_path = 'farm/objects/pino.png'
 char = 'ao'
 id = 'farm/objects/pino.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/objects/spr_deco_well.png'
-char = 'ap'
-id = 'farm/objects/spr_deco_well.png'
 layer = 'object'
 solid = true
 
@@ -73,22 +59,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'town/buildings/cinema.png'
-char = 'aP'
-footprint_h = 10
-footprint_w = 12
-id = 'town/buildings/cinema.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/ground/2.png'
-char = 'aQ'
-id = 'town/ground/2.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'town/buildings/community_center.png'
 char = 'aR'
 footprint_h = 5
@@ -98,13 +68,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'town/ground/23.png'
-char = 'aS'
-id = 'town/ground/23.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'town/objects/fountain.png'
 char = 'aT'
 footprint_h = 5
@@ -112,28 +75,6 @@ footprint_w = 5
 id = 'town/objects/fountain.png'
 layer = 'object'
 solid = true
-
-[[palette]]
-asset_path = 'town/objects/statue.png'
-char = 'aU'
-footprint_w = 5
-id = 'town/objects/statue.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/ground/1.png'
-char = 'aV'
-id = 'town/ground/1.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'town/ground/20.png'
-char = 'aW'
-id = 'town/ground/20.png'
-layer = 'ground'
-solid = false
 
 [[palette]]
 asset_path = 'town/objects/right_bench.png'
@@ -169,13 +110,6 @@ footprint_w = 3
 id = 'town/objects/decoration_3.png'
 layer = 'object'
 solid = true
-
-[[palette]]
-asset_path = 'town/ground/55.png'
-char = 'a1'
-id = 'town/ground/55.png'
-layer = 'ground'
-solid = false
 
 [[palette]]
 asset_path = 'town/objects/tree.png'
@@ -214,13 +148,6 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'ground/ground11.png'
-char = 'ba'
-id = 'ground/ground11.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'ground/ground10.png'
 char = 'bb'
 id = 'ground/ground10.png'
@@ -238,13 +165,6 @@ solid = false
 asset_path = 'ground/ground15.png'
 char = 'bd'
 id = 'ground/ground15.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'ground/ground13.png'
-char = 'be'
-id = 'ground/ground13.png'
 layer = 'ground'
 solid = false
 
@@ -298,13 +218,6 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'ground/ground17.png'
-char = 'bm'
-id = 'ground/ground17.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'ground/ground4.png'
 char = 'bn'
 id = 'ground/ground4.png'
@@ -312,77 +225,9 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'farm/objects/flowers.png'
-char = 'bo'
-id = 'farm/objects/flowers.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'ground/ground27.png'
 char = 'bp'
 id = 'ground/ground27.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'town/objects/fence_4.png'
-char = 'aa'
-id = 'town/objects/fence_4.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/fence_2.png'
-char = 'ab'
-footprint_w = 2
-id = 'town/objects/fence_2.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/fence_1.png'
-char = 'ac'
-footprint_w = 2
-id = 'town/objects/fence_1.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/fence_3.png'
-char = 'ad'
-footprint_w = 2
-id = 'town/objects/fence_3.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/fence_5.png'
-char = 'ae'
-id = 'town/objects/fence_5.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/fence_7.png'
-char = 'af'
-footprint_w = 2
-id = 'town/objects/fence_7.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'town/objects/fence_6.png'
-char = 'ag'
-footprint_w = 2
-id = 'town/objects/fence_6.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'farm/buildings/barn_2.png'
-char = 'ah'
-id = 'farm/buildings/barn_2.png'
 layer = 'ground'
 solid = false
 
@@ -489,13 +334,6 @@ layer = 'wall'
 solid = true
 
 [[palette]]
-asset_path = 'cabin/wall/tile_08.png'
-char = 'aG'
-id = 'cabin/wall/tile_08.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
 asset_path = 'cabin/wall/tile_15.png'
 char = 'aH'
 id = 'cabin/wall/tile_15.png'
@@ -520,13 +358,6 @@ solid = true
 asset_path = 'cabin/wall/tile_14.png'
 char = 'aK'
 id = 'cabin/wall/tile_14.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'cabin/wall/tile_30.png'
-char = 'aL'
-id = 'cabin/wall/tile_30.png'
 layer = 'wall'
 solid = true
 
@@ -569,20 +400,6 @@ solid = true
 asset_path = 'barn/wall/wall5.png'
 char = 'a7'
 id = 'barn/wall/wall5.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'barn/wall/4.png'
-char = 'a8'
-id = 'barn/wall/4.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'barn/wall/2.png'
-char = 'a9'
-id = 'barn/wall/2.png'
 layer = 'wall'
 solid = true
 
@@ -699,13 +516,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'barn/objects/balde_agua.png'
-char = 'bx'
-id = 'barn/objects/balde_agua.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'barn/objects/barril.png'
 char = 'by'
 id = 'barn/objects/barril.png'
@@ -720,13 +530,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'town/objects/arbol_3_grande.png'
-char = 'as'
-id = 'town/objects/arbol_3_grande.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'town/objects/arbol_2.png'
 char = 'aN'
 id = 'town/objects/arbol_2.png'
@@ -737,13 +540,6 @@ solid = true
 asset_path = 'town/ground/ground1.png'
 char = 'a)'
 id = 'town/ground/ground1.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'town/ground/sewer.png'
-char = 'a?'
-id = 'town/ground/sewer.png'
 layer = 'ground'
 solid = false
 
@@ -825,13 +621,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'farm/objects/fence9.png'
-char = 'bL'
-id = 'farm/objects/fence9.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'farm/objects/fence7.png'
 char = 'bM'
 id = 'farm/objects/fence7.png'
@@ -889,13 +678,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'cabin/objects/cama_individual.png'
-char = 'bU'
-id = 'cabin/objects/cama_individual.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'town/objects/shrub_1.png'
 char = 'bV'
 id = 'town/objects/shrub_1.png'
@@ -903,51 +685,9 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'dungeon/wall/wall22.png'
-char = 'bW'
-id = 'dungeon/wall/wall22.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
 asset_path = 'dungeon/wall/wall39.png'
 char = 'bX'
 id = 'dungeon/wall/wall39.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall51.png'
-char = 'bY'
-id = 'dungeon/wall/wall51.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall29.png'
-char = 'bZ'
-id = 'dungeon/wall/wall29.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall28.png'
-char = 'b0'
-id = 'dungeon/wall/wall28.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall1.png'
-char = 'b1'
-id = 'dungeon/wall/wall1.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall59.png'
-char = 'b2'
-id = 'dungeon/wall/wall59.png'
 layer = 'wall'
 solid = true
 
@@ -973,13 +713,6 @@ layer = 'wall'
 solid = true
 
 [[palette]]
-asset_path = 'dungeon/wall/wall19.png'
-char = 'b6'
-id = 'dungeon/wall/wall19.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
 asset_path = 'dungeon/wall/wall31.png'
 char = 'b7'
 id = 'dungeon/wall/wall31.png'
@@ -990,13 +723,6 @@ solid = true
 asset_path = 'dungeon/wall/wall11.png'
 char = 'b8'
 id = 'dungeon/wall/wall11.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall25.png'
-char = 'b9'
-id = 'dungeon/wall/wall25.png'
 layer = 'wall'
 solid = true
 
@@ -1032,34 +758,6 @@ solid = true
 asset_path = 'dungeon/wall/wall34.png'
 char = 'b*'
 id = 'dungeon/wall/wall34.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'dungeon/wall/wall30.png'
-char = 'b!'
-id = 'dungeon/wall/wall30.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/wall/wall1.png'
-char = 'b:'
-id = 'community_center/wall/wall1.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/wall/wall22.png'
-char = 'b;'
-id = 'community_center/wall/wall22.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/wall/wall23.png'
-char = 'b+'
-id = 'community_center/wall/wall23.png'
 layer = 'wall'
 solid = true
 
@@ -1120,13 +818,6 @@ layer = 'wall'
 solid = true
 
 [[palette]]
-asset_path = 'community_center/wall/wall3.png'
-char = 'cc'
-id = 'community_center/wall/wall3.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
 asset_path = 'community_center/wall/wall5.png'
 char = 'cd'
 id = 'community_center/wall/wall5.png'
@@ -1176,20 +867,6 @@ layer = 'wall'
 solid = true
 
 [[palette]]
-asset_path = 'community_center/wall/wall10.png'
-char = 'ck'
-id = 'community_center/wall/wall10.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/wall/wall21.png'
-char = 'cl'
-id = 'community_center/wall/wall21.png'
-layer = 'wall'
-solid = true
-
-[[palette]]
 asset_path = 'community_center/wall/wall17.png'
 char = 'cm'
 id = 'community_center/wall/wall17.png'
@@ -1211,33 +888,10 @@ layer = 'ground'
 solid = false
 
 [[palette]]
-asset_path = 'community_center/ground/wall54.png'
-char = 'cp'
-id = 'community_center/ground/wall54.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'community_center/ground/wall71.png'
 char = 'cq'
 id = 'community_center/ground/wall71.png'
 layer = 'ground'
-solid = false
-
-[[palette]]
-asset_path = 'community_center/decoration/deco_3.png'
-char = 'cr'
-footprint_w = 3
-id = 'community_center/decoration/deco_3.png'
-layer = 'decoration'
-solid = false
-
-[[palette]]
-asset_path = 'community_center/decoration/deco_6.png'
-char = 'cs'
-footprint_w = 3
-id = 'community_center/decoration/deco_6.png'
-layer = 'decoration'
 solid = false
 
 [[palette]]
@@ -1247,36 +901,6 @@ footprint_w = 4
 id = 'community_center/decoration/deco_12.png'
 layer = 'decoration'
 solid = false
-
-[[palette]]
-asset_path = 'community_center/decoration/deco_8.png'
-char = 'cu'
-footprint_w = 4
-id = 'community_center/decoration/deco_8.png'
-layer = 'decoration'
-solid = false
-
-[[palette]]
-asset_path = 'community_center/decoration/deco_9.png'
-char = 'cv'
-footprint_w = 8
-id = 'community_center/decoration/deco_9.png'
-layer = 'decoration'
-solid = false
-
-[[palette]]
-asset_path = 'community_center/decoration/deco_28.png'
-char = 'cw'
-id = 'community_center/decoration/deco_28.png'
-layer = 'decoration'
-solid = false
-
-[[palette]]
-asset_path = 'community_center/objects/object14.png'
-char = 'cx'
-id = 'community_center/objects/object14.png'
-layer = 'object'
-solid = true
 
 [[palette]]
 asset_path = 'community_center/objects/object32.png'
@@ -1371,13 +995,6 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'community_center/decoration/deco_20.png'
-char = 'cK'
-id = 'community_center/decoration/deco_20.png'
-layer = 'decoration'
-solid = false
-
-[[palette]]
 asset_path = 'community_center/objects/object20.png'
 char = 'cL'
 footprint_w = 2
@@ -1389,20 +1006,6 @@ solid = true
 asset_path = 'community_center/objects/object33.png'
 char = 'cM'
 id = 'community_center/objects/object33.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/objects/object24.png'
-char = 'cN'
-id = 'community_center/objects/object24.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/objects/object25.png'
-char = 'cO'
-id = 'community_center/objects/object25.png'
 layer = 'object'
 solid = true
 
@@ -1428,13 +1031,6 @@ layer = 'wall'
 solid = true
 
 [[palette]]
-asset_path = 'community_center/ground/wall80.png'
-char = 'cS'
-id = 'community_center/ground/wall80.png'
-layer = 'ground'
-solid = false
-
-[[palette]]
 asset_path = 'community_center/objects/object17.png'
 char = 'cT'
 footprint_w = 2
@@ -1443,30 +1039,9 @@ layer = 'object'
 solid = true
 
 [[palette]]
-asset_path = 'community_center/objects/object26.png'
-char = 'cU'
-id = 'community_center/objects/object26.png'
-layer = 'object'
-solid = true
-
-[[palette]]
 asset_path = 'community_center/objects/object100.png'
 char = 'cV'
 id = 'community_center/objects/object100.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/objects/object35.png'
-char = 'cW'
-id = 'community_center/objects/object35.png'
-layer = 'object'
-solid = true
-
-[[palette]]
-asset_path = 'community_center/objects/object36.png'
-char = 'cX'
-id = 'community_center/objects/object36.png'
 layer = 'object'
 solid = true
 
@@ -1599,14 +1174,6 @@ char = 'c!'
 id = 'community_center/objects/img211.png'
 layer = 'object'
 solid = true
-
-[[palette]]
-asset_path = 'community_center/decoration/deco-26.png'
-char = 'c:'
-footprint_w = 2
-id = 'community_center/decoration/deco-26.png'
-layer = 'decoration'
-solid = false
 
 [[palette]]
 asset_path = 'community_center/decoration/deco_2.png'
@@ -4689,6 +4256,20 @@ width = 48
     y = 22.5
 
     [[zones.entities]]
+    asset_path = 'community_center/bundles/metals.png'
+    kind = 'bundle'
+    label = 'metals'
+    x = 42.5
+    y = 4.5
+
+    [[zones.entities]]
+    asset_path = 'community_center/bundles/money.png'
+    kind = 'bundle'
+    label = 'money'
+    x = 23.5
+    y = 4.5
+
+    [[zones.entities]]
     asset_path = 'community_center/bundles/crops.png'
     kind = 'bundle'
     label = 'crops'
@@ -4703,22 +4284,8 @@ width = 48
     y = 4.5
 
     [[zones.entities]]
-    asset_path = 'community_center/bundles/metals.png'
-    kind = 'bundle'
-    label = 'metals'
-    x = 42.5
-    y = 4.5
-
-    [[zones.entities]]
     asset_path = 'community_center/bundles/animal_products.png'
     kind = 'bundle'
     label = 'animal_products'
     x = 5.5
-    y = 4.5
-
-    [[zones.entities]]
-    asset_path = 'community_center/bundles/money.png'
-    kind = 'bundle'
-    label = 'money'
-    x = 23.5
     y = 4.5

@@ -18,9 +18,9 @@ public:
     void show_message(const QString& title, const QString& text) const;
     void show_warning(const QString& title, const QString& text) const;
     void show_error(const QString& title, const QString& text) const;
+    void show_validation_errors(const std::vector<std::string>& errors) const;
 
     bool confirm_cancel_portal() const;
-    bool confirm_invalid_save(const std::vector<std::string>& errors) const;
 
     std::optional<uint16_t> choose_zone(const std::vector<const Zone*>& zones) const;
     QString ask_save_path() const;

@@ -22,4 +22,6 @@
 // Duplica INVENTORY_SIZE del server (server/game/player.h), sacar a un common/
 #define INVENTORY_SLOTS 9
 
+#define SERVER_TICK_MS 62  // DUPLICADO DE SERVER, MOVER A UN COMMON
+
 #endif

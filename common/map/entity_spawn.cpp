@@ -1,5 +1,6 @@
 #include "entity_spawn.h"
 
+#include <algorithm>
 #include <map>
 #include <stdexcept>
 
@@ -35,5 +36,10 @@ bool entity_kind_from_name(const std::string& name, EntityKind& kind) {
 }
 
 bool is_solid_entity(EntityKind kind) {
-    return kind == EntityKind::NPC || kind == EntityKind::CHEST;
+    return kind == EntityKind::NPC || kind == EntityKind::CHEST || kind == EntityKind::BUNDLE;
+}
+
+bool is_flamethrower_label(const std::string& label) {
+    return std::find(TRAP_FLAMETHROWER_LABELS.begin(), TRAP_FLAMETHROWER_LABELS.end(), label) !=
+           TRAP_FLAMETHROWER_LABELS.end();
 }

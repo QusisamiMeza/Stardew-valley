@@ -105,6 +105,10 @@ private:
     void check_interior(const Map& map, const Zone& zone, ZoneType interior_zone,
                         std::vector<std::string>& errors) const;
 
+    // Por cada zona de REQUIRED_PORTALS, algún portal lleva a la zona indicada: la salida de la
+    // casa, el granero y el centro comunitario, y la ida y vuelta entre la granja y el pueblo.
+    void check_required_portals(const Map& map, std::vector<std::string>& errors) const;
+
     // Cantidad de zonas de type en el mapa.
     std::size_t count_zones(const Map& map, ZoneType type) const;
 

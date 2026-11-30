@@ -40,6 +40,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std
         crop_renderer(sprites),
         enemy_renderer(sprites),
         projectile_renderer(sprites),
+        trap_renderer(sprites),
         mineral_renderer(sprites),
         object_renderer(sprites),
         text(renderer, std::string(ASSETS_PATH) + "/game_fonts/pixelmix.ttf", 16),
@@ -135,6 +136,7 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
 
     if (zone != nullptr && zone->type() == ZoneType::DUNGEON) {
         mineral_renderer.collect(snapshot.minerals, zone_id, camera, drawables);
+        trap_renderer.collect(snapshot.traps, zone_id, camera, drawables);
         enemy_renderer.collect(snapshot.enemies, zone_id, camera, now, drawables);
         projectile_renderer.collect(snapshot.projectiles, zone_id, camera, drawables);
     }

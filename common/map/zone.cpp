@@ -37,7 +37,7 @@ const std::map<ZoneType, std::set<ZoneType>> CONNECTABLE_ZONES = {
 const Tile FALLBACK_TILE = default_tile_def();
 
 // Desplazamiento reservado para una celda que ningún objeto cubre.
-constexpr uint8_t NO_ANCHOR = 0xFF;
+const uint8_t NO_ANCHOR = 0xFF;
 
 Zone::Zone(uint16_t id, ZoneType type, uint8_t dungeon_level, uint16_t width, uint16_t height):
         zone_id(id),
