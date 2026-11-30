@@ -19,6 +19,21 @@ void MineralManager::spawn(Zone& zone, uint8_t room_level, const MineralCatalog&
         return;
     }
 
+    // Cada tipo sale segun su peso del catalogo (el carbon mucho mas que el oro).
+    // El peso va en la misma posicion que su tipo, asi que el orden no importa.
+    std::vector<uint32_t> weights;
+    weights.reserve(available.size());
+    uint32_t total_weight = 0;
+    for (const ItemType type: available) {
+        const auto data = catalog.get_data(type);
+        const uint32_t weight = data.has_value() ? data->spawn_weight : 0;
+        weights.push_back(weight);
+        total_weight += weight;
+    }
+    if (total_weight == 0) {
+        return;
+    }
+
     std::shuffle(candidates.begin(), candidates.end(), gen);
 
     const std::size_t spawn_total = std::min(static_cast<std::size_t>(count), candidates.size());
@@ -28,7 +43,7 @@ void MineralManager::spawn(Zone& zone, uint8_t room_level, const MineralCatalog&
         rock_tile_idx = zone.tile_index_of("rock");
     }
 
-    std::uniform_int_distribution<std::size_t> type_dist(0, available.size() - 1);
+    std::discrete_distribution<std::size_t> type_dist(weights.begin(), weights.end());
 
     for (std::size_t i = 0; i < spawn_total; ++i) {
         const TilePos pos = candidates[i];
