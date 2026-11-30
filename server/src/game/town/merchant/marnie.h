@@ -6,6 +6,7 @@
 #include <string>
 #include <unordered_map>
 
+#include "../../../config/economy_config.h"
 #include "../../farm/farm.h"
 #include "../../player.h"
 
@@ -14,6 +15,7 @@
 class Marnie: public Merchant {
 public:
     explicit Marnie(Farm& farm, MarketPricingPtr pricing = nullptr);
+    Marnie(Farm& farm, const EconomyConfig& economy, MarketPricingPtr pricing = nullptr);
 
     const std::string& get_name() const override;
 
@@ -32,9 +34,13 @@ public:
 private:
     Farm& farm;
     std::string merchant_name;
+    std::unordered_map<AnimalType, ItemPrices> animal_prices;
     std::unordered_map<std::string, MerchantCommandHandler> command_handlers;
 
     void register_handlers();
+
+    uint32_t buy_price_for(const AnimalData& animal) const;
+    uint32_t sell_price_for(const AnimalData& animal) const;
 
     const AnimalData* find_animal(const std::string& alias) const;
 

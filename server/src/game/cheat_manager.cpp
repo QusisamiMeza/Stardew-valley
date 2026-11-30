@@ -1,5 +1,8 @@
 #include "cheat_manager.h"
 
+#include <algorithm>
+#include <limits>
+
 #include "world.h"
 
 CheatManager::CheatManager(World& world): world(world), handlers() { register_handlers(); }
@@ -38,14 +41,20 @@ void CheatManager::handle(uint32_t client_id, const Cheat& cheat) {
 
 void CheatManager::handle_set_health(uint32_t client_id, int32_t value) {
     if (value >= 0) {
-        world.set_player_health(client_id, static_cast<uint16_t>(value));
+        world.set_player_health(client_id, clamp_vitality(value));
     }
 }
 
 void CheatManager::handle_set_energy(uint32_t client_id, int32_t value) {
     if (value >= 0) {
-        world.set_player_energy(client_id, static_cast<uint16_t>(value));
+        world.set_player_energy(client_id, clamp_vitality(value));
     }
+}
+
+uint16_t CheatManager::clamp_vitality(int32_t value) const {
+    // Sin el tope, el pasaje a uint16_t daria la vuelta: 65536 quedaria en 0.
+    const int32_t limit = std::numeric_limits<uint16_t>::max();
+    return static_cast<uint16_t>(std::min(value, limit));
 }
 
 void CheatManager::handle_add_gold(uint32_t client_id, int32_t value) {

@@ -6,16 +6,11 @@
 #include <utility>
 #include <vector>
 
-Clint::Clint(): Clint(nullptr) {}
-
-Clint::Clint(MarketPricingPtr pricing): Clint(MineralCatalog{}, std::move(pricing)) {}
-
-Clint::Clint(MineralCatalog catalog): Clint(std::move(catalog), nullptr) {}
-
-Clint::Clint(MineralCatalog catalog, MarketPricingPtr pricing):
+Clint::Clint(const EconomyConfig& economy, MarketPricingPtr pricing):
         Merchant(std::move(pricing)),
         merchant_name("clint"),
-        catalog(std::move(catalog)),
+        catalog(),
+        prices(economy.prices),
         command_handlers(),
         mineral_aliases() {
     register_handlers();
@@ -60,6 +55,14 @@ MerchantResult Clint::run_command(Player& player, const std::string& command_nam
     return it->second(player, arguments);
 }
 
+uint32_t Clint::sell_price_for(ItemType type) const {
+    const auto it = prices.find(type);
+    if (it == prices.end()) {
+        return 0;
+    }
+    return pricing()->sell_price(it->second.sell);
+}
+
 std::optional<ItemType> Clint::resolve_mineral_alias(const std::string& alias) const {
     const auto it = mineral_aliases.find(alias);
     if (it == mineral_aliases.end()) {
@@ -78,8 +81,7 @@ std::string Clint::handle_catalog_query(Player&, const std::string&) const {
         if (!data.has_value()) {
             continue;
         }
-        ss << "- " << data->name << ": pago " << pricing()->sell_price(data->sell_price)
-           << " de oro por unidad\n";
+        ss << "- " << data->name << ": pago " << sell_price_for(type) << " de oro por unidad\n";
     }
     return ss.str();
 }
@@ -123,7 +125,7 @@ MerchantResult Clint::sell(Player& player, const std::string& arguments) const {
     }
 
     player.remove_item(type, quantity);
-    const uint32_t unit_sell_price = pricing()->sell_price(data_opt->sell_price);
+    const uint32_t unit_sell_price = sell_price_for(type);
     const uint32_t total_earned = unit_sell_price * quantity;
     player.add_gold(total_earned);
 

@@ -35,6 +35,9 @@ private:
     void handle_complete_bundle(uint32_t client_id, int32_t value);
     void handle_complete_all_bundles(uint32_t client_id, int32_t value);
     void handle_advance_dungeon_level(uint32_t client_id, int32_t value);
+
+    // Lleva un valor no negativo del cheat al rango de vida/energia permitido.
+    uint16_t clamp_vitality(int32_t value) const;
 };
 
 #endif  // CHEAT_MANAGER_H

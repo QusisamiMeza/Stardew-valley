@@ -8,7 +8,7 @@
 #include "config/time_config.h"
 
 // Valores numericos parametrizables del juego. Los defaults son los que el
-// server tenia hardcodeados. Despues hay que hacer un GameConfigParser.
+// server tiene por defecto si no se sobreescriben desde un archivo .toml.
 struct GameConfig {
     SessionConfig session;
     TimeConfig time;

@@ -34,7 +34,7 @@ World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
             farm.configure_furniture_zone(zone);
         }
     }
-    dungeon.initialize(this->world_map);
+    dungeon.initialize(this->world_map, config.combat);
     register_action_handlers();
     register_tool_handlers();
 }

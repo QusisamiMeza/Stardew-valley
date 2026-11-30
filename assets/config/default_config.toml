@@ -1,0 +1,79 @@
+# Jugadores conectados a la vez en una partida. Conviene que no supere las
+# camas (2x3 celdas cada una) que entran en la casa del mapa.
+[session]
+max_players = 8
+
+# Que tan rapido pasa un dia: "slow" (20 minutos reales), "medium" (14) o "fast" (8).
+[time]
+day_speed = "medium"
+
+# Vida y energia iniciales, danio de la espada, velocidad (celdas por segundo)
+# y energia que cuesta usar una herramienta, cuidar un animal o hablar con un comerciante.
+[player]
+life = 100
+energy = 100
+sword_damage = 4
+speed = 3.5
+tool_energy_cost = 2
+animal_energy_cost = 2
+merchant_energy_cost = 2
+
+# Vida, danio por golpe y velocidad (celdas por segundo).
+# La calavera no puede morir: su vida no se usa.
+[enemies]
+skeleton = { life = 20, damage = 5, speed = 2.0 }
+orc = { life = 40, damage = 10, speed = 2.5 }
+male_vampire = { life = 70, damage = 15, speed = 2.0 }
+female_vampire = { life = 70, damage = 10, speed = 2.5 }
+skull = { life = 1, damage = 8, speed = 1.5 }
+
+# Danio por golpe, segundos que pasa activa e inactiva, y cada cuantos segundos
+# vuelve a daniar a quien sigue encima.
+[traps]
+damage = 5
+active_duration = 1.5
+inactive_duration = 5.0
+damage_interval = 0.5
+
+# buy: lo que paga el jugador. sell: lo que recibe el jugador.
+[prices]
+# Semillas
+strawberry_seed = { buy = 10 }
+green_onion_seed = { buy = 5 }
+potato_seed = { buy = 8 }
+pumpkin_seed = { buy = 20 }
+
+# Cultivos y productos animales
+strawberry = { sell = 25 }
+green_onion = { sell = 12 }
+potato = { sell = 18 }
+pumpkin = { sell = 50 }
+milk = { sell = 30 }
+egg = { sell = 3 }
+
+# Minerales
+coal = { sell = 10 }
+lapis = { sell = 40 }
+silver = { sell = 50 }
+gold = { sell = 80 }
+
+# Cofre y decoraciones
+chest = { buy = 50 }
+furniture_table = { buy = 60 }
+furniture_chair = { buy = 35 }
+furniture_lamp = { buy = 40 }
+furniture_rug = { buy = 55 }
+furniture_plant = { buy = 30 }
+furniture_painting = { buy = 70 }
+furniture_vase = { buy = 40 }
+furniture_box = { buy = 25 }
+furniture_sign = { buy = 30 }
+furniture_small_bench = { buy = 35 }
+furniture_decoration = { buy = 45 }
+furniture_shrub = { buy = 50 }
+furniture_statue = { buy = 90 }
+
+# Animales
+[animals]
+cow = { buy = 80, sell = 20 }
+hen = { buy = 20, sell = 5 }

@@ -42,7 +42,20 @@ std::optional<AnimalRequest> parse_request(const std::string& arguments) {
 }  // namespace
 
 Marnie::Marnie(Farm& farm, MarketPricingPtr pricing):
-        Merchant(std::move(pricing)), farm(farm), merchant_name("Marnie"), command_handlers() {
+        Merchant(std::move(pricing)),
+        farm(farm),
+        merchant_name("Marnie"),
+        animal_prices(),
+        command_handlers() {
+    register_handlers();
+}
+
+Marnie::Marnie(Farm& farm, const EconomyConfig& economy, MarketPricingPtr pricing):
+        Merchant(std::move(pricing)),
+        farm(farm),
+        merchant_name("Marnie"),
+        animal_prices(economy.animal_prices),
+        command_handlers() {
     register_handlers();
 }
 
@@ -76,6 +89,18 @@ MerchantResult Marnie::run_command(Player& player, const std::string& command_na
     return iterator->second(player, arguments);
 }
 
+uint32_t Marnie::buy_price_for(const AnimalData& animal) const {
+    const auto it = animal_prices.find(animal.type);
+    const uint32_t base = (it != animal_prices.end()) ? it->second.buy : animal.purchase_price;
+    return pricing()->buy_price(base);
+}
+
+uint32_t Marnie::sell_price_for(const AnimalData& animal) const {
+    const auto it = animal_prices.find(animal.type);
+    const uint32_t base = (it != animal_prices.end()) ? it->second.sell : animal.purchase_price;
+    return pricing()->sell_price(base);
+}
+
 const AnimalData* Marnie::find_animal(const std::string& alias) const {
     for (const AnimalData& animal: all_animals()) {
         const std::string name(animal.name);
@@ -91,15 +116,14 @@ std::string Marnie::catalog_text() const {
     stream << "Catalogo de animales de Marnie:\n";
 
     for (const AnimalData& animal: all_animals()) {
-        const uint32_t buy_price = pricing()->buy_price(animal.purchase_price);
+        const uint32_t buy_price = buy_price_for(animal);
         stream << "- " << animal.name << ": " << buy_price << " oro (max "
                << static_cast<uint32_t>(animal.max_per_farm) << ")\n";
     }
 
     stream << "\nCompra de animales (lo que pago):\n";
     for (const AnimalData& animal: all_animals()) {
-        stream << "- " << animal.name << ": " << pricing()->sell_price(animal.purchase_price)
-               << " oro\n";
+        stream << "- " << animal.name << ": " << sell_price_for(animal) << " oro\n";
     }
 
     return stream.str();
@@ -133,7 +157,7 @@ MerchantResult Marnie::buy(Player& player, const std::string& arguments) {
                               "No tenes espacio en la granja para esa cantidad de animales."};
     }
 
-    const uint32_t unit_cost = pricing()->buy_price(animal->purchase_price);
+    const uint32_t unit_cost = buy_price_for(*animal);
     const uint64_t total_cost = static_cast<uint64_t>(unit_cost) * request->quantity;
     if (static_cast<uint64_t>(player.get_gold()) < total_cost) {
         return MerchantResult{false, "No tenes suficiente oro."};
@@ -175,7 +199,7 @@ MerchantResult Marnie::sell(Player& player, const std::string& arguments) {
         farm.remove_animal(animal->type);
     }
 
-    const uint32_t unit_sell_price = pricing()->sell_price(animal->purchase_price);
+    const uint32_t unit_sell_price = sell_price_for(*animal);
     const uint64_t total = static_cast<uint64_t>(unit_sell_price) * request->quantity;
     player.add_gold(static_cast<uint32_t>(total));
 

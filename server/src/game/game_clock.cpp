@@ -2,19 +2,16 @@
 
 namespace {
 
-// TEMPORAL: para testear que el dia pase más rápido en lugar de 14 minutos, modificar.
-constexpr float TIME_SCALE = 1.0f;
-
 // Cuanto dura en tiempo real un dia completo. El del enunciado es el de MEDIUM.
 float real_seconds_per_day(DaySpeed speed) {
     switch (speed) {
         case DaySpeed::SLOW:
-            return 20.0f * 60.0f / TIME_SCALE;
+            return 20.0f * 60.0f;
         case DaySpeed::FAST:
-            return 8.0f * 60.0f / TIME_SCALE;
+            return 8.0f * 60.0f;
         case DaySpeed::MEDIUM:
         default:
-            return 14.0f * 60.0f / TIME_SCALE;
+            return 14.0f * 60.0f;
     }
 }
 

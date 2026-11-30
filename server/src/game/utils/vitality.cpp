@@ -1,6 +1,7 @@
 #include "vitality.h"
 
 #include <algorithm>
+#include <limits>
 
 uint16_t Vitality::get_health() const { return current_health; }
 uint16_t Vitality::get_max_health() const { return max_health; }
@@ -58,10 +59,16 @@ void Vitality::set_energy(uint16_t amount) {
 
 void Vitality::boost_max_stats(uint16_t percentage) {
     const uint32_t extra_health = (static_cast<uint32_t>(max_health) * percentage) / 100;
-    max_health += static_cast<uint16_t>(extra_health);
-    current_health += static_cast<uint16_t>(extra_health);
+    max_health = add_saturating(max_health, extra_health);
+    current_health = add_saturating(current_health, extra_health);
 
     const uint32_t extra_energy = (static_cast<uint32_t>(max_energy) * percentage) / 100;
-    max_energy += static_cast<uint16_t>(extra_energy);
-    current_energy += static_cast<uint16_t>(extra_energy);
+    max_energy = add_saturating(max_energy, extra_energy);
+    current_energy = add_saturating(current_energy, extra_energy);
+}
+
+uint16_t Vitality::add_saturating(uint16_t current, uint32_t amount) const {
+    const uint32_t limit = std::numeric_limits<uint16_t>::max();
+    const uint32_t total = static_cast<uint32_t>(current) + amount;
+    return static_cast<uint16_t>(std::min(total, limit));
 }
