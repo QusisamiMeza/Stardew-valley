@@ -38,6 +38,10 @@ void PortalCreator::add_portal(uint16_t origin_zone, int origin_row, int origin_
 
 void PortalCreator::end_portal_creation() { emit creation_ended(); }
 
+void PortalCreator::lock_zone_selection() { emit zone_selection_locked(true); }
+
+void PortalCreator::unlock_zone_selection() { emit zone_selection_locked(false); }
+
 bool PortalCreator::confirm_cancel_portal() { return dialogs.confirm_cancel_portal(); }
 
 void PortalCreator::show_message(const QString& title, const QString& text) {

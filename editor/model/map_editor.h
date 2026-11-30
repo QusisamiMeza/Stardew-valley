@@ -72,10 +72,8 @@ public:
     bool has_portal(int row, int col) const;
     bool has_wall(int row, int col) const;
     bool has_enemy_spawn(int row, int col) const;
+    bool has_entity(int row, int col) const;
     TrapRules trap_rules() const;
-    // Devuelve la Entidad de la celda, sin contar portales ni el spawn del jugador. Si no hay,
-    // devuelve nullptr.
-    const EntitySpawn* entity_at(int row, int col) const;
     bool can_create_portals() const;
     bool can_place_enemy_spawns() const;
     bool can_place_traps() const;
@@ -96,7 +94,11 @@ private:
     // Zona actual para modificarla desde los comandos
     Zone& edited_zone();
     void clear_overlapped(int row, int col, const Tile& tile);
-    void remove_trap(int row, int col, const std::string& label);
+    void remove_spikes(int row, int col);
+    void remove_flamethrower(int row, int col);
+    void remove_trap(int row, int col);
+    void remove_solid_entities(int row, int col);
+    const EntitySpawn* entity_at(int row, int col) const;
     bool is_dungeon_level() const;
     QString map_name_from_file(const QString& path) const;
 };

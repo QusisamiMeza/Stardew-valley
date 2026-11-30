@@ -23,31 +23,27 @@ void EditorDialogs::show_error(const QString& title, const QString& text) const 
     QMessageBox::critical(&parent, title, text);
 }
 
+void EditorDialogs::show_validation_errors(const std::vector<std::string>& errors) const {
+    QStringList details;
+    for (const std::string& error: errors) {
+        details << QString::fromStdString(error);
+    }
+
+    QMessageBox box(QMessageBox::Critical, "Mapa inválido",
+                    QString("El mapa tiene %1 errores y el juego no lo va a poder cargar.\n"
+                            "Corregilos antes de guardar.")
+                            .arg(errors.size()),
+                    QMessageBox::Ok, &parent);
+    box.setDetailedText(details.join("\n"));
+    box.exec();
+}
+
 bool EditorDialogs::confirm_cancel_portal() const {
     const QMessageBox::StandardButton response = QMessageBox::question(
             &parent, "Creación de Portal en curso", "¿Desea cancelar la creación del portal?",
             QMessageBox::Yes | QMessageBox::No);
 
     return response == QMessageBox::Yes;
-}
-
-// TODO: borrar esto y usar un QMessageBox con detalles, como en el validador de mapas
-bool EditorDialogs::confirm_invalid_save(const std::vector<std::string>& errors) const {
-    QStringList details;
-    for (const std::string& error: errors) {
-        details << QString::fromStdString(error);
-    }
-
-    QMessageBox box(QMessageBox::Warning, "Mapa inválido",
-                    QString("El mapa tiene %1 errores y el juego no lo va a poder cargar.\n"
-                            "Si se guarda en la carpeta de mapas del servidor, este no arranca.\n\n"
-                            "¿Guardar igual?")
-                            .arg(errors.size()),
-                    QMessageBox::Yes | QMessageBox::No, &parent);
-    box.setDetailedText(details.join("\n"));
-    box.setDefaultButton(QMessageBox::No);
-
-    return box.exec() == QMessageBox::Yes;
 }
 
 std::optional<uint16_t> EditorDialogs::choose_zone(const std::vector<const Zone*>& zones) const {

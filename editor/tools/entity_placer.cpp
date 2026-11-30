@@ -24,6 +24,16 @@ void EntityPlacer::place_entity(int row, int col) {
         return;
     }
 
+    place_on_free_cell(row, col);
+}
+
+void EntityPlacer::place_on_free_cell(int row, int col) {
+    if (!editor.is_walkable(row, col) || is_occupied(row, col)) {
+        dialogs.show_warning("Entidad",
+                             "Tiene que ir en una celda transitable y sin otra entidad.");
+        return;
+    }
+
     add_selected_entity(row, col);
 }
 
@@ -37,7 +47,7 @@ void EntityPlacer::place_trap(int row, int col) {
     const std::string label = editor.selected_asset()->info.entity->label.toStdString();
     if (label == TRAP_SPIKES_LABEL) {
         place_spikes(row, col);
-    } else if (label.starts_with(TRAP_FLAMETHROWER_LABEL)) {
+    } else if (is_flamethrower_label(label)) {
         place_flamethrower(row, col, label);
     }
 }
@@ -75,7 +85,7 @@ void EntityPlacer::place_flamethrower(int row, int col, const std::string& label
 
 bool EntityPlacer::is_occupied(int row, int col) const {
     return editor.has_portal(row, col) ||
-           (editor.entity_at(row, col) != nullptr && !editor.has_enemy_spawn(row, col));
+           (editor.has_entity(row, col) && !editor.has_enemy_spawn(row, col));
 }
 
 void EntityPlacer::add_selected_entity(int row, int col) {

@@ -6,7 +6,7 @@ EnemySpawnPlacer::EnemySpawnPlacer(MapEditor& editor): editor(editor) {}
 
 void EnemySpawnPlacer::place_enemy_spawn(int row, int col) {
     if (!editor.can_place_enemy_spawns() || !editor.is_walkable(row, col) ||
-        editor.entity_at(row, col) || editor.has_portal(row, col)) {
+        editor.has_entity(row, col) || editor.has_portal(row, col)) {
         return;
     }
 

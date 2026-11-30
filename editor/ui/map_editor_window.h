@@ -25,6 +25,7 @@ class QHBoxLayout;
 class QSpinBox;
 class QToolButton;
 class AssetsSet;
+class SelectedAssetPreview;
 
 class MapEditorWindow: public QMainWindow {
     Q_OBJECT
@@ -50,6 +51,7 @@ private:
     MapScene* map_scene;
     QGraphicsView* view;
     AssetsSet* assets_set;
+    SelectedAssetPreview* selected_asset_preview;
     QSpinBox* width_spin;
     QSpinBox* height_spin;
     EditorDialogs dialogs;

@@ -2,7 +2,8 @@
 
 #include "tools/map_painter.h"
 
-EraserTool::EraserTool(MapScene& scene, MapPainter& painter): AreaTool(scene), painter(painter) {}
+EraserTool::EraserTool(MapScene& scene, MapPainter& painter):
+        AreaTool(scene, painter), painter(painter) {}
 
 void EraserTool::apply(int row, int col) { painter.clear_cell(row, col); }
 

@@ -26,6 +26,7 @@
 #include "tools/eraser_tool.h"
 #include "tools/portal_tool.h"
 #include "ui/assets_set.h"
+#include "ui/selected_asset_preview.h"
 #include "ui/world_image_exporter.h"
 #include "ui/zone_names.h"
 
@@ -116,6 +117,9 @@ void MapEditorWindow::connect_portal_creator() {
 
     connect(&portal_creator, &PortalCreator::creation_ended, this,
             [this]() { findChild<QButtonGroup*>()->checkedButton()->click(); });
+
+    connect(&portal_creator, &PortalCreator::zone_selection_locked, this,
+            [this](bool locked) { findChild<QComboBox*>()->setEnabled(!locked); });
 }
 
 QWidget* MapEditorWindow::create_top_toolbar() {
@@ -253,6 +257,14 @@ void MapEditorWindow::create_assets_set() {
     auto* layout = new QVBoxLayout(panel);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(create_mode_toolbar());
+
+    selected_asset_preview = new SelectedAssetPreview(panel);
+    connect(assets_set, &AssetsSet::asset_selected, selected_asset_preview,
+            [this](const QString&, const QPixmap& pixmap, const AssetInfo&) {
+                selected_asset_preview->show_asset(pixmap);
+            });
+    layout->addWidget(selected_asset_preview);
+
     layout->addWidget(new QLabel("Assets", panel));
     layout->addWidget(assets_set);
 
@@ -286,6 +298,7 @@ void MapEditorWindow::select_zone(uint16_t zone_id) {
     }
 
     assets_set->show_zone_assets(zone.type());
+    selected_asset_preview->clear();
 }
 
 void MapEditorWindow::on_resize_clicked() {
@@ -295,7 +308,8 @@ void MapEditorWindow::on_resize_clicked() {
 void MapEditorWindow::on_save_clicked() {
     editor.complete_dungeon_portals();
     const std::vector<std::string> errors = editor.validation_errors();
-    if (!errors.empty() && !dialogs.confirm_invalid_save(errors)) {
+    if (!errors.empty()) {
+        dialogs.show_validation_errors(errors);
         return;
     }
 

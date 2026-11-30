@@ -41,7 +41,7 @@ const QList<QPair<QString, AssetInfo>> ASSETS_INFO = {
         {"community_center/objects", {Collision::CELL, TileLayer::FOREGROUND}},
         {"community_center/decoration", {Collision::NONE, TileLayer::DECORATION}},
         {"community_center/bundles",
-         {Collision::CELL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BUNDLE, ""}}},
+         {Collision::FULL, TileLayer::FOREGROUND, EntityInfo{EntityKind::BUNDLE, ""}}},
 };
 
 AssetInfo get_asset_info(const QString& asset_type) {
