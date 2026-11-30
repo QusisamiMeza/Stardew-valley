@@ -108,5 +108,7 @@ add_executable(client
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
 
-target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_SOURCE_DIR}/assets" MAPS_PATH="${CMAKE_SOURCE_DIR}/assets/maps" QT_NO_KEYWORDS)
+target_compile_definitions(client PRIVATE ASSETS_PATH="${STARDEW_ASSETS_DIR}" MAPS_PATH="${STARDEW_ASSETS_DIR}/maps" QT_NO_KEYWORDS)
+
+install(PROGRAMS $<TARGET_FILE:client> DESTINATION bin RENAME stardew-valley-client)
 

@@ -2,13 +2,42 @@
 
 ## Instalación
 
-Dependencias del sistema (Ubuntu/Debian):
+El instalador (Ubuntu/Debian) instala las dependencias del sistema, compila el
+proyecto, corre los tests unitarios e instala el juego:
 
 ```zsh
-bash install.sh
+./install.sh
 ```
 
-Hooks de pre-commit
+| Qué | Dónde |
+|---|---|
+| Binarios (`stardew-valley-server`, `stardew-valley-client`, `stardew-valley-editor`) | `~/.local/bin` |
+| Assets (sprites, audio, mapas, `collision.toml`) | `~/.local/share/stardew-valley` |
+| Configuración del juego (`default_config.toml`) | `~/.config/stardew-valley` |
+
+Si los tests fallan, no se instala nada. La compilación del instalador usa
+`build-install/`, separada del `build/` de desarrollo.
+
+Los binarios instalados leen y guardan mapas en `~/.local/share/stardew-valley/maps`;
+los compilados en `build/` usan `assets/` del repositorio (se puede cambiar con
+`-DSTARDEW_ASSETS_DIR=...` y `-DSTARDEW_CONFIG_DIR=...` al configurar CMake).
+
+```zsh
+stardew-valley-server 8080
+stardew-valley-client localhost 8080
+stardew-valley-editor
+```
+
+Para desinstalar (borra binarios, assets —incluidos los mapas creados con el
+editor instalado—, configuración y `build-install/`; no toca `build/` ni las
+dependencias del sistema):
+
+```zsh
+./uninstall.sh      # pide confirmación
+./uninstall.sh -y   # sin confirmación
+```
+
+### Hooks de pre-commit
 
 ```zsh
 pipx install pre-commit   # o: pip install --user pre-commit
@@ -27,12 +56,13 @@ cmake --build build
 Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
 
 ```zsh
-./build/server/server <puerto> [dir_de_mapas] [dir_de_saves]
-# ej: ./build/server/server 8080 assets/maps saves
+./build/server/server <puerto> [dir_de_mapas] [dir_de_saves] [archivo_de_config]
+# ej: ./build/server/server 8080 assets/maps saves assets/config/default_config.toml
 ```
 
-Si se omite el directorio de mapas se usa `assets/maps` (relativo a donde se
-ejecute el servidor). El server valida todos los `.toml` al arrancar y no
+Si se omite el directorio de mapas se usa `<STARDEW_ASSETS_DIR>/maps`, y si se
+omite el archivo de config se usa `<STARDEW_CONFIG_DIR>/default_config.toml`
+(en desarrollo, `assets/maps` y `assets/config` del repositorio). El server valida todos los `.toml` al arrancar y no
 levanta si el directorio esta mal o falta el mapa por defecto. Si se omite el
 directorio de saves se usa `saves` (relativo al cwd); pasar `""` desactiva la
 persistencia.

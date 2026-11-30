@@ -10,6 +10,11 @@ option(BUILD_TESTS "Build test suite" ON)
 option(BUILD_GAME "Enable / disable game program." ON)
 option(BUILD_EDITOR "Enable / disable editor program." ON)
 
+# Rutas que leen los binarios. Por defecto apuntan al árbol de fuentes (desarrollo);
+# install.sh las redirige a ~/.local/share/stardew-valley y ~/.config/stardew-valley.
+set(STARDEW_ASSETS_DIR "${CMAKE_SOURCE_DIR}/assets" CACHE PATH "Directorio de assets")
+set(STARDEW_CONFIG_DIR "${CMAKE_SOURCE_DIR}/assets/config" CACHE PATH "Directorio de configuración")
+
 # Dependencias de terceros (toml++, ...)
 include(cmake/tomlplusplus.cmake)
 
@@ -33,3 +38,9 @@ if(BUILD_EDITOR)
     add_executable(stardew_editor)
     add_subdirectory(editor)
 endif()
+
+# Assets (imágenes, audio, mapas, collision.toml) a <prefix>/share/stardew-valley;
+# el archivo de configuración del juego va aparte, a STARDEW_CONFIG_DIR.
+install(DIRECTORY assets/ DESTINATION share/stardew-valley
+        PATTERN "default_config.toml" EXCLUDE)
+install(FILES assets/config/default_config.toml DESTINATION ${STARDEW_CONFIG_DIR})
