@@ -104,6 +104,7 @@ private:
 
     void load_spawn_hints_from_zone(const Zone& zone);
     void load_chests_from_zone(const Zone& zone);
+    uint16_t random_chest_gold_reward();
     DungeonChest* find_chest_at(TilePos tile);
 
     bool is_tile_occupied(const Zone& zone, TilePos tile) const;

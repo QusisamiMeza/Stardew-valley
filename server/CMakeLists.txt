@@ -78,8 +78,6 @@ add_library(server_core STATIC
     src/persistence/save_serializer.cpp
 )
 
-add_compile_definitions(DEFAULT_MAPS_DIR="${CMAKE_INSTALL_PREFIX}/share/stardew/maps")
-
 target_include_directories(server_core PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/src
 )
@@ -88,3 +86,8 @@ target_link_libraries(server_core PUBLIC stardew_common pthread)
 
 add_executable(server src/main.cpp)
 target_link_libraries(server PRIVATE server_core)
+target_compile_definitions(server PRIVATE
+    DEFAULT_MAPS_DIR="${STARDEW_ASSETS_DIR}/maps"
+    DEFAULT_CONFIG_PATH="${STARDEW_CONFIG_DIR}/default_config.toml")
+
+install(PROGRAMS $<TARGET_FILE:server> DESTINATION bin RENAME stardew-valley-server COMPONENT binaries)

@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../../../../common/protocol/protocol_enums.h"
+#include "../../../../../common/protocol/protocol_enums.h"
 #include "../../../config/economy_config.h"
 #include "../../dungeon/mineral_catalog.h"
 #include "../../player.h"
