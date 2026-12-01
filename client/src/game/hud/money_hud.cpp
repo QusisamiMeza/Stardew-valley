@@ -4,6 +4,7 @@
 #include <string>
 
 #include "../../constants.h"
+#include "../render/style.h"
 
 namespace {
 constexpr float SCALE = HUD_CLOCK_SCALE;
@@ -16,7 +17,6 @@ constexpr int SLOT_HEIGHT = 8;
 
 constexpr uint32_t MAX_GOLD = 99999999;
 
-constexpr SDL_Color TEXT_COLOR{60, 30, 10, 255};
 
 int scaled(int value) { return static_cast<int>(value * SCALE); }
 }  // namespace
@@ -37,6 +37,6 @@ void MoneyHud::draw(SDL2pp::Renderer& renderer, int x, int y, uint32_t gold) con
         const int slot_x = x + scaled(SLOT_FIRST_X + slot * SLOT_PITCH);
         const int text_x = slot_x + (scaled(SLOT_PITCH) - text.width_of(digit)) / 2;
         const int text_y = y + scaled(SLOT_Y) + (scaled(SLOT_HEIGHT) - text.height()) / 2;
-        text.draw(digit, text_x, text_y, TEXT_COLOR);
+        text.draw(digit, text_x, text_y, style::BROWN);
     }
 }

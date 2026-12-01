@@ -7,13 +7,13 @@
 
 #include "game_types.h"
 
-// Estado del modo regalo
 class GiftPrompt {
 public:
     void open(uint32_t target_id);
     void close();
     bool is_active() const;
     std::optional<uint32_t> target() const;
+    // Cierra si el destinatario ya no está en la zona; true si cerró
     bool close_if_target_left(const std::vector<PlayerSnapshot>& players, uint16_t zone_id);
 
 private:

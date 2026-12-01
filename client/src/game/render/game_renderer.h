@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <SDL2pp/SDL2pp.hh>
 
@@ -12,6 +13,7 @@
 #include "../community_center/bundle_panel.h"
 #include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
+#include "../local_player.h"
 #include "../settings/settings_menu.h"
 #include "../sprites/player_sprite.h"
 #include "../sprites/texture_manager.h"
@@ -85,7 +87,7 @@ private:
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
     DayNightOverlay day_night;
-    uint32_t local_player_id;
+    LocalPlayer local_player;
     Camera camera;
     const Map& map;
     SettingsMenu settings_menu;
@@ -100,8 +102,16 @@ private:
     WorldMapPanel world_map_panel;
     DeathScreen death_screen;
 
-    std::optional<PlayerSnapshot> local_player(const WorldSnapshot& snapshot) const;
     void draw_player_names(const WorldSnapshot& snapshot, uint16_t zone_id);
+    void draw_world(const WorldSnapshot& snapshot, const Zone* zone, uint16_t zone_id,
+                    uint32_t now);
+    void collect_players(const WorldSnapshot& snapshot, uint16_t zone_id, uint32_t now,
+                         std::vector<Drawable>& drawables, std::vector<Drawable>& overlays);
+    void collect_zone_specific(const WorldSnapshot& snapshot, const Zone& zone, uint32_t now,
+                               std::vector<Drawable>& drawables, std::vector<Drawable>& overlays);
+    void draw_ui(const WorldSnapshot& snapshot, const Inventory& inventory,
+                 const CommunityCenterStatus& community, const std::optional<PlayerSnapshot>& me,
+                 const Zone* zone, uint32_t now);
 };
 
 #endif

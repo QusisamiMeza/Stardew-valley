@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "../../constants.h"
+#include "../render/style.h"
 
 namespace {
 
@@ -27,7 +28,6 @@ constexpr int HAND_PIVOT_Y = 17;
 constexpr double HAND_START_DEG = 180.0;
 constexpr double HAND_SWEEP_DEG = 180.0;
 
-constexpr SDL_Color TEXT_COLOR{60, 30, 10, 255};
 
 int scaled(int value) { return static_cast<int>(value * HUD_CLOCK_SCALE); }
 }  // namespace
@@ -85,5 +85,5 @@ void ClockHud::draw_centered(const std::string& label, const SDL2pp::Rect& band,
     const int band_y = y + scaled(band.y);
     const int text_x = band_x + (scaled(band.w) - text.width_of(label)) / 2;
     const int text_y = band_y + (scaled(band.h) - text.height()) / 2;
-    text.draw(label, text_x, text_y, TEXT_COLOR);
+    text.draw(label, text_x, text_y, style::BROWN);
 }

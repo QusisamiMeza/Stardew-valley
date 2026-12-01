@@ -7,6 +7,7 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
+#include "../local_player.h"
 #include "map/map.h"
 #include "messages/game_events.h"
 #include "messages/world_snapshot.h"
@@ -35,14 +36,13 @@ private:
     SoundCatalog catalog;
     MusicPlayer music;
     const Map& map;
-    uint32_t local_player_id;
+    LocalPlayer local_player;
     std::optional<uint32_t> last_tick;
     std::optional<PlayerSnapshot> last_snapshot;
     bool steps_playing = false;
     int current_music_level = 0;
     int current_sound_effects_level = 0;
 
-    std::optional<PlayerSnapshot> find_snapshot(const WorldSnapshot& snapshot) const;
     void update_music(const PlayerSnapshot& now);
     void update_effects(const PlayerSnapshot& before, const PlayerSnapshot& now);
     void update_steps(const PlayerSnapshot& before, const PlayerSnapshot& now);

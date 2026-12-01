@@ -21,6 +21,12 @@ private:
 
     bool handle_open(const SDL_Event& event);
     bool try_open(const SDL_Event& event);
+
+    // true si el click cayó en algún elemento del menú
+    bool handle_click(int x, int y);
+
+    // true si el click cayó en un + o un - de volumen
+    bool change_volume(int x, int y);
 };
 
 #endif  // SETTINGS_INPUT_H

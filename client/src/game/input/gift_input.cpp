@@ -2,7 +2,8 @@
 
 #include <string>
 
-#include "../../constants.h"
+#include "action_factory.h"
+#include "sdl_event.h"
 
 GiftInput::GiftInput(ClientNetwork& network, GameRenderer& renderer, const WorldSnapshot& snapshot,
                      const Inventory& inventory):
@@ -16,10 +17,11 @@ bool GiftInput::handle_event(const SDL_Event& event) {
 }
 
 bool GiftInput::try_start(const SDL_Event& event) {
-    if (event.type != SDL_MOUSEBUTTONDOWN || event.button.button != SDL_BUTTON_LEFT) {
+    const SdlEvent e(event);
+    if (!e.is_left_click()) {
         return false;
     }
-    const WorldPoint point = renderer.get_camera().screen_to_world(event.button.x, event.button.y);
+    const WorldPoint point = renderer.get_camera().screen_to_world(e.x(), e.y());
     const std::optional<uint32_t> target = renderer.player_at(snapshot, point);
     if (!target) {
         return false;
@@ -30,7 +32,8 @@ bool GiftInput::try_start(const SDL_Event& event) {
 }
 
 bool GiftInput::handle_choosing(const SDL_Event& event) {
-    if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE) {
+    const SdlEvent e(event);
+    if (e.is_key_press(SDLK_ESCAPE)) {
         renderer.gift().close();
         notify("Regalo cancelado.");
         return true;
@@ -50,16 +53,8 @@ bool GiftInput::handle_choosing(const SDL_Event& event) {
 }
 
 void GiftInput::send_gift(uint8_t slot, uint32_t target_id) {
-    network.send_action(Action{.type = ActionType::SELECT_SLOT,
-                               .target_x = 0.0f,
-                               .target_y = 0.0f,
-                               .target_entity_id = 0,
-                               .item_slot = slot});
-    network.send_action(Action{.type = ActionType::GIVE_GIFT,
-                               .target_x = 0.0f,
-                               .target_y = 0.0f,
-                               .target_entity_id = target_id,
-                               .item_slot = slot});
+    network.send_action(ActionFactory::select_slot(slot));
+    network.send_action(ActionFactory::give_gift(slot, target_id));
 }
 
 void GiftInput::notify(const std::string& text) {

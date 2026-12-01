@@ -3,7 +3,6 @@
 
 #include <functional>
 #include <map>
-#include <optional>
 
 #include "../../network/client_network.h"
 #include "../chat/chat_box.h"

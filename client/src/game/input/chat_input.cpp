@@ -2,9 +2,7 @@
 
 #include <string>
 
-namespace {
-bool is_enter(SDL_Keycode key) { return key == SDLK_RETURN || key == SDLK_KP_ENTER; }
-}  // namespace
+#include "sdl_event.h"
 
 ChatInput::ChatInput(ClientNetwork& network, ChatBox& chat): network(network), chat(chat) {
     key_handlers[SDLK_RETURN] = [this]() { submit(); };
@@ -46,7 +44,8 @@ bool ChatInput::handle_event(const SDL_Event& event) {
 }
 
 bool ChatInput::try_open(const SDL_Event& event) {
-    if (event.type != SDL_KEYDOWN || event.key.repeat || !is_enter(event.key.keysym.sym)) {
+    const SdlEvent e(event);
+    if (!e.is_key_press(SDLK_RETURN) && !e.is_key_press(SDLK_KP_ENTER)) {
         return false;
     }
     chat.open();

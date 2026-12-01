@@ -1,11 +1,7 @@
 #include "chest_input.h"
 
-#include <unordered_set>
-
-namespace {
-const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTINPUT,
-                                              SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
-}  // namespace
+#include "action_factory.h"
+#include "sdl_event.h"
 
 ChestInput::ChestInput(ClientNetwork& network, const GameRenderer& renderer,
                        const WorldSnapshot& snapshot, const Inventory& inventory,
@@ -23,28 +19,23 @@ bool ChestInput::handle_event(const SDL_Event& event) {
 bool ChestInput::captures_keyboard() const { return panel.is_open(); }
 
 bool ChestInput::try_open(const SDL_Event& event) {
-    if (event.type != SDL_MOUSEBUTTONDOWN || event.button.button != SDL_BUTTON_LEFT) {
+    const SdlEvent e(event);
+    if (!e.is_left_click()) {
         return false;
     }
 
-    const WorldPoint target = renderer.get_camera().screen_to_world(event.button.x, event.button.y);
+    const WorldPoint target = renderer.get_camera().screen_to_world(e.x(), e.y());
     if (!renderer.is_chest_at(snapshot, target)) {
         return false;
     }
 
-    network.send_action(Action{.type = ActionType::INTERACT,
-                               .target_x = target.x,
-                               .target_y = target.y,
-                               .target_entity_id = 0,
-                               .item_slot = 0});
+    network.send_action(ActionFactory::interact(target));
     return true;
 }
 
 bool ChestInput::handle_open(const SDL_Event& event) {
-    const bool left_click =
-            event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT;
-    const bool escape = event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_ESCAPE;
-    if (escape || (left_click && panel.hit_close(event.button.x, event.button.y))) {
+    const SdlEvent e(event);
+    if (e.is_key_down(SDLK_ESCAPE) || (e.is_left_click() && panel.hit_close(e.x(), e.y()))) {
         panel.close();
         return true;
     }
@@ -54,21 +45,15 @@ bool ChestInput::handle_open(const SDL_Event& event) {
         return true;
     }
 
-    if (left_click) {
-        if (const std::optional<uint8_t> chest_slot =
-                    panel.slot_at(event.button.x, event.button.y)) {
+    if (e.is_left_click()) {
+        if (const std::optional<uint8_t> chest_slot = panel.slot_at(e.x(), e.y())) {
             send_transfer(ActionType::WITHDRAW_ITEM, *chest_slot);
             return true;
         }
     }
-    return SWALLOWED.count(event.type) > 0;
+    return e.is_ui_input();
 }
 
 void ChestInput::send_transfer(ActionType type, uint8_t slot) {
-    const WorldPoint chest = panel.chest_position();
-    network.send_action(Action{.type = type,
-                               .target_x = chest.x,
-                               .target_y = chest.y,
-                               .target_entity_id = 0,
-                               .item_slot = slot});
+    network.send_action(ActionFactory::transfer(type, panel.chest_position(), slot));
 }

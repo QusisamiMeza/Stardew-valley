@@ -7,18 +7,19 @@
 
 #include "../../constants.h"
 
+#include "style.h"
+
 namespace {
 constexpr int ICON_SCALE = 2;
 constexpr int SLOT_ART_PX = 15;
 constexpr SDL_Color TEXT_COLOR{85, 45, 15, 255};
 constexpr int TEXT_PAD_PX = 3;
-constexpr Uint8 NORMAL = 255;
 
 void copy_shaded(SDL2pp::Renderer& renderer, const Layer& layer, const SDL2pp::Rect& dst,
                  Uint8 shade) {
     layer.texture->SetColorMod(shade, shade, shade);
     renderer.Copy(*layer.texture, layer.src, dst);
-    layer.texture->SetColorMod(NORMAL, NORMAL, NORMAL);
+    layer.texture->SetColorMod(style::NO_SHADE, style::NO_SHADE, style::NO_SHADE);
 }
 
 const std::unordered_map<ItemType, std::string> ITEM_ICON{

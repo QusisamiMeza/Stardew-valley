@@ -1,6 +1,5 @@
 #include "map_player_painter.h"
 
-#include <algorithm>
 #include <map>
 #include <utility>
 

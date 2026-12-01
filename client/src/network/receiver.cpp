@@ -54,7 +54,7 @@ void ReceiverThread::run() {
                 break;
             }
             it->second();
-        } catch (const std::exception& e) {
+        } catch (const std::exception&) {
             break;
         }
     }

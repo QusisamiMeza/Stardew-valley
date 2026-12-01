@@ -9,6 +9,7 @@
 #include <SDL2pp/SDL2pp.hh>
 
 #include "../render/close_button.h"
+#include "../render/menu_button.h"
 #include "../render/nine_slice.h"
 #include "../render/text_renderer.h"
 #include "messages/community_center_status.h"
@@ -49,19 +50,23 @@ private:
     };
 
     NineSlice frame;
-    NineSlice button_frame;
+    NineSlice field_frame;
     SDL2pp::Texture& minus_icon;
     SDL2pp::Texture& plus_icon;
     TextRenderer& text;
     std::optional<BundleType> opened;
     std::map<ItemType, uint32_t> selected;
     std::vector<ItemControl> controls;
-    SDL2pp::Rect donate_button;
     std::string gold_draft;
     CloseButton close_button;
+    MenuButton donate_button;
     bool gold_field_shown = false;
 
     std::vector<Row> rows_of(const BundleStatus& bundle) const;
+    // Devuelve la y donde terminan las filas
+    int draw_rows(const std::vector<Row>& rows, const SDL2pp::Rect& area, int first_row_y);
+    // Devuelve la y donde termina el campo
+    int draw_gold_field(SDL2pp::Renderer& renderer, const SDL2pp::Rect& area, int top);
     void draw_controls(SDL2pp::Renderer& renderer, const BundleStatus& bundle,
                        const SDL2pp::Rect& area, int first_row_y);
 };
