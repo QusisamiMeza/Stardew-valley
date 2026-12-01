@@ -41,7 +41,7 @@ private:
     // Verifica que los identificadores de las zonas sean únicos.
     void check_unique_zone_ids(const Map& map, std::vector<std::string>& errors) const;
 
-    // Verifica que el mapa tenga la granja.
+    // Verifica que el mapa tenga la granja, con un único punto de aparición del jugador.
     void check_farm(const Map& map, std::vector<std::string>& errors) const;
 
     // Verifica que el mapa tenga el pueblo, con sus comerciantes.
