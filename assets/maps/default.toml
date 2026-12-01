@@ -1,0 +1,1634 @@
+# Mapa de ejemplo del juego. Formato:
+# - name: nombre del mapa.
+# - [[palette]]: los tipos de tile del mapa. Cada uno declara el char (2
+#   caracteres) con el que aparece en la grilla, su id, la capa (ground/wall/decoration/object), si
+#   bloquea el paso (solid) y que sprite lo dibuja (asset_path). Agregar un
+#   tile nuevo es agregar una entrada aca: no hay que recompilar el server.
+#   Si 'layer' se omite queda en 'ground'. Si 'solid' se omite queda en false.
+#   Si 'asset_path' se omite queda vacío. Los objetos pueden declarar su
+#   huella (footprint_w/footprint_h, celdas que bloquean); si se omite es 1x1.
+# - [[zones]]: una seccion por zona (escena). Cada zona declara id unico,
+#   tipo (farm/town/dungeon), dimensiones y dos grillas como filas de chars,
+#   2 por celda: 'ground' (fondo, obligatoria) y 'objects' (opcional, '  ' es
+#   celda vacia). Tambien pueden declarar 'walls' y 'decorations' (opcionales).
+#   En 'objects' solo se escribe el ancla (celda superior izquierda) de cada
+#   objeto; las demas celdas de su huella van vacias.
+# - [[zones.entities]]: aparicion (spawn), portal y NPC. Los
+#   portales llevan target_zone/target_x/target_y y los NPC su asset_path.
+name = "Valle por defecto"
+
+# ---------------------------------------------------------------------------
+# Paleta de tiles: pasto, tierra, camino, arena, agua, piso, pared, roca,
+# arbol, reja y la pared de la mazmorra (de los lanzallamas).
+# ---------------------------------------------------------------------------
+[[palette]]
+char = '..'
+id = "grass"
+layer = "ground"
+solid = false
+asset_path = "ground/ground1.png"
+
+[[palette]]
+char = ',,'
+id = "dirt"
+layer = "ground"
+solid = false
+asset_path = "town/ground/23.png"
+
+[[palette]]
+char = '--'
+id = "path"
+layer = "ground"
+solid = false
+asset_path = "town/ground/1.png"
+
+[[palette]]
+char = 'ss'
+id = "sand"
+layer = "ground"
+solid = false
+asset_path = "ground/ground2.png"
+
+[[palette]]
+char = '~~'
+id = "water"
+layer = "ground"
+solid = true
+asset_path = "ground/ground30.png"
+
+[[palette]]
+char = '=='
+id = "floor"
+layer = "ground"
+solid = false
+asset_path = "town/ground/20.png"
+
+[[palette]]
+char = '##'
+id = "wall"
+layer = "object"
+solid = true
+asset_path = "town/objects/shrub_1.png"
+
+[[palette]]
+char = '**'
+id = "rock"
+layer = "object"
+solid = true
+asset_path = "farm/objects/rock.png"
+
+[[palette]]
+char = 'TT'
+id = "tree"
+layer = "object"
+solid = true
+asset_path = "farm/objects/arbol_1.png"
+
+[[palette]]
+char = 'FF'
+id = "fence"
+layer = "object"
+solid = true
+asset_path = "town/objects/fence_1.png"
+
+[[palette]]
+char = 'WW'
+id = "dungeon_wall"
+layer = "wall"
+solid = true
+asset_path = "dungeon/wall/wall1.png"
+
+# ---------------------------------------------------------------------------
+# Granja: contiene el punto de aparicion y las entradas a la casa y al granero.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 0
+type = "farm"
+width = 16
+height = 16
+ground = [
+  "................................",
+  "................................",
+  "................................",
+  "......~~~~......................",
+  "......~~~~..........----------..",
+  "................................",
+  "................................",
+  "................................",
+  "..----------------..............",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+  "................................",
+]
+objects = [
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TT                            TT",
+  "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+]
+
+[[zones.entities]]
+kind = "spawn"
+label = "player"
+x = 8.5
+y = 8.5
+
+[[zones.entities]]
+kind = "portal"
+x = 8.5
+y = 14.0
+target_zone = 3
+target_x = 6.5
+target_y = 2.5
+
+# Entrada al granero
+[[zones.entities]]
+kind = "portal"
+x = 12.5
+y = 6.5
+target_zone = 2
+target_x = 3.5
+target_y = 3.5
+
+# Entrada a la casa
+[[zones.entities]]
+kind = "portal"
+x = 5.5
+y = 5.5
+target_zone = 1
+target_x = 3.5
+target_y = 4.5
+
+# ---------------------------------------------------------------------------
+# Casa: interior de la cabaña con la cama del jugador. Solo se conecta con la granja.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 1
+type = "house"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 0
+target_x = 5.5
+target_y = 6.5
+
+# ---------------------------------------------------------------------------
+# Granero: donde viven los animales. Solo se conecta con la granja.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 2
+type = "barn"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 0
+target_x = 12.5
+target_y = 7.5
+
+# ---------------------------------------------------------------------------
+# Pueblo: mercado (NPCs) y edificio del centro comunitario (bloque de paredes).
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 3
+type = "town"
+width = 12
+height = 12
+ground = [
+  "........................",
+  "........................",
+  "..--................--..",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+  "........................",
+]
+objects = [
+  "########################",
+  "##                    ##",
+  "##                    ##",
+  "##    ########        ##",
+  "##    ########        ##",
+  "##                    ##",
+  "##                    ##",
+  "##                    ##",
+  "##                    ##",
+  "##                    ##",
+  "##                    ##",
+  "########################",
+]
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 2.5
+target_zone = 0
+target_x = 8.5
+target_y = 13.5
+
+[[zones.entities]]
+kind = "portal"
+x = 6.5
+y = 10.5
+target_zone = 5
+target_x = 2.5
+target_y = 1.5
+
+[[zones.entities]]
+kind = "npc"
+label = "pierre"
+x = 3.5
+y = 7.5
+asset_path = "town/NPCs/NPC_Pierre.png"
+
+[[zones.entities]]
+kind = "npc"
+label = "clint"
+x = 8.5
+y = 7.5
+asset_path = "town/NPCs/NPC_Clint.png"
+
+[[zones.entities]]
+kind = "npc"
+label = "marnie"
+x = 3.5
+y = 9.5
+asset_path = "town/NPCs/NPC_Marnie.png"
+
+[[zones.entities]]
+kind = "npc"
+label = "robin"
+x = 8.5
+y = 9.5
+asset_path = "town/NPCs/NPC_Robin.png"
+
+# Entrada al centro comunitario (base del edificio)
+[[zones.entities]]
+kind = "portal"
+x = 4.5
+y = 4.5
+target_zone = 4
+target_x = 3.5
+target_y = 5.5
+
+# ---------------------------------------------------------------------------
+# Centro comunitario: los 5 sets del juego. Solo se conecta con el pueblo.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 4
+type = "community_center"
+width = 8
+height = 8
+ground = [
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+  "================",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+# Salida al pueblo
+[[zones.entities]]
+kind = "portal"
+x = 3.5
+y = 6.5
+target_zone = 3
+target_x = 4.5
+target_y = 5.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "crops"
+asset_path = "community_center/bundles/crops.png"
+x = 1.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "metals"
+asset_path = "community_center/bundles/metals.png"
+x = 2.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "animal_products"
+asset_path = "community_center/bundles/animal_products.png"
+x = 3.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "combat"
+asset_path = "community_center/bundles/combat.png"
+x = 4.5
+y = 2.5
+
+[[zones.entities]]
+kind = "bundle"
+label = "money"
+asset_path = "community_center/bundles/money.png"
+x = 5.5
+y = 2.5
+
+# ---------------------------------------------------------------------------
+# Entrada a la mazmorra (nivel 0): sin enemigos. Sale al pueblo y lleva al nivel 1.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 5
+type = "dungeon"
+level = 0
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "################",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+
+# Salida al pueblo
+[[zones.entities]]
+kind = "portal"
+x = 1.5
+y = 1.5
+target_zone = 3
+target_x = 6.5
+target_y = 9.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 6
+target_x = 1.5
+target_y = 2.5
+
+# ---------------------------------------------------------------------------
+# Mazmorra: 10 niveles encadenados por portales. Se entra por la entrada (nivel 0,
+# zona anterior). Cada nivel tiene un portal next al siguiente y uno exit a la entrada.
+# Nivel 1
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 6
+type = "dungeon"
+level = 1
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 7
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 2
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 7
+type = "dungeon"
+level = 2
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 8
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 3
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 8
+type = "dungeon"
+level = 3
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 9
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 4
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 9
+type = "dungeon"
+level = 4
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 10
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 5
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 10
+type = "dungeon"
+level = 5
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 11
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 6
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 11
+type = "dungeon"
+level = 6
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 12
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 7
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 12
+type = "dungeon"
+level = 7
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 13
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 8
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 13
+type = "dungeon"
+level = 8
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 14
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 9
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 14
+type = "dungeon"
+level = 9
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 15
+target_x = 1.5
+target_y = 2.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5
+
+# Nivel 10: el next vuelve a la entrada.
+# ---------------------------------------------------------------------------
+[[zones]]
+id = 15
+type = "dungeon"
+level = 10
+width = 8
+height = 8
+ground = [
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+  "................",
+]
+objects = [
+  "####  ####  ####",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "##            ##",
+  "################",
+]
+walls = [
+  "    WW    WW    ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+  "                ",
+]
+
+[[zones.entities]]
+kind = "portal"
+label = "exit"
+x = 1.5
+y = 1.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+[[zones.entities]]
+kind = "portal"
+label = "next"
+x = 6.5
+y = 6.5
+target_zone = 5
+target_x = 5.5
+target_y = 6.5
+
+# Cofre
+[[zones.entities]]
+kind = "chest"
+label = "chest"
+asset_path = "dungeon/chest/chest1.png"
+x = 5.5
+y = 2.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 2.5
+y = 5.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 3.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 3.5
+y = 1.5
+
+[[zones.entities]]
+kind = "spawn"
+label = "enemy_spawn"
+x = 6.5
+y = 1.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 2.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "flamethrower_down"
+asset_path = "dungeon/traps/flamethrower_down.png"
+x = 5.5
+y = 0.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 6.5
+y = 3.5
+
+[[zones.entities]]
+kind = "trap"
+label = "spikes"
+asset_path = "dungeon/traps/spikes.png"
+x = 1.5
+y = 4.5

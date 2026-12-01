@@ -1,0 +1,65 @@
+# Colisión de los objetos que no colisionan con la celda donde se colocan (la colisión por
+# defecto de las carpetas de objetos). Se identifican por su id: la ruta del PNG
+# relativa a assets/world.
+
+# Colisionan con toda la base: el ancho del sprite
+base_collision = [
+    "farm/objects/well.png",
+    "barn/objects/bebedero.png",
+    "town/objects/bench.png",
+    "town/objects/fence_1.png",
+    "town/objects/fence_2.png",
+    "town/objects/fence_3.png",
+    "town/objects/fence_4.png",
+    "town/objects/fence_5.png",
+    "town/objects/fence_6.png",
+    "town/objects/fence_7.png",
+    "town/objects/fence_8.png",
+    "town/objects/joja_sign.png",
+    "town/objects/small_bench.png",
+    "town/objects/statue.png",
+    "town/objects/tickets_sign.png",
+    "town/objects/img1.png",
+    "town/objects/img2.png",
+    "town/objects/img3.png",
+    "community_center/objects/object14.png",
+    "community_center/objects/object15.png",
+    "community_center/objects/object16.png",
+    "community_center/objects/object17.png",
+    "community_center/objects/object19.png",
+    "community_center/objects/object20.png",
+    "community_center/objects/object21.png",
+    "community_center/objects/object25.png",
+    "community_center/objects/object27.png",
+    "community_center/objects/object28.png",
+    "community_center/objects/object31.png",
+    "community_center/objects/object35.png",
+    "community_center/objects/object36.png",
+    "community_center/objects/deco5.png",
+    "community_center/bundles/combat.png",
+    "community_center/bundles/metals.png",
+    "community_center/bundles/money.png"
+]
+
+# Colisionan con todo el sprite menos la fila de arriba (hasta 5 celdas de alto)
+full_collision = [
+    "town/objects/fountain.png",
+    "town/objects/left_bench.png",
+    "town/objects/right_bench.png",
+    "town/objects/decoration_3.png",
+    "cabin/objects/bed",
+    "community_center/objects/object2.png",
+    "community_center/objects/object3.png",
+    "community_center/objects/object4.png",
+    "community_center/objects/object5.png",
+    "community_center/objects/object6.png",
+    "community_center/objects/object7.png",
+    "community_center/objects/object30.png",
+    "community_center/objects/object32.png",
+    "community_center/objects/deco50.png",
+    "community_center/objects/deco51.png",
+    "community_center/objects/deco53.png",
+    "community_center/objects/deco54.png",
+    "community_center/objects/deco84.png",
+    "community_center/bundles/crops.png"
+]

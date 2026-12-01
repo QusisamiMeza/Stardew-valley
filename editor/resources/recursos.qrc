@@ -1,0 +1,11 @@
+<RCC>
+    <qresource prefix="/img">
+        <file>img/SW-Map-Editor.png</file>
+        <file>img/create_map_normal.png</file>
+        <file>img/create_map_hover.png</file>
+        <file>img/edit_map_normal.png</file>
+        <file>img/edit_map_hover.png</file>
+        <file>img/exit_normal.png</file>
+        <file>img/exit_hover.png</file>
+    </qresource>
+</RCC>

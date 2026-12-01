@@ -1,0 +1,77 @@
+#ifndef MATCHES_MONITOR_H
+#define MATCHES_MONITOR_H
+
+#include <cstdint>
+#include <map>
+#include <memory>
+#include <mutex>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "client_handler/client_handler.h"
+#include "client_handler/server_message.h"
+#include "game/match.h"
+
+class MatchesMonitor {
+public:
+    MatchesMonitor();
+
+    // Registra un nuevo cliente en la sala de espera y arranca sus hilos de red.
+    void add_lobby_client(uint32_t client_id, std::unique_ptr<ClientHandler> handler);
+
+    // Envía un mensaje saliente a un cliente en el lobby (si sigue conectado en el lobby).
+    bool send_to_lobby_client(uint32_t client_id, const ServerMessage& message);
+
+    // Remueve y retorna los clientes desconectados de la sala de espera.
+    std::vector<std::unique_ptr<ClientHandler>> reap_dead_lobby_clients();
+
+    // Crea una partida e intenta unir al cliente iniciador usando el Match construido previamente.
+    // Recibe el candidato por referencia: si no se inserta, el llamador lo destruye fuera del lock.
+    JoinStatus create_match_and_join(uint32_t client_id, const CreateGame& payload,
+                                     std::unique_ptr<Match>& match_candidate);
+
+    // Une al cliente a una partida actualmente activa en memoria
+    // Devuelve nullopt si el cliente ya no está en el lobby.
+    std::optional<JoinStatus> join_active_match(uint32_t client_id, const JoinGame& payload);
+
+    // Retoma una partida activa por nombre solo si el usuario ya pertenece a ella.
+    std::optional<JoinStatus> resume_active_match_by_name(uint32_t client_id,
+                                                          const JoinGame& payload);
+
+    // Crea e inicia una partida desde un GameSave previamente cargado de disco y une al cliente.
+    // Si la partida ya está activa en memoria, une al cliente a la existente.
+    // Recibe el candidato por referencia: si no se usa, el llamador lo destruye fuera del lock.
+    JoinStatus join_loaded_match(uint32_t client_id, const JoinGame& payload,
+                                 std::unique_ptr<Match>& match_candidate);
+
+    // Retorna las partidas activas en memoria a las que pertenece el usuario.
+    std::vector<GameInfo> list_active_games(const std::string& username);
+
+    // Retorna true si hay una partida activa en memoria con dicho código.
+    bool has_match(const std::string& code);
+
+    // Retorna true si hay una partida activa con ese código de invitación.
+    bool has_invite_code(const std::string& invite_code);
+
+    // Detiene todas las partidas y clientes conectados.
+    void stop_all();
+
+    // Espera la finalización de todos los hilos de partidas y clientes.
+    void join_all();
+
+    MatchesMonitor(const MatchesMonitor&) = delete;
+    MatchesMonitor& operator=(const MatchesMonitor&) = delete;
+
+private:
+    std::mutex mtx;
+    std::map<uint32_t, std::unique_ptr<ClientHandler>> lobby_clients;
+    std::map<std::string, std::unique_ptr<Match>> matches;
+
+    Match* find_match_by_invite_code_locked(const std::string& invite_code);
+
+    JoinStatus transfer_client_to_match_locked(uint32_t client_id, Match& match,
+                                               const JoinGame& payload);
+};
+
+#endif  // MATCHES_MONITOR_H

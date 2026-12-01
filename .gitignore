@@ -1,3 +1,7 @@
+.v/
+.vscode/
+CMakeLists.txt.user
+
 # Prerequisites
 *.d
 
@@ -47,7 +51,6 @@ build-*/
 CMakeFiles/
 CMakeCache.txt
 cmake_install.cmake
-Makefile
 install_manifest.txt
 compile_commands.json
 
@@ -66,3 +69,12 @@ vcpkg_installed/
 # test output & cache
 Testing/
 .cache/
+
+# partidas guardadas en tiempo de ejecucion
+saves/
+saves.bak.*/
+
+# IDE
+.vscode/
+
+# Para CMake, GTest, etc.

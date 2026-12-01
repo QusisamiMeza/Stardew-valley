@@ -1,0 +1,166 @@
+#include "receiver.h"
+
+#include <algorithm>
+#include <cctype>
+#include <exception>
+#include <iostream>
+#include <string>
+#include <utility>
+
+#include "protocol_enums.h"
+
+Receiver::Receiver(uint32_t client_id, ServerProtocol& protocol, Queue<LobbyCommand>& lobby_queue):
+        client_id(client_id), protocol(protocol), router(lobby_queue) {
+    register_handlers();
+}
+
+void Receiver::enter_game(Queue<GameCommand>& new_game_queue) { router.enter_game(new_game_queue); }
+
+void Receiver::run() {
+
+    while (should_keep_running()) {
+        try {
+            CommandType type = protocol.receive_command_type();
+
+            // Si el cliente se fue, descartamos el comando
+            if (protocol.is_connection_closed()) {
+                break;
+            }
+
+            auto it = handlers.find(type);
+            if (it == handlers.end()) {
+                // Comando desconocido
+                std::cerr << "Receiver(client " << client_id << "): comando desconocido ("
+                          << static_cast<int>(type) << "), cerrando conexion\n";
+                break;
+            }
+            it->second();
+        } catch (const ClosedQueue&) {
+            break;
+        } catch (const std::exception& err) {
+            std::cerr << "Receiver(client " << client_id << "): error inesperado: " << err.what()
+                      << "\n";
+            break;
+        }
+    }
+}
+
+void Receiver::register_handlers() {
+    handlers[CommandType::MOVE_INPUT] = [this]() { handle_move_input(); };
+    handlers[CommandType::ACTION] = [this]() { handle_action(); };
+    handlers[CommandType::CREATE_GAME] = [this]() { handle_create_game(); };
+    handlers[CommandType::JOIN_GAME] = [this]() { handle_join_game(); };
+    handlers[CommandType::CHAT] = [this]() { handle_chat(); };
+    handlers[CommandType::CHEAT] = [this]() { handle_cheat(); };
+    handlers[CommandType::LIST_WORLDS] = [this]() { handle_list_worlds(); };
+    handlers[CommandType::LIST_GAMES] = [this]() { handle_list_games(); };
+    handlers[CommandType::END_DAY_OK] = [this]() { handle_end_day_ok(); };
+    handlers[CommandType::ENABLE_MULTIPLAYER] = [this]() { handle_enable_multiplayer(); };
+}
+
+void Receiver::handle_move_input() {
+    MoveInput move = protocol.receive_move_input();
+
+    // Si el cliente se fue, descartamos el comando
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    router.route_game(GameCommand{
+            client_id,
+            move,
+    });
+}
+
+void Receiver::handle_action() {
+    Action action = protocol.receive_action();
+
+    // Si el cliente se fue, descartamos el comando
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    router.route_game(GameCommand{
+            client_id,
+            action,
+    });
+}
+
+void Receiver::handle_create_game() {
+    CreateGame payload = protocol.receive_create_game();
+
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    router.route_lobby(LobbyCommand{
+            client_id,
+            std::move(payload),
+    });
+}
+
+void Receiver::handle_join_game() {
+    JoinGame payload = protocol.receive_join_game();
+
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    router.route_lobby(LobbyCommand{
+            client_id,
+            std::move(payload),
+    });
+}
+
+void Receiver::handle_chat() {
+    ChatMessage payload = protocol.receive_chat_message();
+
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    router.route_game(GameCommand{
+            client_id,
+            std::move(payload),
+    });
+}
+
+void Receiver::handle_cheat() {
+    Cheat cheat = protocol.receive_cheat();
+
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+
+    router.route_game(GameCommand{
+            client_id,
+            cheat,
+    });
+}
+
+void Receiver::handle_list_worlds() {
+    if (protocol.is_connection_closed())
+        return;
+    router.route_lobby(LobbyCommand{client_id, ListWorlds{}});
+}
+
+void Receiver::handle_list_games() {
+    auto payload = protocol.receive_list_games();
+    if (protocol.is_connection_closed())
+        return;
+    router.route_lobby(LobbyCommand{client_id, std::move(payload)});
+}
+
+void Receiver::handle_end_day_ok() {
+    if (protocol.is_connection_closed())
+        return;
+    router.route_game(GameCommand{client_id, EndDayOk{}});
+}
+
+void Receiver::handle_enable_multiplayer() {
+    EnableMultiplayer payload = protocol.receive_enable_multiplayer();
+    if (protocol.is_connection_closed()) {
+        return;
+    }
+    router.route_game(GameCommand{client_id, payload});
+}
