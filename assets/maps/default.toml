@@ -70,7 +70,7 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/fountain.png'
 char = 'aT'
-footprint_h = 5
+footprint_h = 4
 footprint_w = 5
 id = 'town/objects/fountain.png'
 layer = 'object'
@@ -114,7 +114,6 @@ solid = true
 [[palette]]
 asset_path = 'town/objects/tree.png'
 char = 'a2'
-footprint_w = 4
 id = 'town/objects/tree.png'
 layer = 'object'
 solid = true
@@ -1245,6 +1244,13 @@ id = 'town/objects/npc12.png'
 layer = 'object'
 solid = true
 
+[[palette]]
+asset_path = 'dungeon/wall/wall15.png'
+char = 'aa'
+id = 'dungeon/wall/wall15.png'
+layer = 'wall'
+solid = true
+
 [[zones]]
 decorations = [
     '                                                                                                ',
@@ -1775,7 +1781,7 @@ objects = [
     '                                                  aZ            ',
     '        aY                                                      ',
     '                                                                ',
-    '  aN                                    a2                      ',
+    '  aN                                      a2                    ',
     '                                                                ',
     '                          c%        c%                          ',
     '                                                                ',
@@ -1783,8 +1789,8 @@ objects = [
     '                                                                ',
     '                                                                ',
     '  a0                                                c?da        ',
-    '          bBbA      bAbC                        aT          c&  ',
-    '                                                            aX  ',
+    '          bBbA      bAbC                                    c&  ',
+    '                                                aT          aX  ',
     '                                                                ',
     '  a0                                                            ',
     '          bDbA      bAbE  c%        c%                          ',
@@ -2389,10 +2395,10 @@ walls = [
     'b3b3b3b3b3b3b3b3b3b3b*          b*          b*b3b3b3b3b3b3b3b3b3',
     'b3b3b3b3b3b3b3b3b3b3b*          b*          b*b3b3b3b3b3b3b3b3b3',
     'b3b3b3b3b3b3b3b3b3b3b*          b*          b*b3b3b3b3b3b3b3b3b3',
-    'b*b*b*b*b*b*b*b*b*b*b*          b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*',
-    'b*b*b*b*b*b*b*b*b*b*b*          b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*',
-    'b*b*b*b*b*b*b*b*b*b*b*          b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*',
-    'b*b*b*b*b*b*b*b*b*b*b*          b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*',
+    'b*b*b*b*b*b*b*b*b*b*b*          b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b*',
+    'b*b*b*b*b*b*b*b*b*b*b*          b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b*',
+    'b*b*b*b*b*b*b*b*b*b*b*          b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b*',
+    'b*b*b*b*b*b*b*b*b*b*b*          b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b*',
     'b*                  b*                                        b*',
     'b*                                                            b*',
     'b*                  b*                                        b*',
@@ -2575,9 +2581,9 @@ objects = [
 type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b8  b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b8  b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b8  b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
     'b8                            b8',
@@ -2761,9 +2767,9 @@ objects = [
 type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
     'b8                            b8',
@@ -2947,9 +2953,9 @@ objects = [
 type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8  b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
     'b8                            b8',
@@ -3506,7 +3512,7 @@ type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b8b8b*b*b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
@@ -3692,7 +3698,7 @@ type = 'dungeon'
 walls = [
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
-    'b8b8b8b8b8b8b8b*b8b8b8b8b8b8b8b8',
+    'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8',
     'b8                            b8',
     'b8                            b8',
@@ -3924,9 +3930,9 @@ objects = [
 ]
 type = 'dungeon'
 walls = [
-    'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b3b3b3',
-    'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b8b3b3b3',
-    'b3b3b8b8b8b8b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b*b8b8b8b8b8b3b3b3',
+    'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b*b8b8b8b8b3b3b3',
+    'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
+    'b3b3b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8                                    b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8                                    b8b8b8b8b8b3b3b3',
     'b3b3b8b8b8b8                                    b8b8b8b8b8b3b3b3',
