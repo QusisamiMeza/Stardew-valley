@@ -49,6 +49,9 @@ void ServerProtocol::send_player_snapshot(const PlayerSnapshot& player) {
     socket.sendall(&player.equipped_item_id, sizeof(player.equipped_item_id));
     uint32_t gold_net = htonl(player.gold);
     socket.sendall(&gold_net, sizeof(gold_net));
+
+    uint8_t fainted = player.is_fainted ? 1 : 0;
+    socket.sendall(&fainted, sizeof(fainted));
 }
 
 void ServerProtocol::send_enemy_snapshot(const EnemySnapshot& enemy) {
