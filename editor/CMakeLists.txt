@@ -49,6 +49,10 @@ set(PROJECT_SOURCES
     tools/enemy_spawn_tool.h
     tools/entity_placer.cpp
     tools/entity_placer.h
+    tools/player_spawn_placer.cpp
+    tools/player_spawn_placer.h
+    tools/player_spawn_tool.cpp
+    tools/player_spawn_tool.h
     tools/entity_tool.cpp
     tools/entity_tool.h
     tools/portal_creator.cpp

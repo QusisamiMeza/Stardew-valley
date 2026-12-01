@@ -59,6 +59,8 @@ public:
     void remove_portal(int row, int col);
     void add_enemy_spawn(int row, int col);
     void remove_enemy_spawn(int row, int col);
+    // Coloca el punto de aparición del jugador; si ya había uno en la zona, lo mueve
+    void place_player_spawn(int row, int col);
     void add_portal(uint16_t origin_zone, int origin_row, int origin_col, int row, int col);
     void place_dungeon_portal(int row, int col, const std::string& label,
                               const std::string& asset_path);
@@ -72,10 +74,12 @@ public:
     bool has_portal(int row, int col) const;
     bool has_wall(int row, int col) const;
     bool has_enemy_spawn(int row, int col) const;
+    bool has_player_spawn(int row, int col) const;
     bool has_entity(int row, int col) const;
     TrapRules trap_rules() const;
     bool can_create_portals() const;
     bool can_place_enemy_spawns() const;
+    bool can_place_player_spawn() const;
     bool can_place_traps() const;
 
 signals:
@@ -99,6 +103,7 @@ private:
     void remove_trap(int row, int col);
     void remove_solid_entities(int row, int col);
     const EntitySpawn* entity_at(int row, int col) const;
+    const EntitySpawn* player_spawn() const;
     bool is_dungeon_level() const;
     QString map_name_from_file(const QString& path) const;
 };

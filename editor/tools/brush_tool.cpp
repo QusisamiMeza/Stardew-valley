@@ -1,5 +1,7 @@
 #include "tools/brush_tool.h"
 
+#include <utility>
+
 #include "tools/map_painter.h"
 
 BrushTool::BrushTool(MapPainter& painter): painter(painter) {}
@@ -25,6 +27,7 @@ void BrushTool::apply(int row, int col, Qt::MouseButtons buttons) {
     } else {
         return;
     }
+
     last_row = row;
     last_col = col;
 }

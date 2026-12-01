@@ -23,19 +23,16 @@ enum class ZoneType : uint8_t {
     COMMUNITY_CENTER,
 };
 
-// Niveles de la mazmorra: 0 es la entrada (sin enemigos), del 1 al 10 son los niveles
 const uint8_t DUNGEON_ENTRANCE_LEVEL = 0;
 const uint8_t DUNGEON_LAST_LEVEL = 10;
-// Cofres por nivel de la mazmorra (niveles 1 a 10)
+
 const std::size_t MIN_CHESTS_PER_LEVEL = 1;
-const std::size_t MAX_CHESTS_PER_LEVEL = 3;
+const std::size_t MAX_CHESTS_PER_LEVEL = 5;
 const std::size_t MIN_ENEMY_SPAWNS_PER_LEVEL = 4;
 const std::size_t MAX_ENEMY_SPAWNS_PER_LEVEL = 64;
-// Trampas por nivel de la mazmorra (niveles 1 a 10), de cada tipo: pinches y lanzallamas
 const std::size_t MIN_TRAPS_PER_TYPE_PER_LEVEL = 2;
 const std::size_t MAX_TRAPS_PER_TYPE_PER_LEVEL = 16;
 
-// Conversiones enum <-> string para el .toml.
 const char* zone_type_name(ZoneType type);
 bool zone_type_from_name(const std::string& name, ZoneType& type);
 
@@ -146,24 +143,17 @@ private:
     std::map<TileLayer, std::vector<AnchorOffset>> layers_anchors;
     std::vector<EntitySpawn> entity_spawns;
     std::size_t index_at(uint16_t x, uint16_t y) const;
-    // Una entidad esta en la celda (x, y) si su posicion, truncada con floor, coincide.
     bool is_entity_in_cell(const EntitySpawn& entity, uint16_t x, uint16_t y) const;
 
-    // Determina si la huella del objeto con ancla en (x, y) cabe en la zona.
     bool footprint_in_bounds(uint16_t x, uint16_t y, const Tile& object) const;
 
-    // Desde una zona dungeon: la entrada lleva al pueblo o al nivel 1, y el nivel n lleva al
-    // n + 1 o a la entrada.
     bool can_connect_inside_dungeon(const Zone& target) const;
 
-    // Coloca el objeto con ancla en (x, y) y marca su huella, borrando los que pise.
     // Precondicion: footprint_in_bounds.
     void put_object(TileLayer layer, uint16_t x, uint16_t y, uint16_t tile_index);
 
-    // Borra el objeto con ancla en (x, y) y desmarca su huella.
     void remove_object(TileLayer layer, uint16_t x, uint16_t y);
 
-    // Las capas de decoraciones y objetos guardan anclas y pueden tener huella mayor a 1x1
     static bool has_footprint(TileLayer layer);
 
     const Tile& tile_def_at(uint16_t tile_index) const;

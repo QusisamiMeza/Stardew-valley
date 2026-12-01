@@ -36,6 +36,7 @@ const Zone* WorldImageExporter::find_town(const Map& map) const {
             return &zone;
         }
     }
+
     return nullptr;
 }
 
@@ -46,6 +47,7 @@ std::optional<GridCell> WorldImageExporter::find_portal(const Zone& from, uint16
             return GridCell{int(std::floor(entity.y)), int(std::floor(entity.x))};
         }
     }
+
     return std::nullopt;
 }
 
@@ -73,6 +75,7 @@ GridCell WorldImageExporter::town_origin(const Zone& farm, const Zone& town) con
     if (nearest == right) {
         return GridCell{align_row, farm.width()};
     }
+
     return GridCell{align_row, -town.width()};
 }
 

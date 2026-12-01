@@ -6,13 +6,12 @@
 
 #include "map.h"
 
-// Excepción lanzada ante errores de escritura o serialización del mapa.
 class MapWriteError: public std::runtime_error {
 public:
     explicit MapWriteError(const std::string& message);
 };
 
-// Serializador de mapas a formato TOML.
+
 class MapWriter {
 public:
     MapWriter();

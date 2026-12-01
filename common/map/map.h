@@ -10,7 +10,6 @@
 #include "tile.h"
 #include "zone.h"
 
-// Representa el mapa completo del juego, compuesto por sus zonas y una paleta de celdas compartida.
 class Map {
 public:
     explicit Map(std::string name);
@@ -61,8 +60,7 @@ private:
     // Sincroniza la referencia de la paleta con las zonas del mapa.
     void sync_zone_palettes();
 
-    // Determina si un símbolo ya está asignado a otra celda o no puede usarse (no mide
-    // GLYPH_WIDTH o es EMPTY_GLYPH).
+    // Determina si un símbolo ya está asignado a otra celda o no puede usarse.
     bool glyph_taken(const std::string& glyph, int ignore_index) const;
 
     // Busca un símbolo libre disponible para asignar: un par de caracteres de GLYPH_POOL.

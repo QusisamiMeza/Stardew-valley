@@ -161,6 +161,15 @@ void MapValidator::check_farm(const Map& map, std::vector<std::string>& errors) 
 
     if (farm == nullptr) {
         errors.push_back("el mapa no tiene una zona granja");
+        return;
+    }
+
+    const std::size_t spawns = count_entities(*farm, EntityKind::SPAWN_POINT, PLAYER_SPAWN_LABEL);
+    if (spawns == 0) {
+        errors.push_back(zone_label(*farm) + ": falta el punto de aparicion del jugador");
+    } else if (spawns > 1) {
+        errors.push_back(zone_label(*farm) + ": tiene " + std::to_string(spawns) +
+                         " puntos de aparicion del jugador");
     }
 }
 
