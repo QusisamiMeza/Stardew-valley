@@ -158,7 +158,7 @@ STR_CONF="Configs    → $CONFIG_DIR"
 STR_DATA="Assets     → $DATA_DIR"
 STR_PLAY="Para jugar:"
 STR_PLAY1="  1. En una terminal: ${GAME_NAME}-server 8080"
-STR_PLAY2="  2. En otra terminal: ${GAME_NAME}-client localhost 8080"
+STR_PLAY2="  2. En otra terminal: ${GAME_NAME}-client (conectar a localhost:8080)"
 STR_PLAY3="  Editor de mapas: ${GAME_NAME}-editor"
 
 MAX_LEN=0
