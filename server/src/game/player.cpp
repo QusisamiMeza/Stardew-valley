@@ -7,8 +7,8 @@
 
 // Huella del jugador en tiles. Más ancha que profunda.
 //  Creo que debería salir de Game Config, será TODOeado.
-constexpr float HALFWIDTH = 0.3f;
-constexpr float DEPTH = 0.3f;
+const float HALFWIDTH = 0.3f;
+const float DEPTH = 0.3f;
 
 Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
                Position start, const PlayerConfig& config):

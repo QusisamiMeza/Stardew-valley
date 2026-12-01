@@ -45,7 +45,7 @@ private:
     std::unordered_map<std::string, MerchantCommandHandler> command_handlers;
     std::unordered_map<ItemType, ItemPrices> prices;
 
-    static constexpr std::size_t PRODUCTS_PER_PAGE = 7;
+    static inline const std::size_t PRODUCTS_PER_PAGE = 7;
 
     // Indice de pagina actual (0 o 1). Avanza con advance_day().
     std::uint8_t current_page = 0;

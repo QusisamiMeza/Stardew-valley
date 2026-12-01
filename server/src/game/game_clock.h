@@ -7,13 +7,13 @@
 
 // El dia de juego va de las 6:00 a las 2:00 del dia siguiente: 20 horas, o
 // 1200 minutos de juego, que segun el enunciado duran 14 minutos reales
-constexpr uint16_t DAY_START_MINUTE = 6 * 60;
-constexpr uint16_t DAY_LENGTH_MINUTES = 20 * 60;
-constexpr uint16_t MINUTES_PER_DAY = 24 * 60;
+const uint16_t DAY_START_MINUTE = 6 * 60;
+const uint16_t DAY_LENGTH_MINUTES = 20 * 60;
+const uint16_t MINUTES_PER_DAY = 24 * 60;
 
 // El reloj no avanza de a un minuto: salta en bloques. Tiene que dividir a
 // DAY_LENGTH_MINUTES (con 15 son 80 pasos por dia; con 30, 40).
-constexpr uint16_t MINUTES_PER_STEP = 15;
+const uint16_t MINUTES_PER_STEP = 15;
 
 // Reloj de una partida. Lleva el dia y la hora, y avanza acumulando el delta
 // fijo del tick.

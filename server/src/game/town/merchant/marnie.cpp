@@ -8,9 +8,9 @@
 
 namespace {
 
-constexpr const char* BUY_USAGE = "Uso: /comprar <nombre_animal> <cantidad>";
-constexpr const char* SELL_USAGE = "Uso: /vender <nombre_animal> <cantidad>";
-constexpr const char* UNKNOWN_ANIMAL =
+const char* const BUY_USAGE = "Uso: /comprar <nombre_animal> <cantidad>";
+const char* const SELL_USAGE = "Uso: /vender <nombre_animal> <cantidad>";
+const char* const UNKNOWN_ANIMAL =
         "No trabajo con ese animal. Escribi /consultar_catalogo para ver mis animales.";
 
 struct AnimalRequest {

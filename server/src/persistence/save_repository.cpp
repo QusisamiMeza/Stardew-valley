@@ -9,7 +9,7 @@
 #include <utility>
 
 namespace {
-constexpr const char* SAVE_EXTENSION = ".toml";
+const char* const SAVE_EXTENSION = ".toml";
 }
 
 SaveRepository::SaveRepository(std::string directory):
