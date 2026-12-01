@@ -89,20 +89,21 @@ MerchantResult Marnie::run_command(Player& player, const std::string& command_na
     return iterator->second(player, arguments);
 }
 
+// EconomyConfig trae precio para todos los animales; el 0 es solo por si faltara.
 uint32_t Marnie::buy_price_for(const AnimalData& animal) const {
     const auto it = animal_prices.find(animal.type);
-    const uint32_t base = (it != animal_prices.end()) ? it->second.buy : animal.purchase_price;
+    const uint32_t base = (it != animal_prices.end()) ? it->second.buy : 0;
     return pricing()->buy_price(base);
 }
 
 uint32_t Marnie::sell_price_for(const AnimalData& animal) const {
     const auto it = animal_prices.find(animal.type);
-    const uint32_t base = (it != animal_prices.end()) ? it->second.sell : animal.purchase_price;
+    const uint32_t base = (it != animal_prices.end()) ? it->second.sell : 0;
     return pricing()->sell_price(base);
 }
 
 const AnimalData* Marnie::find_animal(const std::string& alias) const {
-    for (const AnimalData& animal: all_animals()) {
+    for (const auto& [type, animal]: farm.get_animal_catalog().all()) {
         const std::string name(animal.name);
         if (alias == name || alias == name + "s") {
             return &animal;
@@ -115,14 +116,14 @@ std::string Marnie::catalog_text() const {
     std::ostringstream stream;
     stream << "Catalogo de animales de Marnie:\n";
 
-    for (const AnimalData& animal: all_animals()) {
+    for (const auto& [type, animal]: farm.get_animal_catalog().all()) {
         const uint32_t buy_price = buy_price_for(animal);
         stream << "- " << animal.name << ": " << buy_price << " oro (max "
                << static_cast<uint32_t>(animal.max_per_farm) << ")\n";
     }
 
     stream << "\nCompra de animales (lo que pago):\n";
-    for (const AnimalData& animal: all_animals()) {
+    for (const auto& [type, animal]: farm.get_animal_catalog().all()) {
         stream << "- " << animal.name << ": " << sell_price_for(animal) << " oro\n";
     }
 

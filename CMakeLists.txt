@@ -40,8 +40,9 @@ if(BUILD_EDITOR)
 endif()
 
 # Assets (imágenes, audio, mapas, collision.toml) a <prefix>/share/stardew-valley;
-# el archivo de configuración del juego va aparte, a STARDEW_CONFIG_DIR.
+# los archivos de configuración del juego van aparte, a STARDEW_CONFIG_DIR.
 install(DIRECTORY assets/ DESTINATION share/stardew-valley
         COMPONENT assets
-        PATTERN "default_config.toml" EXCLUDE)
-install(FILES assets/config/default_config.toml DESTINATION ${STARDEW_CONFIG_DIR} COMPONENT config)
+        PATTERN "default_config.toml" EXCLUDE
+        PATTERN "game_data.toml" EXCLUDE)
+install(FILES assets/config/default_config.toml assets/config/game_data.toml DESTINATION ${STARDEW_CONFIG_DIR} COMPONENT config)

@@ -15,9 +15,9 @@
 World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         world_map(std::move(world_map)),
         config(std::move(game_config)),
-        farm(),
-        town(config.economy, farm),
-        dungeon(),
+        farm(config.data.crops, config.data.animals),
+        town(config.economy, config.data, farm),
+        dungeon(config.data.minerals),
         clock(config.time.day_speed),
         players(),
         action_handlers(),
@@ -620,7 +620,7 @@ void World::water_tile(Player& player_ref, const Zone& zone, TilePos tile, ItemT
 }
 
 void World::plant_seed(Player& player_ref, const Zone& zone, TilePos tile, ItemType item) {
-    farming_system.plant(farm, player_ref, zone, tile, crop_from_seed(item),
+    farming_system.plant(farm, player_ref, zone, tile, farm.get_crop_catalog().from_seed(item),
                          config.player.tool_energy_cost, clock.elapsed());
 }
 

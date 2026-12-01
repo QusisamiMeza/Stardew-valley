@@ -6,10 +6,10 @@
 #include <utility>
 #include <vector>
 
-Clint::Clint(const EconomyConfig& economy, MarketPricingPtr pricing):
+Clint::Clint(const EconomyConfig& economy, const MineralTable& minerals, MarketPricingPtr pricing):
         Merchant(std::move(pricing)),
         merchant_name("clint"),
-        catalog(),
+        catalog(minerals),
         prices(economy.prices),
         command_handlers(),
         mineral_aliases() {

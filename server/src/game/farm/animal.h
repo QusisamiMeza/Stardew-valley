@@ -1,37 +1,19 @@
 #ifndef ANIMAL_H
 #define ANIMAL_H
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../../config/game_data.h"
 #include "../utils/body.h"
 #include "../utils/tile_pos.h"
 
-struct AnimalData {
-    AnimalType type;
-    const char* name;
-    ItemType product;
-    uint8_t production_interval_days;
-    bool requires_interaction;
-    uint32_t purchase_price;
-    uint32_t product_sell_price;
-    uint8_t max_per_farm;
-};
-
-const std::size_t ANIMAL_COUNT = 2;
-
-const std::array<AnimalData, ANIMAL_COUNT>& all_animals();
-
-const AnimalData* animal_data(AnimalType type);
-
-const char* animal_name(AnimalType type);
-
 class Animal {
 public:
-    explicit Animal(AnimalType type, TilePos pos = TilePos(0, 0), uint8_t days_since_product = 0,
-                    uint16_t zone_id = 0);
+    // `data` es la fila del AnimalCatalog de la Farm: tiene que vivir mas que el animal.
+    explicit Animal(const AnimalData& data, TilePos pos = TilePos(0, 0),
+                    uint8_t days_since_product = 0, uint16_t zone_id = 0);
 
     Animal(const Animal&) = default;
     Animal& operator=(const Animal&) = default;
@@ -61,7 +43,7 @@ public:
     const Body& get_body() const;
 
 private:
-    AnimalType type;
+    const AnimalData* animal_data;
     TilePos pos;
     uint8_t days_since_product;
     uint16_t zone_id;

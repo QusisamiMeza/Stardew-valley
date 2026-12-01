@@ -11,6 +11,8 @@ add_library(server_core STATIC
     src/client_handler/receiver.cpp
     src/client_handler/sender.cpp
     src/config/game_config_parser.cpp
+    src/config/game_data_parser.cpp
+    src/config/toml_reader.cpp
     src/game/cheat_manager.cpp
     src/game/clients_monitor.cpp
     src/game/day_end_vote.cpp
@@ -32,6 +34,8 @@ add_library(server_core STATIC
     src/game/dungeon/mineral_catalog.cpp
     src/game/dungeon/mineral_rock.cpp
     src/game/farm/animal.cpp
+    src/game/farm/animal_catalog.cpp
+    src/game/farm/crop_catalog.cpp
     src/game/farm/animal_system.cpp
     src/game/farm/farm.cpp
     src/game/farm/crop.cpp
@@ -88,6 +92,7 @@ add_executable(server src/main.cpp)
 target_link_libraries(server PRIVATE server_core)
 target_compile_definitions(server PRIVATE
     DEFAULT_MAPS_DIR="${STARDEW_ASSETS_DIR}/maps"
-    DEFAULT_CONFIG_PATH="${STARDEW_CONFIG_DIR}/default_config.toml")
+    DEFAULT_CONFIG_PATH="${STARDEW_CONFIG_DIR}/default_config.toml"
+    DEFAULT_DATA_PATH="${STARDEW_CONFIG_DIR}/game_data.toml")
 
 install(PROGRAMS $<TARGET_FILE:server> DESTINATION bin RENAME stardew-valley-server COMPONENT binaries)

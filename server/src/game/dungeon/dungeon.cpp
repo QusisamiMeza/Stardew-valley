@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <utility>
 
-Dungeon::Dungeon(): mineral_catalog(), rooms() {}
+Dungeon::Dungeon(const MineralTable& minerals): mineral_catalog(minerals), rooms() {}
 
 void Dungeon::initialize(Map& world_map, const CombatConfig& combat_config) {
     rooms.clear();

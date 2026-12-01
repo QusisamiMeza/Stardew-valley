@@ -1,47 +1,8 @@
 #include "crop.h"
 
+#include "../game_clock.h"
+
 #include "quality.h"
-
-namespace {
-
-const std::array<CropData, CROP_COUNT> CROPS = {{
-        {CropType::STRAWBERRY, "frutilla", ItemType::STRAWBERRY_SEED, ItemType::STRAWBERRY, 2, 4, 2,
-         false, 25},
-        {CropType::GREEN_ONION, "cebolla de verdeo", ItemType::GREEN_ONION_SEED,
-         ItemType::GREEN_ONION, 3, 2, 0, false, 12},
-        {CropType::POTATO, "papa", ItemType::POTATO_SEED, ItemType::POTATO, 2, 3, 0, true, 18},
-        {CropType::PUMPKIN, "calabaza", ItemType::PUMPKIN_SEED, ItemType::PUMPKIN, 1, 7, 0, false,
-         50},
-}};
-
-}  // namespace
-
-const std::array<CropData, CROP_COUNT>& all_crops() { return CROPS; }
-
-const CropData* crop_data(CropType type) {
-    for (const CropData& crop: CROPS) {
-        // cppcheck-suppress useStlAlgorithm
-        if (crop.type == type) {
-            return &crop;
-        }
-    }
-    return nullptr;
-}
-
-CropType crop_from_seed(ItemType item) {
-    for (const CropData& crop: CROPS) {
-        // cppcheck-suppress useStlAlgorithm
-        if (crop.seed == item) {
-            return crop.type;
-        }
-    }
-    return CropType::NONE;
-}
-
-const char* crop_name(CropType type) {
-    const CropData* data = crop_data(type);
-    return data == nullptr ? "nada" : data->name;
-}
 
 Crop::Crop(const CropData& data, uint16_t planted_at):
         data(&data), progress(), planted_at(planted_at) {}
@@ -59,26 +20,34 @@ uint8_t Crop::get_late_waterings() const { return progress.late_waterings; }
 
 uint8_t Crop::get_days_ready() const { return progress.days_ready; }
 
-bool Crop::is_ready() const { return data->is_ready(progress.days_growing); }
+bool Crop::is_ready() const { return progress.days_growing >= data->days_to_harvest; }
 
-uint8_t Crop::growth_percent() const { return data->growth_percent(progress.days_growing); }
+uint8_t Crop::growth_percent() const {
+    if (data->days_to_harvest == 0 || is_ready()) {
+        return 100;
+    }
+    return static_cast<uint8_t>(progress.days_growing * 100 / data->days_to_harvest);
+}
 
 bool Crop::needs_water(uint16_t elapsed_minutes, uint8_t waterings_today) const {
     if (is_ready()) {
         return false;
     }
-    return data->needs_water_at(elapsed_minutes, waterings_today);
+    if (waterings_today >= data->waterings_per_day) {
+        return false;
+    }
+    return waterings_today <= watering_window(elapsed_minutes);
 }
 
 void Crop::on_watered(uint16_t elapsed_minutes, uint8_t watering_index) {
-    if (data->is_watering_late(elapsed_minutes, watering_index, planted_at)) {
+    if (is_watering_late(elapsed_minutes, watering_index)) {
         progress.late_waterings = add_saturating(progress.late_waterings, 1);
     }
 }
 
 bool Crop::advance_day(uint8_t waterings_today) {
     const bool was_ready = is_ready();
-    const bool grew = !was_ready && data->was_watered_enough(waterings_today);
+    const bool grew = !was_ready && was_watered_enough(waterings_today);
 
     if (grew) {
         progress.days_growing = add_saturating(progress.days_growing, 1);
@@ -114,10 +83,38 @@ Quality Crop::product_quality(uint8_t luck_roll) const {
                               luck_roll);
 }
 
+bool Crop::was_watered_enough(uint8_t waterings_today) const {
+    const uint8_t required = (data->tolerates_skipped_watering && data->waterings_per_day > 0) ?
+                                     static_cast<uint8_t>(data->waterings_per_day - 1) :
+                                     data->waterings_per_day;
+    return waterings_today >= required;
+}
+
+uint8_t Crop::watering_window(uint16_t elapsed_minutes) const {
+    if (data->waterings_per_day == 0) {
+        return 0;
+    }
+    const uint32_t window =
+            static_cast<uint32_t>(elapsed_minutes) * data->waterings_per_day / DAY_LENGTH_MINUTES;
+    // Las 2:00 justas caen fuera: son el limite superior del dia.
+    return window >= data->waterings_per_day ? static_cast<uint8_t>(data->waterings_per_day - 1) :
+                                               static_cast<uint8_t>(window);
+}
+
+bool Crop::is_watering_late(uint16_t elapsed_minutes, uint8_t watering_index) const {
+    if (data->waterings_per_day == 0) {
+        return false;
+    }
+    const uint16_t window_length = DAY_LENGTH_MINUTES / data->waterings_per_day;
+    const uint16_t opens = static_cast<uint16_t>(watering_index * window_length);
+    const uint16_t asked_at = opens > planted_at ? opens : planted_at;
+    return elapsed_minutes >= asked_at + window_length / 2;
+}
+
 uint8_t Crop::missing_waterings(uint8_t waterings_today) const {
     uint8_t missing = 0;
     for (uint8_t index = waterings_today; index < data->waterings_per_day; ++index) {
-        if (data->is_watering_late(DAY_LENGTH_MINUTES, index, planted_at)) {
+        if (is_watering_late(DAY_LENGTH_MINUTES, index)) {
             ++missing;
         }
     }
