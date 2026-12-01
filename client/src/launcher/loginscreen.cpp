@@ -16,7 +16,7 @@ LoginScreen::LoginScreen(QWidget* parent): QWidget(parent), ui(new Ui::LoginScre
 void LoginScreen::onLoginClicked() {
     const QString username = ui->usernameInput->text().trimmed();
     if (username.isEmpty()) {
-        showError("Enter username");
+        showError("Ingresá tu usuario");
         return;
     }
     // cppcheck-suppress shadowFunction

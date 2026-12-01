@@ -43,7 +43,7 @@ void CreateGameScreen::onWorldChanged() {
     }
     QPixmap preview(world->data(Qt::UserRole).toString());
     if (preview.isNull()) {
-        ui->previewImage->setText("No preview");
+        ui->previewImage->setText("Sin vista previa");
         return;
     }
     ui->previewImage->setPixmap(
@@ -53,16 +53,16 @@ void CreateGameScreen::onWorldChanged() {
 void CreateGameScreen::onNextClicked() {
     QString gameName = ui->gameNameInput->text().trimmed();
     if (gameName.isEmpty()) {
-        showError("Enter a game name");
+        showError("Ingresá un nombre para la partida");
         return;
     }
     if (gameName.contains('/') || gameName.contains('\\') || gameName.contains("..")) {
-        showError("Game name cannot contain '/', '\\' or '..'");
+        showError("El nombre no puede contener '/', '\\' ni '..'");
         return;
     }
     QListWidgetItem* world = selectedWorld();
     if (!world) {
-        showError("Choose a world");
+        showError("Elegí un mundo");
         return;
     }
 

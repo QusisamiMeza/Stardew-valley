@@ -113,7 +113,6 @@ int ClientApp::run(const LauncherResult& result) {
             GameEvents events;
             while (network.try_pop_game_events(events)) {
                 audio.play_sound_effects_for(events);
-                game_renderer.fainted().apply(events);
                 for (const GameEvent& event: events.events) {
                     if (event.type == GameEventType::GAME_WON) {
                         game_renderer.victory().show();

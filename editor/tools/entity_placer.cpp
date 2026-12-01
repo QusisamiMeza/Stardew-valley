@@ -84,7 +84,7 @@ void EntityPlacer::place_flamethrower(int row, int col, const std::string& label
 }
 
 bool EntityPlacer::is_occupied(int row, int col) const {
-    return editor.has_portal(row, col) ||
+    return editor.has_portal(row, col) || editor.has_player_spawn(row, col) ||
            (editor.has_entity(row, col) && !editor.has_enemy_spawn(row, col));
 }
 

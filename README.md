@@ -2,13 +2,42 @@
 
 ## Instalación
 
-Dependencias del sistema (Ubuntu/Debian):
+El instalador (Ubuntu/Debian) instala las dependencias del sistema, compila el
+proyecto, corre los tests unitarios e instala el juego:
 
 ```zsh
-bash install.sh
+./install.sh
 ```
 
-Hooks de pre-commit
+| Qué | Dónde |
+|---|---|
+| Binarios (`stardew-valley-server`, `stardew-valley-client`, `stardew-valley-editor`) | `~/.local/bin` |
+| Assets (sprites, audio, mapas, `collision.toml`) | `~/.local/share/stardew-valley` |
+| Configuración del juego (`default_config.toml`) | `~/.config/stardew-valley` |
+
+Si los tests fallan, no se instala nada. La compilación del instalador usa
+`build-install/`, separada del `build/` de desarrollo.
+
+Los binarios instalados leen y guardan mapas en `~/.local/share/stardew-valley/maps`;
+los compilados en `build/` usan `assets/` del repositorio (se puede cambiar con
+`-DSTARDEW_ASSETS_DIR=...` y `-DSTARDEW_CONFIG_DIR=...` al configurar CMake).
+
+```zsh
+stardew-valley-server 8080
+stardew-valley-client
+stardew-valley-editor
+```
+
+Para desinstalar (borra binarios, assets —incluidos los mapas creados con el
+editor instalado—, configuración y `build-install/`; no toca `build/`):
+
+```zsh
+./uninstall.sh
+./uninstall.sh -y         # sin confirmación; no toca las dependencias
+./uninstall.sh -y --deps  # sin confirmación; desinstala también las dependencias
+```
+
+### Hooks de pre-commit
 
 ```zsh
 pipx install pre-commit   # o: pip install --user pre-commit
@@ -31,29 +60,28 @@ Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
 # ej: ./build/server/server 8080 assets/maps saves assets/config/default_config.toml assets/config/game_data.toml
 ```
 
-Si se omite el directorio de mapas se usa `assets/maps` (relativo a donde se
-ejecute el servidor). El server valida todos los `.toml` al arrancar y no
+Si se omite el directorio de mapas se usa `<STARDEW_ASSETS_DIR>/maps`, y si se
+omite el archivo de config se usa `<STARDEW_CONFIG_DIR>/default_config.toml`
+(en desarrollo, `assets/maps` y `assets/config` del repositorio). El server valida todos los `.toml` al arrancar y no
 levanta si el directorio esta mal o falta el mapa por defecto. Si se omite el
 directorio de saves se usa `saves` (relativo al cwd); pasar `""` desactiva la
 persistencia.
 
-Si se omite la configuracion se usa `assets/config/default_config.toml`
-(relativo al cwd). Ahi se ajustan la velocidad del dia, la vida, energia,
+En el archivo de configuración se ajustan la velocidad del dia, la vida, energia,
 velocidad y daño del jugador, los enemigos, las trampas, los precios y el
 maximo de jugadores por partida. Las claves que falten toman su valor por
 defecto; una clave desconocida o un valor fuera de rango hacen que el server no
 arranque e indique el archivo y la clave. El archivo se lee solo al arrancar:
 para que un cambio tome efecto hay que reiniciar el server.
 
-Si se omiten los datos del juego se usa `assets/config/game_data.toml`
-(relativo al cwd). Ahi se define como se comporta cada tipo, sin precios:
+Si se omiten los datos del juego se usa `<STARDEW_CONFIG_DIR>/game_data.toml`.
+Ahi se define como se comporta cada tipo, sin precios:
 
 - `[minerals]`: golpes para romper la roca, sala desde la que aparece,
   probabilidad de romperse o de alertar orcos y peso de aparicion.
 - `[crops]`: riegos por dia, dias hasta la cosecha, dias de rebrote y si
   tolera que le falte un riego.
 - `[animals]`: cada cuantos dias produce y cuantos entran en la granja.
-- `[starting_inventory]`: semillas de cada cultivo para un jugador nuevo.
 - `[robin]`: lista ordenada de lo que vende Robin (muestra 7 por dia).
 
 Sigue las mismas reglas que la configuracion: todo es opcional, un valor
@@ -106,10 +134,11 @@ mapa, apariencia, inventario, oro y granja de cada jugador.
   `Ctrl+C` puede terminar el proceso sin guardar.
 - `saves/` no se versiona (esta en `.gitignore`).
 
-En otra terminal, levantar el cliente con la IP/host y el puerto del servidor:
+En otra terminal, levantar el cliente. El host y el puerto del servidor (por
+ejemplo `localhost` y `8080`) se ingresan en la ventana de conexión:
 
 ```zsh
-./build/client/client <ip> <puerto> # ej: ./build/client/client localhost 8080
+./build/client/client
 ```
 
 Por defecto, esto levanta el cliente asociándolo automáticamente a tu usuario de Linux (obtenido de la variable `$USER`). El servidor utiliza este usuario para identificar tu cuenta y listar tus partidas.
@@ -117,7 +146,7 @@ Por defecto, esto levanta el cliente asociándolo automáticamente a tu usuario 
 Para ejecutar múltiples clientes concurrentes en la misma máquina (por ejemplo, para probar multijugador) sin que colisionen por tener la misma cuenta conectada, se puede especificar un usuario distinto definiendo `USER` al iniciar:
 
 ```zsh
-USER=jugador2 ./build/client/client <ip> <puerto>
+USER=jugador2 ./build/client/client
 ```
 
 ## Testing

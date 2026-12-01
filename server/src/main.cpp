@@ -9,10 +9,10 @@
 
 int main(int argc, char* argv[]) {
     const char* port = (argc >= 2) ? argv[1] : "8080";
-    const std::string maps_dir = (argc >= 3) ? argv[2] : "assets/maps";
+    const std::string maps_dir = (argc >= 3) ? argv[2] : DEFAULT_MAPS_DIR;
     const std::string saves_dir = (argc >= 4) ? argv[3] : "saves";
-    const std::string config_path = (argc >= 5) ? argv[4] : "assets/config/default_config.toml";
-    const std::string data_path = (argc >= 6) ? argv[5] : "assets/config/game_data.toml";
+    const std::string config_path = (argc >= 5) ? argv[4] : DEFAULT_CONFIG_PATH;
+    const std::string data_path = (argc >= 6) ? argv[5] : DEFAULT_DATA_PATH;
 
     try {
         GameConfig config = GameConfigParser().load(config_path);

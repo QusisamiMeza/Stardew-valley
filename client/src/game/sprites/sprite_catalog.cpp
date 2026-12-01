@@ -18,10 +18,8 @@ const std::unordered_map<EnemyAction, EnemyActionDef> VAMPIRE_ACTIONS{
 SpriteCatalog::SpriteCatalog(TextureManager& textures):
         textures(textures),
         defs{
-                {"ground",
-                 {"sprites/tiles/empty.png", 16, 16, 0,
-                  0}},  // (suelo por defecto del editor) TODO: eliminar con validación completa del
-                        // editor
+                {"empty",
+                 {"sprites/tiles/empty.png", 16, 16, 0, 0}},  // (suelo por defecto del mapa)
                 {"slot", {"sprites/inventario/slot.png"}},
                 {"slot_selected", {"sprites/inventario/slot_selected.png"}},
                 {"icon_hoe", {"sprites/items/shovel_sheet.png", 16, 16, 5, 0}},

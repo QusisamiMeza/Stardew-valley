@@ -16,7 +16,7 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(libSDL2pp)
 
 # Qt6
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets Multimedia)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
@@ -105,10 +105,11 @@ add_executable(client
       src/game/world_map/world_map_data.cpp
       src/game/world_map/map_player_painter.cpp
       src/game/world_map/map_landmark_painter.cpp
-      src/game/death/fainted_players.cpp
       src/game/render/death_screen.cpp
+      src/launcher/launchermusic.cpp
   )
-target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets)
+target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets Qt6::Multimedia)
 
-target_compile_definitions(client PRIVATE ASSETS_PATH="${CMAKE_SOURCE_DIR}/assets" MAPS_PATH="${CMAKE_SOURCE_DIR}/assets/maps" QT_NO_KEYWORDS)
+target_compile_definitions(client PRIVATE ASSETS_PATH="${STARDEW_ASSETS_DIR}" MAPS_PATH="${STARDEW_ASSETS_DIR}/maps" QT_NO_KEYWORDS)
 
+install(PROGRAMS $<TARGET_FILE:client> DESTINATION bin RENAME stardew-valley-client COMPONENT binaries)

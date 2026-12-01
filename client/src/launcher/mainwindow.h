@@ -6,6 +6,7 @@
 #include <string>
 
 #include "farmerportrait.h"
+#include "launchermusic.h"
 #include "launcherresult.h"
 
 QT_BEGIN_NAMESPACE
@@ -44,6 +45,7 @@ private:
     const QMap<JoinStatus, QString> statusMessages;
     std::string username;
     FarmerPortrait portrait;
+    LauncherMusic music;
 
     void refreshWorlds();
     void showScreen(QWidget* screen);

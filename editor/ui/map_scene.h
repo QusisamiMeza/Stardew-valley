@@ -44,6 +44,10 @@ public:
     void clear_enemy_spawn(int row, int col);
     void clear_enemy_spawns();
 
+    void set_player_spawn(int row, int col);
+    void clear_player_spawn(int row, int col);
+    void clear_player_spawns();
+
     void set_flame(int row, int col, int flame_row, int flame_col);
     void clear_flame(int row, int col);
     void clear_flames();
@@ -76,6 +80,7 @@ private:
     CellItems portals;
     CellItems entities;
     CellItems enemy_spawns;
+    CellItems player_spawns;
     CellItems flames;
     std::vector<QGraphicsItem*> grid_items;
 

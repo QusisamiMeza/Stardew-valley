@@ -6,7 +6,6 @@
 
 #include <SDL2pp/SDL2pp.hh>
 
-#include "../death/fainted_players.h"
 #include "../render/camera.h"
 #include "../render/drawable.h"
 #include "messages/inventory.h"
@@ -32,7 +31,6 @@ private:
         Animator animator;
     };
 
-    const FaintedPlayers& fainted_players;
     Sheet body;  // cuerpo y brazos
     Sheet pants;
     Sheet shirts;
@@ -51,7 +49,7 @@ private:
     float held_item_scale(const SDL2pp::Rect& sprite);
 
 public:
-    PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& fainted_players);
+    explicit PlayerSprite(const SpriteCatalog& sprites);
 
     PlayerSprite(const PlayerSprite&) = delete;
     PlayerSprite& operator=(const PlayerSprite&) = delete;

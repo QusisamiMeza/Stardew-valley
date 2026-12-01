@@ -19,7 +19,7 @@ public:
     explicit MapParseError(const std::string& message);
 };
 
-// Parser de mapas en formato TOML.
+
 class MapParser {
 public:
     MapParser();

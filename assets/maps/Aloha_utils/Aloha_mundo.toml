@@ -1,0 +1,32 @@
+image = 'Aloha_mundo.png'
+tile_size = 16
+
+[[portals]]
+x = 584
+y = 104
+zone = 'house'
+
+[[portals]]
+x = 152
+y = 104
+zone = 'barn'
+
+[[portals]]
+x = 600
+y = 1272
+zone = 'dungeon'
+
+[[portals]]
+x = 216
+y = 696
+zone = 'community_center'
+
+[[zones]]
+offset_x = 0
+offset_y = 0
+zone = 'farm'
+
+[[zones]]
+offset_x = 0
+offset_y = 512
+zone = 'town'
