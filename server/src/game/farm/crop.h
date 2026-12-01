@@ -30,18 +30,18 @@ struct CropData {
     // Precio de venta antes del multiplicador de calidad.
     uint32_t base_price;
 
-    constexpr bool was_watered_enough(uint8_t waterings_today) const {
+    bool was_watered_enough(uint8_t waterings_today) const {
         const uint8_t required = (tolerates_skipped_watering && waterings_per_day > 0) ?
                                          static_cast<uint8_t>(waterings_per_day - 1) :
                                          waterings_per_day;
         return waterings_today >= required;
     }
 
-    constexpr bool is_ready(uint8_t days_growing) const { return days_growing >= days_to_harvest; }
+    bool is_ready(uint8_t days_growing) const { return days_growing >= days_to_harvest; }
 
     // Con este dato el cliente puede dibujar la fase de crecimiento del cultivo.
     // Tengo entendido que un cultivo específico tiene distintas cantidades de sprites.
-    constexpr uint8_t growth_percent(uint8_t days_growing) const {
+    uint8_t growth_percent(uint8_t days_growing) const {
         if (days_to_harvest == 0 || is_ready(days_growing)) {
             return 100;
         }
@@ -51,7 +51,7 @@ struct CropData {
     // El dia se parte en tantas ventanas como riegos pida la planta: la
     // calabaza tiene una sola de 20 horas y la cebolla tres de algo mas de 6.
     // Devuelve en cual cae ese minuto del dia (0 a waterings_per_day - 1).
-    constexpr uint8_t watering_window(uint16_t elapsed_minutes) const {
+    uint8_t watering_window(uint16_t elapsed_minutes) const {
         if (waterings_per_day == 0) {
             return 0;
         }
@@ -80,7 +80,7 @@ struct CropData {
     // Si la planta esta pidiendo agua en ese momento del dia: le falta el
     // riego de la ventana en la que esta. Regar de mas no adelanta nada, pero
     // regar temprano deja la ventana servida.
-    constexpr bool needs_water_at(uint16_t elapsed_minutes, uint8_t waterings_today) const {
+    bool needs_water_at(uint16_t elapsed_minutes, uint8_t waterings_today) const {
         if (waterings_today >= waterings_per_day) {
             return false;
         }
@@ -88,7 +88,7 @@ struct CropData {
     }
 };
 
-constexpr std::size_t CROP_COUNT = 4;
+const std::size_t CROP_COUNT = 4;
 
 // Los cuatro cultivos, para recorrerlos.
 const std::array<CropData, CROP_COUNT>& all_crops();

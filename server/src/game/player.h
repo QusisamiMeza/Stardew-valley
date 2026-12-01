@@ -18,12 +18,12 @@
 #include "utils/tile_pos.h"
 #include "utils/vitality.h"
 
-constexpr std::size_t INVENTORY_SIZE = 9;
+const std::size_t INVENTORY_SIZE = 9;
 
 // Herramientas con las que arranca todo jugador. No es un parametro numerico:
 // no sale del GameConfig.
-constexpr std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType::WATERING_CAN,
-                                                    ItemType::HOE, ItemType::SWORD};
+const std::array<ItemType, 4> STARTING_TOOLS = {ItemType::PICKAXE, ItemType::WATERING_CAN,
+                                                ItemType::HOE, ItemType::SWORD};
 
 // Datos de la herramienta cuya acción aún no se aplicó al mundo. Se capturan
 // en el momento del USE_TOOL y se ejecutan cuando el trigger dispara

@@ -18,7 +18,7 @@ struct SellCatalogEntry {
 };
 
 // Orden estable para el catalogo de compra.
-constexpr std::array<SellCatalogEntry, 6> SELL_CATALOG = {{
+const std::array<SellCatalogEntry, 6> SELL_CATALOG = {{
         {ItemType::STRAWBERRY, "frutilla", "Frutilla"},
         {ItemType::GREEN_ONION, "verdeo", "Cebolla de verdeo"},
         {ItemType::POTATO, "papa", "Papa"},
@@ -27,7 +27,7 @@ constexpr std::array<SellCatalogEntry, 6> SELL_CATALOG = {{
         {ItemType::EGG, "huevo", "Huevo"},
 }};
 
-constexpr const char* INVALID_QUALITY =
+const char* const INVALID_QUALITY =
         "Calidad invalida. Opciones: base, buena, excelente, increible, perfecta.";
 
 uint8_t normalized_quality(uint8_t raw) { return raw < quality::LEVEL_COUNT ? raw : 0; }

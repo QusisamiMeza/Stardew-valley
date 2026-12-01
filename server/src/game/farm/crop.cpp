@@ -4,7 +4,7 @@
 
 namespace {
 
-constexpr std::array<CropData, CROP_COUNT> CROPS = {{
+const std::array<CropData, CROP_COUNT> CROPS = {{
         {CropType::STRAWBERRY, "frutilla", ItemType::STRAWBERRY_SEED, ItemType::STRAWBERRY, 2, 4, 2,
          false, 25},
         {CropType::GREEN_ONION, "cebolla de verdeo", ItemType::GREEN_ONION_SEED,

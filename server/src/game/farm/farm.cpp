@@ -152,7 +152,7 @@ std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
     }
 
     if (barn_zone_id == 0) {
-        constexpr std::size_t MAX_FALLBACK_ATTEMPTS = 256;
+        const std::size_t MAX_FALLBACK_ATTEMPTS = 256;
         const std::size_t start = animal_count(type);
         for (std::size_t attempt = 0; attempt < MAX_FALLBACK_ATTEMPTS; ++attempt) {
             const TilePos candidate = default_spawn_position(type, start + attempt);

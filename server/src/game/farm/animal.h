@@ -20,7 +20,7 @@ struct AnimalData {
     uint8_t max_per_farm;
 };
 
-constexpr std::size_t ANIMAL_COUNT = 2;
+const std::size_t ANIMAL_COUNT = 2;
 
 const std::array<AnimalData, ANIMAL_COUNT>& all_animals();
 
