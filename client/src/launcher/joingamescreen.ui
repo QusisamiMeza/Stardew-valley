@@ -133,7 +133,7 @@
                <string notr="true">#subtitleLabel { font-size: 40px; color: #4a2410; }</string>
               </property>
               <property name="text">
-               <string>ENTER CODE</string>
+               <string>INGRESÁ EL CÓDIGO</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignCenter</set>
@@ -210,7 +210,7 @@
                <string notr="true">#descriptionLabel{font-size: 15px; color: #4a2410; }</string>
               </property>
               <property name="text">
-               <string>Enter the code that the game creator shared with you.</string>
+               <string>Ingresá el código que te compartió el creador de la partida.</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignCenter</set>
@@ -273,7 +273,7 @@
 }</string>
         </property>
         <property name="text">
-         <string>MULTIPLAYER</string>
+         <string>MULTIJUGADOR</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignCenter</set>
@@ -344,7 +344,7 @@
 #backButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>BACK</string>
+           <string>VOLVER</string>
           </property>
          </widget>
         </item>
@@ -379,7 +379,7 @@
 #nextButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>NEXT</string>
+           <string>SEGUIR</string>
           </property>
          </widget>
         </item>

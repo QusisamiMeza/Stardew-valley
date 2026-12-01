@@ -15,13 +15,13 @@ MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
         network(network),
         ui(new Ui::MainWindow),
         statusMessages({
-                {JoinStatus::GAME_NOT_FOUND, "Game not found"},
-                {JoinStatus::GAME_FULL, "Game is full"},
-                {JoinStatus::INVALID_NAME, "Invalid name"},
-                {JoinStatus::NOT_AUTHORIZED, "Not authorized for this game"},
-                {JoinStatus::GAME_ALREADY_EXISTS, "Game already exists"},
-                {JoinStatus::PLAYER_NAME_TAKEN, "Character name already taken"},
-                {JoinStatus::USER_ALREADY_CONNECTED, "User already connected"},
+                {JoinStatus::GAME_NOT_FOUND, "Partida no encontrada"},
+                {JoinStatus::GAME_FULL, "La partida está llena"},
+                {JoinStatus::INVALID_NAME, "Nombre inválido"},
+                {JoinStatus::NOT_AUTHORIZED, "No tenés acceso a esta partida"},
+                {JoinStatus::GAME_ALREADY_EXISTS, "La partida ya existe"},
+                {JoinStatus::PLAYER_NAME_TAKEN, "Ese nombre de personaje ya está en uso"},
+                {JoinStatus::USER_ALREADY_CONNECTED, "El usuario ya está conectado"},
         }),
         music(QString(ASSETS_PATH) + "/audio/music/menu.mp3") {
     ui->setupUi(this);
@@ -121,7 +121,7 @@ void MainWindow::onCharacterConfigured(const QString& name, int hat, int hair, i
                                                   .game_code = launcherResult.joinCode});
         }
         if (response.status != JoinStatus::SUCCESS) {
-            characterScreen->showError(statusMessages.value(response.status, "Unknown error"));
+            characterScreen->showError(statusMessages.value(response.status, "Error desconocido"));
             return;
         }
         launcherResult.characterName = name.toStdString();
@@ -130,7 +130,7 @@ void MainWindow::onCharacterConfigured(const QString& name, int hat, int hair, i
         launcherResult.mode = isCreate ? LauncherMode::Create : LauncherMode::Join;
         close();
     } catch (const std::exception&) {
-        characterScreen->showError("Connection to the server lost");
+        characterScreen->showError("Se perdió la conexión con el servidor");
     }
 }
 
@@ -148,7 +148,7 @@ void MainWindow::refreshWorlds() {
                                        previewPath);
         }
     } catch (const std::exception&) {
-        createGameScreen->showError("Connection to the server lost");
+        createGameScreen->showError("Se perdió la conexión con el servidor");
     }
 }
 
@@ -162,7 +162,7 @@ void MainWindow::refreshSavedGames() {
                                          portrait.render(game.player_appearance), game.multiplayer);
         }
     } catch (const std::exception&) {
-        loadGameScreen->showError("Connection to the server lost");
+        loadGameScreen->showError("Se perdió la conexión con el servidor");
     }
 }
 
@@ -173,7 +173,7 @@ void MainWindow::onGameSelected(const QString& gameName, const QString& characte
                                            .player_name = characterName.toStdString(),
                                            .game_code = gameName.toStdString()});
         if (response.status != JoinStatus::SUCCESS) {
-            loadGameScreen->showError(statusMessages.value(response.status, "Unknown error"));
+            loadGameScreen->showError(statusMessages.value(response.status, "Error desconocido"));
             return;
         }
         launcherResult.gameName = gameName.toStdString();
@@ -182,6 +182,6 @@ void MainWindow::onGameSelected(const QString& gameName, const QString& characte
         launcherResult.mode = LauncherMode::Load;
         close();
     } catch (const std::exception&) {
-        loadGameScreen->showError("Connection to the server lost");
+        loadGameScreen->showError("Se perdió la conexión con el servidor");
     }
 }

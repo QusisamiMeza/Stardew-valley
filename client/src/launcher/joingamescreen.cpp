@@ -16,7 +16,7 @@ JoinGameScreen::~JoinGameScreen() { delete ui; }
 void JoinGameScreen::onNextClicked() {
     QString code = ui->codeInput->text();
     if (code.isEmpty()) {
-        showError("Enter code");
+        showError("Ingresá el código");
         return;
     }
     // cppcheck-suppress shadowFunction

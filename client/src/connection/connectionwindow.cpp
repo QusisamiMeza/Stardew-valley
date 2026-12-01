@@ -25,11 +25,11 @@ void ConnectionWindow::onConnectClicked() {
     const QString host = ui->hostInput->text().trimmed();
     const QString port = ui->portInput->text().trimmed();
     if (host.isEmpty()) {
-        showError("Enter host");
+        showError("Ingresá el host");
         return;
     }
     if (port.isEmpty()) {
-        showError("Enter port");
+        showError("Ingresá el puerto");
         return;
     }
 

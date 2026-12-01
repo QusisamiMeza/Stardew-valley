@@ -139,7 +139,7 @@
                <string notr="true">#subtitleLabel { font-size: 40px; color: #4a2410; }</string>
               </property>
               <property name="text">
-               <string>ENTER SERVER</string>
+               <string>INGRESÁ EL SERVIDOR</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignCenter</set>
@@ -272,7 +272,7 @@
                  <string notr="true">#portLabel { font-size: 30px; color: #4a2410; }</string>
                 </property>
                 <property name="text">
-                 <string>PORT</string>
+                 <string>PUERTO</string>
                 </property>
                </widget>
               </item>
@@ -381,7 +381,7 @@
 }</string>
         </property>
         <property name="text">
-         <string>CONNECT</string>
+         <string>CONECTAR</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignCenter</set>
@@ -452,7 +452,7 @@
 #exitButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>EXIT</string>
+           <string>SALIR</string>
           </property>
          </widget>
         </item>
@@ -487,7 +487,7 @@
 #connectButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>CONNECT</string>
+           <string>CONECTAR</string>
           </property>
          </widget>
         </item>

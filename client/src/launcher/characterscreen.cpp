@@ -59,7 +59,7 @@ void CharacterScreen::updatePreview() {
 void CharacterScreen::onPlayClicked() {
     const QString name = ui->nameInput->text().trimmed();
     if (name.isEmpty()) {
-        showError("Enter a name");
+        showError("Ingresá un nombre");
         return;
     }
     // cppcheck-suppress shadowFunction
