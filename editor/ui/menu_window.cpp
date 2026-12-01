@@ -25,6 +25,7 @@ EditorMenu::EditorMenu(QWidget* parent): QDialog(parent), ui(new Ui::EditorMenu)
         background = pix.copy(0, offsetY, pix.width(), rectHeight);
         this->setAutoFillBackground(true);
     }
+
     apply_background();
 }
 

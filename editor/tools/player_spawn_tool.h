@@ -7,7 +7,6 @@
 
 class PlayerSpawnPlacer;
 
-// Clic izquierdo coloca (o mueve) el spawn del jugador. No se borra: la granja siempre tiene uno.
 class PlayerSpawnTool: public PaintTool {
 public:
     explicit PlayerSpawnTool(PlayerSpawnPlacer& placer);

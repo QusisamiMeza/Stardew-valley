@@ -19,7 +19,6 @@ public:
     MapValidator& operator=(const MapValidator&) = delete;
 
 private:
-    // Retorna una etiqueta descriptiva de la zona para mensajes de error.
     std::string zone_label(const Zone& zone) const;
 
     // Retorna el nombre descriptivo de un tipo de entidad para mensajes de error.

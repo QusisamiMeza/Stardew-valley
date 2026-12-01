@@ -9,7 +9,6 @@
 
 #include "map/entity_spawn.h"
 
-// Tablas de conversión a scope de archivo (sin `static`, sin `inline`).
 const std::map<ZoneType, const char*> ZONE_TYPE_NAMES = {
         {ZoneType::FARM, "farm"},       {ZoneType::TOWN, "town"},
         {ZoneType::DUNGEON, "dungeon"}, {ZoneType::BARN, "barn"},
@@ -116,6 +115,7 @@ int Zone::tile_index_of_asset_path(const std::string& asset_path) const {
             return static_cast<int>(index);
         }
     }
+
     return -1;
 }
 
@@ -280,6 +280,7 @@ const EntitySpawn* Zone::find_entity_by_label(EntityKind kind, const std::string
             return &entity;
         }
     }
+
     return nullptr;
 }
 
@@ -354,6 +355,7 @@ void Zone::remove_object(TileLayer layer, uint16_t x, uint16_t y) {
             }
         }
     }
+
     objects[index_at(x, y)] = NO_TILE;
 }
 
@@ -366,6 +368,7 @@ const Tile& Zone::tile_def_at(uint16_t tile_index) const {
     if (tile_defs.empty() || tile_index >= tile_defs.size()) {
         return FALLBACK_TILE;
     }
+
     return tile_defs[tile_index];
 }
 
@@ -373,15 +376,16 @@ const std::vector<Tile>& Zone::palette_storage() const {
     if (tile_palette_ref && !tile_palette_ref->empty()) {
         return *tile_palette_ref;
     }
+
     return tile_palette_fallback;
 }
 
-// Conversiones enum <-> string para tipos de zona.
 const char* zone_type_name(ZoneType type) {
     auto it = ZONE_TYPE_NAMES.find(type);
     if (it != ZONE_TYPE_NAMES.end()) {
         return it->second;
     }
+
     throw std::invalid_argument("zone_type_name: ZoneType desconocido");
 }
 
@@ -391,5 +395,6 @@ bool zone_type_from_name(const std::string& name, ZoneType& type) {
         type = it->second;
         return true;
     }
+
     return false;
 }

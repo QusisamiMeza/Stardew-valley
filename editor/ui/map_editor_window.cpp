@@ -344,6 +344,7 @@ void MapEditorWindow::on_save_clicked() {
         dialogs.show_error("Mapa general",
                            QString("No se pudo guardar el mapa general:\n%1").arg(error.what()));
     }
+
     dialogs.show_message("Éxito", "¡Mapa guardado correctamente!");
 }
 

@@ -129,6 +129,7 @@ void ZoneView::draw_entity(const EntitySpawn& entity) {
         scene.set_entity(int(std::floor(entity.y)), int(std::floor(entity.x)), asset->pixmap,
                          QString::fromStdString(entity.label));
     }
+
     draw_flame(entity);
 }
 
