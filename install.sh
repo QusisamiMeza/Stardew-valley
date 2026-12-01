@@ -93,6 +93,7 @@ PACKAGES=(
 
     # Qt6 (launcher del cliente y editor)
     qt6-base-dev
+    qt6-multimedia-dev
 )
 
 sudo apt-get install -y "${PACKAGES[@]}"
