@@ -9,7 +9,9 @@ class WorldMapInput: public InputLayer {
 public:
     explicit WorldMapInput(WorldMapPanel& panel);
 
+    // Abre y cierra el mapa del mundo, true si consumio el evento
     bool handle_event(const SDL_Event& event) override;
+    // true mientras el mapa esta abierto
     bool captures_keyboard() const override;
 
 private:

@@ -17,6 +17,7 @@ private:
 public:
     explicit AnimalSprite(const SpriteCatalog& sprites);
 
+    // Sprite del animal en su posicion
     Drawable make_drawable(const Camera& camera, const AnimalSnapshot& animal) const;
 };
 

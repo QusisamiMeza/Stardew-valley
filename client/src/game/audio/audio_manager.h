@@ -20,11 +20,17 @@ class AudioManager {
 public:
     AudioManager(SDL2pp::Mixer& mixer, const Map& map, uint32_t local_player_id);
 
+    // Cambia la musica al cambiar de zona y maneja el sonido de pasos
     void update(const WorldSnapshot& snapshot);
+    // Reproduce los sonidos de los eventos que el jugador local escucha
     void play_sound_effects_for(const GameEvents& tick_events);
+    // Sube o baja el volumen de la musica en delta niveles
     void change_music_level(int delta);
+    // Nivel actual del volumen de la musica
     int music_level() const;
+    // Sube o baja el volumen de los efectos en delta niveles
     void change_sound_effects_level(int delta);
+    // Nivel actual del volumen de los efectos
     int sound_effects_level() const;
 
     AudioManager(const AudioManager&) = delete;

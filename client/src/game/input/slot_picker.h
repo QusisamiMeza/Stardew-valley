@@ -13,6 +13,7 @@ class SlotPicker {
 public:
     SlotPicker(const GameRenderer& renderer, const Inventory& inventory);
 
+    // Casillero elegido con 1-9 o click en la barra, nullopt si no hay
     std::optional<uint8_t> pick(const SDL_Event& event) const;
 
 private:

@@ -15,8 +15,11 @@ class CreateGameScreen: public QWidget {
 public:
     explicit CreateGameScreen(QWidget* parent = nullptr);
     ~CreateGameScreen();
+    // Agrega un mundo a la lista con su vista previa
     void addWorld(const QString& displayName, const QString& mapId, const QString& previewPath);
+    // Muestra un mensaje de error en la pantalla
     void showError(const QString& message);
+    // Vacia la lista de mundos
     void clearWorlds();
 
 Q_SIGNALS:

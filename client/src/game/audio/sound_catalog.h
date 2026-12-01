@@ -23,9 +23,13 @@ class SoundCatalog {
 public:
     explicit SoundCatalog(SoundManager& sounds);
 
+    // Sonido cargado del efecto con ese id
     SDL2pp::Chunk& effect(const std::string& id) const;
+    // Ruta de la musica de ese tipo de zona
     const std::string& music_for(ZoneType type) const;
+    // Sonido del evento y quienes lo escuchan, nullopt si no tiene
     std::optional<EventSound> sound_effect_for(GameEventType event) const;
+    // Carga todos los efectos al inicio para no trabar el juego despues
     void preload_sound_effects() const;
 
 private:

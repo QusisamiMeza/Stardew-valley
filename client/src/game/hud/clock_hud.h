@@ -13,10 +13,12 @@ class ClockHud {
 public:
     ClockHud(const SpriteCatalog& sprites, TextRenderer& text);
 
-    // (x, y) es la esquina superior izquierda del reloj.
+    // Dibuja reloj y dia con (x, y) como esquina superior izquierda
     void draw(SDL2pp::Renderer& renderer, int x, int y, uint16_t minute_of_day, uint8_t day) const;
 
+    // Ancho del reloj en pantalla
     int width() const;
+    // Alto del reloj en pantalla
     int height() const;
 
 private:

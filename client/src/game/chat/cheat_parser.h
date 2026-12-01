@@ -12,6 +12,7 @@ class CheatParser {
 public:
     CheatParser();
 
+    // Arma el cheat si el texto empieza con !, nullopt si no es un cheat valido
     std::optional<Cheat> parse(const std::string& raw) const;
 
 private:

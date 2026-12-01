@@ -22,6 +22,7 @@ private:
 public:
     explicit TrapSprite(const SpriteCatalog& sprites);
 
+    // Sprite de la trampa segun su fase
     Drawable make_drawable(const Camera& camera, const TrapSnapshot& trap) const;
 };
 

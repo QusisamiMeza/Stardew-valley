@@ -7,15 +7,17 @@ class SdlEvent {
 public:
     explicit SdlEvent(const SDL_Event& event);
 
+    // true si es un click izquierdo
     bool is_left_click() const;
-    // Incluye las repeticiones por mantener la tecla
+    // Tecla key apretada, incluye las repeticiones por mantenerla
     bool is_key_down(SDL_Keycode key) const;
-    // Solo la primera pulsación
+    // Tecla key apretada, solo la primera pulsacion
     bool is_key_press(SDL_Keycode key) const;
-    // Teclado o click: lo que un panel abierto no deja pasar al mundo
+    // Teclado o click, lo que un panel abierto no deja pasar al mundo
     bool is_ui_input() const;
-    // Posición del click
+    // Coordenada x del click en pantalla
     int x() const;
+    // Coordenada y del click en pantalla
     int y() const;
 
     // Cierra el juego como si se cerrara la ventana

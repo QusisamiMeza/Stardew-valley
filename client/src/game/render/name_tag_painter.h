@@ -11,7 +11,7 @@ class NameTagPainter {
 public:
     explicit NameTagPainter(TextRenderer& text);
 
-    // top_center: punto de la pantalla donde arranca el nombre centrado
+    // Dibuja el nombre centrado desde top_center, resaltado si es el local
     void draw(const std::string& name, const SDL2pp::Point& top_center, bool is_local) const;
 
 private:

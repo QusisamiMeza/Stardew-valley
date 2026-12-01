@@ -18,10 +18,10 @@ private:
 public:
     explicit Animator(const AnimationSet& set): set(set) {}
 
-    // Cambia al clip name; si ya estaba corriendo, no lo reinicia
+    // Cambia al clip name, si ya estaba corriendo no lo reinicia
     void play(const std::string& name, uint32_t now);
 
-    // Arranca name desde su primer frame aunque ya estuviera corriendo
+    // Arranca name desde el primer frame aunque ya estuviera corriendo
     void restart(const std::string& name, uint32_t now);
 
     // Indice de frame del clip actual en el instante now

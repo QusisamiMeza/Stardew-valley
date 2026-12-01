@@ -15,6 +15,7 @@ class ConnectionWindow: public QWidget {
 public:
     explicit ConnectionWindow(QWidget* parent = nullptr);
 
+    // Host y puerto que ingreso el jugador
     const ConnectionResult& result() const { return connectionResult; }
 
     ~ConnectionWindow();

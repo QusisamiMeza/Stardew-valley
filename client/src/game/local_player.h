@@ -11,6 +11,7 @@ class LocalPlayer {
 public:
     explicit LocalPlayer(uint32_t id);
 
+    // Id del jugador de este cliente
     uint32_t id() const;
 
     // true si player_id es el de este cliente

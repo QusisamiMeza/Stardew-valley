@@ -10,6 +10,7 @@ class TextureManager {
 public:
     explicit TextureManager(SDL2pp::Renderer& renderer);
 
+    // Carga la textura una sola vez y despues devuelve la misma
     SDL2pp::Texture& load(const std::string& relative_path);
 
     TextureManager(const TextureManager&) = delete;

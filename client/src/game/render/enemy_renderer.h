@@ -15,6 +15,7 @@ class EnemyRenderer {
 public:
     explicit EnemyRenderer(const SpriteCatalog& sprites);
 
+    // Agrega los enemigos de la zona actual a drawables
     void collect(const std::vector<EnemySnapshot>& enemies, uint16_t current_zone_id,
                  const Camera& camera, uint32_t now, std::vector<Drawable>& world);
 

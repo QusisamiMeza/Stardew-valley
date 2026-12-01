@@ -17,6 +17,7 @@ public:
     MapPlayerPainter(const Map& game_map, const WorldMapData& data, const NameTagPainter& name_tags,
                      uint32_t local_player_id);
 
+    // Dibuja un punto por jugador sobre la imagen del mapa
     void draw(SDL2pp::Renderer& renderer, const std::vector<PlayerSnapshot>& players,
               const SDL2pp::Rect& image_area, const SDL2pp::Point& image_size) const;
 

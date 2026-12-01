@@ -23,12 +23,18 @@ class MapRenderer {
 public:
     MapRenderer(SDL2pp::Renderer& renderer, const Map& map, SpriteCatalog& sprites);
 
+    // Dibuja el suelo y las decoraciones de la zona
     void draw_background(uint16_t zone_id, const Camera& camera);
+    // Agrega los objetos fijos del mapa a out
     void collect_objects(uint16_t zone_id, const Camera& camera, std::vector<Drawable>& out);
+    // Agrega NPCs, portales y carteles a out y sus emotes a overlays
     void collect_entities(uint16_t zone_id, const Camera& camera, uint32_t now,
                           std::vector<Drawable>& out, std::vector<Drawable>& overlays);
+    // true si hay un NPC en (x, y)
     bool is_npc_at(uint16_t zone_id, float x, float y) const;
+    // true si hay un cofre del mapa en (x, y)
     bool is_chest_at(uint16_t zone_id, float x, float y) const;
+    // Mision cuyo cartel esta en (x, y), nullopt si no hay
     std::optional<BundleType> bundle_at(uint16_t zone_id, float x, float y) const;
 
     MapRenderer(const MapRenderer&) = delete;

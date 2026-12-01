@@ -15,6 +15,7 @@ class TrapRenderer {
 public:
     explicit TrapRenderer(const SpriteCatalog& sprites);
 
+    // Agrega las trampas de la zona actual a drawables
     void collect(const std::vector<TrapSnapshot>& traps, uint16_t current_zone_id,
                  const Camera& camera, std::vector<Drawable>& world) const;
 

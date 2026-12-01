@@ -13,6 +13,7 @@ class ClientApp {
 public:
     explicit ClientApp(ClientNetwork& network);
 
+    // Corre el juego hasta que se cierra, devuelve el codigo de salida
     int run(const LauncherResult& result);
 
 private:

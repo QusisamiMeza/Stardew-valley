@@ -16,6 +16,7 @@ public:
     GiftInput(ClientNetwork& network, GameRenderer& renderer, const WorldSnapshot& snapshot,
               const Inventory& inventory);
 
+    // Elige a quien regalar y que, true si consumio el evento
     bool handle_event(const SDL_Event& event) override;
 
 private:

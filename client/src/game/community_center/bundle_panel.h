@@ -19,21 +19,34 @@ public:
     BundlePanel(SDL2pp::Texture& panel, SDL2pp::Texture& slot_frame, SDL2pp::Texture& minus_icon,
                 SDL2pp::Texture& plus_icon, SDL2pp::Texture& close_icon, TextRenderer& text);
 
+    // Abre el panel de esa mision con las cantidades en cero
     void open(BundleType type);
+    // Cierra el panel y descarta lo elegido
     void close();
+    // true si hay una mision abierta
     bool is_open() const;
+    // Mision abierta, nullopt si el panel esta cerrado
     std::optional<BundleType> current() const;
 
+    // Dibuja el estado de la mision abierta y sus controles
     void draw(SDL2pp::Renderer& renderer, const CommunityCenterStatus& status);
 
-    bool adjust_amount(int x, int y);  // true si el click cayó en un + o un -
+    // Suma o resta uno si el click cae en un + o un -, true si cayo
+    bool adjust_amount(int x, int y);
+    // true si el click cae en el boton Donar
     bool hit_donate(int x, int y) const;
+    // Cantidad elegida de cada item para donar
     const std::map<ItemType, uint32_t>& amounts() const;
+    // Vuelve a cero las cantidades elegidas
     void clear_amounts();
 
+    // Agrega al campo de oro los digitos de lo tipeado
     void append_gold(const std::string& typed);
+    // Borra el ultimo digito del campo de oro
     void erase_gold();
+    // Devuelve el oro escrito y vacia el campo, nullopt si no hay
     std::optional<uint32_t> take_gold();
+    // true si el click cae en la X
     bool hit_close(int x, int y) const;
 
 private:

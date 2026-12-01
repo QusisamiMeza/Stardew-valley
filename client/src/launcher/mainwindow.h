@@ -28,6 +28,7 @@ class MainWindow: public QMainWindow {
 
 public:
     explicit MainWindow(ClientNetwork& network, QWidget* parent = nullptr);
+    // Lo que eligio el jugador al cerrar el launcher
     const LauncherResult& result() const { return launcherResult; }
     ~MainWindow();
 

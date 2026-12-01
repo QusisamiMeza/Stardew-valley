@@ -5,6 +5,7 @@
 
 class DarkOverlay {
 public:
+    // Oscurece toda la pantalla
     void draw(SDL2pp::Renderer& renderer) const;
 };
 

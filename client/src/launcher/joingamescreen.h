@@ -13,6 +13,7 @@ class JoinGameScreen: public QWidget {
 public:
     explicit JoinGameScreen(QWidget* parent = nullptr);
     ~JoinGameScreen();
+    // Muestra un mensaje de error en la pantalla
     void showError(const QString& message);
 
 Q_SIGNALS:

@@ -40,19 +40,28 @@ class SpriteCatalog {
 public:
     explicit SpriteCatalog(TextureManager& textures);
 
+    // Sprite fijo con id parado en (feet_x, feet_y)
     Drawable make_static(const std::string& id, float feet_x, float feet_y,
                          const Camera& camera) const;
+    // Como make_static pero con la columna column de la hoja
     Drawable make_frame(const std::string& id, int column, float feet_x, float feet_y,
                         const Camera& camera) const;
+    // Capa con el sprite id
     Layer frame(const std::string& id) const;
+    // Hoja de animacion id
     Sheet sheet(const std::string& id) const;
 
+    // Sprite del cultivo segun cuanto crecio
     Drawable make_crop(CropType type, uint8_t growth_percent, float feet_x, float feet_y,
                        const Camera& camera) const;
+    // Capa del cultivo segun cuanto crecio
     Layer crop_frame(CropType type, uint8_t growth_percent) const;
+    // Hoja de animacion del animal
     Sheet animal_sheet(AnimalType type) const;
 
+    // Datos de la hoja del enemigo para esa accion
     const EnemyActionDef& enemy_def(EnemyType type, EnemyAction action) const;
+    // Hoja de animacion del enemigo para esa accion
     Sheet enemy_sheet(EnemyType type, EnemyAction action) const;
 
 private:

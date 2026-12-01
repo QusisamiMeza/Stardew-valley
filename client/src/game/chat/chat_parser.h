@@ -12,6 +12,7 @@ class ChatParser {
 public:
     ChatParser();
 
+    // Arma el mensaje segun el prefijo (@ privado, / comando), nullopt si es invalido
     std::optional<ChatMessage> parse(const std::string& raw) const;
 
 private:

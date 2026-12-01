@@ -50,16 +50,16 @@ private:
     struct Pose {
         Direction dir;
         Direction side;  // LEFT usa las filas de RIGHT, espejadas
-        int col;         // frame de la animación actual
+        int col;         // frame de la animacion actual
         int bob;         // rebote al caminar
-        bool acting;     // hay una acción (herramienta, regar, espada) en curso
+        bool acting;     // hay una accion (herramienta, regar, espada) en curso
         std::string action;
         SDL2pp::Point head;  // desplazamiento de cabeza, remera y pelo
     };
 
     struct HeldTool {
         Layer layer;
-        bool behind;  // se dibuja detrás del cuerpo
+        bool behind;  // se dibuja detras del cuerpo
     };
 
     Pose pose_of(const AnimState& st, uint32_t now) const;
@@ -75,6 +75,7 @@ public:
     PlayerSprite(const PlayerSprite&) = delete;
     PlayerSprite& operator=(const PlayerSprite&) = delete;
 
+    // Sprite del jugador con su ropa, animacion y lo que tiene en la mano
     Drawable make_drawable(const Camera& camera, const PlayerSnapshot& player, uint32_t now);
 };
 

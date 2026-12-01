@@ -11,6 +11,7 @@ class MovementInput {
 public:
     MovementInput();
 
+    // true si la direccion cambio y la deja en out, sin enabled no hay movimiento
     bool changed(MoveInput& out, bool enabled);
 
 private:
