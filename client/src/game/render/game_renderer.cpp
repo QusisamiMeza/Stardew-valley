@@ -49,7 +49,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std
         slot_painter(sprites, text),
         inventory_bar(slot_painter),
         hud(sprites, text),
-        player_sprite(sprites, fainted_players),
+        player_sprite(sprites),
         map_renderer(renderer, map, sprites),
         local_player_id(local_player_id),
         map(map),
@@ -176,7 +176,8 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     }
     chest_panel.draw(renderer);
 
-    death_screen.update(fainted_players.contains(local_player_id), snapshot.is_day_ending, now);
+    const bool local_fainted = player_current && player_current->is_fainted;
+    death_screen.update(local_fainted, snapshot.is_day_ending, now);
     death_screen.draw(renderer);
     chat_box.draw(renderer);
     world_map_panel.draw(renderer, snapshot.players);
@@ -284,5 +285,3 @@ bool GameRenderer::is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& 
     return object_renderer.is_chest_at(snapshot.objects, player->zone_id, point) ||
            map_renderer.is_chest_at(player->zone_id, point.x, point.y);
 }
-
-FaintedPlayers& GameRenderer::fainted() { return fainted_players; }

@@ -39,7 +39,7 @@ protected:
                                uint8_t energy = 85, Direction dir = Direction::DOWN,
                                uint8_t action = 0, uint8_t item = 1, uint16_t zone = 0,
                                PlayerAppearance appearance = {}, uint32_t gold = 1234,
-                               const std::string& name = "pandamos") {
+                               const std::string& name = "pandamos", bool is_fainted = false) {
         return PlayerSnapshot{.player_id = id,
                               .name = name,
                               .appearance = appearance,
@@ -51,7 +51,8 @@ protected:
                               .direction = dir,
                               .current_action = action,
                               .equipped_item_id = item,
-                              .gold = gold};
+                              .gold = gold,
+                              .is_fainted = is_fainted};
     }
 
     EnemySnapshot make_enemy(uint32_t id = 99, EnemyType type = EnemyType::SKELETON,
@@ -107,6 +108,7 @@ protected:
         EXPECT_EQ(actual.current_action, expected.current_action);
         EXPECT_EQ(actual.equipped_item_id, expected.equipped_item_id);
         EXPECT_EQ(actual.gold, expected.gold);
+        EXPECT_EQ(actual.is_fainted, expected.is_fainted);
     }
 
     void expect_game_event_eq(const GameEvent& actual, const GameEvent& expected) {
@@ -789,6 +791,23 @@ TEST_F(ProtocolTest, WorldSnapshot_SinglePlayerRoundTrip) {
     WorldSnapshot received = client_proto->receive_world_snapshot();
     ASSERT_EQ(received.players.size(), 1u);
     expect_player_eq(received.players[0], sent.players[0]);
+}
+
+TEST_F(ProtocolTest, WorldSnapshot_PlayerFaintedRoundTrip) {
+    WorldSnapshot sent{
+            .current_tick = 1, .game_time_minutes = 360, .current_day = 1, .is_day_ending = false};
+    sent.players.push_back(make_player(42, 10.5f, 20.0f, 0, 85, Direction::DOWN, 0, 1, 0, {}, 1234,
+                                       "pandamos", true));
+    sent.players.push_back(
+            make_player(43, 12.5f, 22.0f, 100, 85, Direction::UP, 0, 1, 0, {}, 500, "dipa", false));
+
+    server_proto->send_world_snapshot(sent);
+    EXPECT_EQ(client_proto->receive_event_type(), ServerEventType::WORLD_SNAPSHOT);
+
+    WorldSnapshot received = client_proto->receive_world_snapshot();
+    ASSERT_EQ(received.players.size(), 2u);
+    expect_player_eq(received.players[0], sent.players[0]);
+    expect_player_eq(received.players[1], sent.players[1]);
 }
 
 TEST_F(ProtocolTest, WorldSnapshot_PlayerUsingToolRoundTrip) {

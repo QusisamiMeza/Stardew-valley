@@ -45,6 +45,7 @@ DEPENDENCIES=(
     libsdl2-ttf-dev
     libsdl2-mixer-dev
     qt6-base-dev
+    qt6-multimedia-dev
 )
 
 # =============================================

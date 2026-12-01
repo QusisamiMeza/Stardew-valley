@@ -140,8 +140,7 @@ const std::unordered_map<std::string, std::unordered_map<Direction, std::vector<
 
 }  // namespace
 
-PlayerSprite::PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& fainted_players):
-        fainted_players(fainted_players),
+PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         body(sprites.sheet("player_body")),
         pants(sprites.sheet("player_pants")),
         shirts(sprites.sheet("player_shirt")),
@@ -200,7 +199,7 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& f
 
 
 void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
-    if (fainted_players.contains(player.player_id)) {
+    if (player.is_fainted) {
         st.action.clear();
         st.animator.play("ghost", now);
         return;
@@ -250,7 +249,7 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
     d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
 
-    if (fainted_players.contains(player.player_id)) {
+    if (player.is_fainted) {
         d.flip = SDL_FLIP_NONE;
         d.layers.push_back(ghost.layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now),
                                        GHOST_OFFSET));

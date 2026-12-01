@@ -10,7 +10,6 @@
 #include "../chat/chat_box.h"
 #include "../chest/chest_panel.h"
 #include "../community_center/bundle_panel.h"
-#include "../death/fainted_players.h"
 #include "../gift/gift_prompt.h"
 #include "../hud/hud.h"
 #include "../settings/settings_menu.h"
@@ -64,7 +63,6 @@ public:
     DayEndScreen& day_end();
     WorldMapPanel& world_map();
     ChestPanel& chest();
-    FaintedPlayers& fainted();
     bool is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const;
 
 private:
@@ -84,7 +82,6 @@ private:
     SlotPainter slot_painter;
     InventoryBar inventory_bar;
     Hud hud;
-    FaintedPlayers fainted_players;
     PlayerSprite player_sprite;
     MapRenderer map_renderer;
     DayNightOverlay day_night;

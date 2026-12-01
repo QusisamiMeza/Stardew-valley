@@ -22,7 +22,8 @@ MainWindow::MainWindow(ClientNetwork& network, QWidget* parent):
                 {JoinStatus::GAME_ALREADY_EXISTS, "Game already exists"},
                 {JoinStatus::PLAYER_NAME_TAKEN, "Character name already taken"},
                 {JoinStatus::USER_ALREADY_CONNECTED, "User already connected"},
-        }) {
+        }),
+        music(QString(ASSETS_PATH) + "/audio/music/menu.mp3") {
     ui->setupUi(this);
     loginScreen = new LoginScreen(this);
     startScreen = new StartScreen(this);
@@ -141,8 +142,10 @@ void MainWindow::refreshWorlds() {
         const WorldList list = network.list_worlds();
         for (const WorldInfo& world: list.worlds) {
             const QString mapId = QString::fromStdString(world.map_id);
+            const QString previewPath =
+                    QString(MAPS_PATH) + "/" + mapId + "_utils/" + mapId + "_farm.png";
             createGameScreen->addWorld(QString::fromStdString(world.display_name), mapId,
-                                       QString(MAPS_PATH) + "/" + mapId + "_granja.png");
+                                       previewPath);
         }
     } catch (const std::exception&) {
         createGameScreen->showError("Connection to the server lost");
