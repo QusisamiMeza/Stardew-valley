@@ -3,7 +3,7 @@ name = 'Default'
 [[palette]]
 asset_path = ''
 char = '..'
-id = 'ground'
+id = 'empty'
 layer = 'ground'
 solid = false
 
@@ -1752,12 +1752,12 @@ ground = [
     'a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)',
     'a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)',
     'bpbpbpbpbpbpbpbpbpbpbpbpbpa)a)a)a)a)a)a@a@a@a@a@a@a@a@a@a@a@a@a@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a&a&a&a)a)a)a)a)a)a)a)a@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a&a&a&a)a)a)a)a)a)a)a)a@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a&a&a&a)a)a)a)a)a)a)a)a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a@a@a@a)a)a)a)a)a)a)a)a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a@a@a@a)a)a)a)a)a)a)a)a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a@a@a@a)a)a)a)a)a)a)a)a@',
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a@',
     'a(a(a(a(a(a(a(a(a(a(a(a(a(a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a)a@',
-    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a&a&a&a)a)a)a)a)a)a)a)a@',
+    'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a@a@a@a)a)a)a)a)a)a)a)a@',
     'a(a(a(a(a(a(a(a(a(a(a(a(bpa)a)a)a)a)a)a@a@a@a@a)a)a)a)a)a)a)a)a@'
 ]
 height = 32

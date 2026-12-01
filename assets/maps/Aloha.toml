@@ -3,7 +3,7 @@ name = 'Aloha'
 [[palette]]
 asset_path = ''
 char = '..'
-id = 'ground'
+id = 'empty'
 layer = 'ground'
 solid = false
 
