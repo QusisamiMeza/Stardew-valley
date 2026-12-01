@@ -86,7 +86,7 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
 
     // Semilla que no esta en la tabla: no deberia llegar desde el switch, pero
     // si llega no se gasta nada.
-    if (crop_data(crop) == nullptr) {
+    if (farm.get_crop_catalog().find(crop) == nullptr) {
         return;
     }
 
@@ -102,7 +102,7 @@ void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, Ti
         return;
     }
 
-    const CropData* data = crop_data(farm.crop_at(tile));
+    const CropData* data = farm.get_crop_catalog().find(farm.crop_at(tile));
     if (data == nullptr) {
         return;
     }

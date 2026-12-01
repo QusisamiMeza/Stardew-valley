@@ -1,35 +1,7 @@
 #include "animal.h"
 
-#include <stdexcept>
-
-namespace {
-
-const std::array<AnimalData, ANIMAL_COUNT> ANIMALS = {{
-        {AnimalType::COW, "vaca", ItemType::MILK, 2, true, 80, 30, 5},
-        {AnimalType::HEN, "gallina", ItemType::EGG, 1, false, 20, 3, 10},
-}};
-
-}  // namespace
-
-const std::array<AnimalData, ANIMAL_COUNT>& all_animals() { return ANIMALS; }
-
-const AnimalData* animal_data(AnimalType type) {
-    for (const auto& data: ANIMALS) {
-        // cppcheck-suppress useStlAlgorithm
-        if (data.type == type) {
-            return &data;
-        }
-    }
-    return nullptr;
-}
-
-const char* animal_name(AnimalType type) {
-    const AnimalData* data = animal_data(type);
-    return data != nullptr ? data->name : "desconocido";
-}
-
-Animal::Animal(AnimalType type, TilePos pos, uint8_t days_since_product, uint16_t zone_id):
-        type(type),
+Animal::Animal(const AnimalData& data, TilePos pos, uint8_t days_since_product, uint16_t zone_id):
+        animal_data(&data),
         pos(pos),
         days_since_product(days_since_product),
         zone_id(zone_id),
@@ -64,7 +36,7 @@ ItemType Animal::collect() {
     return data.product;
 }
 
-AnimalType Animal::get_type() const { return type; }
+AnimalType Animal::get_type() const { return animal_data->type; }
 
 TilePos Animal::get_position() const { return pos; }
 
@@ -84,10 +56,4 @@ void Animal::set_zone_id(uint16_t new_zone_id) {
 
 const Body& Animal::get_body() const { return body; }
 
-const AnimalData& Animal::get_animal_data() const {
-    const AnimalData* data = animal_data(type);
-    if (data == nullptr) {
-        throw std::runtime_error("Animal con tipo invalido");
-    }
-    return *data;
-}
+const AnimalData& Animal::get_animal_data() const { return *animal_data; }

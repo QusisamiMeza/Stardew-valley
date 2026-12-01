@@ -15,7 +15,10 @@
 
 class Robin: public Merchant {
 public:
-    explicit Robin(const EconomyConfig& economy, MarketPricingPtr pricing = nullptr);
+    // `catalog` es lo que vende, en orden (GameData::robin_catalog). Muestra
+    // PRODUCTS_PER_PAGE por dia. Un item sin nombre conocido se ignora.
+    Robin(const EconomyConfig& economy, const std::vector<ItemType>& catalog,
+          MarketPricingPtr pricing = nullptr);
 
     const std::string& get_name() const override;
     std::string greeting() const override;
@@ -35,7 +38,6 @@ private:
         ItemType type = ItemType::NONE;
         std::string name;
         std::string alias;
-        uint32_t base_price = 0;
     };
 
     std::string merchant_name;
@@ -49,7 +51,7 @@ private:
     std::uint8_t current_page = 0;
 
     void register_handlers();
-    void build_catalog();
+    void build_catalog(const std::vector<ItemType>& catalog);
 
     // Rango de indices del vector `products` visibles hoy.
     std::size_t page_start() const;
@@ -59,7 +61,7 @@ private:
     // Devuelve nullopt si no esta en el catalogo de hoy.
     std::optional<ItemType> find_visible_product(const std::string& alias) const;
 
-    // Precio efectivo: config si existe, base_price si no.
+    // Precio de compra del config, con el bonus de mercado aplicado.
     std::uint32_t price_for(ItemType type) const;
 
     std::string handle_catalog_query(Player& player, const std::string& arguments);
