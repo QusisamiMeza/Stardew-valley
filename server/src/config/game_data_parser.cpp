@@ -128,6 +128,14 @@ void GameDataParser::parse_crop(const toml::table& entry, const std::string& cro
                                        "'");
         }
     }
+
+    // Se valida con la fila completa: el archivo puede cambiar solo una de las
+    // dos claves. Al rebrotar, la planta vuelve a days_to_harvest - regrow_days.
+    if (crop.regrow_days > crop.days_to_harvest) {
+        throw GameConfigParseError("crops." + crop_name +
+                                   ".regrow_days no puede ser mayor que days_to_harvest (" +
+                                   std::to_string(crop.days_to_harvest) + ")");
+    }
 }
 
 CropType GameDataParser::parse_crop_type(const std::string& name) const {

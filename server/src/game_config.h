@@ -16,8 +16,9 @@ struct GameConfig {
     PlayerConfig player;
     CombatConfig combat;
     EconomyConfig economy;
-    // Catalogos del juego (minerales). No salen del archivo de configuracion sino
-    // de game_data.toml, con su propio parser (GameDataParser).
+    // Catalogos del juego (minerales, cultivos, animales, inventario inicial y
+    // lo que vende Robin). No salen del archivo de configuracion sino de
+    // game_data.toml, con su propio parser (GameDataParser).
     GameData data;
 };
 

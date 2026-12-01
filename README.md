@@ -82,6 +82,7 @@ Ahi se define como se comporta cada tipo, sin precios:
 - `[crops]`: riegos por dia, dias hasta la cosecha, dias de rebrote y si
   tolera que le falte un riego.
 - `[animals]`: cada cuantos dias produce y cuantos entran en la granja.
+- `[starting_inventory]`: semillas de cada cultivo para un jugador nuevo.
 - `[robin]`: lista ordenada de lo que vende Robin (muestra 7 por dia).
 
 Sigue las mismas reglas que la configuracion: todo es opcional, un valor

@@ -92,6 +92,7 @@ add_executable(server src/main.cpp)
 target_link_libraries(server PRIVATE server_core)
 target_compile_definitions(server PRIVATE
     DEFAULT_MAPS_DIR="${STARDEW_ASSETS_DIR}/maps"
-    DEFAULT_CONFIG_PATH="${STARDEW_CONFIG_DIR}/default_config.toml")
+    DEFAULT_CONFIG_PATH="${STARDEW_CONFIG_DIR}/default_config.toml"
+    DEFAULT_DATA_PATH="${STARDEW_CONFIG_DIR}/game_data.toml")
 
 install(PROGRAMS $<TARGET_FILE:server> DESTINATION bin RENAME stardew-valley-server COMPONENT binaries)

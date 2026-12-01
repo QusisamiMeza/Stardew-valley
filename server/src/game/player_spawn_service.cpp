@@ -5,7 +5,6 @@
 #include <utility>
 
 #include "../game_config.h"
-#include "farm/crop.h"
 #include "housing/player_wake_service.h"
 #include "map/map.h"
 #include "persistence/game_save.h"

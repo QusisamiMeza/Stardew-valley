@@ -18,7 +18,8 @@ gold = { hits = 4, min_room_level = 5, break_chance_percent = 0, orc_ambush_perc
 # Cultivos.
 # waterings_per_day: riegos que pide por dia (el dia se parte en tantas ventanas).
 # days_to_harvest: dias regados hasta estar lista.
-# regrow_days: dias hasta volver a dar fruto sin replantar (0: la celda queda vacia).
+# regrow_days: dias hasta volver a dar fruto sin replantar (0: la celda queda vacia);
+#   no puede superar days_to_harvest.
 # tolerates_skipped_watering: si sigue creciendo aunque le falte un riego del dia.
 [crops]
 strawberry = { waterings_per_day = 2, days_to_harvest = 4, regrow_days = 2, tolerates_skipped_watering = false }
@@ -33,9 +34,7 @@ pumpkin = { waterings_per_day = 1, days_to_harvest = 7, regrow_days = 0, tolerat
 cow = { production_interval_days = 2, max_per_farm = 5 }
 hen = { production_interval_days = 1, max_per_farm = 10 }
 
-# Inventario inicial de un jugador nuevo, ademas de las herramientas, la cama
-# y el oro al azar que fija el enunciado.
-# seeds_per_crop: semillas de cada cultivo (0 a 50; 0 no da ninguna).
+# cantidad de semillas iniciales de cada cultivo. 0 a 50; 0 no da ninguna.
 [starting_inventory]
 seeds_per_crop = 5
 
