@@ -24,6 +24,7 @@
 #include "tools/enemy_spawn_tool.h"
 #include "tools/entity_tool.h"
 #include "tools/eraser_tool.h"
+#include "tools/player_spawn_tool.h"
 #include "tools/portal_tool.h"
 #include "ui/assets_set.h"
 #include "ui/selected_asset_preview.h"
@@ -38,9 +39,10 @@ MapEditorWindow::MapEditorWindow(const QString& map_path, QWidget* parent):
         dialogs(*this),
         portal_creator(editor, dialogs),
         entity_placer(editor, dialogs),
-        enemy_spawn_placer(editor) {
+        enemy_spawn_placer(editor),
+        player_spawn_placer(editor, dialogs) {
     setWindowTitle("Editor de Mapas");
-    this->setFixedSize(1680, 920);
+    this->setMinimumSize(1680, 920);
 
     load_map(map_path);
 
@@ -161,6 +163,13 @@ QWidget* MapEditorWindow::create_top_toolbar() {
     connect(enemy_spawn_button, &QPushButton::clicked, this,
             [this]() { tool_selector.select(ENEMY_SPAWN); });
 
+    tool_selector.add(PLAYER_SPAWN, std::make_unique<PlayerSpawnTool>(player_spawn_placer));
+
+    auto* player_spawn_button = new QPushButton("Spawn", toolbar);
+    player_spawn_button->setObjectName("player_spawn_button");
+    connect(player_spawn_button, &QPushButton::clicked, this,
+            [this]() { tool_selector.select(PLAYER_SPAWN); });
+
     // Ocupa el espacio libre para dejar el botón de guardar en la otra punta
     auto* spacer = new QWidget(toolbar);
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
@@ -172,6 +181,9 @@ QWidget* MapEditorWindow::create_top_toolbar() {
     QAction* enemy_spawn_action = toolbar->addWidget(enemy_spawn_button);
     enemy_spawn_action->setObjectName("enemy_spawn_action");
     enemy_spawn_action->setVisible(editor.can_place_enemy_spawns());
+    QAction* player_spawn_action = toolbar->addWidget(player_spawn_button);
+    player_spawn_action->setObjectName("player_spawn_action");
+    player_spawn_action->setVisible(editor.can_place_player_spawn());
     toolbar->addSeparator();
     toolbar->addWidget(new QLabel("Ancho: ", toolbar));
     toolbar->addWidget(width_spin);
@@ -196,32 +208,26 @@ QWidget* MapEditorWindow::create_mode_toolbar() {
             add_tool(layout, group, "Pincel", BRUSH, std::make_unique<BrushTool>(*map_painter));
     add_tool(layout, group, "Balde", BUCKET,
              std::make_unique<BucketTool>(*map_scene, *map_painter));
-    QToolButton* eraser = add_tool(layout, group, "Goma", ERASER,
-                                   std::make_unique<EraserTool>(*map_scene, *map_painter));
+    add_tool(layout, group, "Goma", ERASER, std::make_unique<EraserTool>(*map_scene, *map_painter));
 
     tool_selector.add(ENTITY, std::make_unique<EntityTool>(entity_placer));
 
     connect(assets_set, &AssetsSet::asset_selected, this,
-            [this, brush, eraser, group](const QString&, const QPixmap&, const AssetInfo& info) {
-                switch_tool_for_asset(info, brush, eraser, group);
+            [this, brush](const QString&, const QPixmap&, const AssetInfo& info) {
+                switch_tool_for_asset(info, brush);
             });
 
     brush->click();
     return toolbar;
 }
 
-void MapEditorWindow::switch_tool_for_asset(const AssetInfo& info, QToolButton* brush,
-                                            QToolButton* eraser, QButtonGroup* group) {
+void MapEditorWindow::switch_tool_for_asset(const AssetInfo& info, QToolButton* brush) {
     if (info.entity) {
         tool_selector.select(ENTITY);
         return;
     }
 
-    if (tool_selector.active_id() == ENTITY) {
-        group->checkedButton()->click();
-    }
-
-    if (eraser->isChecked()) {
+    if (tool_selector.active_id() != BUCKET) {
         brush->click();
     }
 }
@@ -294,6 +300,12 @@ void MapEditorWindow::select_zone(uint16_t zone_id) {
     // una zona donde se oculta, se vuelve a la herramienta marcada
     findChild<QAction*>("enemy_spawn_action")->setVisible(editor.can_place_enemy_spawns());
     if (!editor.can_place_enemy_spawns() && tool_selector.active_id() == ENEMY_SPAWN) {
+        findChild<QButtonGroup*>()->checkedButton()->click();
+    }
+
+    // Lo mismo con el botón "Spawn", que solo se ve en la granja
+    findChild<QAction*>("player_spawn_action")->setVisible(editor.can_place_player_spawn());
+    if (!editor.can_place_player_spawn() && tool_selector.active_id() == PLAYER_SPAWN) {
         findChild<QButtonGroup*>()->checkedButton()->click();
     }
 

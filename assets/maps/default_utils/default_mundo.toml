@@ -1,4 +1,4 @@
-image = 'prueba_editor_mundo.png'
+image = 'default_mundo.png'
 tile_size = 16
 
 [[portals]]

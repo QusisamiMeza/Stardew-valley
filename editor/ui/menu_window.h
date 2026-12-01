@@ -2,6 +2,7 @@
 #define EDITORMENU_H
 
 #include <QDialog>
+#include <QPixmap>
 #include <memory>
 
 QT_BEGIN_NAMESPACE
@@ -16,10 +17,14 @@ class EditorMenu: public QDialog {
     Q_OBJECT
 
 public:
-    EditorMenu(QWidget* parent = nullptr);
+    explicit EditorMenu(QWidget* parent = nullptr);
 
     ~EditorMenu();
 
+protected:
+    void resizeEvent(QResizeEvent* event) override;
+
+    // cppcheck-suppress unknownMacro
 private slots:
     void on_btnSalir_clicked();
     void on_btnCrearMapa_clicked();
@@ -28,7 +33,9 @@ private slots:
 private:
     Ui::EditorMenu* ui;
     std::unique_ptr<MapEditorWindow> windowEditor;
+    QPixmap background;
 
     void start_map_editor(const QString& map_path);
+    void apply_background();
 };
 #endif  // EDITORMENU_H
