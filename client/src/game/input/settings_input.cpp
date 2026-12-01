@@ -1,11 +1,6 @@
 #include "settings_input.h"
 
-#include <unordered_set>
-
-namespace {
-const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTINPUT,
-                                              SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
-}  // namespace
+#include "sdl_event.h"
 
 SettingsInput::SettingsInput(ClientNetwork& network, SettingsMenu& menu, AudioManager& audio):
         network(network), menu(menu), audio(audio) {
@@ -23,8 +18,8 @@ bool SettingsInput::handle_event(const SDL_Event& event) {
 }
 
 bool SettingsInput::try_open(const SDL_Event& event) {
-    if (event.type != SDL_MOUSEBUTTONDOWN || event.button.button != SDL_BUTTON_LEFT ||
-        !menu.hit_gear(event.button.x, event.button.y)) {
+    const SdlEvent e(event);
+    if (!e.is_left_click() || !menu.hit_gear(e.x(), e.y())) {
         return false;
     }
     menu.toggle();
@@ -32,57 +27,47 @@ bool SettingsInput::try_open(const SDL_Event& event) {
 }
 
 bool SettingsInput::handle_open(const SDL_Event& event) {
-    if (event.type == SDL_KEYDOWN && !event.key.repeat && event.key.keysym.sym == SDLK_ESCAPE) {
+    const SdlEvent e(event);
+    if (e.is_key_press(SDLK_ESCAPE)) {
         menu.close();
         return true;
     }
+    if (e.is_left_click() && handle_click(e.x(), e.y())) {
+        return true;
+    }
+    return e.is_ui_input();
+}
 
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
-        menu.hit_close(event.button.x, event.button.y)) {
+bool SettingsInput::handle_click(int x, int y) {
+    if (menu.hit_close(x, y)) {
         menu.close();
         return true;
     }
-
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
-        menu.hit_gear(event.button.x, event.button.y)) {
+    if (menu.hit_gear(x, y)) {
         menu.toggle();
         return true;
     }
-
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
-        menu.hit_multiplayer_button(event.button.x, event.button.y)) {
+    if (menu.hit_multiplayer_button(x, y)) {
         network.enable_multiplayer();
         return true;
     }
-
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
-        menu.hit_exit(event.button.x, event.button.y)) {
-        SDL_Event quit{};
-        quit.type = SDL_QUIT;
-        SDL_PushEvent(&quit);
+    if (menu.hit_exit(x, y)) {
+        SdlEvent::request_quit();
         return true;
     }
+    return change_volume(x, y);
+}
 
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
-        const int delta = menu.hit_music_up(event.button.x, event.button.y)   ? 1 :
-                          menu.hit_music_down(event.button.x, event.button.y) ? -1 :
-                                                                                0;
-        if (delta != 0) {
-            audio.change_music_level(delta);
-            menu.set_music_level(audio.music_level());
-            return true;
-        }
-
-        const int sound_effects_delta =
-                menu.hit_sound_effects_up(event.button.x, event.button.y)   ? 1 :
-                menu.hit_sound_effects_down(event.button.x, event.button.y) ? -1 :
-                                                                              0;
-        if (sound_effects_delta != 0) {
-            audio.change_sound_effects_level(sound_effects_delta);
-            menu.set_sound_effects_level(audio.sound_effects_level());
-            return true;
-        }
+bool SettingsInput::change_volume(int x, int y) {
+    if (menu.hit_music_up(x, y) || menu.hit_music_down(x, y)) {
+        audio.change_music_level(menu.hit_music_up(x, y) ? 1 : -1);
+        menu.set_music_level(audio.music_level());
+        return true;
     }
-
-    return SWALLOWED.count(event.type) > 0;
+    if (menu.hit_sound_effects_up(x, y) || menu.hit_sound_effects_down(x, y)) {
+        audio.change_sound_effects_level(menu.hit_sound_effects_up(x, y) ? 1 : -1);
+        menu.set_sound_effects_level(audio.sound_effects_level());
+        return true;
+    }
+    return false;
 }

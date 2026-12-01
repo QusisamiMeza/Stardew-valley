@@ -4,10 +4,11 @@
 
 #include "../../constants.h"
 
+#include "style.h"
+
 namespace {
 constexpr int MARGIN_BOTTOM_PX = 20;
 constexpr Uint8 DIMMED = 90;
-constexpr Uint8 NORMAL = 255;
 
 const std::unordered_set<ItemType> NOT_GIFTABLE{
         ItemType::NONE, ItemType::PICKAXE, ItemType::WATERING_CAN, ItemType::HOE, ItemType::SWORD};
@@ -24,7 +25,7 @@ void InventoryBar::draw(SDL2pp::Renderer& renderer, const Inventory& inventory,
         const InventorySlot& content = inventory.slots[i];
         const bool dimmed = gift_mode && NOT_GIFTABLE.count(content.type) > 0;
         slot_painter.draw(renderer, content, slot_rect(view, slot_count, i),
-                          i == inventory.equipped_slot, dimmed ? DIMMED : NORMAL);
+                          i == inventory.equipped_slot, dimmed ? DIMMED : style::NO_SHADE);
     }
 }
 

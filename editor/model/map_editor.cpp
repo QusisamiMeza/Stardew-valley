@@ -173,6 +173,19 @@ void MapEditor::remove_enemy_spawn(int row, int col) {
     emit entity_changed(row, col);
 }
 
+void MapEditor::place_player_spawn(int row, int col) {
+    if (const EntitySpawn* previous = player_spawn()) {
+        const int previous_row = int(std::floor(previous->y));
+        const int previous_col = int(std::floor(previous->x));
+        edited_zone().remove_entity_at(EntityKind::SPAWN_POINT, uint16_t(previous_col),
+                                       uint16_t(previous_row));
+        emit entity_changed(previous_row, previous_col);
+    }
+
+    add_entity(EntitySpawn{EntityKind::SPAWN_POINT, col + 0.5f, row + 0.5f, 0, 0.0f, 0.0f,
+                           PLAYER_SPAWN_LABEL, ""});
+}
+
 void MapEditor::remove_portal(int row, int col) {
     if (edited_zone().remove_entity_at(EntityKind::PORTAL, uint16_t(col), uint16_t(row))) {
         emit portal_changed(row, col);
@@ -227,6 +240,12 @@ bool MapEditor::has_enemy_spawn(int row, int col) const {
     return spawn != nullptr && spawn->label == ENEMY_SPAWN_LABEL;
 }
 
+bool MapEditor::has_player_spawn(int row, int col) const {
+    const EntitySpawn* spawn =
+            current_zone().find_entity_at(EntityKind::SPAWN_POINT, uint16_t(col), uint16_t(row));
+    return spawn != nullptr && spawn->label == PLAYER_SPAWN_LABEL;
+}
+
 bool MapEditor::has_entity(int row, int col) const { return entity_at(row, col) != nullptr; }
 
 TrapRules MapEditor::trap_rules() const { return TrapRules(edited_map, current_zone()); }
@@ -250,9 +269,22 @@ const EntitySpawn* MapEditor::entity_at(int row, int col) const {
     return nullptr;
 }
 
+const EntitySpawn* MapEditor::player_spawn() const {
+    for (const EntitySpawn& entity: current_zone().entities()) {
+        // cppcheck-suppress useStlAlgorithm
+        if (entity.kind == EntityKind::SPAWN_POINT && entity.label == PLAYER_SPAWN_LABEL) {
+            return &entity;
+        }
+    }
+
+    return nullptr;
+}
+
 bool MapEditor::can_create_portals() const { return dungeon.can_create_portals_in(current_zone()); }
 
 bool MapEditor::can_place_enemy_spawns() const { return is_dungeon_level(); }
+
+bool MapEditor::can_place_player_spawn() const { return current_zone().type() == ZoneType::FARM; }
 
 bool MapEditor::can_place_traps() const { return is_dungeon_level(); }
 

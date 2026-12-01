@@ -133,7 +133,7 @@
                <string notr="true">#subtitleLabel { font-size: 40px; color: #4a2410; }</string>
               </property>
               <property name="text">
-               <string>ENTER USERNAME</string>
+               <string>INGRESE USUARIO</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignCenter</set>
@@ -185,7 +185,7 @@
                  <set>Qt::AlignCenter</set>
                 </property>
                 <property name="placeholderText">
-                 <string>Username</string>
+                 <string>Usuario</string>
                 </property>
                 <property name="maxLength">
                  <number>20</number>
@@ -213,7 +213,7 @@
                <string notr="true">#descriptionLabel{font-size: 15px; color: #4a2410; }</string>
               </property>
               <property name="text">
-               <string>Your saved games are linked to this username.</string>
+               <string>Tus partidas guardadas quedan asociadas a este usuario.</string>
               </property>
               <property name="alignment">
                <set>Qt::AlignCenter</set>
@@ -276,7 +276,7 @@
 }</string>
         </property>
         <property name="text">
-         <string>LOG IN</string>
+         <string>INICIAR SESIÓN</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignCenter</set>
@@ -347,7 +347,7 @@
 #exitButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>EXIT</string>
+           <string>SALIR</string>
           </property>
          </widget>
         </item>
@@ -382,7 +382,7 @@
 #loginButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>LOG IN</string>
+           <string>ENTRAR</string>
           </property>
          </widget>
         </item>

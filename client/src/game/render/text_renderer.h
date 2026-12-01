@@ -12,12 +12,16 @@ class TextRenderer {
 public:
     TextRenderer(SDL2pp::Renderer& renderer, const std::string& font_path, int point_size);
 
+    // Dibuja text con (x, y) como esquina superior izquierda
     void draw(const std::string& text, int x, int y, SDL_Color color);
 
+    // Ancho en pixeles de text
     int width_of(const std::string& text) const;
 
+    // Dibuja text centrado en area
     void draw_centered(const std::string& text, const SDL2pp::Rect& area, SDL_Color color);
 
+    // Alto en pixeles de una linea
     int height() const;
 
 private:

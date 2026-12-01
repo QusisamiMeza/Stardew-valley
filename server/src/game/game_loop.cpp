@@ -18,7 +18,7 @@
 
 #include "game_limits.h"
 
-constexpr auto TICK = std::chrono::milliseconds(62);
+const auto TICK = std::chrono::milliseconds(62);
 
 GameLoop::GameLoop(Queue<GameCommand>& input_queue, Map world_map, std::string match_code,
                    GameLoopDelegate& delegate, std::shared_ptr<SaveRepository> saves,

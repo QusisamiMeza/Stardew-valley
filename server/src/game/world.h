@@ -194,10 +194,12 @@ public:
     // Vuelca el estado actual de los jugadores en el snapshot.
     void fill_snapshot(WorldSnapshot& out) const;
 
+    // Ni copia ni movimiento: Marnie, los managers y los systems guardan
+    // referencias a partes del World, que quedarian colgando si se moviera.
     World(const World&) = delete;
     World& operator=(const World&) = delete;
-    World(World&&) = default;
-    World& operator=(World&&) = default;
+    World(World&&) = delete;
+    World& operator=(World&&) = delete;
 
 private:
     Map world_map;

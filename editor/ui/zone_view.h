@@ -28,6 +28,7 @@ private:
     void draw_entities(const Zone& zone);
     void draw_entity(const EntitySpawn& entity);
     bool is_enemy_spawn(const EntitySpawn& entity) const;
+    bool is_player_spawn(const EntitySpawn& entity) const;
     bool is_at(const EntitySpawn& entity, int row, int col) const;
     void draw_flame(const EntitySpawn& trap);
 };

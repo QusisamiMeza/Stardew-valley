@@ -3,7 +3,6 @@
 
 #include <functional>
 #include <map>
-#include <optional>
 
 #include "../../network/client_network.h"
 #include "../chat/chat_box.h"
@@ -16,8 +15,11 @@ class ChatInput: public InputLayer {
 public:
     ChatInput(ClientNetwork& network, ChatBox& chat);
 
+    // Abre el chat con Enter, escribe y envia, true si consumio el evento
     bool handle_event(const SDL_Event& event) override;
+    // true mientras se escribe en el chat
     bool captures_keyboard() const override;
+    // Desplaza el chat si el mouse esta encima, true si lo hizo
     bool try_scroll(const SDL_Event& event);
 
 private:

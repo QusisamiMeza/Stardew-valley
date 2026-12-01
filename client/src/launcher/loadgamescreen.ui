@@ -114,7 +114,7 @@
 }</string>
              </property>
              <property name="text">
-              <string>Select Game:</string>
+              <string>Elegí una partida:</string>
              </property>
              <property name="alignment">
               <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
@@ -310,7 +310,7 @@ outline: none;
 }</string>
         </property>
         <property name="text">
-         <string>LOAD GAME</string>
+         <string>CARGAR PARTIDA</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignCenter</set>
@@ -381,7 +381,7 @@ outline: none;
 #backButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>BACK</string>
+           <string>VOLVER</string>
           </property>
          </widget>
         </item>
@@ -416,7 +416,7 @@ outline: none;
 #playButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>PLAY</string>
+           <string>JUGAR</string>
           </property>
          </widget>
         </item>

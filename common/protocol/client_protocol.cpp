@@ -45,6 +45,10 @@ PlayerSnapshot ClientProtocol::receive_player_snapshot() {
     socket.recvall(&gold_net, sizeof(gold_net));
     player.gold = ntohl(gold_net);
 
+    uint8_t fainted_raw;
+    socket.recvall(&fainted_raw, sizeof(fainted_raw));
+    player.is_fainted = (fainted_raw != 0);
+
     return player;
 }
 

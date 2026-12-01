@@ -6,6 +6,7 @@
 #include <string>
 
 #include "farmerportrait.h"
+#include "launchermusic.h"
 #include "launcherresult.h"
 
 QT_BEGIN_NAMESPACE
@@ -27,6 +28,7 @@ class MainWindow: public QMainWindow {
 
 public:
     explicit MainWindow(ClientNetwork& network, QWidget* parent = nullptr);
+    // Lo que eligio el jugador al cerrar el launcher
     const LauncherResult& result() const { return launcherResult; }
     ~MainWindow();
 
@@ -44,6 +46,7 @@ private:
     const QMap<JoinStatus, QString> statusMessages;
     std::string username;
     FarmerPortrait portrait;
+    LauncherMusic music;
 
     void refreshWorlds();
     void showScreen(QWidget* screen);

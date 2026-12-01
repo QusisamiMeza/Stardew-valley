@@ -2,11 +2,13 @@
 
 #include <utility>
 
+#include "crop_catalog.h"
+
 SoilTile::SoilTile(std::optional<Crop> crop, uint8_t waterings_today):
         planted_crop(std::move(crop)), waterings_today(waterings_today) {}
 
-SoilTile SoilTile::from_save(const FarmTileSave& save) {
-    const CropData* data = crop_data(save.crop);
+SoilTile SoilTile::from_save(const FarmTileSave& save, const CropCatalog& crops) {
+    const CropData* data = crops.find(save.crop);
     if (data == nullptr) {
         return SoilTile(std::nullopt, save.waterings_today);
     }
@@ -78,12 +80,8 @@ void SoilTile::water_fully() {
     waterings_today = planted_crop->get_data().waterings_per_day;
 }
 
-void SoilTile::plant(CropType new_crop, uint16_t elapsed_minutes) {
-    const CropData* data = crop_data(new_crop);
-    if (data == nullptr) {
-        return;
-    }
-    planted_crop.emplace(*data, elapsed_minutes);
+void SoilTile::plant(const CropData& data, uint16_t elapsed_minutes) {
+    planted_crop.emplace(data, elapsed_minutes);
 }
 
 void SoilTile::harvest() {

@@ -19,11 +19,17 @@ public:
                   TextRenderer& text, TextureManager& textures, const WorldMapData& data,
                   const MapPlayerPainter& player_painter,
                   const MapLandmarkPainter& landmark_painters);
+    // Abre el mapa
     void open();
+    // Cierra el mapa
     void close();
+    // true si el mapa esta abierto
     bool is_open() const;
+    // Dibuja el boton del mapa y el panel si esta abierto
     void draw(SDL2pp::Renderer& renderer, const std::vector<PlayerSnapshot>& players);
+    // true si el click cae en el boton del mapa
     bool hit_button(int x, int y) const;
+    // true si el click cae en la X
     bool hit_close(int x, int y) const;
 
 private:

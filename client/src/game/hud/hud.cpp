@@ -5,9 +5,7 @@ constexpr int MARGIN_PX = 20;
 constexpr int GAP_PX = 10;
 
 constexpr SDL_Color HEALTH_COLOR{200, 40, 40, 255};
-constexpr SDL_Color HEALTH_LOW_COLOR{120, 10, 10, 255};
 constexpr SDL_Color ENERGY_COLOR{60, 170, 60, 255};
-constexpr SDL_Color ENERGY_LOW_COLOR{200, 140, 30, 255};
 
 
 const SDL2pp::Rect HEALTH_HOLE(36, 176, 90, 607);

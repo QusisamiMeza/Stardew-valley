@@ -18,7 +18,3 @@ int Animation::frame_at(uint32_t elapsed_ms) const {
     const size_t step = elapsed_ms / frame_ms;
     return frames[loop ? step % frames.size() : std::min(step, frames.size() - 1)];
 }
-
-bool Animation::finished(uint32_t elapsed_ms) const {
-    return !loop && elapsed_ms / frame_ms >= frames.size();
-}

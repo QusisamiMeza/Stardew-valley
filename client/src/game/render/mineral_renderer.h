@@ -14,6 +14,7 @@ class MineralRenderer {
 public:
     explicit MineralRenderer(const SpriteCatalog& sprites);
 
+    // Agrega los minerales de la zona actual a drawables
     void collect(const std::vector<MineralSnapshot>& minerals, uint16_t current_zone_id,
                  const Camera& camera, std::vector<Drawable>& world) const;
 
@@ -22,4 +23,3 @@ private:
 };
 
 #endif  // MINERAL_RENDERER_H
-

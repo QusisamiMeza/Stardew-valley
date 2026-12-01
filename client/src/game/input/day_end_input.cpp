@@ -1,11 +1,6 @@
 #include "day_end_input.h"
 
-#include <unordered_set>
-
-namespace {
-const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTINPUT,
-                                              SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
-}  // namespace
+#include "sdl_event.h"
 
 DayEndInput::DayEndInput(ClientNetwork& network, DayEndScreen& screen):
         network(network), screen(screen) {}
@@ -17,12 +12,12 @@ bool DayEndInput::handle_event(const SDL_Event& event) {
         return false;
     }
 
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT &&
-        screen.hit_ok(event.button.x, event.button.y)) {
+    const SdlEvent e(event);
+    if (e.is_left_click() && screen.hit_ok(e.x(), e.y())) {
         screen.confirm();
         network.send_end_day_ok();
         return true;
     }
 
-    return SWALLOWED.count(event.type) > 0;
+    return e.is_ui_input();
 }

@@ -18,10 +18,6 @@ int Animator::frame(uint32_t now) const {
     return current ? current->frame_at(now - started_at) : 0;
 }
 
-bool Animator::finished(uint32_t now) const {
-    return current && current->finished(now - started_at);
-}
-
 void Animator::restart(const std::string& name, uint32_t now) {
     current = nullptr;
     play(name, now);

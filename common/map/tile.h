@@ -15,18 +15,19 @@ enum class TileLayer : uint8_t {
     LAYER_COUNT,
 };
 
-// Índice reservado para una celda vacía. Solo es válido en WALL, DECORATION y FOREGROUND.
-constexpr uint16_t NO_TILE = 0xFFFF;
+const uint16_t NO_TILE = 0xFFFF;
+
+// Tamaño máximo permitido para la paleta de celdas (el índice NO_TILE queda reservado).
+const std::size_t MAX_PALETTE_SIZE = 65535;
 
 // Cantidad de caracteres de cada glifo: cada celda ocupa GLYPH_WIDTH caracteres en las filas del
 // .toml.
-constexpr std::size_t GLYPH_WIDTH = 2;
-
+const std::size_t GLYPH_WIDTH = 2;
 // Glifo de celda vacía en las filas del .toml. No puede usarse como glifo de paleta.
-constexpr std::string_view EMPTY_GLYPH = "  ";
+const std::string_view EMPTY_GLYPH = "  ";
 
 // Tamaño máximo (en celdas) de cada lado del footprint de un objeto.
-constexpr uint8_t MAX_FOOTPRINT = 255;
+const uint8_t MAX_FOOTPRINT = 255;
 
 struct Tile {
     std::string id;
@@ -34,17 +35,12 @@ struct Tile {
     bool is_solid = false;
     std::string asset_path;
     std::string glyph;
-    // Celdas que ocupa y bloquea el objeto, a partir de su ancla (celda superior izquierda).
-    // Cada lado vale al menos 1. Mayor a 1x1 solo es válido en FOREGROUND.
     uint8_t footprint_w = 1;
     uint8_t footprint_h = 1;
 };
 
 // Retorna la celda por defecto (suelo transitable).
 Tile default_tile_def();
-
-// Tamaño máximo permitido para la paleta de celdas (el índice NO_TILE queda reservado).
-constexpr std::size_t MAX_PALETTE_SIZE = 65535;
 
 // Retorna el nombre en texto de una capa de celda.
 const char* tile_layer_name(TileLayer layer);

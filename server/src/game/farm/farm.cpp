@@ -9,6 +9,13 @@
 
 #include "crop.h"
 
+Farm::Farm(const CropTable& crops, const AnimalTable& animals):
+        crop_catalog(crops), animal_catalog(animals) {}
+
+const CropCatalog& Farm::get_crop_catalog() const { return crop_catalog; }
+
+const AnimalCatalog& Farm::get_animal_catalog() const { return animal_catalog; }
+
 std::vector<FarmTileSave> Farm::to_save() const {
     std::vector<FarmTileSave> result;
     result.reserve(tilled_soil.size());
@@ -22,7 +29,7 @@ void Farm::restore(const std::vector<FarmTileSave>& tiles) {
     tilled_soil.clear();
     for (const auto& tile: tiles) {
         const TilePos pos(tile.tile_x, tile.tile_y);
-        tilled_soil[pos] = SoilTile::from_save(tile);
+        tilled_soil[pos] = SoilTile::from_save(tile, crop_catalog);
     }
 }
 
@@ -111,7 +118,8 @@ void Farm::restore_animals(const std::vector<AnimalSave>& saved_animals) {
     animals.clear();
 
     for (const AnimalSave& saved: saved_animals) {
-        if (animal_data(saved.type) == nullptr) {
+        const AnimalData* data = animal_catalog.find(saved.type);
+        if (data == nullptr) {
             continue;
         }
 
@@ -122,12 +130,12 @@ void Farm::restore_animals(const std::vector<AnimalSave>& saved_animals) {
                 animal_at(barn_zone_id, pos) != nullptr) {
                 continue;
             }
-            animals.emplace_back(saved.type, pos, saved.days_since_product, barn_zone_id);
+            animals.emplace_back(*data, pos, saved.days_since_product, barn_zone_id);
         } else {
             if (animal_at(pos) != nullptr) {
                 continue;
             }
-            animals.emplace_back(saved.type, pos, saved.days_since_product, saved.zone_id);
+            animals.emplace_back(*data, pos, saved.days_since_product, saved.zone_id);
         }
     }
 }
@@ -147,12 +155,12 @@ TilePos Farm::default_spawn_position(AnimalType type, std::size_t index) const {
 }
 
 std::optional<TilePos> Farm::next_free_spawn_position(AnimalType type) const {
-    if (animal_data(type) == nullptr) {
+    if (animal_catalog.find(type) == nullptr) {
         return std::nullopt;
     }
 
     if (barn_zone_id == 0) {
-        constexpr std::size_t MAX_FALLBACK_ATTEMPTS = 256;
+        const std::size_t MAX_FALLBACK_ATTEMPTS = 256;
         const std::size_t start = animal_count(type);
         for (std::size_t attempt = 0; attempt < MAX_FALLBACK_ATTEMPTS; ++attempt) {
             const TilePos candidate = default_spawn_position(type, start + attempt);
@@ -224,7 +232,8 @@ bool Farm::add_animal(AnimalType type, TilePos pos) {
         return false;
     }
 
-    animals.emplace_back(type, pos, 0, barn_zone_id);
+    // animal_capacity ya devolvio 0 si el tipo no esta en el catalogo.
+    animals.emplace_back(*animal_catalog.find(type), pos, 0, barn_zone_id);
     return true;
 }
 
@@ -278,7 +287,7 @@ std::size_t Farm::collect_ready(AnimalType type, std::size_t quantity) {
 }
 
 std::size_t Farm::animal_capacity(AnimalType type) const {
-    const AnimalData* data = animal_data(type);
+    const AnimalData* data = animal_catalog.find(type);
     if (data == nullptr) {
         return 0;
     }
@@ -416,10 +425,11 @@ CropType Farm::crop_at(TilePos tile) const {
 
 void Farm::plant(TilePos tile, CropType crop, uint16_t elapsed_minutes) {
     auto it = tilled_soil.find(tile);
-    if (it == tilled_soil.end() || it->second.has_crop()) {
+    const CropData* data = crop_catalog.find(crop);
+    if (it == tilled_soil.end() || it->second.has_crop() || data == nullptr) {
         return;
     }
-    it->second.plant(crop, elapsed_minutes);
+    it->second.plant(*data, elapsed_minutes);
 }
 
 void Farm::harvest(TilePos tile) {

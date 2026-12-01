@@ -12,6 +12,7 @@
 #include "tools/entity_placer.h"
 #include "tools/map_painter.h"
 #include "tools/paint_tool.h"
+#include "tools/player_spawn_placer.h"
 #include "tools/portal_creator.h"
 #include "tools/tool_selector.h"
 #include "ui/editor_dialogs.h"
@@ -46,7 +47,7 @@ private slots:
     void on_save_clicked();
 
 private:
-    enum ToolId { BRUSH, BUCKET, ERASER, ENTITY, PORTAL, ENEMY_SPAWN };
+    enum ToolId { BRUSH, BUCKET, ERASER, ENTITY, PORTAL, ENEMY_SPAWN, PLAYER_SPAWN };
 
     MapScene* map_scene;
     QGraphicsView* view;
@@ -60,6 +61,7 @@ private:
     PortalCreator portal_creator;
     EntityPlacer entity_placer;
     EnemySpawnPlacer enemy_spawn_placer;
+    PlayerSpawnPlacer player_spawn_placer;
     std::unique_ptr<ZoneView> zone_view;
     std::unique_ptr<MapPainter> map_painter;
     ToolSelector tool_selector;
@@ -70,8 +72,7 @@ private:
     void create_assets_set();
     QWidget* create_top_toolbar();
     QWidget* create_mode_toolbar();
-    void switch_tool_for_asset(const AssetInfo& info, QToolButton* brush, QToolButton* eraser,
-                               QButtonGroup* group);
+    void switch_tool_for_asset(const AssetInfo& info, QToolButton* brush);
     QToolButton* add_tool(QHBoxLayout* layout, QButtonGroup* group, const QString& name, ToolId id,
                           std::unique_ptr<PaintTool> tool);
     void select_tool(QButtonGroup* group, int id);

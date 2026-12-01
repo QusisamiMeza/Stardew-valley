@@ -10,8 +10,10 @@
 
 class DonationCommands {
 public:
+    // Un comando /donar por cada item con cantidad mayor a cero
     std::vector<std::string> for_items(BundleType bundle,
                                        const std::map<ItemType, uint32_t>& amounts) const;
+    // Comando /donar para donar esa cantidad de oro
     std::string for_gold(uint32_t amount) const;
 };
 

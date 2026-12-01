@@ -11,8 +11,8 @@
 namespace {
 
 constexpr float MOVE_EPSILON = 0.001f;
-// cuanto tiempo se sigue "caminando" despues del ultimo cambio de posicion;
-// tiene que ser mayor que el intervalo entre snapshots del server
+
+// cuanto tiempo se sigue "caminando" despues del ultimo cambio de posicion
 constexpr uint32_t MOVE_GRACE_MS = 150;
 
 const SDL2pp::Point BODY_ORIGIN(0, 672);   // variante de cuerpo elegida en Qt
@@ -46,6 +46,21 @@ const std::unordered_map<Direction, SDL2pp::Point> ITEM_OFFSET{
         {Direction::LEFT, {10, 16}},
         {Direction::UP, {-2, 16}},
 };
+
+// Grillas de las hojas de ropa: cuántas variantes por fila y cuánto mide cada celda
+constexpr int PANTS_COLUMNS = 10;
+const SDL2pp::Point PANTS_CELL(192, 688);
+const SDL2pp::Point ACTION_PANTS_CELL(96, 96);
+constexpr int SHIRT_COLUMNS = 16;
+const SDL2pp::Point SHIRT_CELL(8, 32);
+constexpr int HAIR_COLUMNS = 16;
+const SDL2pp::Point HAIR_CELL(16, 96);
+constexpr int HAT_COLUMNS = 12;
+const SDL2pp::Point HAT_CELL(20, 80);
+
+SDL2pp::Point grid_origin(int index, int columns, const SDL2pp::Point& cell) {
+    return SDL2pp::Point((index % columns) * cell.x, (index / columns) * cell.y);
+}
 
 constexpr float TOOL_SCALE = 0.60f;
 constexpr float ITEM_SCALE = 0.50f;
@@ -140,8 +155,7 @@ const std::unordered_map<std::string, std::unordered_map<Direction, std::vector<
 
 }  // namespace
 
-PlayerSprite::PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& fainted_players):
-        fainted_players(fainted_players),
+PlayerSprite::PlayerSprite(const SpriteCatalog& sprites):
         body(sprites.sheet("player_body")),
         pants(sprites.sheet("player_pants")),
         shirts(sprites.sheet("player_shirt")),
@@ -200,7 +214,7 @@ PlayerSprite::PlayerSprite(const SpriteCatalog& sprites, const FaintedPlayers& f
 
 
 void PlayerSprite::update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now) {
-    if (fainted_players.contains(player.player_id)) {
+    if (player.is_fainted) {
         st.action.clear();
         st.animator.play("ghost", now);
         return;
@@ -248,95 +262,108 @@ Drawable PlayerSprite::make_drawable(const Camera& camera, const PlayerSnapshot&
     Drawable d;
     d.sort_y = player.pos_y;
     d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
-    d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
 
-    if (fainted_players.contains(player.player_id)) {
-        d.flip = SDL_FLIP_NONE;
+    if (player.is_fainted) {
         d.layers.push_back(ghost.layer(SDL2pp::Point(0, 0), Direction::DOWN, st.animator.frame(now),
                                        GHOST_OFFSET));
         return d;
     }
 
-    const PlayerAppearance& a = player.appearance;
-    const int col = st.animator.frame(now);
-    const Direction dir = st.facing;
-
-    const Direction side = (dir == Direction::LEFT) ? Direction::RIGHT : dir;
-
-    const int bob = (col == 0) ? 0 : 1;
-
-    const auto action_body = action_bodies.find(st.action);
-    const bool acting = action_body != action_bodies.end();
-    const Sheet& body_sheet = acting ? action_body->second : body;
-    const Sheet& pants_sheet = acting ? action_pants.at(st.action) : pants;
-    const SDL2pp::Point body_origin = acting ? ACTION_BODY_ORIGIN : BODY_ORIGIN;
-    const SDL2pp::Point arms_origin = acting ? ACTION_ARMS_ORIGIN : ARMS_ORIGIN;
-    const int pants_w = acting ? 96 : 192;
-    const int pants_h = acting ? 96 : 688;
-
-    SDL2pp::Point head(0, bob);
-    if (acting) {
-        head = HEAD_OFFSET.at(st.action).at(side).at(col);
-    }
-
-    // Herramienta en la mano: pose fija si no hay accion, la del frame si la hay
+    d.flip = (st.facing == Direction::LEFT) ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE;
+    const Pose pose = pose_of(st, now);
     const ItemType item = static_cast<ItemType>(player.equipped_item_id);
-    const auto tool = tools.find(item);
-    std::optional<Layer> held_tool;
-    bool tool_behind = false;
-    if (tool != tools.end() && !acting) {
-        const SDL2pp::Point hand = TOOL_OFFSET.at(dir);
-        held_tool = tool->second.layer(SDL2pp::Point(0, 0), dir, TOOL_CELL.at(dir),
-                                       SDL2pp::Point(hand.x, hand.y + bob));
-    }
-    const auto poses = TOOL_POSE.find(st.action);
-    if (tool != tools.end() && acting && poses != TOOL_POSE.end()) {
-        const ToolPose& pose = poses->second.at(side).at(col);
-        held_tool = tool->second.layer(SDL2pp::Point(0, 0), dir, pose.cell, pose.offset);
-        held_tool->angle = pose.angle;
-        tool_behind = pose.behind;
-    }
-    if (held_tool) {
-        held_tool->scale = TOOL_SCALE;
-    }
+    const std::optional<HeldTool> tool = held_tool(item, pose);
 
-    if (held_tool && tool_behind) {
-        d.layers.push_back(*held_tool);
+    // El orden de las capas es el orden de dibujo, lo primero queda atras
+    if (tool && tool->behind) {
+        d.layers.push_back(tool->layer);
     }
-
-    d.layers.push_back(body_sheet.layer(body_origin, dir, col));
-    d.layers.push_back(pants_sheet.layer(
-            SDL2pp::Point((a.pants % 10) * pants_w, (a.pants / 10) * pants_h), dir, col));
-    d.layers.push_back(shirts.layer(SDL2pp::Point((a.shirt % 16) * 8, (a.shirt / 16) * 32), dir, 0,
-                                    SHIRT_OFFSET + head));
-    d.layers.push_back(body_sheet.layer(arms_origin, dir, col));
-
-    if (held_tool && !tool_behind) {
-        d.layers.push_back(*held_tool);
+    add_body(d, player.appearance, pose);
+    if (tool && !tool->behind) {
+        d.layers.push_back(tool->layer);
     }
-
-    const auto held_item = held_items.find(item);
-    if (held_item != held_items.end() && !acting) {
-        const SDL2pp::Point hand = ITEM_OFFSET.at(dir);
-        Layer held = held_item->second;
-        held.scale = held_item_scale(held.src);
-        // centrado en la mano: no todos los sprites miden un tile
-        const int margin_x =
-                static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.w * held.scale) / 2);
-        const int margin_y =
-                static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.h * held.scale) / 2);
-        held.offset = SDL2pp::Point(hand.x + margin_x, hand.y + bob + margin_y);
-        d.layers.push_back(held);
-    }
-
-    d.layers.push_back(hairs.layer(SDL2pp::Point((a.hair % 16) * 16, (a.hair / 16) * 96), dir, 0,
-                                   HAIR_OFFSET + head));
-    if (a.hat > 0) {
-        const int hat = a.hat - 1;
-        d.layers.push_back(hats.layer(SDL2pp::Point((hat % 12) * 20, (hat / 12) * 80), dir, 0,
-                                      HAT_OFFSET + head));
-    }
+    add_held_item(d, item, pose);
+    add_head(d, player.appearance, pose);
     return d;
+}
+
+PlayerSprite::Pose PlayerSprite::pose_of(const AnimState& st, uint32_t now) const {
+    Pose pose;
+    pose.dir = st.facing;
+    pose.side = (st.facing == Direction::LEFT) ? Direction::RIGHT : st.facing;
+    pose.col = st.animator.frame(now);
+    pose.bob = (pose.col == 0) ? 0 : 1;
+    pose.acting = action_bodies.count(st.action) > 0;
+    pose.action = st.action;
+    pose.head = pose.acting ? HEAD_OFFSET.at(st.action).at(pose.side).at(pose.col) :
+                              SDL2pp::Point(0, pose.bob);
+    return pose;
+}
+
+std::optional<PlayerSprite::HeldTool> PlayerSprite::held_tool(ItemType item,
+                                                              const Pose& pose) const {
+    const auto tool = tools.find(item);
+    if (tool == tools.end()) {
+        return std::nullopt;
+    }
+
+    if (!pose.acting) {
+        const SDL2pp::Point hand = TOOL_OFFSET.at(pose.dir);
+        Layer layer = tool->second.layer(SDL2pp::Point(0, 0), pose.dir, TOOL_CELL.at(pose.dir),
+                                         SDL2pp::Point(hand.x, hand.y + pose.bob));
+        layer.scale = TOOL_SCALE;
+        return HeldTool{layer, false};
+    }
+
+    const auto poses = TOOL_POSE.find(pose.action);
+    if (poses == TOOL_POSE.end()) {
+        return std::nullopt;
+    }
+    const ToolPose& frame = poses->second.at(pose.side).at(pose.col);
+    Layer layer = tool->second.layer(SDL2pp::Point(0, 0), pose.dir, frame.cell, frame.offset);
+    layer.angle = frame.angle;
+    layer.scale = TOOL_SCALE;
+    return HeldTool{layer, frame.behind};
+}
+
+void PlayerSprite::add_body(Drawable& d, const PlayerAppearance& a, const Pose& pose) const {
+    const Sheet& body_sheet = pose.acting ? action_bodies.at(pose.action) : body;
+    const Sheet& pants_sheet = pose.acting ? action_pants.at(pose.action) : pants;
+    const SDL2pp::Point body_origin = pose.acting ? ACTION_BODY_ORIGIN : BODY_ORIGIN;
+    const SDL2pp::Point arms_origin = pose.acting ? ACTION_ARMS_ORIGIN : ARMS_ORIGIN;
+    const SDL2pp::Point pants_cell = pose.acting ? ACTION_PANTS_CELL : PANTS_CELL;
+
+    d.layers.push_back(body_sheet.layer(body_origin, pose.dir, pose.col));
+    d.layers.push_back(
+            pants_sheet.layer(grid_origin(a.pants, PANTS_COLUMNS, pants_cell), pose.dir, pose.col));
+    d.layers.push_back(shirts.layer(grid_origin(a.shirt, SHIRT_COLUMNS, SHIRT_CELL), pose.dir, 0,
+                                    SHIRT_OFFSET + pose.head));
+    d.layers.push_back(body_sheet.layer(arms_origin, pose.dir, pose.col));
+}
+
+void PlayerSprite::add_held_item(Drawable& d, ItemType item, const Pose& pose) const {
+    const auto held_item = held_items.find(item);
+    if (held_item == held_items.end() || pose.acting) {
+        return;
+    }
+
+    const SDL2pp::Point hand = ITEM_OFFSET.at(pose.dir);
+    Layer held = held_item->second;
+    held.scale = held_item_scale(held.src);
+    // centrado en la mano: no todos los sprites miden un tile
+    const int margin_x = static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.w * held.scale) / 2);
+    const int margin_y = static_cast<int>((TILE_SIZE * ITEM_SCALE - held.src.h * held.scale) / 2);
+    held.offset = SDL2pp::Point(hand.x + margin_x, hand.y + pose.bob + margin_y);
+    d.layers.push_back(held);
+}
+
+void PlayerSprite::add_head(Drawable& d, const PlayerAppearance& a, const Pose& pose) const {
+    d.layers.push_back(hairs.layer(grid_origin(a.hair, HAIR_COLUMNS, HAIR_CELL), pose.dir, 0,
+                                   HAIR_OFFSET + pose.head));
+    if (a.hat > 0) {  // 0 = sin sombrero
+        d.layers.push_back(hats.layer(grid_origin(a.hat - 1, HAT_COLUMNS, HAT_CELL), pose.dir, 0,
+                                      HAT_OFFSET + pose.head));
+    }
 }
 
 bool PlayerSprite::update_action(AnimState& st, const PlayerSnapshot& player, uint32_t now) {

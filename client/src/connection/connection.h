@@ -3,8 +3,7 @@
 
 #include "connectionresult.h"
 
-// Abre la ventana de Qt que pide host y port del servidor y devuelve lo ingresado.
-// Qt se destruye completo al volver.
+// Muestra la ventana de conexion y devuelve host y puerto
 ConnectionResult runConnectionWindow(int argc, char* argv[]);
 
 #endif  // CONNECTION_H

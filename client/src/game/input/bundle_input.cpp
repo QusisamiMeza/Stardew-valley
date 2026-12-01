@@ -2,13 +2,9 @@
 
 #include <optional>
 #include <string>
-#include <unordered_set>
 #include <vector>
 
-namespace {
-const std::unordered_set<Uint32> SWALLOWED = {SDL_KEYDOWN, SDL_KEYUP, SDL_TEXTINPUT,
-                                              SDL_MOUSEBUTTONDOWN, SDL_MOUSEBUTTONUP};
-}  // namespace
+#include "sdl_event.h"
 
 BundleInput::BundleInput(ClientNetwork& network, const GameRenderer& renderer,
                          const WorldSnapshot& snapshot, BundlePanel& panel):
@@ -26,10 +22,11 @@ bool BundleInput::handle_event(const SDL_Event& event) {
 bool BundleInput::captures_keyboard() const { return panel.is_open(); }
 
 bool BundleInput::try_open(const SDL_Event& event) {
-    if (event.type != SDL_MOUSEBUTTONDOWN || event.button.button != SDL_BUTTON_LEFT) {
+    const SdlEvent e(event);
+    if (!e.is_left_click()) {
         return false;
     }
-    const WorldPoint target = renderer.get_camera().screen_to_world(event.button.x, event.button.y);
+    const WorldPoint target = renderer.get_camera().screen_to_world(e.x(), e.y());
     const std::optional<BundleType> bundle = renderer.bundle_at(snapshot, target);
     if (!bundle) {
         return false;
@@ -40,7 +37,7 @@ bool BundleInput::try_open(const SDL_Event& event) {
 }
 
 bool BundleInput::handle_open(const SDL_Event& event) {
-
+    const SdlEvent e(event);
     if (event.type == SDL_TEXTINPUT) {
         panel.append_gold(event.text.text);
         return true;
@@ -57,21 +54,21 @@ bool BundleInput::handle_open(const SDL_Event& event) {
         return true;
     }
 
-    if (event.type == SDL_MOUSEBUTTONDOWN && event.button.button == SDL_BUTTON_LEFT) {
-        if (panel.hit_close(event.button.x, event.button.y)) {
+    if (e.is_left_click()) {
+        if (panel.hit_close(e.x(), e.y())) {
             close_panel();
             return true;
         }
-        if (panel.adjust_amount(event.button.x, event.button.y)) {
+        if (panel.adjust_amount(e.x(), e.y())) {
             return true;
         }
-        if (panel.hit_donate(event.button.x, event.button.y)) {
+        if (panel.hit_donate(e.x(), e.y())) {
             donate();
             return true;
         }
     }
 
-    return SWALLOWED.count(event.type) > 0;
+    return e.is_ui_input();
 }
 
 void BundleInput::donate() {

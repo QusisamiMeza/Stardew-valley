@@ -29,13 +29,18 @@ void Room::load_spawn_hints_from_zone(const Zone& zone) {
 
 void Room::load_chests_from_zone(const Zone& zone) {
     chests.clear();
-    const uint16_t default_chest_gold = 100;
     for (const auto& entity: zone.entities()) {
         const TilePos pos{static_cast<uint16_t>(entity.x), static_cast<uint16_t>(entity.y)};
         if (entity.label == "chest") {
-            chests.push_back(DungeonChest{pos, default_chest_gold, false});
+            chests.push_back(DungeonChest{pos, random_chest_gold_reward(), false});
         }
     }
+}
+
+uint16_t Room::random_chest_gold_reward() {
+    std::uniform_int_distribution<uint16_t> base_gold(CHEST_GOLD_MIN, CHEST_GOLD_MAX);
+    const uint16_t level_multiplier = std::max<uint16_t>(room_level, 1);
+    return base_gold(gen) * level_multiplier;
 }
 
 bool Room::is_tile_occupied(const Zone& zone, TilePos tile) const {

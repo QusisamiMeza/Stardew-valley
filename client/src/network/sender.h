@@ -11,11 +11,17 @@ struct CommandSender {
 
     explicit CommandSender(ClientProtocol& p);
 
+    // Envia el movimiento
     void operator()(MoveInput& input);
+    // Envia la accion
     void operator()(Action& action);
+    // Envia el pedido de multijugador
     void operator()(EnableMultiplayer& command);
+    // Envia el mensaje de chat
     void operator()(ChatMessage& message);
+    // Envia el cheat
     void operator()(Cheat& cheat);
+    // Envia el OK de fin de dia
     void operator()(EndDayOk& command);
 };
 
@@ -27,6 +33,7 @@ private:
 public:
     SenderThread(Queue<OutgoingCommand>& send_queue, ClientProtocol& protocol);
 
+    // Envia al server los comandos encolados
     void run() override;
 };
 

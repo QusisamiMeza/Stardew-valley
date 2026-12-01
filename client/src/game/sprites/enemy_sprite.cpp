@@ -95,17 +95,7 @@ void EnemySprite::update_state(AnimState& st, const EnemySnapshot& enemy, uint32
 Drawable EnemySprite::make_skull(const Camera& camera, const EnemySnapshot& enemy,
                                  uint32_t now) const {
     const int index = static_cast<int>(now / SKULL_FRAME_MS) % SKULL_FRAMES + 1;
-    const Layer layer = sprites.frame("skull_" + std::to_string(index));
-
-    const int width = layer.src.w * SPRITE_SCALE;
-    const int height = layer.src.h * SPRITE_SCALE;
-    const SDL2pp::Point feet = camera.world_to_screen(enemy.pos_x, enemy.pos_y);
-
-    Drawable d;
-    d.sort_y = enemy.pos_y;
-    d.dst = SDL2pp::Rect(feet.x - width / 2, feet.y - height, width, height);
-    d.layers.push_back(layer);
-    return d;
+    return sprites.make_static("skull_" + std::to_string(index), enemy.pos_x, enemy.pos_y, camera);
 }
 
 Drawable EnemySprite::make_drawable(const Camera& camera, const EnemySnapshot& enemy,

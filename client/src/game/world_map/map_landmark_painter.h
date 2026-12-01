@@ -16,6 +16,7 @@ class MapLandmarkPainter {
 public:
     MapLandmarkPainter(const Map& game_map, const WorldMapData& data, TextRenderer& text);
 
+    // Dibuja los nombres de los lugares sobre la imagen del mapa
     void draw(SDL2pp::Renderer& renderer, const SDL2pp::Rect& image_area,
               const SDL2pp::Point& image_size) const;
 

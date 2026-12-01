@@ -35,7 +35,9 @@ public:
     EnemySprite(const EnemySprite&) = delete;
     EnemySprite& operator=(const EnemySprite&) = delete;
 
+    // Sprite del enemigo animado segun su accion
     Drawable make_drawable(const Camera& camera, const EnemySnapshot& enemy, uint32_t now);
+    // Borra el estado de los enemigos que ya no estan
     void forget_missing(const std::vector<EnemySnapshot>& enemies);
 };
 

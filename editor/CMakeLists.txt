@@ -49,6 +49,10 @@ set(PROJECT_SOURCES
     tools/enemy_spawn_tool.h
     tools/entity_placer.cpp
     tools/entity_placer.h
+    tools/player_spawn_placer.cpp
+    tools/player_spawn_placer.h
+    tools/player_spawn_tool.cpp
+    tools/player_spawn_tool.h
     tools/entity_tool.cpp
     tools/entity_tool.h
     tools/portal_creator.cpp
@@ -65,8 +69,9 @@ target_sources(stardew_editor PRIVATE ${PROJECT_SOURCES})
 
 target_include_directories(stardew_editor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 
-# TODO: cambiar por la ruta de instalación (~/.local/share/NAME/) cuando esté el instalador
-target_compile_definitions(stardew_editor PRIVATE ASSETS_DIR="${CMAKE_SOURCE_DIR}/assets")
+target_compile_definitions(stardew_editor PRIVATE ASSETS_DIR="${STARDEW_ASSETS_DIR}")
+
+install(PROGRAMS $<TARGET_FILE:stardew_editor> DESTINATION bin RENAME stardew-valley-editor COMPONENT binaries)
 
 target_link_libraries(stardew_editor Qt${QT_VERSION_MAJOR}::Widgets common_map)
 

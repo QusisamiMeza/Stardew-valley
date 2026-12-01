@@ -67,5 +67,6 @@ QString EditorDialogs::ask_save_path() const {
     if (!path.isEmpty() && !path.endsWith(".toml")) {
         path += ".toml";
     }
+
     return path;
 }

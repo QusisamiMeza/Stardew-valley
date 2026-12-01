@@ -17,7 +17,8 @@
 // Administra el conjunto de niveles de la mazmorra.
 class Dungeon {
 public:
-    Dungeon();
+    // Los minerales salen de los datos del juego (GameData::minerals).
+    explicit Dungeon(const MineralTable& minerals);
 
     ~Dungeon() = default;
 

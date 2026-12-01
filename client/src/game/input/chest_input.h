@@ -14,7 +14,9 @@ public:
     ChestInput(ClientNetwork& network, const GameRenderer& renderer, const WorldSnapshot& snapshot,
                const Inventory& inventory, ChestPanel& panel);
 
+    // Abre el cofre clickeado o mueve items con el panel abierto, true si consumio el evento
     bool handle_event(const SDL_Event& event) override;
+    // true mientras el panel esta abierto
     bool captures_keyboard() const override;
 
 private:

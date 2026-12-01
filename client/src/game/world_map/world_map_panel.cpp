@@ -3,14 +3,14 @@
 #include <algorithm>
 #include <string>
 
+#include "../render/style.h"
+
 namespace {
-constexpr int PADDING = 32;
 constexpr int PANEL_MARGIN = 20;
 constexpr int TITLE_GAP = 28;
 constexpr int BUTTON_SIZE = 44;
 constexpr int BUTTON_X = 68;
 constexpr int BUTTON_BOTTOM = 12;
-constexpr SDL_Color BROWN{60, 30, 10, 255};
 }  // namespace
 
 WorldMapPanel::WorldMapPanel(SDL2pp::Texture& sheet, SDL2pp::Texture& button_icon,
@@ -46,18 +46,19 @@ void WorldMapPanel::draw(SDL2pp::Renderer& renderer, const std::vector<PlayerSna
     }
 
     const SDL2pp::Point map_size = fitted_map_size(view);
-    const int w = map_size.x + 2 * PADDING;
-    const int h = map_size.y + 2 * PADDING + TITLE_GAP;
+    const int w = map_size.x + 2 * style::PANEL_PADDING;
+    const int h = map_size.y + 2 * style::PANEL_PADDING + TITLE_GAP;
     const SDL2pp::Rect area((view.x - w) / 2, (view.y - h) / 2, w, h);
 
     draw_sheet(renderer, area);
     close_button.draw(renderer, area);
 
     const std::string title = "Mapa";
-    text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + PADDING, BROWN);
-    draw_image(
-            renderer, players,
-            SDL2pp::Rect(area.x + PADDING, area.y + PADDING + TITLE_GAP, map_size.x, map_size.y));
+    text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + style::PANEL_PADDING,
+              style::BROWN);
+    draw_image(renderer, players,
+               SDL2pp::Rect(area.x + style::PANEL_PADDING,
+                            area.y + style::PANEL_PADDING + TITLE_GAP, map_size.x, map_size.y));
 }
 
 bool WorldMapPanel::hit_button(int x, int y) const { return button.Contains(SDL2pp::Point(x, y)); }
@@ -65,8 +66,8 @@ bool WorldMapPanel::hit_button(int x, int y) const { return button.Contains(SDL2
 bool WorldMapPanel::hit_close(int x, int y) const { return close_button.hit(x, y); }
 
 SDL2pp::Point WorldMapPanel::fitted_map_size(const SDL2pp::Point& view) {
-    const int max_w = view.x - 2 * (PANEL_MARGIN + PADDING);
-    const int max_h = view.y - 2 * (PANEL_MARGIN + PADDING) - TITLE_GAP;
+    const int max_w = view.x - 2 * (PANEL_MARGIN + style::PANEL_PADDING);
+    const int max_h = view.y - 2 * (PANEL_MARGIN + style::PANEL_PADDING) - TITLE_GAP;
     if (data.image_path().empty()) {
         return SDL2pp::Point(max_w, max_h);
     }
@@ -92,7 +93,7 @@ void WorldMapPanel::draw_image(SDL2pp::Renderer& renderer,
                                const std::vector<PlayerSnapshot>& players,
                                const SDL2pp::Rect& dst) {
     if (data.image_path().empty()) {
-        text.draw_centered("Este mapa no tiene imagen", dst, BROWN);
+        text.draw_centered("Este mapa no tiene imagen", dst, style::BROWN);
         return;
     }
     SDL2pp::Texture& image = textures.load(data.image_path());

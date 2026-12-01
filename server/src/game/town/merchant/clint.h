@@ -8,7 +8,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include "../../../../common/protocol/protocol_enums.h"
+#include "../../../../../common/protocol/protocol_enums.h"
 #include "../../../config/economy_config.h"
 #include "../../dungeon/mineral_catalog.h"
 #include "../../player.h"
@@ -17,7 +17,8 @@
 
 class Clint: public Merchant {
 public:
-    explicit Clint(const EconomyConfig& economy, MarketPricingPtr pricing = nullptr);
+    Clint(const EconomyConfig& economy, const MineralTable& minerals,
+          MarketPricingPtr pricing = nullptr);
 
     ~Clint() override = default;
 

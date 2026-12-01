@@ -5,8 +5,7 @@
 
 class ClientNetwork;
 
-// Abre las ventanas de Qt y devuelve lo que eligió el usuario.
-// Qt se destruye completo al volver.
+// Muestra el launcher y devuelve lo que eligio el jugador
 LauncherResult runLauncher(int argc, char* argv[], ClientNetwork& network);
 
 #endif  // LAUNCHER_H

@@ -4,6 +4,7 @@
 #include <cstdio>
 
 #include "../../constants.h"
+#include "../render/style.h"
 
 namespace {
 
@@ -17,9 +18,9 @@ const SDL2pp::Rect DAY_BAND(27, 4, 40, 7);
 const SDL2pp::Rect TIME_BAND(27, 27, 40, 8);
 
 // Centro del dial y punto de giro de la aguja dentro de su sprite.
-constexpr int DIAL_CENTER_X = 19;
-constexpr int DIAL_CENTER_Y = 19;
-constexpr int HAND_PIVOT_X = 7;
+constexpr int DIAL_CENTER_X = 22;
+constexpr int DIAL_CENTER_Y = 20;
+constexpr int HAND_PIVOT_X = 3;
 constexpr int HAND_PIVOT_Y = 17;
 
 // A las 6:00 la aguja apunta hacia abajo (180) y a las 2:00 hacia arriba (360),
@@ -27,7 +28,6 @@ constexpr int HAND_PIVOT_Y = 17;
 constexpr double HAND_START_DEG = 180.0;
 constexpr double HAND_SWEEP_DEG = 180.0;
 
-constexpr SDL_Color TEXT_COLOR{60, 30, 10, 255};
 
 int scaled(int value) { return static_cast<int>(value * HUD_CLOCK_SCALE); }
 }  // namespace
@@ -68,12 +68,15 @@ void ClockHud::draw(SDL2pp::Renderer& renderer, int x, int y, uint16_t minute_of
 
 void ClockHud::draw_hand(SDL2pp::Renderer& renderer, int x, int y, float day_progress) const {
     const Layer hand = sprites.frame("hud_clock_hand");
-    const SDL2pp::Rect dst(x + scaled(DIAL_CENTER_X - HAND_PIVOT_X),
-                           y + scaled(DIAL_CENTER_Y - HAND_PIVOT_Y), scaled(hand.src.w),
-                           scaled(hand.src.h));
+
+    const SDL2pp::Point pivot(scaled(HAND_PIVOT_X) + scaled(1) / 2,
+                              scaled(HAND_PIVOT_Y) + scaled(1) / 2);
+
+    const SDL2pp::Rect dst(x + scaled(DIAL_CENTER_X) - pivot.x, y + scaled(DIAL_CENTER_Y) - pivot.y,
+                           scaled(hand.src.w), scaled(hand.src.h));
+
     const double angle = HAND_START_DEG + HAND_SWEEP_DEG * day_progress;
-    renderer.Copy(*hand.texture, hand.src, dst, angle,
-                  SDL2pp::Point(scaled(HAND_PIVOT_X), scaled(HAND_PIVOT_Y)));
+    renderer.Copy(*hand.texture, hand.src, dst, angle, pivot);
 }
 
 void ClockHud::draw_centered(const std::string& label, const SDL2pp::Rect& band, int x,
@@ -82,5 +85,5 @@ void ClockHud::draw_centered(const std::string& label, const SDL2pp::Rect& band,
     const int band_y = y + scaled(band.y);
     const int text_x = band_x + (scaled(band.w) - text.width_of(label)) / 2;
     const int text_y = band_y + (scaled(band.h) - text.height()) / 2;
-    text.draw(label, text_x, text_y, TEXT_COLOR);
+    text.draw(label, text_x, text_y, style::BROWN);
 }

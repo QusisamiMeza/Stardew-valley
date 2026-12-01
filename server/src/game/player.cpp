@@ -7,8 +7,8 @@
 
 // Huella del jugador en tiles. Más ancha que profunda.
 //  Creo que debería salir de Game Config, será TODOeado.
-constexpr float HALFWIDTH = 0.3f;
-constexpr float DEPTH = 0.3f;
+const float HALFWIDTH = 0.3f;
+const float DEPTH = 0.3f;
 
 Player::Player(uint32_t id, std::string name, PlayerAppearance appearance, uint16_t zone_id,
                Position start, const PlayerConfig& config):
@@ -108,11 +108,23 @@ uint16_t Player::get_damage() const {
     return sword_damage;
 }
 
-void Player::set_health(uint16_t amount) { vitals.set_health(amount); }
+void Player::set_health(uint16_t amount) {
+    const bool was_conscious = !is_unconscious();
+    vitals.set_health(amount);
+    if (was_conscious && is_unconscious()) {
+        notify_fainted();
+    }
+}
 uint16_t Player::get_health() const { return vitals.get_health(); }
 uint16_t Player::get_max_health() const { return vitals.get_max_health(); }
 
-void Player::set_energy(uint16_t amount) { vitals.set_energy(amount); }
+void Player::set_energy(uint16_t amount) {
+    const bool was_conscious = !is_unconscious();
+    vitals.set_energy(amount);
+    if (was_conscious && is_unconscious()) {
+        notify_fainted();
+    }
+}
 uint16_t Player::get_energy() const { return vitals.get_energy(); }
 uint16_t Player::get_max_energy() const { return vitals.get_max_energy(); }
 
@@ -326,6 +338,7 @@ PlayerSnapshot Player::to_snapshot() const {
     snapshot.current_action = static_cast<uint8_t>(current_action);
     snapshot.equipped_item_id = static_cast<uint8_t>(get_current_tool());
     snapshot.gold = gold;
+    snapshot.is_fainted = is_unconscious();
     return snapshot;
 }
 

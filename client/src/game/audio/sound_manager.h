@@ -10,6 +10,7 @@ class SoundManager {
 public:
     SoundManager() = default;
 
+    // Carga el sonido una sola vez y despues devuelve el mismo
     SDL2pp::Chunk& load(const std::string& relative_path);
 
     SoundManager(const SoundManager&) = delete;

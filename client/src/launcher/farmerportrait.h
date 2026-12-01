@@ -8,6 +8,7 @@
 class FarmerPortrait {
 public:
     FarmerPortrait();
+    // Imagen del granjero con esa apariencia
     QPixmap render(const PlayerAppearance& look) const;
 
 private:

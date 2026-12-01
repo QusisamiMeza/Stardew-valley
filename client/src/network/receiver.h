@@ -36,6 +36,7 @@ public:
                    Queue<GameEvents>& events_queue, Queue<CommunityCenterStatus>& community_queue,
                    Queue<ChestContents>& chest_queue, ClientProtocol& protocol);
 
+    // Recibe mensajes del server y los deja en su cola
     void run() override;
 };
 

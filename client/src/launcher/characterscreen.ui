@@ -207,7 +207,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 }</string>
                   </property>
                   <property name="text">
-                   <string>Hat</string>
+                   <string>Sombrero</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignCenter</set>
@@ -265,7 +265,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 }</string>
                   </property>
                   <property name="text">
-                   <string>Hair</string>
+                   <string>Pelo</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignCenter</set>
@@ -323,7 +323,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 }</string>
                   </property>
                   <property name="text">
-                   <string>Shirt</string>
+                   <string>Camisa</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignCenter</set>
@@ -381,7 +381,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 }</string>
                   </property>
                   <property name="text">
-                   <string>Pants</string>
+                   <string>Pantalón</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignCenter</set>
@@ -509,7 +509,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 }</string>
         </property>
         <property name="text">
-         <string>CHARACTER</string>
+         <string>PERSONAJE</string>
         </property>
         <property name="alignment">
          <set>Qt::AlignCenter</set>
@@ -580,7 +580,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 #backButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>BACK</string>
+           <string>VOLVER</string>
           </property>
          </widget>
         </item>
@@ -615,7 +615,7 @@ QPushButton[text=&quot;◀&quot;]:hover, QPushButton[text=&quot;▶&quot;]:hover
 #playButton:hover { color: #ffd84a; }</string>
           </property>
           <property name="text">
-           <string>PLAY</string>
+           <string>JUGAR</string>
           </property>
          </widget>
         </item>

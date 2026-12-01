@@ -26,7 +26,7 @@ void SenderThread::run() {
         try {
             OutgoingCommand command = send_queue.pop();
             std::visit(command_sender, command);
-        } catch (const std::exception& e) {
+        } catch (const std::exception&) {
             break;
         }
     }

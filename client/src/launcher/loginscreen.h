@@ -13,6 +13,7 @@ class LoginScreen: public QWidget {
 public:
     explicit LoginScreen(QWidget* parent = nullptr);
 
+    // Muestra un mensaje de error en la pantalla
     void showError(const QString& message);
 
     ~LoginScreen();

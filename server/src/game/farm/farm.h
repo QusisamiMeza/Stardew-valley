@@ -18,8 +18,10 @@
 #include "persistence/game_save.h"
 
 #include "animal.h"
+#include "animal_catalog.h"
 #include "bed.h"
 #include "chest.h"
+#include "crop_catalog.h"
 #include "furniture.h"
 #include "soil_tile.h"
 
@@ -40,6 +42,16 @@ class Zone;
 // Solo guarda las celdas tratadas y los animales.
 class Farm {
 public:
+    Farm(const CropTable& crops, const AnimalTable& animals);
+
+    Farm(const Farm&) = delete;
+    Farm& operator=(const Farm&) = delete;
+    Farm(Farm&&) = delete;
+    Farm& operator=(Farm&&) = delete;
+
+    const CropCatalog& get_crop_catalog() const;
+    const AnimalCatalog& get_animal_catalog() const;
+
     std::vector<FarmTileSave> to_save() const;
     void restore(const std::vector<FarmTileSave>& tiles);
 
@@ -171,6 +183,9 @@ private:
     TilePos default_spawn_position(AnimalType type, std::size_t index) const;
     std::optional<TilePos> next_free_spawn_position(AnimalType type) const;
     bool is_barn_walkable_tile(TilePos tile) const;
+
+    CropCatalog crop_catalog;
+    AnimalCatalog animal_catalog;
 
     // Solo las celdas tratadas. Su presencia es el is_tilled.
     std::map<TilePos, SoilTile> tilled_soil;

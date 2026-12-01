@@ -49,12 +49,12 @@ void LoadGameScreen::onGameChanged() {
         return;
     }
 
-    ui->typeGame->setText(game->data(MultiplayerRole).toBool() ? "Multiplayer" : "Single player");
+    ui->typeGame->setText(game->data(MultiplayerRole).toBool() ? "Multijugador" : "Un jugador");
     ui->nameCharacterLabel->setText(game->data(CharacterNameRole).toString());
 
     const QPixmap image = game->data(CharacterImageRole).value<QPixmap>();
     if (image.isNull()) {
-        ui->characterImage->setText("No preview");
+        ui->characterImage->setText("Sin vista previa");
         return;
     }
     ui->characterImage->setPixmap(
@@ -64,7 +64,7 @@ void LoadGameScreen::onGameChanged() {
 void LoadGameScreen::onPlayClicked() {
     QListWidgetItem* game = selectedGame();
     if (!game) {
-        showError("Choose a game");
+        showError("Elegí una partida");
         return;
     }
     // cppcheck-suppress shadowFunction
