@@ -7,12 +7,16 @@
 #include <vector>
 
 #include "../../../../common/protocol/protocol_enums.h"
+#include "../../config/game_data.h"
+
 #include "mineral_data.h"
 
+// Los minerales que pueden aparecer en la mazmorra, con los datos que vienen
+// de GameData (game_data.toml).
 class MineralCatalog {
 public:
-    MineralCatalog();
-    
+    explicit MineralCatalog(const MineralTable& minerals);
+
     ~MineralCatalog() = default;
 
     // Retorna la información del mineral o nullopt si no existe.
@@ -31,11 +35,7 @@ public:
     MineralCatalog& operator=(MineralCatalog&&) noexcept = default;
 
 private:
-    std::unordered_map<ItemType, MineralData> minerals_by_type;
-
-    void register_mineral(const MineralData& data);
-    void initialize_definitions();
+    MineralTable minerals_by_type;
 };
 
 #endif  // MINERAL_CATALOG_H
-

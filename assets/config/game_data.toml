@@ -1,0 +1,51 @@
+# Datos del juego: como se comporta cada tipo. Los precios no van aca, estan
+# en [prices] de default_config.toml. Todo es opcional: lo que falte conserva
+# su valor por defecto.
+
+# Minerales de la mazmorra.
+# hits: golpes de pico para romper la roca.
+# min_room_level: primera sala donde puede aparecer.
+# break_chance_percent: probabilidad de romperse sin dar el mineral.
+# orc_ambush_percent: probabilidad de que aparezca una manada de orcos al picarla.
+# spawn_weight: peso relativo de aparicion entre los minerales de la sala
+#   (mas alto, mas comun). Con 50/30/15/5 salen 50%, 30%, 15% y 5% desde la sala 5.
+[minerals]
+coal = { hits = 1, min_room_level = 1, break_chance_percent = 0, orc_ambush_percent = 0, spawn_weight = 50 }
+lapis = { hits = 2, min_room_level = 1, break_chance_percent = 15, orc_ambush_percent = 0, spawn_weight = 30 }
+silver = { hits = 3, min_room_level = 1, break_chance_percent = 0, orc_ambush_percent = 10, spawn_weight = 15 }
+gold = { hits = 4, min_room_level = 5, break_chance_percent = 0, orc_ambush_percent = 0, spawn_weight = 5 }
+
+# Cultivos.
+# waterings_per_day: riegos que pide por dia (el dia se parte en tantas ventanas).
+# days_to_harvest: dias regados hasta estar lista.
+# regrow_days: dias hasta volver a dar fruto sin replantar (0: la celda queda vacia).
+# tolerates_skipped_watering: si sigue creciendo aunque le falte un riego del dia.
+[crops]
+strawberry = { waterings_per_day = 2, days_to_harvest = 4, regrow_days = 2, tolerates_skipped_watering = false }
+green_onion = { waterings_per_day = 3, days_to_harvest = 2, regrow_days = 0, tolerates_skipped_watering = false }
+potato = { waterings_per_day = 2, days_to_harvest = 3, regrow_days = 0, tolerates_skipped_watering = true }
+pumpkin = { waterings_per_day = 1, days_to_harvest = 7, regrow_days = 0, tolerates_skipped_watering = false }
+
+# Animales. Sus precios estan en [animals] de default_config.toml.
+# production_interval_days: cada cuantos dias da su producto.
+# max_per_farm: cuantos entran en la granja.
+[animals]
+cow = { production_interval_days = 2, max_per_farm = 5 }
+hen = { production_interval_days = 1, max_per_farm = 10 }
+
+# Inventario inicial de un jugador nuevo, ademas de las herramientas, la cama
+# y el oro al azar que fija el enunciado.
+# seeds_per_crop: semillas de cada cultivo (0 a 50; 0 no da ninguna).
+[starting_inventory]
+seeds_per_crop = 5
+
+# Lo que vende Robin, en orden. Muestra 7 por dia y al dia siguiente rota a los
+# 7 que siguen. Solo puede vender el cofre y los muebles; sus precios estan en
+# [prices] de default_config.toml.
+[robin]
+catalog = [
+    "chest", "furniture_table", "furniture_chair", "furniture_lamp",
+    "furniture_rug", "furniture_plant", "furniture_painting",
+    "furniture_vase", "furniture_box", "furniture_sign", "furniture_small_bench",
+    "furniture_decoration", "furniture_shrub", "furniture_statue",
+]

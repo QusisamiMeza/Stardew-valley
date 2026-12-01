@@ -10,6 +10,8 @@
 
 #include "crop.h"
 
+class CropCatalog;
+
 // Una celda de tierra tratada de la granja.
 // No lleva un campo is_tilled: estar adentro de la Farm es estar arada.
 class SoilTile {
@@ -17,7 +19,8 @@ public:
     SoilTile() = default;
     SoilTile(std::optional<Crop> crop, uint8_t waterings_today);
 
-    static SoilTile from_save(const FarmTileSave& save);
+    // `crops` resuelve el tipo guardado a su fila: el Crop apunta a ella.
+    static SoilTile from_save(const FarmTileSave& save, const CropCatalog& crops);
     FarmTileSave to_save(TilePos pos) const;
 
     // La tierra se ve mojada si la regaron al menos una vez en el dia.
@@ -33,9 +36,9 @@ public:
     // Cumple la cuota de riego del dia (cheat).
     void water_fully();
 
-    // Planta un cultivo nuevo en ese minuto del dia. Si el tipo no es valido, no
-    // hace nada.
-    void plant(CropType new_crop, uint16_t elapsed_minutes);
+    // Planta un cultivo nuevo en ese minuto del dia. `data` es la fila del
+    // CropCatalog: tiene que vivir mas que la celda.
+    void plant(const CropData& data, uint16_t elapsed_minutes);
 
     // Cosecha la celda y la deja vacia o lista para rebrotar (frutilla).
     void harvest();

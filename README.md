@@ -27,8 +27,8 @@ cmake --build build
 Levantar el servidor indicando el puerto (se cierra escribiendo `q`):
 
 ```zsh
-./build/server/server <puerto> [dir_de_mapas] [dir_de_saves] [config.toml]
-# ej: ./build/server/server 8080 assets/maps saves assets/config/default_config.toml
+./build/server/server <puerto> [dir_de_mapas] [dir_de_saves] [config.toml] [datos.toml]
+# ej: ./build/server/server 8080 assets/maps saves assets/config/default_config.toml assets/config/game_data.toml
 ```
 
 Si se omite el directorio de mapas se usa `assets/maps` (relativo a donde se
@@ -44,6 +44,21 @@ maximo de jugadores por partida. Las claves que falten toman su valor por
 defecto; una clave desconocida o un valor fuera de rango hacen que el server no
 arranque e indique el archivo y la clave. El archivo se lee solo al arrancar:
 para que un cambio tome efecto hay que reiniciar el server.
+
+Si se omiten los datos del juego se usa `assets/config/game_data.toml`
+(relativo al cwd). Ahi se define como se comporta cada tipo, sin precios:
+
+- `[minerals]`: golpes para romper la roca, sala desde la que aparece,
+  probabilidad de romperse o de alertar orcos y peso de aparicion.
+- `[crops]`: riegos por dia, dias hasta la cosecha, dias de rebrote y si
+  tolera que le falte un riego.
+- `[animals]`: cada cuantos dias produce y cuantos entran en la granja.
+- `[starting_inventory]`: semillas de cada cultivo para un jugador nuevo.
+- `[robin]`: lista ordenada de lo que vende Robin (muestra 7 por dia).
+
+Sigue las mismas reglas que la configuracion: todo es opcional, un valor
+invalido impide arrancar y se lee solo al iniciar el server. Los nombres de
+cada tipo y lo que produce no se configuran, porque los usa el cliente.
 
 ### Lobby multipartida
 

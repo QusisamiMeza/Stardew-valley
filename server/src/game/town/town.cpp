@@ -11,25 +11,21 @@
 #include "merchant/pierre.h"
 #include "merchant/robin.h"
 
-Town::Town(const EconomyConfig& economy, Farm& farm):
+Town::Town(const EconomyConfig& economy, const GameData& data, Farm& farm):
         economy(economy),
         merchants(),
         community_center(),
         pending_market_bonus(false),
         active_market_bonus(false),
         market_pricing(std::make_shared<MarketPricing>()) {
-    initialize_merchants(farm);
+    initialize_merchants(data, farm);
 }
 
-void Town::initialize_merchants(Farm& farm) {
+void Town::initialize_merchants(const GameData& data, Farm& farm) {
     merchants["pierre"] = std::make_unique<Pierre>(economy, market_pricing);
     merchants["marnie"] = std::make_unique<Marnie>(farm, economy, market_pricing);
-    merchants["clint"] = std::make_unique<Clint>(economy, market_pricing);
-    merchants["robin"] = std::make_unique<Robin>(economy, market_pricing);
-}
-
-void Town::rebind_farm(Farm& farm) {
-    merchants["marnie"] = std::make_unique<Marnie>(farm, economy, market_pricing);
+    merchants["clint"] = std::make_unique<Clint>(economy, data.minerals, market_pricing);
+    merchants["robin"] = std::make_unique<Robin>(economy, data.robin_catalog, market_pricing);
 }
 
 Merchant* Town::find_merchant(const std::string& merchant_name) {

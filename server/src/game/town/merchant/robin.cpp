@@ -4,42 +4,65 @@
 #include <charconv>
 #include <sstream>
 #include <string>
+#include <unordered_map>
 #include <utility>
+#include <vector>
 
-Robin::Robin(const EconomyConfig& economy, MarketPricingPtr pricing):
+Robin::Robin(const EconomyConfig& economy, const std::vector<ItemType>& catalog,
+             MarketPricingPtr pricing):
         Merchant(std::move(pricing)),
         merchant_name("Robin"),
         products(),
         command_handlers(),
         prices(economy.prices),
         current_page(0) {
-    build_catalog();
+    build_catalog(catalog);
     register_handlers();
 }
 
 // ---------------------------------------------------------------------------
-// Catalogo: 14 productos fijos, 2 paginas de 7.
+// Catalogo: la lista sale de GameData; el nombre y el alias de cada producto,
+// de esta tabla. El alias es lo que se escribe en /comprar.
 // ---------------------------------------------------------------------------
 
-void Robin::build_catalog() {
-    // Pagina A (indices 0-6)
-    products = {
-            {ItemType::CHEST, "Cofre", "cofre", 50},
-            {ItemType::FURNITURE_TABLE, "Mesa", "mesa", 60},
-            {ItemType::FURNITURE_CHAIR, "Silla", "silla", 35},
-            {ItemType::FURNITURE_LAMP, "Lampara", "lampara", 40},
-            {ItemType::FURNITURE_RUG, "Alfombra", "alfombra", 55},
-            {ItemType::FURNITURE_PLANT, "Planta", "planta", 30},
-            {ItemType::FURNITURE_PAINTING, "Cuadro", "cuadro", 70},
-            // Pagina B (indices 7-13)
-            {ItemType::FURNITURE_VASE, "Florero", "florero", 40},
-            {ItemType::FURNITURE_BOX, "Caja", "caja", 25},
-            {ItemType::FURNITURE_SIGN, "Cartel", "cartel", 30},
-            {ItemType::FURNITURE_SMALL_BENCH, "Banquito", "banquito", 35},
-            {ItemType::FURNITURE_DECORATION, "Adorno", "adorno", 45},
-            {ItemType::FURNITURE_SHRUB, "Arbusto", "arbusto", 50},
-            {ItemType::FURNITURE_STATUE, "Estatua", "estatua", 90},
+namespace {
+
+struct ProductNames {
+    const char* name;
+    const char* alias;
+};
+
+const std::unordered_map<ItemType, ProductNames>& product_names() {
+    static const std::unordered_map<ItemType, ProductNames> NAMES = {
+            {ItemType::CHEST, {"Cofre", "cofre"}},
+            {ItemType::FURNITURE_TABLE, {"Mesa", "mesa"}},
+            {ItemType::FURNITURE_CHAIR, {"Silla", "silla"}},
+            {ItemType::FURNITURE_LAMP, {"Lampara", "lampara"}},
+            {ItemType::FURNITURE_RUG, {"Alfombra", "alfombra"}},
+            {ItemType::FURNITURE_PLANT, {"Planta", "planta"}},
+            {ItemType::FURNITURE_PAINTING, {"Cuadro", "cuadro"}},
+            {ItemType::FURNITURE_VASE, {"Florero", "florero"}},
+            {ItemType::FURNITURE_BOX, {"Caja", "caja"}},
+            {ItemType::FURNITURE_SIGN, {"Cartel", "cartel"}},
+            {ItemType::FURNITURE_SMALL_BENCH, {"Banquito", "banquito"}},
+            {ItemType::FURNITURE_DECORATION, {"Adorno", "adorno"}},
+            {ItemType::FURNITURE_SHRUB, {"Arbusto", "arbusto"}},
+            {ItemType::FURNITURE_STATUE, {"Estatua", "estatua"}},
     };
+    return NAMES;
+}
+
+}  // namespace
+
+void Robin::build_catalog(const std::vector<ItemType>& catalog) {
+    products.clear();
+    for (const ItemType type: catalog) {
+        const auto it = product_names().find(type);
+        if (it == product_names().end()) {
+            continue;
+        }
+        products.push_back(Product{type, it->second.name, it->second.alias});
+    }
 }
 
 void Robin::register_handlers() {
@@ -93,14 +116,14 @@ void Robin::set_page(std::uint8_t new_page) {
 // Paginado
 // ---------------------------------------------------------------------------
 //
-// El vector `products` tiene 14 entradas. page_start() y page_end() devuelven
-// el subrango visible hoy sin copiar nada.
+// page_start() y page_end() devuelven el subrango de `products` visible hoy
+// sin copiar nada. Con los 14 productos por defecto:
 //
 //   current_page == 0  ->  indices 0..6   (pagina A)
 //   current_page == 1  ->  indices 7..13  (pagina B)
 //
-// Si en el futuro se agrega un 15º producto, page_end() devuelve min(15, 14)
-// = 14, asi que no hay que tocar nada mas.
+// Con otra cantidad la ultima pagina puede quedar mas corta: page_end()
+// nunca pasa de products.size().
 
 std::size_t Robin::page_start() const {
     return static_cast<std::size_t>(current_page) * PRODUCTS_PER_PAGE;
@@ -123,19 +146,10 @@ std::optional<ItemType> Robin::find_visible_product(const std::string& alias) co
 }
 
 std::uint32_t Robin::price_for(ItemType type) const {
-    // Si la config tiene un precio explicito (aunque sea 0), lo usa.
+    // EconomyConfig trae precio para todo el catalogo; el 0 es solo por si faltara.
     const auto it = prices.find(type);
-    if (it != prices.end()) {
-        return pricing()->buy_price(it->second.buy);
-    }
-    // Si no, busca el base_price en el catalogo.
-    for (const Product& p: products) {
-        // cppcheck-suppress useStlAlgorithm
-        if (p.type == type) {
-            return pricing()->buy_price(p.base_price);
-        }
-    }
-    return 0;
+    const uint32_t base = (it != prices.end()) ? it->second.buy : 0;
+    return pricing()->buy_price(base);
 }
 
 // ---------------------------------------------------------------------------

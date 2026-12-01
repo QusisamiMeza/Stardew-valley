@@ -14,12 +14,6 @@
 #include "player.h"
 #include "player_registry.h"
 
-namespace {
-
-const uint8_t STARTING_SEEDS_PER_CROP = 5;
-
-}  // namespace
-
 bool PlayerSpawnService::add_player(PlayerRegistry& players, const Map& world_map, Rng& rng,
                                     const GameConfig& config, const PlayerWakeService& wake_service,
                                     uint32_t id, const std::string& name,
@@ -40,8 +34,10 @@ bool PlayerSpawnService::add_player(PlayerRegistry& players, const Map& world_ma
     for (ItemType tool: STARTING_TOOLS) {
         new_player.add_item(tool, 1);
     }
-    for (const CropData& crop: all_crops()) {
-        new_player.add_item(crop.seed, STARTING_SEEDS_PER_CROP);
+    if (config.data.starting_seeds_per_crop > 0) {
+        for (const auto& [type, crop]: config.data.crops) {
+            new_player.add_item(crop.seed, config.data.starting_seeds_per_crop);
+        }
     }
     new_player.add_item(ItemType::BED, 1);
 

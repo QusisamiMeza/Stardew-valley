@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "../../config/economy_config.h"
+#include "../../config/game_data.h"
 #include "merchant/merchant.h"
 
 #include "community_center.h"
@@ -16,14 +17,11 @@ class Farm;
 
 class Town {
 public:
-    Town(const EconomyConfig& economy, Farm& farm);
+    // De `data` salen los minerales que compra Clint y el catalogo de Robin.
+    Town(const EconomyConfig& economy, const GameData& data, Farm& farm);
     // Busca un NPC por su nombre
     Merchant* find_merchant(const std::string& merchant_name);
     const Merchant* find_merchant(const std::string& merchant_name) const;
-
-    // Vuelve a atar los comerciantes que dependen de la granja. Se usa
-    // cuando la Town se mueve junto con su World.
-    void rebind_farm(Farm& farm);
 
     CommunityCenter& get_community_center();
     const CommunityCenter& get_community_center() const;
@@ -56,7 +54,7 @@ private:
     bool active_market_bonus = false;
     MarketPricingPtr market_pricing;
 
-    void initialize_merchants(Farm& farm);
+    void initialize_merchants(const GameData& data, Farm& farm);
 };
 
 #endif  // TOWN_H

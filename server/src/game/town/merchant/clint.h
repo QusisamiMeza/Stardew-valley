@@ -17,7 +17,8 @@
 
 class Clint: public Merchant {
 public:
-    explicit Clint(const EconomyConfig& economy, MarketPricingPtr pricing = nullptr);
+    Clint(const EconomyConfig& economy, const MineralTable& minerals,
+          MarketPricingPtr pricing = nullptr);
 
     ~Clint() override = default;
 
