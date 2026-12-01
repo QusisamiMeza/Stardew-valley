@@ -17,7 +17,9 @@ public:
     BundleInput(ClientNetwork& network, const GameRenderer& renderer, const WorldSnapshot& snapshot,
                 BundlePanel& panel);
 
+    // Abre la mision clickeada o maneja el panel abierto, true si consumio el evento
     bool handle_event(const SDL_Event& event) override;
+    // true mientras el panel esta abierto
     bool captures_keyboard() const override;
 
 private:

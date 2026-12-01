@@ -124,8 +124,6 @@ void MainWindow::onCharacterConfigured(const QString& name, int hat, int hair, i
             characterScreen->showError(statusMessages.value(response.status, "Error desconocido"));
             return;
         }
-        launcherResult.characterName = name.toStdString();
-        launcherResult.look = appearance;
         launcherResult.joinResponse = response;
         launcherResult.mode = isCreate ? LauncherMode::Create : LauncherMode::Join;
         close();
@@ -177,7 +175,6 @@ void MainWindow::onGameSelected(const QString& gameName, const QString& characte
             return;
         }
         launcherResult.gameName = gameName.toStdString();
-        launcherResult.characterName = characterName.toStdString();
         launcherResult.joinResponse = response;
         launcherResult.mode = LauncherMode::Load;
         close();

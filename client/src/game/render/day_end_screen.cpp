@@ -2,11 +2,12 @@
 
 #include <string>
 
+#include "style.h"
+
 namespace {
 constexpr int BUTTON_W = 160;
 constexpr int BUTTON_H = 48;
 constexpr int TITLE_TO_BUTTON = 24;
-constexpr SDL_Color TEXT_COLOR{255, 228, 161, 255};
 }  // namespace
 
 DayEndScreen::DayEndScreen(SDL2pp::Texture& button_texture, TextRenderer& text):
@@ -38,12 +39,12 @@ void DayEndScreen::draw(SDL2pp::Renderer& renderer) {
     const int title_h = text.height();
     const int top = (view.y - (title_h + TITLE_TO_BUTTON + BUTTON_H)) / 2;
     text.draw_centered("Dia " + std::to_string(day) + " terminado",
-                       SDL2pp::Rect(0, top, view.x, title_h), TEXT_COLOR);
+                       SDL2pp::Rect(0, top, view.x, title_h), style::CREAM);
 
     const SDL2pp::Rect button_area((view.x - BUTTON_W) / 2, top + title_h + TITLE_TO_BUTTON,
                                    BUTTON_W, BUTTON_H);
     if (confirmed) {
-        text.draw_centered("Esperando a los demas jugadores...", button_area, TEXT_COLOR);
+        text.draw_centered("Esperando a los demas jugadores...", button_area, style::CREAM);
     } else {
         ok_button.draw(renderer, button_area);
     }

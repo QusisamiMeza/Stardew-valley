@@ -15,11 +15,10 @@ public:
     enum class Result : std::uint8_t { continue_game, quit_application };
 
     explicit InputRouter(ClientNetwork& network);
-    // Agrega una capa al final de la fila: las que se agregan primero
-    // tienen prioridad sobre las que se agregan después.
+    // Las capas agregadas primero tienen prioridad
     void add_layer(std::unique_ptr<InputLayer> layer);
 
-    // Lee los eventos pendientes de SDL y los reparte a las capas.
+    // Reparte los eventos pendientes de SDL a las capas y manda el movimiento
     Result process();
 
 private:

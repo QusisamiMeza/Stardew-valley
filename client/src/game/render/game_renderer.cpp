@@ -51,7 +51,7 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std
         hud(sprites, text),
         player_sprite(sprites),
         map_renderer(renderer, map, sprites),
-        local_player_id(local_player_id),
+        local_player(local_player_id),
         map(map),
         settings_menu(textures.load("sprites/menu/menu_panel.png"),
                       textures.load("sprites/hud/gear_cream.png"),
@@ -68,23 +68,13 @@ GameRenderer::GameRenderer(SDL2pp::Renderer& renderer, const Map& map, const std
                        textures.load("sprites/menu/menu_slot.png"), text),
         day_end_screen(textures.load("sprites/menu/menu_slot.png"), text),
         world_map_data(map_name),
-        map_players(map, world_map_data, name_tags, local_player_id),
+        map_players(map, world_map_data, name_tags, local_player.id()),
         map_landmarks(map, world_map_data, text),
         world_map_panel(textures.load("sprites/world_map/hoja_crema.png"),
                         textures.load("sprites/world_map/planet.png"),
                         textures.load("sprites/hud/close.png"), text, textures, world_map_data,
                         map_players, map_landmarks),
         death_screen(text) {}
-
-std::optional<PlayerSnapshot> GameRenderer::local_player(const WorldSnapshot& snapshot) const {
-    const auto it = std::find_if(
-            snapshot.players.begin(), snapshot.players.end(),
-            [this](const PlayerSnapshot& player) { return player.player_id == local_player_id; });
-    if (it == snapshot.players.end()) {
-        return std::nullopt;
-    }
-    return *it;
-}
 
 void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& inventory,
                           const CommunityCenterStatus& community) {
@@ -93,54 +83,39 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     renderer.SetDrawColor(0, 0, 0, 255);
     renderer.Clear();
 
-    const std::optional<PlayerSnapshot> player_current = local_player(snapshot);
-    const Zone* zone = player_current ? map.find_zone(player_current->zone_id) : nullptr;
+    const std::optional<PlayerSnapshot> me = local_player.find_in(snapshot);
+    const Zone* zone = me ? map.find_zone(me->zone_id) : nullptr;
+    const uint16_t zone_id = me ? me->zone_id : 0;
     if (zone != nullptr) {
         const SDL2pp::Point view = renderer.GetOutputSize();
-        camera.center_on(player_current->pos_x, player_current->pos_y, view.x, view.y,
-                         zone->width(), zone->height());
+        camera.center_on(me->pos_x, me->pos_y, view.x, view.y, zone->width(), zone->height());
     }
-    const uint16_t zone_id = player_current ? player_current->zone_id : 0;
 
     if (gift_prompt.close_if_target_left(snapshot.players, zone_id)) {
         chat_box.add(ChatMessage{ChatMessageType::SYSTEM_INFO, "Regalo", "",
                                  "Regalo cancelado: el jugador ya no esta."});
     }
 
+    draw_world(snapshot, zone, zone_id, now);
+    draw_ui(snapshot, inventory, community, me, zone, now);
+    renderer.Present();
+}
+
+void GameRenderer::draw_world(const WorldSnapshot& snapshot, const Zone* zone, uint16_t zone_id,
+                              uint32_t now) {
     map_renderer.draw_background(zone_id, camera);
 
     std::vector<Drawable> drawables;
     std::vector<Drawable> overlays;
-    for (const PlayerSnapshot& player: snapshot.players) {
-        if (player.zone_id != zone_id) {
-            continue;
-        }
-        drawables.push_back(player_sprite.make_drawable(camera, player, now));
-        if (gift_prompt.target() == player.player_id) {
-            overlays.push_back(sprites.make_static("emote_gift", player.pos_x,
-                                                   player.pos_y - PLAYER_HEIGHT, camera));
-        }
-    }
-
+    collect_players(snapshot, zone_id, now, drawables, overlays);
     map_renderer.collect_objects(zone_id, camera, drawables);
     map_renderer.collect_entities(zone_id, camera, now, drawables, overlays);
     object_renderer.collect(snapshot.objects, zone_id, camera, drawables);
-
-    if (zone != nullptr && zone->type() == ZoneType::FARM) {
-        crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+    if (zone != nullptr) {
+        collect_zone_specific(snapshot, *zone, now, drawables, overlays);
     }
 
-    if (zone != nullptr && zone->type() == ZoneType::BARN) {
-        animal_renderer.collect(snapshot.animals, camera, drawables, overlays);
-    }
-
-    if (zone != nullptr && zone->type() == ZoneType::DUNGEON) {
-        mineral_renderer.collect(snapshot.minerals, zone_id, camera, drawables);
-        trap_renderer.collect(snapshot.traps, zone_id, camera, drawables);
-        enemy_renderer.collect(snapshot.enemies, zone_id, camera, now, drawables);
-        projectile_renderer.collect(snapshot.projectiles, zone_id, camera, drawables);
-    }
-
+    // primero lo que está en el piso; el resto, de arriba hacia abajo en pantalla
     std::stable_sort(drawables.begin(), drawables.end(), [](const Drawable& a, const Drawable& b) {
         if (a.on_ground != b.on_ground) {
             return a.on_ground;
@@ -158,25 +133,62 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     if (zone != nullptr) {
         day_night.draw(renderer, snapshot.game_time_minutes, zone->type());
     }
-
     draw_player_names(snapshot, zone_id);
-    inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
+}
 
-    if (player_current) {
-        hud.draw(renderer, *player_current, snapshot.game_time_minutes, snapshot.current_day);
+void GameRenderer::collect_players(const WorldSnapshot& snapshot, uint16_t zone_id, uint32_t now,
+                                   std::vector<Drawable>& drawables,
+                                   std::vector<Drawable>& overlays) {
+    for (const PlayerSnapshot& player: snapshot.players) {
+        if (player.zone_id != zone_id) {
+            continue;
+        }
+        drawables.push_back(player_sprite.make_drawable(camera, player, now));
+        if (gift_prompt.target() == player.player_id) {
+            overlays.push_back(sprites.make_static("emote_gift", player.pos_x,
+                                                   player.pos_y - PLAYER_HEIGHT, camera));
+        }
+    }
+}
+
+void GameRenderer::collect_zone_specific(const WorldSnapshot& snapshot, const Zone& zone,
+                                         uint32_t now, std::vector<Drawable>& drawables,
+                                         std::vector<Drawable>& overlays) {
+    const uint16_t zone_id = zone.id();
+    if (zone.type() == ZoneType::FARM) {
+        crop_renderer.collect(snapshot.modified_tiles, camera, drawables, overlays);
+    }
+    if (zone.type() == ZoneType::BARN) {
+        animal_renderer.collect(snapshot.animals, camera, drawables, overlays);
+    }
+    if (zone.type() == ZoneType::DUNGEON) {
+        mineral_renderer.collect(snapshot.minerals, zone_id, camera, drawables);
+        trap_renderer.collect(snapshot.traps, zone_id, camera, drawables);
+        enemy_renderer.collect(snapshot.enemies, zone_id, camera, now, drawables);
+        projectile_renderer.collect(snapshot.projectiles, zone_id, camera, drawables);
+    }
+}
+
+void GameRenderer::draw_ui(const WorldSnapshot& snapshot, const Inventory& inventory,
+                           const CommunityCenterStatus& community,
+                           const std::optional<PlayerSnapshot>& me, const Zone* zone,
+                           uint32_t now) {
+    inventory_bar.draw(renderer, inventory, gift_prompt.is_active() || chest_panel.is_open());
+    if (me) {
+        hud.draw(renderer, *me, snapshot.game_time_minutes, snapshot.current_day);
     }
 
+    // los paneles se cierran solos si el jugador sale de la zona donde se abren
     if (zone == nullptr || zone->type() != ZoneType::COMMUNITY_CENTER) {
         bundle_panel.close();
     }
     bundle_panel.draw(renderer, community);
-
     if (zone == nullptr || zone->type() != ZoneType::HOUSE) {
         chest_panel.close();
     }
     chest_panel.draw(renderer);
 
-    const bool local_fainted = player_current && player_current->is_fainted;
+    const bool local_fainted = me && me->is_fainted;
     death_screen.update(local_fainted, snapshot.is_day_ending, now);
     death_screen.draw(renderer);
     chat_box.draw(renderer);
@@ -185,7 +197,6 @@ void GameRenderer::render(const WorldSnapshot& snapshot, const Inventory& invent
     day_end_screen.update(snapshot.is_day_ending, snapshot.current_day);
     day_end_screen.draw(renderer);
     victory_screen.draw(renderer);
-    renderer.Present();
 }
 
 const Camera& GameRenderer::get_camera() const { return camera; }
@@ -197,12 +208,12 @@ BundlePanel& GameRenderer::bundles() { return bundle_panel; }
 SettingsMenu& GameRenderer::settings() { return settings_menu; }
 
 bool GameRenderer::is_npc_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
-    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    const std::optional<PlayerSnapshot> player = local_player.find_in(snapshot);
     return player && map_renderer.is_npc_at(player->zone_id, point.x, point.y);
 }
 
 bool GameRenderer::is_animal_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
-    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    const std::optional<PlayerSnapshot> player = local_player.find_in(snapshot);
     if (!player) {
         return false;
     }
@@ -215,12 +226,12 @@ GiftPrompt& GameRenderer::gift() { return gift_prompt; }
 
 std::optional<uint32_t> GameRenderer::player_at(const WorldSnapshot& snapshot,
                                                 const WorldPoint& point) const {
-    const std::optional<PlayerSnapshot> me = local_player(snapshot);
+    const std::optional<PlayerSnapshot> me = local_player.find_in(snapshot);
     if (!me) {
         return std::nullopt;
     }
     for (const PlayerSnapshot& other: snapshot.players) {
-        if (other.player_id == local_player_id || other.zone_id != me->zone_id) {
+        if (local_player.is(other.player_id) || other.zone_id != me->zone_id) {
             continue;
         }
         if (std::abs(point.x - other.pos_x) <= PLAYER_HALF_WIDTH &&
@@ -233,7 +244,7 @@ std::optional<uint32_t> GameRenderer::player_at(const WorldSnapshot& snapshot,
 
 std::optional<BundleType> GameRenderer::bundle_at(const WorldSnapshot& snapshot,
                                                   const WorldPoint& point) const {
-    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    const std::optional<PlayerSnapshot> player = local_player.find_in(snapshot);
     if (!player) {
         return std::nullopt;
     }
@@ -247,7 +258,7 @@ std::optional<uint8_t> GameRenderer::inventory_slot_at(const Inventory& inventor
 }
 
 bool GameRenderer::is_ready_crop_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
-    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    const std::optional<PlayerSnapshot> player = local_player.find_in(snapshot);
     if (!player) {
         return false;
     }
@@ -267,7 +278,7 @@ void GameRenderer::draw_player_names(const WorldSnapshot& snapshot, uint16_t zon
             continue;
         }
         name_tags.draw(player.name, camera.world_to_screen(player.pos_x, player.pos_y),
-                       player.player_id == local_player_id);
+                       local_player.is(player.player_id));
     }
 }
 
@@ -277,7 +288,7 @@ WorldMapPanel& GameRenderer::world_map() { return world_map_panel; }
 ChestPanel& GameRenderer::chest() { return chest_panel; }
 
 bool GameRenderer::is_chest_at(const WorldSnapshot& snapshot, const WorldPoint& point) const {
-    const std::optional<PlayerSnapshot> player = local_player(snapshot);
+    const std::optional<PlayerSnapshot> player = local_player.find_in(snapshot);
     if (!player) {
         return false;
     }

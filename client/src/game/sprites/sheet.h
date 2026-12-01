@@ -21,6 +21,7 @@ public:
 
     Sheet(SDL2pp::Texture& texture, const Layout& layout);
 
+    // Capa con el frame frame_index de la hoja para esa direccion
     Layer layer(SDL2pp::Point origin, Direction dir, int frame_index,
                 SDL2pp::Point offset = SDL2pp::Point(0, 0)) const;
 

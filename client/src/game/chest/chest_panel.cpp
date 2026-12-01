@@ -4,19 +4,15 @@
 #include <string>
 
 #include "../../constants.h"
+#include "../render/style.h"
 
 namespace {
-constexpr int CORNER = 10;
-constexpr int STRETCH = 16;
-constexpr int PADDING = 32;
-constexpr int TITLE_GAP = 44;
 constexpr int COLUMNS = 10;
-constexpr SDL_Color BROWN{60, 30, 10, 255};
 }  // namespace
 
 ChestPanel::ChestPanel(SDL2pp::Texture& panel, SDL2pp::Texture& close_icon,
                        const SlotPainter& slot_painter, TextRenderer& text):
-        frame(panel, CORNER, STRETCH, SPRITE_SCALE),
+        frame(panel, style::PANEL_CORNER, style::PANEL_STRETCH, SPRITE_SCALE),
         close_button(close_icon),
         slot_painter(slot_painter),
         text(text) {}
@@ -38,8 +34,8 @@ void ChestPanel::draw(SDL2pp::Renderer& renderer) {
 
     const int count = static_cast<int>(contents->slots.size());
     const int rows = (count + COLUMNS - 1) / COLUMNS;
-    const int width = 2 * PADDING + COLUMNS * TILE_SCREEN_PX;
-    const int height = 2 * PADDING + TITLE_GAP + rows * TILE_SCREEN_PX;
+    const int width = 2 * style::PANEL_PADDING + COLUMNS * TILE_SCREEN_PX;
+    const int height = 2 * style::PANEL_PADDING + style::PANEL_TITLE_GAP + rows * TILE_SCREEN_PX;
 
     const SDL2pp::Point view = renderer.GetOutputSize();
     const SDL2pp::Rect area((view.x - width) / 2, (view.y - height) / 2, width, height);
@@ -47,12 +43,14 @@ void ChestPanel::draw(SDL2pp::Renderer& renderer) {
     close_button.draw(renderer, area);
 
     const std::string title = "Cofre";
-    text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + PADDING, BROWN);
+    text.draw(title, area.x + (area.w - text.width_of(title)) / 2, area.y + style::PANEL_PADDING,
+              style::BROWN);
 
     slot_areas.clear();
     for (int i = 0; i < count; ++i) {
-        const SDL2pp::Rect dst(area.x + PADDING + (i % COLUMNS) * TILE_SCREEN_PX,
-                               area.y + PADDING + TITLE_GAP + (i / COLUMNS) * TILE_SCREEN_PX,
+        const SDL2pp::Rect dst(area.x + style::PANEL_PADDING + (i % COLUMNS) * TILE_SCREEN_PX,
+                               area.y + style::PANEL_PADDING + style::PANEL_TITLE_GAP +
+                                       (i / COLUMNS) * TILE_SCREEN_PX,
                                TILE_SCREEN_PX, TILE_SCREEN_PX);
         slot_areas.push_back(dst);
         slot_painter.draw(renderer, contents->slots[i], dst);

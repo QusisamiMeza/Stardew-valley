@@ -15,7 +15,7 @@ const int ALL_CHANNELS = -1;
 const float HEARING_RADIUS_IN_TILES = 10.0f;
 
 AudioManager::AudioManager(SDL2pp::Mixer& mixer, const Map& map, uint32_t local_player_id):
-        mixer(mixer), catalog(sounds), music(mixer), map(map), local_player_id(local_player_id) {
+        mixer(mixer), catalog(sounds), music(mixer), map(map), local_player(local_player_id) {
     current_music_level = DEFAULT_MUSIC_LEVEL;
     music.set_volume(current_music_level * MIX_MAX_VOLUME / MUSIC_LEVELS);
     current_sound_effects_level = DEFAULT_SOUND_EFFECTS_LEVEL;
@@ -30,7 +30,7 @@ void AudioManager::update(const WorldSnapshot& snapshot) {
     }
     last_tick = snapshot.current_tick;
 
-    const std::optional<PlayerSnapshot> now = find_snapshot(snapshot);
+    const std::optional<PlayerSnapshot> now = local_player.find_in(snapshot);
     if (!now) {
         return;
     }
@@ -44,18 +44,6 @@ void AudioManager::update(const WorldSnapshot& snapshot) {
     }
 
     last_snapshot = *now;
-}
-
-std::optional<PlayerSnapshot> AudioManager::find_snapshot(const WorldSnapshot& snapshot) const {
-    const auto it = std::find_if(
-            snapshot.players.begin(), snapshot.players.end(),
-            [this](const PlayerSnapshot& player) { return player.player_id == local_player_id; });
-
-    if (it == snapshot.players.end()) {
-        return std::nullopt;
-    }
-
-    return *it;
 }
 
 void AudioManager::update_music(const PlayerSnapshot& now) {
@@ -102,7 +90,7 @@ bool AudioManager::is_heard(const GameEvent& event, Listeners listeners,
         case Listeners::EVERYONE:
             return true;
         case Listeners::ACTOR_ONLY:
-            return event.actor_id == local_player_id;
+            return local_player.player_id == event.actor_id;
     }
 
     return false;

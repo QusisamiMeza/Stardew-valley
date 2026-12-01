@@ -10,6 +10,7 @@ class WorldInput: public InputLayer {
 public:
     explicit WorldInput(ClientNetwork& network, const Camera& camera);
 
+    // Usa la herramienta donde se hizo click, true si consumio el evento
     bool handle_event(const SDL_Event& event) override;
 
 private:

@@ -15,9 +15,11 @@ class AnimalRenderer {
 public:
     explicit AnimalRenderer(const SpriteCatalog& sprites);
 
+    // Agrega los animales a world y sus emotes a overlays
     void collect(const std::vector<AnimalSnapshot>& animals, const Camera& camera,
                  std::vector<Drawable>& world, std::vector<Drawable>& overlays) const;
 
+    // true si hay un animal en point
     bool is_animal_at(const std::vector<AnimalSnapshot>& animals, const WorldPoint& point) const;
 
 private:

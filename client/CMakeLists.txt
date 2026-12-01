@@ -24,6 +24,7 @@ set(CMAKE_AUTORCC ON)
 add_executable(client
       src/main.cpp
       src/client_app.cpp
+      src/game/local_player.cpp
       src/network/client_network.cpp
       src/network/receiver.cpp
       src/network/sender.cpp
@@ -53,18 +54,19 @@ add_executable(client
       src/game/render/inventory_bar.cpp
       src/game/render/text_renderer.cpp
       src/game/input/input_router.cpp
+      src/game/input/sdl_event.cpp
+      src/game/input/action_factory.cpp
+      src/game/input/interact_input.cpp
       src/game/input/movement_input.cpp
       src/game/input/slot_input.cpp
       src/game/input/world_input.cpp
       src/game/chat/chat_box.cpp
       src/game/input/chat_input.cpp
       src/game/chat/chat_parser.cpp
-      src/game/input/npc_input.cpp
       src/game/hud/stat_bar.cpp
       src/game/hud/hud.cpp
       src/game/render/animal_renderer.cpp
       src/game/sprites/animal_sprite.cpp
-      src/game/input/animal_input.cpp
       src/game/hud/clock_hud.cpp
       src/game/hud/money_hud.cpp
       src/game/settings/settings_menu.cpp
@@ -89,7 +91,6 @@ add_executable(client
       src/game/input/gift_input.cpp
       src/game/gift/gift_prompt.cpp
       src/game/input/slot_picker.cpp
-      src/game/input/crop_input.cpp
       src/game/render/victory_screen.cpp
       src/game/input/victory_input.cpp
       src/game/render/dark_overlay.cpp
@@ -107,6 +108,7 @@ add_executable(client
       src/game/world_map/map_landmark_painter.cpp
       src/game/render/death_screen.cpp
       src/launcher/launchermusic.cpp
+      src/launcher/app_fonts.cpp
   )
 target_link_libraries(client PRIVATE stardew_common pthread SDL2pp::SDL2pp Qt6::Widgets Qt6::Multimedia)
 

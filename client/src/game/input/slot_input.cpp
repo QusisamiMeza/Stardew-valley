@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "action_factory.h"
 
 SlotInput::SlotInput(ClientNetwork& network, const GameRenderer& renderer,
                      const Inventory& inventory):
@@ -12,10 +13,6 @@ bool SlotInput::handle_event(const SDL_Event& event) {
     if (!slot) {
         return false;
     }
-    network.send_action(Action{.type = ActionType::SELECT_SLOT,
-                               .target_x = 0.0f,
-                               .target_y = 0.0f,
-                               .target_entity_id = 0,
-                               .item_slot = *slot});
+    network.send_action(ActionFactory::select_slot(*slot));
     return true;
 }

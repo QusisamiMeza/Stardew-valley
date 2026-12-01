@@ -1,6 +1,7 @@
 #ifndef PLAYER_SPRITE_H
 #define PLAYER_SPRITE_H
 
+#include <optional>
 #include <string>
 #include <unordered_map>
 
@@ -46,7 +47,27 @@ private:
 
     void update_state(AnimState& st, const PlayerSnapshot& player, uint32_t now);
     bool update_action(AnimState& st, const PlayerSnapshot& player, uint32_t now);
-    float held_item_scale(const SDL2pp::Rect& sprite);
+    struct Pose {
+        Direction dir;
+        Direction side;  // LEFT usa las filas de RIGHT, espejadas
+        int col;         // frame de la animacion actual
+        int bob;         // rebote al caminar
+        bool acting;     // hay una accion (herramienta, regar, espada) en curso
+        std::string action;
+        SDL2pp::Point head;  // desplazamiento de cabeza, remera y pelo
+    };
+
+    struct HeldTool {
+        Layer layer;
+        bool behind;  // se dibuja detras del cuerpo
+    };
+
+    Pose pose_of(const AnimState& st, uint32_t now) const;
+    std::optional<HeldTool> held_tool(ItemType item, const Pose& pose) const;
+    void add_body(Drawable& d, const PlayerAppearance& a, const Pose& pose) const;
+    void add_held_item(Drawable& d, ItemType item, const Pose& pose) const;
+    void add_head(Drawable& d, const PlayerAppearance& a, const Pose& pose) const;
+    static float held_item_scale(const SDL2pp::Rect& sprite);
 
 public:
     explicit PlayerSprite(const SpriteCatalog& sprites);
@@ -54,6 +75,7 @@ public:
     PlayerSprite(const PlayerSprite&) = delete;
     PlayerSprite& operator=(const PlayerSprite&) = delete;
 
+    // Sprite del jugador con su ropa, animacion y lo que tiene en la mano
     Drawable make_drawable(const Camera& camera, const PlayerSnapshot& player, uint32_t now);
 };
 

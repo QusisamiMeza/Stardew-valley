@@ -9,6 +9,7 @@
 
 class DayNightOverlay {
 public:
+    // Oscurece segun la hora, solo en zonas al aire libre
     void draw(SDL2pp::Renderer& renderer, uint16_t minute_of_day, ZoneType zone) const;
 
 private:

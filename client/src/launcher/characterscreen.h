@@ -15,6 +15,7 @@ class CharacterScreen: public QWidget {
 public:
     explicit CharacterScreen(QWidget* parent = nullptr);
     ~CharacterScreen();
+    // Muestra un mensaje de error en la pantalla
     void showError(const QString& message);
 
 Q_SIGNALS:

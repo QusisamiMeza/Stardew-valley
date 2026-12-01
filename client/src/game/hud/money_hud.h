@@ -12,6 +12,7 @@ class MoneyHud {
 public:
     MoneyHud(const SpriteCatalog& sprites, TextRenderer& text);
 
+    // Dibuja el oro con (x, y) como esquina superior izquierda
     void draw(SDL2pp::Renderer& renderer, int x, int y, uint32_t gold) const;
 
 private:

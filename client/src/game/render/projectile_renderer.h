@@ -14,6 +14,7 @@ class ProjectileRenderer {
 public:
     explicit ProjectileRenderer(const SpriteCatalog& sprites);
 
+    // Agrega los proyectiles de la zona actual a drawables
     void collect(const std::vector<ProjectileSnapshot>& projectiles, uint16_t current_zone_id,
                  const Camera& camera, std::vector<Drawable>& world) const;
 

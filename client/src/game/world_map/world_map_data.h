@@ -13,7 +13,9 @@ class WorldMapData {
 public:
     explicit WorldMapData(const std::string& map_name);
 
+    // Ruta de la imagen del mapa del mundo
     const std::string& image_path() const;
+    // Punto de la imagen que corresponde a (x, y) en la zona, nullopt si no aparece
     std::optional<SDL2pp::Point> locate(ZoneType zone, float x, float y) const;
 
 private:

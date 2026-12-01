@@ -16,9 +16,12 @@ class LoadGameScreen: public QWidget {
 public:
     explicit LoadGameScreen(QWidget* parent = nullptr);
     ~LoadGameScreen();
+    // Agrega una partida guardada a la lista
     void addSavedGame(const QString& gameName, const QString& characterName,
                       const QPixmap& characterImage, bool multiplayer);
+    // Muestra un mensaje de error en la pantalla
     void showError(const QString& message);
+    // Vacia la lista de partidas
     void clearSavedGames();
 
 Q_SIGNALS:
