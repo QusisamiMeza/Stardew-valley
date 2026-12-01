@@ -24,9 +24,11 @@ private:
 
     SenderThread sender;
     ReceiverThread receiver;
+    bool started = false;
 
 public:
     ClientNetwork(const char* hostname, const char* servername);
+    ~ClientNetwork();
 
     void start();
     void stop();

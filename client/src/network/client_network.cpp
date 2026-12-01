@@ -19,9 +19,15 @@ ClientNetwork::ClientNetwork(const char* hostname, const char* servername):
 void ClientNetwork::start() {
     sender.start();
     receiver.start();
+    started = true;
 }
 
 void ClientNetwork::stop() {
+    if (!started) {
+        return;
+    }
+    started = false;
+
     send_queue.close();
     receive_queue.close();
     inventory_queue.close();
@@ -112,3 +118,5 @@ bool ClientNetwork::try_pop_chest_contents(ChestContents& contents) {
 bool ClientNetwork::is_connected() const { return receiver.is_alive(); }
 
 void ClientNetwork::send_end_day_ok() { send_queue.push(EndDayOk{}); }
+
+ClientNetwork::~ClientNetwork() { stop(); }
