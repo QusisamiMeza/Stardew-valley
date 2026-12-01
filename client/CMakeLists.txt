@@ -105,7 +105,6 @@ add_executable(client
       src/game/world_map/world_map_data.cpp
       src/game/world_map/map_player_painter.cpp
       src/game/world_map/map_landmark_painter.cpp
-      src/game/death/fainted_players.cpp
       src/game/render/death_screen.cpp
       src/launcher/launchermusic.cpp
   )
