@@ -37,7 +37,6 @@ private:
 
     void refresh_stats();
 
-    // TODO: puntero crudo a otro enemigo: queda colgado si la sala se limpia.
     Vampire* partner = nullptr;
     bool reviving_by_blood = false;
     float base_speed;

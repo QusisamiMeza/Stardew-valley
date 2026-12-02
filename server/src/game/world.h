@@ -6,6 +6,7 @@
 #include <functional>
 #include <map>
 #include <optional>
+#include <random>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -29,7 +30,6 @@
 #include "tools/tool_catalog.h"
 #include "town/town.h"
 #include "utils/position.h"
-#include "utils/rng.h"
 #include "utils/tile_pos.h"
 
 #include "game_clock.h"
@@ -227,9 +227,8 @@ private:
     ToolCatalog tool_catalog;
     GameEventLog& event_log;
 
-    // El azar de la partida, que sale de la semilla del config. Lo consume la
-    // calidad de los productos al cosechar. A futuro lo usaran otros subsistemas.
-    Rng rng;
+    // El azar de la partida, consumido por el spawn y la calidad al cosechar.
+    std::mt19937 gen;
 
     // Se activa dentro del tick si register_enemy_kill o register_skull_survived
     // reportan un cambio de estado en el bundle de combate. Se lee en update() y

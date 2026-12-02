@@ -97,7 +97,7 @@ void FarmingSystem::plant(Farm& farm, Player& player_ref, const Zone& zone, Tile
 
 
 void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, TilePos tile,
-                            uint16_t energy_cost, Rng& rng, GameEventLog& events) const {
+                            uint16_t energy_cost, std::mt19937& gen, GameEventLog& events) const {
     if (zone.type() != ZoneType::FARM) {
         return;
     }
@@ -112,7 +112,9 @@ void FarmingSystem::harvest(Farm& farm, Player& player_ref, const Zone& zone, Ti
     }
 
 
-    const Quality level = farm.product_quality_at(tile, rng.roll(quality::LUCK_SIDES));
+    std::uniform_int_distribution<unsigned> luck_dist(
+            0, static_cast<unsigned>(quality::LUCK_SIDES) - 1);
+    const Quality level = farm.product_quality_at(tile, static_cast<uint8_t>(luck_dist(gen)));
     const auto raw_level = static_cast<uint8_t>(level);
 
     if (player_ref.available_space_for(data->product, raw_level) == 0) {
