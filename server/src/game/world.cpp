@@ -22,7 +22,8 @@ World::World(Map world_map, GameEventLog& event_log, GameConfig game_config):
         players(),
         action_handlers(),
         interaction_handlers(),
-        event_log(event_log) {
+        event_log(event_log),
+        gen(std::random_device{}()) {
     farm.clear_furniture_zones();
     for (const Zone& zone: this->world_map.zones()) {
         if (zone.type() == ZoneType::BARN) {
@@ -122,7 +123,7 @@ bool World::set_map(const Map& new_map) {
 
 bool World::add_player(uint32_t id, const std::string& name, PlayerAppearance appearance,
                        std::string username) {
-    if (!player_spawn_service.add_player(players, world_map, rng, config, player_wake_service, id,
+    if (!player_spawn_service.add_player(players, world_map, gen, config, player_wake_service, id,
                                          name, appearance, std::move(username))) {
         return false;
     }
@@ -207,9 +208,9 @@ const Dungeon& World::get_dungeon() const { return dungeon; }
 
 Dungeon& World::get_dungeon() { return dungeon; }
 
-const Map& World::get_map() const { return world_map; }
+const Map& World::get_map() const { return this->world_map; }
 
-Map& World::get_map() { return world_map; }
+Map& World::get_map() { return this->world_map; }
 
 Town& World::get_town() { return town; }
 
@@ -310,7 +311,7 @@ void World::handle_interact_action(Player& actor, const Action& action) {
 }
 
 void World::handle_give_gift_action(Player& /*actor*/, const Action& /*action*/) {
-    // TODO: necesita el guard (consciente, no ocupado, al alcance). Por ahora se descarta.
+    // El flujo de regalos se procesa en GameLoop vía GiftManager.
 }
 
 std::optional<ChestContents> World::chest_contents_for(uint32_t player_id, float target_x,
@@ -378,7 +379,7 @@ void World::interact_in_farm(Player& actor, const Zone& zone, const Action& acti
     }
 
     if (farm.is_ready_to_harvest(*tile)) {
-        farming_system.harvest(farm, actor, zone, *tile, config.player.tool_energy_cost, rng,
+        farming_system.harvest(farm, actor, zone, *tile, config.player.tool_energy_cost, gen,
                                event_log);
         return;
     }

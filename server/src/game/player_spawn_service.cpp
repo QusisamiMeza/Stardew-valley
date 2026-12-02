@@ -2,21 +2,22 @@
 
 #include <cmath>
 #include <optional>
+#include <random>
 #include <utility>
 
 #include "../game_config.h"
 #include "housing/player_wake_service.h"
 #include "map/map.h"
 #include "persistence/game_save.h"
-#include "utils/rng.h"
 
 #include "player.h"
 #include "player_registry.h"
 
-bool PlayerSpawnService::add_player(PlayerRegistry& players, const Map& world_map, Rng& rng,
-                                    const GameConfig& config, const PlayerWakeService& wake_service,
-                                    uint32_t id, const std::string& name,
-                                    PlayerAppearance appearance, std::string username) const {
+bool PlayerSpawnService::add_player(PlayerRegistry& players, const Map& world_map,
+                                    std::mt19937& gen, const GameConfig& config,
+                                    const PlayerWakeService& wake_service, uint32_t id,
+                                    const std::string& name, PlayerAppearance appearance,
+                                    std::string username) const {
     if (players.contains(id)) {
         return false;
     }
@@ -40,7 +41,8 @@ bool PlayerSpawnService::add_player(PlayerRegistry& players, const Map& world_ma
     }
     new_player.add_item(ItemType::BED, 1);
 
-    new_player.add_gold(rng.roll(101));
+    std::uniform_int_distribution<uint16_t> gold_dist(0, 100);
+    new_player.add_gold(gold_dist(gen));
     players.add(std::move(new_player));
     return true;
 }

@@ -6,7 +6,6 @@
 #include <utility>
 
 // Huella del jugador en tiles. Más ancha que profunda.
-//  Creo que debería salir de Game Config, será TODOeado.
 const float HALFWIDTH = 0.3f;
 const float DEPTH = 0.3f;
 
@@ -165,7 +164,6 @@ void Player::refresh_facing() {
         body.facing = direction_from_vector(move_dir);
     }
 }
-// TODO: debería ir también en body.h para ser usado por los enemies
 Position Player::next_position(float delta_seconds) const {
     // Con energia al 10% o menos el jugador camina a la mitad.
     const float current_speed = vitals.is_exhausted() ? speed / 2.0f : speed;

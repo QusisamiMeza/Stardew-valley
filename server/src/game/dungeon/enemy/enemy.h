@@ -22,12 +22,9 @@ inline const Hitbox ENEMY_HITBOX = Hitbox();
 struct ItemDropped {
     ItemType item = ItemType::PICKAXE;
     uint16_t quantity = 0;
-    // Creo que podría ser Position y ya
-    // problema para mañana
     TilePos tile;
 };
 
-// TODO: Sacar a su propio archivo
 struct Projectile {
     uint32_t id = 0;
     Body body = Body(Position(), Hitbox(0.15f, 0.15f), 0);
