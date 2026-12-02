@@ -1,5 +1,16 @@
 # Stardew-valley
 
+**Página web del trabajo práctico:** [link](https://qusisamimeza.github.io/Stardew-valley-web/)
+
+Trabajo Práctico Final de *Taller de Programación* (FIUBA): juego de granja
+multijugador cliente-servidor, con un lanzador en Qt, la vista del juego en SDL2
+y un editor de mapas.
+
+## Documentación
+
+- [Manual de usuario](doc/documentacion/manual_de_usuario.pdf)
+- [Manual de proyecto](doc/documentacion/manual_de_proyecto.pdf)
+
 ## Instalación
 
 El instalador (Ubuntu/Debian) instala las dependencias del sistema, compila el
@@ -142,6 +153,12 @@ ejemplo `localhost` y `8080`) se ingresan en la ventana de conexión:
 ./build/client/client
 ```
 
+El editor de mapas se levanta con:
+
+```zsh
+./build/stardew_editor
+```
+
 Por defecto, esto levanta el cliente asociándolo automáticamente a tu usuario de Linux (obtenido de la variable `$USER`). El servidor utiliza este usuario para identificar tu cuenta y listar tus partidas.
 
 Para ejecutar múltiples clientes concurrentes en la misma máquina (por ejemplo, para probar multijugador) sin que colisionen por tener la misma cuenta conectada, se puede especificar un usuario distinto definiendo `USER` al iniciar:
@@ -159,28 +176,27 @@ Para compilar y ejecutar la suite de pruebas unitarias del proyecto desarrollada
 Para configurar el entorno de construcción habilitando los tests y compilar todos los archivos de prueba registrados:
 
 ```zsh
-cmake -B build -DBUILD_TESTS=ON # Se puede omitir -DBUILD_TESTS=ON si en el CMakeLists.txt esta puesto
+cmake -B build   # BUILD_TESTS está activado por defecto (-DBUILD_TESTS=OFF para omitirlos)
 cmake --build build
 ```
 
-### Ejecución 
+### Ejecución
 
-Las pruebas cubren el protocolo de comunicación y están en `tests/protocol_test.cpp`, estas se encuentran en `Stardew-Valley/tests/CMakeLists.txt` en la seccion:
+Las pruebas cubren el protocolo de comunicación y están en `tests/protocol_test.cpp`.
+Los archivos de prueba se registran en `tests/CMakeLists.txt`:
 
-```zsh
+```cmake
 add_executable(run_tests
-    protocol_test.cpp 
-    ${COMMON_SOURCES}
+    protocol_test.cpp
 )
 ```
-> Todos los .cpp colocados ahi se ejecutaran a la vez en los tests, ir sacando y agregando para testear de a uno
 
-Luego, para testear:
+Para ejecutarlas:
 
 ```zsh
-cmake -B build -DBUILD_TESTS=ON
-cmake --build build
 ./build/tests/run_tests
+# o bien
+ctest --test-dir build
 ```
 
 
@@ -197,3 +213,11 @@ cmake --build build
 * **libSDL2pp**: Wrapper de C++ sobre SDL2 utilizado en el cliente para el manejo de ventana, renderizado, texturas, texto y audio, desarrollado por Dmitry Marakasov.
   * **Repositorio original**: [https://github.com/libSDL2pp/libSDL2pp](https://github.com/libSDL2pp/libSDL2pp)
   * **Licencia**: zlib
+
+* **toml++**: Biblioteca utilizada para leer y escribir los archivos de configuración, datos del juego, mapas y partidas guardadas, desarrollada por Mark Gillard.
+  * **Repositorio original**: [https://github.com/marzer/tomlplusplus](https://github.com/marzer/tomlplusplus)
+  * **Licencia**: MIT
+
+* **GoogleTest**: Framework de pruebas unitarias de Google.
+  * **Repositorio original**: [https://github.com/google/googletest](https://github.com/google/googletest)
+  * **Licencia**: BSD-3-Clause
